@@ -1,0 +1,15 @@
+name = "lean-formalizations"
+version = "0.1.0"
+defaultTargets = ["LeanFormalizations"]
+
+# Enable Mathlib (`v4.35.0`, verified tag matching `lean-toolchain`) and run
+# `lake exe cache get` when formalizing Quasicategory / SSet proofs:
+#
+# [[require]]
+# name = "mathlib"
+# scope = "leanprover-community"
+# rev = "v4.35.0"
+
+[[lean_lib]]
+name = "LeanFormalizations"
+globs = ["LeanFormalizations", "LeanFormalizations.+"]
