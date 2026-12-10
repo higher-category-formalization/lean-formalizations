@@ -38,7 +38,8 @@ private theorem walkingIsoEdge_color {d : ℕ} (x : (Δ[1] : SSet.{u}) _⦋d⦌)
   generalize x j = i
   fin_cases i <;> rfl
 
-private theorem walkingIsoTriangle_color {d : ℕ} (x : (Δ[2] : SSet.{u}) _⦋d⦌)
+/-- In the alternating triangle, the middle vertex is the unique vertex of color true. -/
+theorem walkingIsoTriangle_color {d : ℕ} (x : (Δ[2] : SSet.{u}) _⦋d⦌)
     (j : Fin (d + 1)) :
     (Codiscrete.equivFun (walkingIsoTriangle.app _ x) j).down = decide (x j = 1) := by
   rw [SSet.yonedaEquiv_symm_app]
@@ -151,51 +152,70 @@ noncomputable abbrev walkingIsoStageOneInclusion :
     walkingIsoStageOne.{u}.toSSet ⟶ walkingIsoStageTwo.{u}.toSSet :=
   SSet.Subcomplex.homOfLE walkingIsoStageOne_le_stageTwo
 
-noncomputable def walkingIsoHornToStageOne :
-    (Λ[2, (0 : Fin 3)] : SSet.{u}) ⟶ walkingIsoStageOne.{u}.toSSet :=
-  (SSet.Subcomplex.eqToIso walkingIsoStageOne_preimage_triangle).inv ≫
-    walkingIsoStageOne.fromPreimage walkingIsoTriangle
+/-- Restrict a simplex map to the preimage of a stage, identified with the attaching subcomplex. -/
+noncomputable def rangeAttachmentToStage {X Y : SSet.{u}} (A : Y.Subcomplex) (f : X ⟶ Y)
+    (B : X.Subcomplex) (h : A.preimage f = B) : B.toSSet ⟶ A.toSSet :=
+  (SSet.Subcomplex.eqToIso h).inv ≫ A.fromPreimage f
 
-private theorem walkingIsoHornToStageOne_comm :
-    walkingIsoHornToStageOne.{u} ≫ walkingIsoStageOne.ι = Λ[2, (0 : Fin 3)].ι ≫ walkingIsoTriangle := by
-  rw [walkingIsoHornToStageOne, Category.assoc, SSet.Subcomplex.fromPreimage_ι, ← Category.assoc]
+@[reassoc]
+theorem rangeAttachmentToStage_ι {X Y : SSet.{u}} (A : Y.Subcomplex) (f : X ⟶ Y)
+    (B : X.Subcomplex) (h : A.preimage f = B) :
+    rangeAttachmentToStage A f B h ≫ A.ι = B.ι ≫ f := by
+  rw [rangeAttachmentToStage, Category.assoc, SSet.Subcomplex.fromPreimage_ι, ← Category.assoc]
+  cases h
   rfl
 
-private theorem walkingIsoFirstAttachment_comm :
-    walkingIsoHornToStageOne.{u} ≫ walkingIsoStageOneInclusion =
-      Λ[2, (0 : Fin 3)].ι ≫ SSet.Subcomplex.toRange walkingIsoTriangle := by
-  apply (cancel_mono walkingIsoStageTwo.ι).1
-  simpa only [Category.assoc, SSet.Subcomplex.homOfLE_ι, SSet.Subcomplex.toRange_ι]
-    using walkingIsoHornToStageOne_comm.{u}
-
 set_option backward.isDefEq.respectTransparency.types false in
+/-- A subcomplex of the range is obtained by attaching along its preimage
+when the map is injective outside that preimage in every simplicial degree. -/
+theorem rangeAttachment_isPushout {X Y : SSet.{u}} (A : Y.Subcomplex) (f : X ⟶ Y)
+    (B : X.Subcomplex) (h : A.preimage f = B)
+    (hRange : A ≤ SSet.Subcomplex.range f)
+    (hInj : ∀ d, Set.InjOn (f.app d) (B.obj d)ᶜ) :
+    IsPushout (rangeAttachmentToStage A f B h) B.ι (SSet.Subcomplex.homOfLE hRange)
+      (SSet.Subcomplex.toRange f) := by
+  have w : rangeAttachmentToStage A f B h ≫ SSet.Subcomplex.homOfLE hRange =
+      B.ι ≫ SSet.Subcomplex.toRange f := by
+    apply (cancel_mono (SSet.Subcomplex.range f).ι).1
+    simpa only [Category.assoc, SSet.Subcomplex.homOfLE_ι, SSet.Subcomplex.toRange_ι]
+      using rangeAttachmentToStage_ι A f B h
+  refine { w := w, isColimit' := ⟨evaluationJointlyReflectsColimits _ (fun d => ?_)⟩ }
+  refine (isColimitMapCoconePushoutCoconeEquiv _ _).2 (IsPushout.isColimit ?_)
+  refine Types.isPushout_of_isPullback_of_mono' ?_ ?_ ?_
+  · refine (Types.isPullback_iff _ _ _ _).2 ⟨congr($(w).app d), ?_, ?_⟩
+    · rintro x y ⟨_, he⟩
+      exact Subtype.ext he
+    · intro x y he
+      have hv : x.val = f.app d y := congrArg Subtype.val he
+      have hm : y ∈ B.obj d := h ▸ (hv ▸ x.property : f.app d y ∈ A.obj d)
+      exact ⟨⟨y, hm⟩, Subtype.ext hv.symm, rfl⟩
+  · ext x
+    simp only [Set.sup_eq_union, Set.mem_union, Set.mem_univ, iff_true]
+    right
+    obtain ⟨y, hy⟩ := x.property
+    exact ⟨y, Subtype.ext hy⟩
+  · intro x y hx hy he
+    exact hInj d (fun hm => hx ⟨⟨x, hm⟩, rfl⟩) (fun hm => hy ⟨⟨y, hm⟩, rfl⟩)
+      (congrArg Subtype.val he)
+
+noncomputable def walkingIsoHornToStageOne :
+    (Λ[2, (0 : Fin 3)] : SSet.{u}) ⟶ walkingIsoStageOne.{u}.toSSet :=
+  rangeAttachmentToStage walkingIsoStageOne walkingIsoTriangle _
+    walkingIsoStageOne_preimage_triangle
+
+private theorem walkingIsoHornToStageOne_comm :
+    walkingIsoHornToStageOne.{u} ≫ walkingIsoStageOne.ι = Λ[2, (0 : Fin 3)].ι ≫ walkingIsoTriangle :=
+  rangeAttachmentToStage_ι _ _ _ _
+
 /-- The first stage inclusion is a pushout of the zeroth 2-horn. -/
 theorem walkingIsoFirstAttachment :
     IsPushout walkingIsoHornToStageOne.{u} Λ[2, (0 : Fin 3)].ι walkingIsoStageOneInclusion
-      (SSet.Subcomplex.toRange walkingIsoTriangle) where
-  w := walkingIsoFirstAttachment_comm
-  isColimit' := ⟨evaluationJointlyReflectsColimits _ (fun ⟨⟨d⟩⟩ => by
-    refine (isColimitMapCoconePushoutCoconeEquiv _ _).2 (IsPushout.isColimit ?_)
-    refine Types.isPushout_of_isPullback_of_mono' ?_ ?_ ?_
-    · refine (Types.isPullback_iff _ _ _ _).2 ⟨?_, ?_, ?_⟩
-      · exact congr($(walkingIsoFirstAttachment_comm.{u}).app (op ⦋d⦌))
-      · rintro x y ⟨_, h⟩
-        exact Subtype.ext h
-      · intro x y h
-        have hv : x.val = walkingIsoTriangle.app _ y := congrArg Subtype.val h
-        have hm : walkingIsoTriangle.app _ y ∈ walkingIsoStageOne.obj (op ⦋d⦌) :=
-          hv ▸ x.property
-        refine ⟨⟨y, walkingIsoTriangle_mem_stageOne_iff y |>.1 hm⟩, ?_, rfl⟩
-        exact Subtype.ext hv.symm
-    · ext x
-      simp only [Set.sup_eq_union, Set.mem_union, Set.mem_univ, iff_true]
-      right
-      obtain ⟨y, hy⟩ := x.property
-      exact ⟨y, Subtype.ext hy⟩
-    · intro x y hx _ h
-      apply walkingIsoTriangle_app_injective_off_horn x y
-      · exact fun hm => hx ⟨⟨x, hm⟩, rfl⟩
-      · exact congrArg Subtype.val h)⟩
+      (SSet.Subcomplex.toRange walkingIsoTriangle) := by
+  apply rangeAttachment_isPushout
+  intro d
+  obtain ⟨⟨d⟩⟩ := d
+  intro x hx y _ h
+  exact walkingIsoTriangle_app_injective_off_horn x y hx h
 
 /-- The attachment is anodyne for the all-horn lifting class. -/
 theorem walkingIsoStageOneInclusion_anodyne :
