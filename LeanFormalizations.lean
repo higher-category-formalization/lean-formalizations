@@ -28,6 +28,7 @@ import LeanFormalizations.CompleteSegalSpaces.Basic
 import LeanFormalizations.CompleteSegalSpaces.Reedy
 import LeanFormalizations.CompleteSegalSpaces.RowZeroAdjunction
 import LeanFormalizations.CompleteSegalSpaces.CoherentNerve
+import LeanFormalizations.CompleteSegalSpaces.CoherentNerveRowZero
 import LeanFormalizations.CompleteSegalSpaces.Segal
 import LeanFormalizations.CompleteSegalSpaces.DiscreteFibrations
 import LeanFormalizations.Quasicategories.LeftRightFibrations
