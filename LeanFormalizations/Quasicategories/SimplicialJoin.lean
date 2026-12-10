@@ -2,6 +2,7 @@ module
 
 public import Mathlib.AlgebraicTopology.SimplicialSet.StdSimplex
 public import Mathlib.AlgebraicTopology.SimplexCategory.Augmented.Monoidal
+public import Mathlib.CategoryTheory.Comma.Over.Basic
 public import Mathlib.CategoryTheory.Limits.Presheaf
 public import Mathlib.CategoryTheory.Monoidal.ExternalProduct.Basic
 public import Mathlib.CategoryTheory.Monoidal.Types.Basic
@@ -112,6 +113,36 @@ theorem simplicialJoinInr_naturality {X X' Y Y' : SSet.{u}} (f : X ⟶ X') (g : 
     (terminalAugmentation.map f ×ₘ terminalAugmentation.map g)
   have h := NatTrans.congr_app ((joinUnit).naturality e) (emptyOrdinal, (included).obj d)
   exact ConcreteCategory.congr_hom (CC := fun T : Type u ↦ T) h.symm (PUnit.unit, y)
+
+/-- The join with fixed left factor `K`, as a functor to the category under `K`.
+Composing with the standard simplex functor gives the indexing for undercategories
+in HTT §1.2.9. -/
+def simplicialJoinUnderLeft (K : SSet.{u}) : SSet.{u} ⥤ Under K :=
+  let fixed := (Functor.const SSet.{u}).obj K
+  Under.lift ((fixed.prod' (𝟭 SSet.{u})) ⋙ simplicialJoinBifunctor)
+    { app := simplicialJoinInl K
+      naturality := by
+        intro Y Y' f
+        simpa [fixed] using (simplicialJoinInl_naturality (𝟙 K) f).symm }
+
+/-- The join with fixed right factor `K`, as a functor to the category under `K`.
+Composing with the standard simplex functor gives the indexing for overcategories
+in HTT §1.2.9. -/
+def simplicialJoinUnderRight (K : SSet.{u}) : SSet.{u} ⥤ Under K :=
+  let fixed := (Functor.const SSet.{u}).obj K
+  Under.lift (((𝟭 SSet.{u}).prod' fixed) ⋙ simplicialJoinBifunctor)
+    { app := fun Y ↦ simplicialJoinInr Y K
+      naturality := by
+        intro Y Y' f
+        simpa [fixed] using (simplicialJoinInr_naturality f (𝟙 K)).symm }
+
+example : ((simplicialJoinUnderLeft (Δ[0] : SSet.{u})).map
+    (SSet.stdSimplex.δ (1 : Fin 2))).right =
+    simplicialJoinBifunctor.map (𝟙 Δ[0] ×ₘ SSet.stdSimplex.δ (1 : Fin 2)) := rfl
+
+example : ((simplicialJoinUnderRight (Δ[0] : SSet.{u})).map
+    (SSet.stdSimplex.δ (0 : Fin 2))).right =
+    simplicialJoinBifunctor.map (SSet.stdSimplex.δ (0 : Fin 2) ×ₘ 𝟙 Δ[0]) := rfl
 
 -- Join a vertex inclusion on the left or the right with an unchanged point.
 example :
@@ -240,8 +271,10 @@ theorem simplicialJoinStdIso_inr (p q : ℕ) :
   exact ConcreteCategory.congr_hom (CC := fun T : Type u ↦ T) h
     (PUnit.unit, SSet.yonedaEquiv (𝟙 (Δ[q] : SSet.{u})))
 
-example : simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫ (simplicialJoinStdIso 0 0).hom =
+example : ((simplicialJoinUnderLeft (Δ[0] : SSet.{u})).obj Δ[0]).hom ≫
+    (simplicialJoinStdIso 0 0).hom =
     SSet.const (SSet.stdSimplex.obj₀Equiv.symm 0) := by
+  change simplicialJoinInl Δ[0] Δ[0] ≫ _ = _
   rw [simplicialJoinStdIso_inl]
   apply SSet.yonedaEquiv.injective
   rw [SSet.yonedaEquiv_map, SSet.yonedaEquiv_const]
@@ -252,8 +285,10 @@ example : simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫ (simplicialJoinStdIso 0
   rw [AugmentedSimplexCategory.inl'_eval]
   exact Fin.ext rfl
 
-example : simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0] ≫ (simplicialJoinStdIso 0 0).hom =
+example : ((simplicialJoinUnderRight (Δ[0] : SSet.{u})).obj Δ[0]).hom ≫
+    (simplicialJoinStdIso 0 0).hom =
     SSet.const (SSet.stdSimplex.obj₀Equiv.symm 1) := by
+  change simplicialJoinInr Δ[0] Δ[0] ≫ _ = _
   rw [simplicialJoinStdIso_inr]
   apply SSet.yonedaEquiv.injective
   rw [SSet.yonedaEquiv_map, SSet.yonedaEquiv_const]
