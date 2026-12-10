@@ -24,7 +24,8 @@ identity on values with the arithmetic identification of the two lengths. -/
 def prefixPointOrdinalIso (n : ℕ) : tensorObjOf ⦋0⦌ ⦋n⦌ ≅ ⦋n + 1⦌ :=
   eqToIso (by simp [tensorObjOf])
 
-private theorem prefixPointOrdinalIso_value (n : ℕ) (j : Fin ((tensorObjOf ⦋0⦌ ⦋n⦌).len + 1)) :
+/-- The arithmetic identification of the prefixed ordinal preserves vertex values. -/
+theorem prefixPointOrdinalIso_value (n : ℕ) (j : Fin ((tensorObjOf ⦋0⦌ ⦋n⦌).len + 1)) :
     ((prefixPointOrdinalIso n).hom.toOrderHom j).val = j.val := by
   simp [prefixPointOrdinalIso, SimplexCategory.eqToHom_toOrderHom]
 
