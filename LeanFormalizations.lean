@@ -4,6 +4,7 @@ import LeanFormalizations.InfinityCosmos.QuasicategoryCotensor
 import LeanFormalizations.Quasicategories.DiscreteDiagrams
 import LeanFormalizations.Quasicategories.CardinalSmallness
 import LeanFormalizations.Quasicategories.FilteredDiagrams
+import LeanFormalizations.Quasicategories.FilteredUndercategories
 import LeanFormalizations.Quasicategories.FilteredPosets
 import LeanFormalizations.Quasicategories.PosetNerveSubsets
 import LeanFormalizations.Quasicategories.PosetSimplexAppend
