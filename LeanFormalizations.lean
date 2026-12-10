@@ -1,6 +1,7 @@
 import LeanFormalizations.InfinityCosmos.LeibnizCotensor
 import LeanFormalizations.InfinityCosmos.CoherentEndpointPushoutProduct
 import LeanFormalizations.InfinityCosmos.LeibnizIsofibrations
+import LeanFormalizations.InfinityCosmos.QuasicategoryTowers
 import LeanFormalizations.InfinityCosmos.HomotopyTwoCategory
 import LeanFormalizations.InfinityCosmos.Cotensor
 import LeanFormalizations.InfinityCosmos.QuasicategoryCotensor
