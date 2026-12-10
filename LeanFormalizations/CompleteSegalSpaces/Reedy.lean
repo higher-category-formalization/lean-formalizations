@@ -29,7 +29,7 @@ abbrev horizontalColumn (d : SimplexCategoryᵒᵖ) : SSet.{u} :=
   X ⋙ (evaluation SimplexCategoryᵒᵖ (Type u)).obj d
 
 /-- The simplicial weighted limit with horizontal weight `K`. Its simplices in vertical
-degree `d` are maps from `K` into the horizontal simplicial set of vertical `d)-simplices of `X`. -/
+degree `d` are maps from `K` into the horizontal simplicial set of vertical `d`-simplices of `X`. -/
 def horizontalWeightedLimit (K : SSet.{u}) : SSet.{u} where
   obj d := K ⟶ horizontalColumn X d
   map α := ↾fun a ↦ a ≫ whiskerLeft X ((evaluation SimplexCategoryᵒᵖ (Type u)).map α)
@@ -65,7 +65,7 @@ def horizontalWeightedLimitStdSimplex (n : ℕ) :
     exact SSet.yonedaEquiv_comp a
       (whiskerLeft X ((evaluation SimplexCategoryᵒᵖ (Type u)).map α)))
 
-/-- The Reedy matching object in horizontal degree `n). -/
+/-- The Reedy matching object in horizontal degree `n`. -/
 abbrev matchingObject (n : ℕ) : SSet.{u} :=
   horizontalWeightedLimit X ∂Δ[n]
 
