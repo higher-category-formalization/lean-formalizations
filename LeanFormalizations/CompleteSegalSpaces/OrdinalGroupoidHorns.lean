@@ -2,6 +2,7 @@ module
 
 public import LeanFormalizations.CompleteSegalSpaces.CoherentNerve
 public import LeanFormalizations.Quasicategories.CategoricalEquivalences
+public import LeanFormalizations.InfinityCosmos.CoherentEndpointPushoutProduct
 
 /-!
 # Horns in the ordinal-groupoid weights
@@ -128,6 +129,27 @@ theorem categoricalAnodyneExtensions_ordinalGroupoidHorn {n : ℕ} (i : Fin (n +
   apply categoricalEquivalences.of_postcomp _ p (pointProjectionGroupoidSimplex i)
   rw [h]
   exact pointProjectionHorn i
+
+/-- The pushout-product of an ordinal-groupoid horn inclusion with a simplicial
+monomorphism is categorical anodyne. -/
+theorem categoricalAnodyneExtensions_ordinalGroupoidHorn_pushoutProduct
+    {K L : SSet.{u}} {f : K ⟶ L} [Mono f] {n : ℕ} (i : Fin (n + 2))
+    (sq : (curriedTensor SSet).PushoutObjObj f (ordinalGroupoidHorn (n + 1) i).ι) :
+    categoricalAnodyneExtensions sq.ι := by
+  refine categoricalAnodyneExtensions_pushoutProduct_of_coherentContraction
+    (ordinalGroupoidHorn (n + 1) i) (apex i) (contraction i)
+    (contraction_zero i) (contraction_one i) ?_ ?_ sq
+  · intro d x
+    obtain ⟨j, hj⟩ := exists_ne i
+    exact ⟨j, hj, fun k ↦ (const_vertexOf i d x k).trans_ne hj.symm⟩
+  · intro d a b ha
+    exact contraction_range i d ⟨(⟨a, ha⟩, b), rfl⟩
+
+-- An outer ordinal-groupoid two-horn and the ordinary boundary of the walking arrow.
+example : categoricalAnodyneExtensions
+    (Functor.PushoutObjObj.ofHasPushout (curriedTensor SSet.{0}) (boundary 1).ι
+      (ordinalGroupoidHorn 2 0).ι).ι :=
+  categoricalAnodyneExtensions_ordinalGroupoidHorn_pushoutProduct 0 _
 
 private theorem mem_face_range_iff {n : ℕ} (j : Fin (n + 2)) {d : SimplexCategoryᵒᵖ}
     (x : (groupoidSimplex.{u} (n + 1)).obj d) :
