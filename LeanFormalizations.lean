@@ -1,3 +1,4 @@
+import LeanFormalizations.InfinityCosmos.LeibnizCotensor
 import LeanFormalizations.InfinityCosmos.HomotopyTwoCategory
 import LeanFormalizations.InfinityCosmos.Cotensor
 import LeanFormalizations.InfinityCosmos.QuasicategoryCotensor
