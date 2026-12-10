@@ -1,2 +1,3 @@
 import LeanFormalizations.Quasicategories.FinalObjects
+import LeanFormalizations.Quasicategories.FinalVertices
 import LeanFormalizations.CompleteSegalSpaces.Basic
