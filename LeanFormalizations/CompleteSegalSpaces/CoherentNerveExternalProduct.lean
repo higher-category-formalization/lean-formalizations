@@ -3,9 +3,10 @@ module
 public import LeanFormalizations.CompleteSegalSpaces.CoherentNerveAdjunction
 public import LeanFormalizations.CompleteSegalSpaces.VerticalSimplexAdjunction
 
-import Mathlib.CategoryTheory.Adjunction.Unique
+public import Mathlib.CategoryTheory.Adjunction.Unique
+public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
+
 import Mathlib.CategoryTheory.HomCongr
-import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 
 /-!
 # Coherent realization of external products with vertical simplices
@@ -87,6 +88,17 @@ noncomputable def coherentNerveRealizationExternalStandardSimplexIso (n : ℕ) :
     (coherentNerveHorizontalColumnIso n)).leftAdjointUniq
       (ihom.adjunction (ordinalGroupoidNerve.obj ⦋n⦌)) ≪≫
     BraidedCategory.tensorLeftIsoTensorRight (ordinalGroupoidNerve.obj ⦋n⦌)
+
+/-- The realization comparison is the left-adjoint comparison followed by the
+symmetry of the two factors. -/
+theorem coherentNerveRealizationExternalStandardSimplexIso_eq (n : ℕ) :
+    coherentNerveRealizationExternalStandardSimplexIso.{u} n =
+      (((verticalSimplexAdjunction.{u} n).comp coherentNerveAdjunction).ofNatIsoRight
+        (coherentNerveHorizontalColumnIso n)).leftAdjointUniq
+          (ihom.adjunction (ordinalGroupoidNerve.obj ⦋n⦌)) ≪≫
+        BraidedCategory.tensorLeftIsoTensorRight (ordinalGroupoidNerve.obj ⦋n⦌) := by
+  unfold coherentNerveRealizationExternalStandardSimplexIso
+  rfl
 
 -- Realize the external product of walking arrows with vertical degree one.
 noncomputable example :
