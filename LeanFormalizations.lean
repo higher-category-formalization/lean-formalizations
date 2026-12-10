@@ -44,3 +44,4 @@ import LeanFormalizations.Quasicategories.CategoricalEquivalences
 import LeanFormalizations.Quasicategories.CategoricalProducts
 import LeanFormalizations.Quasicategories.CoherentCylinder
 import LeanFormalizations.Quasicategories.Isofibrations
+import LeanFormalizations.Quasicategories.CoherentIntervalSimplices
