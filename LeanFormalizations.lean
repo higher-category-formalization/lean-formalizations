@@ -8,3 +8,4 @@ import LeanFormalizations.Quasicategories.InnerAnodyneVertices
 import LeanFormalizations.Quasicategories.InnerAnodyneRestriction
 import LeanFormalizations.Quasicategories.SimplicialJoin
 import LeanFormalizations.Quasicategories.TrivialFibrationIsoClasses
+import LeanFormalizations.Quasicategories.CategoricalEquivalences
