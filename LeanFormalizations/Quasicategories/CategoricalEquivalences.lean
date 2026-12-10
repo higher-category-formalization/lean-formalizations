@@ -114,29 +114,51 @@ private theorem map_pre_eq_of_coherentHomotopy {A B : SSet.{u}} {f g : A ⟶ B}
     · simpa using HomotopyCategory.homMk_comp_homMk e.homInvId
     · simpa using HomotopyCategory.homMk_comp_homMk e.invHomId
 
+/-- A coherent deformation retraction gives two maps passing the
+categorical-equivalence test. The strict section identity supplies one composite,
+and the homotopy along the walking coherent isomorphism supplies the other.
+See Riehl–Verity, *Elements of ∞-Category Theory*, Definition 1.1.23. -/
+theorem categoricalEquivalences_of_coherentDeformationRetraction {A B : SSet.{u}}
+    {p : A ⟶ B} {s : B ⟶ A} (hs : s ≫ p = 𝟙 B)
+    (H : A ⊗ coherentIso.{u} ⟶ A)
+    (h₀ : lift (𝟙 A) (SSet.const coherentIso.x₀) ≫ H = p ≫ s)
+    (h₁ : lift (𝟙 A) (SSet.const coherentIso.x₁) ≫ H = 𝟙 A) :
+    categoricalEquivalences p ∧ categoricalEquivalences s := by
+  have hp : categoricalEquivalences p := by
+    intro Q _
+    let F := hoFunctor ⋙ isomorphismClasses
+    let fp := (pre p).app Q
+    let fs := (pre s).app Q
+    have hleft : fp ≫ fs = 𝟙 _ := by
+      change ((pre p) ≫ (pre s)).app Q = _
+      rw [← pre_map, hs, pre_id]
+      rfl
+    have hright : F.map (fs ≫ fp) = 𝟙 _ := by
+      change F.map ((pre s ≫ pre p).app Q) = _
+      rw [← pre_map, map_pre_eq_of_coherentHomotopy H h₀ h₁ Q, pre_id]
+      exact F.map_id _
+    have hleft' : F.map fp ≫ F.map fs = 𝟙 _ := by
+      rw [← F.map_comp, hleft, F.map_id]
+    have L : Function.LeftInverse (F.map fs) (F.map fp) := fun x ↦
+      ConcreteCategory.congr_hom hleft' x
+    have R : Function.RightInverse (F.map fs) (F.map fp) := fun x ↦
+      ConcreteCategory.congr_hom ((F.map_comp fs fp).symm.trans hright) x
+    exact ⟨L.injective, R.surjective⟩
+  refine ⟨hp, categoricalEquivalences.of_postcomp s p hp ?_⟩
+  rw [hs]
+  exact categoricalEquivalences.id_mem _
+
 /-- A simplicial map lifting against all monomorphisms passes the categorical-equivalence test. -/
 theorem categoricalEquivalence_of_rlp_monomorphisms {A B : SSet.{u}} {p : A ⟶ B}
     (hp : (monomorphisms SSet.{u}).rlp p) : categoricalEquivalences p := by
   obtain ⟨s, H, hs, h₀, h₁, _⟩ := exists_coherentSection_of_rlp_monomorphisms hp
-  intro Q _
-  let F := hoFunctor ⋙ isomorphismClasses
-  let fp := (pre p).app Q
-  let fs := (pre s).app Q
-  have hleft : fp ≫ fs = 𝟙 _ := by
-    change ((pre p) ≫ (pre s)).app Q = _
-    rw [← pre_map, hs, pre_id]
-    rfl
-  have hright : F.map (fs ≫ fp) = 𝟙 _ := by
-    change F.map ((pre s ≫ pre p).app Q) = _
-    rw [← pre_map, map_pre_eq_of_coherentHomotopy H h₀ h₁ Q, pre_id]
-    exact F.map_id _
-  have hleft' : F.map fp ≫ F.map fs = 𝟙 _ := by
-    rw [← F.map_comp, hleft, F.map_id]
-  have L : Function.LeftInverse (F.map fs) (F.map fp) := fun x ↦
-    ConcreteCategory.congr_hom hleft' x
-  have R : Function.RightInverse (F.map fs) (F.map fp) := fun x ↦
-    ConcreteCategory.congr_hom ((F.map_comp fs fp).symm.trans hright) x
-  exact ⟨L.injective, R.surjective⟩
+  exact (categoricalEquivalences_of_coherentDeformationRetraction hs H h₀ h₁).1
+
+example : ∃ s : (⊤_ SSet.{u}) ⟶ coherentIso.{u},
+    categoricalEquivalences (terminal.from coherentIso.{u}) ∧ categoricalEquivalences s := by
+  obtain ⟨s, H, hs, h₀, h₁, _⟩ :=
+    exists_coherentSection_of_rlp_monomorphisms coherentIso.rlp_terminal_from
+  exact ⟨s, categoricalEquivalences_of_coherentDeformationRetraction hs H h₀ h₁⟩
 
 /-- Inner anodyne extensions pass the categorical-equivalence test. -/
 theorem innerAnodyneExtensions.categoricalEquivalence {A B : SSet.{u}} {i : A ⟶ B}
