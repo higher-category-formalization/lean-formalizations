@@ -28,6 +28,41 @@ def categoricalEquivalences : MorphismProperty SSet.{u} :=
   fun _ _ f ↦ ∀ (Q : SSet.{u}) [Quasicategory Q],
     Function.Bijective ((hoFunctor ⋙ isomorphismClasses).map ((MonoidalClosed.pre f).app Q))
 
+private abbrev categoricalEquivalenceTest (Q : SSet.{u}) : MorphismProperty SSet.{u} :=
+  ((isomorphisms (Type u)).inverseImage
+    (MonoidalClosed.internalHom ⋙ (evaluation SSet SSet).obj Q ⋙
+      hoFunctor ⋙ isomorphismClasses)).unop
+
+private theorem categoricalEquivalenceTest_iff {A B : SSet.{u}} (f : A ⟶ B) (Q : SSet.{u}) :
+    categoricalEquivalenceTest Q f ↔
+      Function.Bijective ((hoFunctor ⋙ isomorphismClasses).map ((MonoidalClosed.pre f).app Q)) :=
+  CategoryTheory.isIso_iff_bijective _
+
+instance : categoricalEquivalences.{u}.IsMultiplicative where
+  id_mem A Q _ := (categoricalEquivalenceTest_iff (𝟙 A) Q).1 ((categoricalEquivalenceTest Q).id_mem A)
+  comp_mem f g hf hg Q _ :=
+    (categoricalEquivalenceTest_iff (f ≫ g) Q).1 <|
+      (categoricalEquivalenceTest Q).comp_mem f g
+        ((categoricalEquivalenceTest_iff f Q).2 (hf Q))
+        ((categoricalEquivalenceTest_iff g Q).2 (hg Q))
+
+instance : categoricalEquivalences.{u}.HasTwoOutOfThreeProperty where
+  of_postcomp f g hg hfg Q _ :=
+    (categoricalEquivalenceTest_iff f Q).1 <|
+      (categoricalEquivalenceTest Q).of_postcomp f g
+        ((categoricalEquivalenceTest_iff g Q).2 (hg Q))
+        ((categoricalEquivalenceTest_iff (f ≫ g) Q).2 (hfg Q))
+  of_precomp f g hf hfg Q _ :=
+    (categoricalEquivalenceTest_iff g Q).1 <|
+      (categoricalEquivalenceTest Q).of_precomp f g
+        ((categoricalEquivalenceTest_iff f Q).2 (hf Q))
+        ((categoricalEquivalenceTest_iff (f ≫ g) Q).2 (hfg Q))
+
+instance : categoricalEquivalences.{u}.IsStableUnderRetracts where
+  of_retract {_ _ _ _ f g} h hg Q _ :=
+    (categoricalEquivalenceTest_iff f Q).1 <|
+      (categoricalEquivalenceTest Q).of_retract h ((categoricalEquivalenceTest_iff g Q).2 (hg Q))
+
 /-- Inner anodyne extensions pass the categorical-equivalence test. -/
 theorem innerAnodyneExtensions.categoricalEquivalence {A B : SSet.{u}} {i : A ⟶ B}
     (hi : innerAnodyneExtensions i) : categoricalEquivalences i := by
