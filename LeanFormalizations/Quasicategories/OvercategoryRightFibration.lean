@@ -8,7 +8,8 @@ public import LeanFormalizations.Quasicategories.FibrationDuality
 # Right fibrations of arbitrary simplicial overcategories
 
 The overcategory projection is a right fibration by opposite duality
-from the undercategory case. This is the second half of HTT Proposition 1.2.9.3.
+from the undercategory case in HTT Corollary 2.1.2.2. Its quasicategory
+consequence is the first assertion of HTT Proposition 1.2.9.3.
 -/
 
 public section
