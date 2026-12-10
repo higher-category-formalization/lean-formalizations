@@ -26,4 +26,5 @@ import LeanFormalizations.Quasicategories.JoinExtensions
 import LeanFormalizations.Quasicategories.LimitCones
 import LeanFormalizations.Quasicategories.TrivialFibrationIsoClasses
 import LeanFormalizations.Quasicategories.CategoricalEquivalences
+import LeanFormalizations.Quasicategories.CoherentCylinder
 import LeanFormalizations.Quasicategories.Isofibrations
