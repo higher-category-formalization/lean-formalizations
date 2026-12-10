@@ -24,7 +24,9 @@ namespace LeanFormalizations.Quasicategories
 
 open AugmentedSimplexCategory
 
-private theorem horn_augmentation_range {n : ℕ} (i : Fin (n + 2))
+/-- In each augmented degree, the image of a positive-dimensional horn is the union
+of the images of its included cofaces. -/
+theorem terminalAugmentation_horn_mem_range_iff {n : ℕ} (i : Fin (n + 2))
     (K : AugmentedSimplexCategoryᵒᵖ)
     (z : (terminalAugmentation.{u}.obj (Δ[n + 1] : SSet.{u})).obj K) :
     z ∈ Set.range ((terminalAugmentation.map (SSet.horn (n + 1) i).ι).app K) ↔
@@ -57,10 +59,10 @@ private theorem prefixPointJoinHorn_range {n : ℕ} (i : Fin (n + 2)) :
     simplicialJoin_map_mem_range_iff, Subtype.exists, Set.mem_compl_iff, Set.mem_singleton_iff]
   constructor
   · rintro ⟨hp, h⟩
-    obtain ⟨j, hj, hmem⟩ := (horn_augmentation_range i _ p.2).1 h
+    obtain ⟨j, hj, hmem⟩ := (terminalAugmentation_horn_mem_range_iff i _ p.2).1 h
     exact ⟨j, hj, hp, hmem⟩
   · rintro ⟨j, hj, hp, hmem⟩
-    exact ⟨hp, (horn_augmentation_range i _ p.2).2 ⟨j, hj, hmem⟩⟩
+    exact ⟨hp, (terminalAugmentation_horn_mem_range_iff i _ p.2).2 ⟨j, hj, hmem⟩⟩
 
 /-- The join with a point prepended is the standard simplex one degree larger. -/
 noncomputable def prefixPointJoinStdIso (n : ℕ) :
