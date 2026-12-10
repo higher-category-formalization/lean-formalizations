@@ -4,6 +4,7 @@ import LeanFormalizations.Quasicategories.CardinalSmallness
 import LeanFormalizations.Quasicategories.FilteredDiagrams
 import LeanFormalizations.Quasicategories.FilteredPosets
 import LeanFormalizations.Quasicategories.PosetSimplexAppend
+import LeanFormalizations.Quasicategories.PosetNerveCones
 import LeanFormalizations.Quasicategories.FinalObjects
 import LeanFormalizations.Quasicategories.InitialObjects
 import LeanFormalizations.Quasicategories.FinalVertices
