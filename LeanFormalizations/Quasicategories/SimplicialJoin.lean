@@ -93,6 +93,39 @@ def simplicialJoinInr (X Y : SSet.{u}) : Y ⟶ simplicialJoin X Y where
       (𝟙 emptyOrdinal ×ₘ (included).map f)
     exact ConcreteCategory.congr_hom (CC := fun T : Type u ↦ T) h (PUnit.unit, y)
 
+/-- The left inclusion into the join is natural in both simplicial sets. -/
+theorem simplicialJoinInl_naturality {X X' Y Y' : SSet.{u}} (f : X ⟶ X') (g : Y ⟶ Y') :
+    simplicialJoinInl X Y ≫ simplicialJoinBifunctor.map (f ×ₘ g) =
+      f ≫ simplicialJoinInl X' Y' := by
+  ext d x
+  let e := (externalProductBifunctor _ _ _).map
+    (terminalAugmentation.map f ×ₘ terminalAugmentation.map g)
+  have h := NatTrans.congr_app ((joinUnit).naturality e) ((included).obj d, emptyOrdinal)
+  exact ConcreteCategory.congr_hom (CC := fun T : Type u ↦ T) h.symm (x, PUnit.unit)
+
+/-- The right inclusion into the join is natural in both simplicial sets. -/
+theorem simplicialJoinInr_naturality {X X' Y Y' : SSet.{u}} (f : X ⟶ X') (g : Y ⟶ Y') :
+    simplicialJoinInr X Y ≫ simplicialJoinBifunctor.map (f ×ₘ g) =
+      g ≫ simplicialJoinInr X' Y' := by
+  ext d y
+  let e := (externalProductBifunctor _ _ _).map
+    (terminalAugmentation.map f ×ₘ terminalAugmentation.map g)
+  have h := NatTrans.congr_app ((joinUnit).naturality e) (emptyOrdinal, (included).obj d)
+  exact ConcreteCategory.congr_hom (CC := fun T : Type u ↦ T) h.symm (PUnit.unit, y)
+
+-- Join a vertex inclusion on the left or the right with an unchanged point.
+example :
+    simplicialJoinInl Δ[0] Δ[0] ≫
+      simplicialJoinBifunctor.map (SSet.stdSimplex.{u}.δ (1 : Fin 2) ×ₘ 𝟙 Δ[0]) =
+        SSet.stdSimplex.δ (1 : Fin 2) ≫ simplicialJoinInl Δ[1] Δ[0] :=
+  simplicialJoinInl_naturality _ _
+
+example :
+    simplicialJoinInr Δ[0] Δ[0] ≫
+      simplicialJoinBifunctor.map (𝟙 Δ[0] ×ₘ SSet.stdSimplex.{u}.δ (0 : Fin 2)) =
+        SSet.stdSimplex.δ (0 : Fin 2) ≫ simplicialJoinInr Δ[0] Δ[1] :=
+  simplicialJoinInr_naturality _ _
+
 /-- The terminal augmentation of a standard simplex is the corresponding augmented representable. -/
 def terminalAugmentationStdIso (p : SimplexCategory) :
     terminalAugmentation.{u}.obj (SSet.stdSimplex.obj p) ≅
