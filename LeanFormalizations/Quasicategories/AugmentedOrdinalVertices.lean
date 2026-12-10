@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.AlgebraicTopology.SimplexCategory.Augmented.Monoidal
+import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Vertex coordinates on augmented ordinals
@@ -103,6 +104,69 @@ theorem homOrderHomEquiv_inr_val (X Y : AugmentedSimplexCategory) (i : Fin (vert
     cases X with
     | star => exact (Nat.zero_add _).symm
     | of X => exact congrArg Fin.val (inr'_eval X Y i)
+
+private def tensorVertexEquiv (X Y : AugmentedSimplexCategory) :
+    Fin (vertexCount X) ⊕ Fin (vertexCount Y) ≃ Fin (vertexCount (X ⊗ Y)) :=
+  finSumFinEquiv.trans (finCongr (vertexCount_tensor X Y).symm)
+
+private theorem tensorVertexEquiv_inl (X Y : AugmentedSimplexCategory) (i : Fin (vertexCount X)) :
+    tensorVertexEquiv X Y (Sum.inl i) = homOrderHomEquiv X (X ⊗ Y) (inl X Y) i := by
+  apply Fin.ext
+  rw [homOrderHomEquiv_inl_val]
+  rfl
+
+private theorem tensorVertexEquiv_inr (X Y : AugmentedSimplexCategory) (i : Fin (vertexCount Y)) :
+    tensorVertexEquiv X Y (Sum.inr i) = homOrderHomEquiv Y (X ⊗ Y) (inr X Y) i := by
+  apply Fin.ext
+  rw [homOrderHomEquiv_inr_val]
+  rfl
+
+private theorem tensorVertexEquiv_naturality {X Y X' Y' : AugmentedSimplexCategory}
+    (f : X ⟶ X') (g : Y ⟶ Y') :
+    (homOrderHomEquiv (X ⊗ Y) (X' ⊗ Y') (f ⊗ₘ g) : _ → _) ∘ tensorVertexEquiv X Y =
+      tensorVertexEquiv X' Y' ∘ Sum.map (homOrderHomEquiv X X' f) (homOrderHomEquiv Y Y' g) := by
+  funext i
+  cases i with
+  | inl i =>
+    simpa only [Function.comp_apply, Sum.map_inl, tensorVertexEquiv_inl, homOrderHomEquiv_comp,
+      OrderHom.comp_coe] using
+      congrArg (fun h ↦ homOrderHomEquiv X (X' ⊗ Y') h i) (inl_comp_tensorHom f g)
+  | inr i =>
+    simpa only [Function.comp_apply, Sum.map_inr, tensorVertexEquiv_inr, homOrderHomEquiv_comp,
+      OrderHom.comp_coe] using
+      congrArg (fun h ↦ homOrderHomEquiv Y (X' ⊗ Y') h i) (inr_comp_tensorHom f g)
+
+/-- A map of ordered sums is surjective on vertices exactly when both of its
+block maps are surjective. The blocks may be empty. -/
+theorem homOrderHomEquiv_tensor_surjective_iff {X Y X' Y' : AugmentedSimplexCategory}
+    (f : X ⟶ X') (g : Y ⟶ Y') :
+    Function.Surjective (homOrderHomEquiv (X ⊗ Y) (X' ⊗ Y') (f ⊗ₘ g)) ↔
+      Function.Surjective (homOrderHomEquiv X X' f) ∧
+        Function.Surjective (homOrderHomEquiv Y Y' g) := by
+  rw [← (tensorVertexEquiv X Y).surjective_comp, tensorVertexEquiv_naturality,
+    Equiv.comp_surjective _ (tensorVertexEquiv X' Y')]
+  constructor
+  · intro h
+    constructor
+    · intro i
+      obtain ⟨j | j, hj⟩ := h (Sum.inl i)
+      · exact ⟨j, Sum.inl.inj hj⟩
+      · simp at hj
+    · intro i
+      obtain ⟨j | j, hj⟩ := h (Sum.inr i)
+      · simp at hj
+      · exact ⟨j, Sum.inr.inj hj⟩
+  · exact fun ⟨hf, hg⟩ ↦ hf.sumMap hg
+
+/-- The ordinary ordered sum of two epimorphisms is an epimorphism. -/
+theorem epi_tensorHomOf {X Y X' Y' : SimplexCategory}
+    (f : X ⟶ X') (g : Y ⟶ Y') [Epi f] [Epi g] :
+    Epi (tensorHomOf f g) := by
+  apply SimplexCategory.epi_iff_surjective.2
+  exact (homOrderHomEquiv_tensor_surjective_iff
+    (inclusion.map f) (inclusion.map g)).2
+      ⟨SimplexCategory.epi_iff_surjective.1 inferInstance,
+        SimplexCategory.epi_iff_surjective.1 inferInstance⟩
 
 -- The middle vertex of [2] remains at 1, while vertex 1 of [1] moves to 4.
 example : (homOrderHomEquiv _ _ (inl (.of ⦋2⦌) (.of ⦋1⦌))
