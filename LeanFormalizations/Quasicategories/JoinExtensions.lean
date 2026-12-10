@@ -78,6 +78,36 @@ def leftJoinExtensionsProjection (p : K ⟶ X) : leftJoinExtensions p ⟶ X wher
       X.map h.unop.op (SSet.yonedaEquiv (simplicialJoinInl (SSet.stdSimplex.obj d.unop) K ≫ f.right))
     rw [← Category.assoc, simplicialJoinInl_naturality, Category.assoc, SSet.yonedaEquiv_naturality]
 
+/-- Postcomposition makes the undercategory projection functorial in the fixed diagram. -/
+def joinExtensionsArrow (K : SSet.{u}) : Under K ⥤ Arrow SSet.{u} where
+  obj p := Arrow.mk (joinExtensionsProjection p.hom)
+  map {p q} f := Arrow.homMk
+    (Functor.whiskerLeft (SSet.stdSimplex ⋙ simplicialJoinUnderLeft K).op (yoneda.map f)) f.right (by
+      apply SSet.hom_ext
+      intro d
+      apply ConcreteCategory.hom_ext
+      intro s
+      change Under.mk (simplicialJoinInl K (SSet.stdSimplex.obj d.unop)) ⟶ p at s
+      change SSet.yonedaEquiv
+          (simplicialJoinInr K (SSet.stdSimplex.obj d.unop) ≫ s.right ≫ f.right) =
+        f.right.app d (SSet.yonedaEquiv (simplicialJoinInr K (SSet.stdSimplex.obj d.unop) ≫ s.right))
+      rw [← Category.assoc, SSet.yonedaEquiv_comp])
+
+/-- Postcomposition makes the overcategory projection functorial in the fixed diagram. -/
+def leftJoinExtensionsArrow (K : SSet.{u}) : Under K ⥤ Arrow SSet.{u} where
+  obj p := Arrow.mk (leftJoinExtensionsProjection p.hom)
+  map {p q} f := Arrow.homMk
+    (Functor.whiskerLeft (SSet.stdSimplex ⋙ simplicialJoinUnderRight K).op (yoneda.map f)) f.right (by
+      apply SSet.hom_ext
+      intro d
+      apply ConcreteCategory.hom_ext
+      intro s
+      change Under.mk (simplicialJoinInr (SSet.stdSimplex.obj d.unop) K) ⟶ p at s
+      change SSet.yonedaEquiv
+          (simplicialJoinInl (SSet.stdSimplex.obj d.unop) K ≫ s.right ≫ f.right) =
+        f.right.app d (SSet.yonedaEquiv (simplicialJoinInl (SSet.stdSimplex.obj d.unop) K ≫ s.right))
+      rw [← Category.assoc, SSet.yonedaEquiv_comp])
+
 private theorem joinPoints_inl :
     simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫ (simplicialJoinStdIso 0 0).hom =
       SSet.stdSimplex.δ (1 : Fin 2) := by
