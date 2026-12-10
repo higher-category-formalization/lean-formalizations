@@ -1,7 +1,10 @@
 module
 
 public import LeanFormalizations.Quasicategories.InnerAnodyneRestriction
+public import LeanFormalizations.Quasicategories.Isofibrations
 public import LeanFormalizations.Quasicategories.TrivialFibrationIsoClasses
+
+import LeanFormalizations.Quasicategories.InnerAnodyneVertices
 
 /-!
 # The categorical-equivalence test
@@ -14,7 +17,9 @@ in Cisinski's *Higher Categories and Homotopical Algebra*, Ch. 3.
 
 public section
 
-open CategoryTheory CategoryTheory.MorphismProperty
+open CategoryTheory CategoryTheory.MorphismProperty CategoryTheory.Limits
+open MonoidalCategory MonoidalClosed Opposite
+open CartesianMonoidalCategory (fst lift)
 open scoped Simplicial
 
 universe u
@@ -63,6 +68,76 @@ instance : categoricalEquivalences.{u}.IsStableUnderRetracts where
     (categoricalEquivalenceTest_iff f Q).1 <|
       (categoricalEquivalenceTest Q).of_retract h ((categoricalEquivalenceTest_iff g Q).2 (hg Q))
 
+private theorem map_pre_eq_of_coherentHomotopy {A B : SSet.{u}} {f g : A ⟶ B}
+    (H : A ⊗ coherentIso.{u} ⟶ B)
+    (h₀ : lift (𝟙 A) (SSet.const coherentIso.x₀) ≫ H = f)
+    (h₁ : lift (𝟙 A) (SSet.const coherentIso.x₁) ≫ H = g) (Q : SSet.{u}) :
+    (hoFunctor ⋙ isomorphismClasses).map ((pre f).app Q) =
+      (hoFunctor ⋙ isomorphismClasses).map ((pre g).app Q) := by
+  apply ConcreteCategory.hom_ext
+  intro t
+  refine Quotient.inductionOn t ?_
+  intro a
+  induction a using HomotopyCategory.rec with
+  | mk z =>
+    -- A vertex of the internal hom determines a map out of `B` using the terminal simplex.
+    let w := SSet.yonedaEquiv.symm z
+    let toPoint := SSet.stdSimplex.isTerminalObj₀.from B
+    let pointSection := lift (𝟙 B) toPoint
+    let homotopy : coherentIso ⟶ (ihom A).obj Q := curry (H ≫ pointSection ≫ uncurry w)
+    have atVertex (v : coherentIso _⦋0⦌) (k : A ⟶ B)
+        (hk : lift (𝟙 A) (SSet.const v) ≫ H = k) :
+        homotopy.app _ v = ((pre k).app Q).app _ z := by
+      have hleft : A ◁ SSet.yonedaEquiv.symm v =
+          fst A Δ[0] ≫ lift (𝟙 A) (SSet.const v) := by
+        apply CartesianMonoidalCategory.hom_ext
+        · simp
+        · simp [SSet.yonedaEquiv_symm_zero]
+      have hright : fst A Δ[0] ≫ k ≫ pointSection = k ▷ Δ[0] := by
+        apply CartesianMonoidalCategory.hom_ext
+        · simp [pointSection]
+        · exact SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
+      have h : SSet.yonedaEquiv.symm v ≫ homotopy = w ≫ (pre k).app Q := by
+        apply uncurry_injective
+        dsimp only [homotopy]
+        rw [uncurry_natural_left, uncurry_curry, uncurry_pre_app, hleft, Category.assoc,
+          reassoc_of% hk, ← reassoc_of% hright]
+      have hv := congrArg (fun r ↦ SSet.yonedaEquiv r) h
+      simpa only [w, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply] using hv
+    apply Quotient.sound
+    change IsIsomorphic (HomotopyCategory.mk (((pre f).app Q).app _ z))
+      (HomotopyCategory.mk (((pre g).app Q).app _ z))
+    rw [← atVertex coherentIso.x₀ f h₀, ← atVertex coherentIso.x₁ g h₁]
+    let e := coherentIso.invStructHom.map homotopy
+    refine ⟨⟨HomotopyCategory.homMk (coherentIso.hom.map homotopy),
+      HomotopyCategory.homMk e.inv, ?_, ?_⟩⟩
+    · simpa using HomotopyCategory.homMk_comp_homMk e.homInvId
+    · simpa using HomotopyCategory.homMk_comp_homMk e.invHomId
+
+/-- A simplicial map lifting against all monomorphisms passes the categorical-equivalence test. -/
+theorem categoricalEquivalence_of_rlp_monomorphisms {A B : SSet.{u}} {p : A ⟶ B}
+    (hp : (monomorphisms SSet.{u}).rlp p) : categoricalEquivalences p := by
+  obtain ⟨s, H, hs, h₀, h₁, _⟩ := exists_coherentSection_of_rlp_monomorphisms hp
+  intro Q _
+  let F := hoFunctor ⋙ isomorphismClasses
+  let fp := (pre p).app Q
+  let fs := (pre s).app Q
+  have hleft : fp ≫ fs = 𝟙 _ := by
+    change ((pre p) ≫ (pre s)).app Q = _
+    rw [← pre_map, hs, pre_id]
+    rfl
+  have hright : F.map (fs ≫ fp) = 𝟙 _ := by
+    change F.map ((pre s ≫ pre p).app Q) = _
+    rw [← pre_map, map_pre_eq_of_coherentHomotopy H h₀ h₁ Q, pre_id]
+    exact F.map_id _
+  have hleft' : F.map fp ≫ F.map fs = 𝟙 _ := by
+    rw [← F.map_comp, hleft, F.map_id]
+  have L : Function.LeftInverse (F.map fs) (F.map fp) := fun x ↦
+    ConcreteCategory.congr_hom hleft' x
+  have R : Function.RightInverse (F.map fs) (F.map fp) := fun x ↦
+    ConcreteCategory.congr_hom ((F.map_comp fs fp).symm.trans hright) x
+  exact ⟨L.injective, R.surjective⟩
+
 /-- Inner anodyne extensions pass the categorical-equivalence test. -/
 theorem innerAnodyneExtensions.categoricalEquivalence {A B : SSet.{u}} {i : A ⟶ B}
     (hi : innerAnodyneExtensions i) : categoricalEquivalences i := by
@@ -71,5 +146,28 @@ theorem innerAnodyneExtensions.categoricalEquivalence {A B : SSet.{u}} {i : A �
 
 example : categoricalEquivalences (horn.{u} 2 1).ι :=
   (innerAnodyneExtensions.horn_ι (n := 2) (i := 1) (by decide) (by decide)).categoricalEquivalence
+
+/-- The source inclusion of the coherent interval passes the categorical-equivalence test. -/
+theorem coherentIso.categoricalEquivalence_sourceInclusion :
+    categoricalEquivalences coherentIso.sourceInclusion.{u} := by
+  let p := terminal.from coherentIso.{u}
+  refine categoricalEquivalences.of_postcomp _ p
+    (categoricalEquivalence_of_rlp_monomorphisms coherentIso.rlp_terminal_from) ?_
+  have : IsIso (coherentIso.sourceInclusion.{u} ≫ p) :=
+    isIso_of_isTerminal SSet.stdSimplex.isTerminalObj₀ terminalIsTerminal _
+  exact categoricalEquivalences.of_isIso _
+
+/-- The interval source inclusion cannot be inner anodyne because a point cannot cover both vertices. -/
+theorem coherentIso.not_innerAnodyne_sourceInclusion :
+    ¬ innerAnodyneExtensions coherentIso.sourceInclusion.{u} := by
+  intro h
+  obtain ⟨x, hx⟩ := h.bijective_app_zero.2 coherentIso.x₀
+  obtain ⟨y, hy⟩ := h.bijective_app_zero.2 coherentIso.x₁
+  have he : x = y := by
+    apply SSet.yonedaEquiv.symm.injective
+    exact SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
+  rw [he] at hx
+  exact Bool.false_ne_true (congrArg (fun v : coherentIso.{u} _⦋0⦌ ↦
+    WalkingIso.equivBool (v.obj 0)) (hx.symm.trans hy))
 
 end SSet
