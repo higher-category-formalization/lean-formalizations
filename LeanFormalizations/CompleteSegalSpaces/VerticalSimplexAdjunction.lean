@@ -88,6 +88,16 @@ def verticalSimplexAdjunction (n : ℕ) :
     externalStandardSimplex.{u} n ⊣ horizontalColumnFunctor.{u} n :=
   (verticalSimplexCopowerAdjunction n).whiskerRight SimplexCategoryᵒᵖ
 
+/-- The counit evaluates the Yoneda representative of the simplex in the first factor. -/
+theorem verticalSimplexAdjunction_counit_app_apply (n : ℕ)
+    (X : SimplicialObject SSet.{u}) (m d : SimplexCategoryᵒᵖ)
+    (a : (X.obj m).obj (op ⦋n⦌)) (v : (Δ[n] : SSet.{u}).obj d) :
+    (((verticalSimplexAdjunction n).counit.app X).app m).app d (a, v) =
+      ((SSet.yonedaEquiv (n := ⦋n⦌)).symm a).app d v := by
+  unfold verticalSimplexAdjunction
+  rw [Adjunction.whiskerRight_counit_app_app]
+  rfl
+
 /-- In vertical degree zero, the external-product left adjoint agrees with vertical
 discreteness. Both right adjoints are the zero-row functor. -/
 @[no_expose]
