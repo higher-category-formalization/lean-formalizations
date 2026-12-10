@@ -28,10 +28,12 @@ universe u
 
 namespace SSet
 
-/-- The pushout-product of two simplicial monomorphisms is a monomorphism. -/
-theorem mono_pushoutProduct {K L X Y : SSet.{u}}
+/-- The pushout-product of two monomorphisms identifies with the inclusion
+of the union-product of their ranges. -/
+noncomputable def pushoutProductRangeIso {K L X Y : SSet.{u}}
     {i : K ⟶ L} {j : X ⟶ Y} [Mono i] [Mono j]
-    (sq : (curriedTensor SSet).PushoutObjObj i j) : Mono sq.ι := by
+    (sq : (curriedTensor SSet).PushoutObjObj i j) :
+    Arrow.mk sq.ι ≅ Arrow.mk ((Subcomplex.range i).unionProd (Subcomplex.range j)).ι := by
   let ei : Arrow.mk i ≅ Arrow.mk (Subcomplex.range i).ι :=
     Arrow.isoMk (asIso (Subcomplex.toRange i)) (Iso.refl _) (by simp)
   let ej : Arrow.mk j ≅ Arrow.mk (Subcomplex.range j).ι :=
@@ -42,10 +44,14 @@ theorem mono_pushoutProduct {K L X Y : SSet.{u}}
     Functor.PushoutObjObj.ι_iso_of_iso_left (f₂ := Arrow.mk j) sq mid ei
   let eRight : Arrow.mk mid.ι ≅ Arrow.mk target.ι :=
     Functor.PushoutObjObj.ι_iso_of_iso_right (f₁ := Arrow.mk (Subcomplex.range i).ι) mid target ej
-  apply ((monomorphisms SSet).arrow_mk_iso_iff (eLeft ≪≫ eRight)).2
-  change Mono target.ι
-  rw [Subcomplex.unionProd.pushoutObjObj_ι]
-  exact inferInstanceAs (Mono (Subfunctor.ι _))
+  simpa only [target, Subcomplex.unionProd.pushoutObjObj_ι] using! eLeft ≪≫ eRight
+
+/-- The pushout-product of two simplicial monomorphisms is a monomorphism. -/
+theorem mono_pushoutProduct {K L X Y : SSet.{u}}
+    {i : K ⟶ L} {j : X ⟶ Y} [Mono i] [Mono j]
+    (sq : (curriedTensor SSet).PushoutObjObj i j) : Mono sq.ι :=
+  ((monomorphisms SSet).arrow_mk_iso_iff (pushoutProductRangeIso sq)).2
+    (inferInstanceAs (Mono (Subfunctor.ι _)))
 
 /-- A simplicial trivial fibration remains trivial after Leibniz cotensoring
 with a simplicial monomorphism. -/
