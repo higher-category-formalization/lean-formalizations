@@ -170,4 +170,30 @@ theorem coherentIso.not_innerAnodyne_sourceInclusion :
   exact Bool.false_ne_true (congrArg (fun v : coherentIso.{u} _⦋0⦌ ↦
     WalkingIso.equivBool (v.obj 0)) (hx.symm.trans hy))
 
+/-- The simplicial monomorphisms that pass the categorical-equivalence test. -/
+@[expose]
+def categoricalAnodyneExtensions : MorphismProperty SSet.{u} :=
+  monomorphisms _ ⊓ categoricalEquivalences
+
+/-- A categorical fibration lifts on the right against the categorical anodyne extensions. -/
+abbrev categoricalFibrations : MorphismProperty SSet.{u} := categoricalAnodyneExtensions.rlp
+
+private theorem coherentSource_categoricalAnodyne :
+    categoricalAnodyneExtensions coherentIso.sourceInclusion.{u} :=
+  ⟨SSet.stdSimplex.isTerminalObj₀.mono_from _, coherentIso.categoricalEquivalence_sourceInclusion⟩
+
+/-- A categorical fibration satisfies both the inner horn and coherent-source lifting tests. -/
+theorem categoricalFibrations_le_quasicategoryIsofibrations :
+    categoricalFibrations.{u} ≤ quasicategoryIsofibrations := by
+  intro X Y p hp
+  refine (quasicategoryIsofibrations_iff p).2 ⟨⟨?_⟩, hp _ coherentSource_categoricalAnodyne⟩
+  intro A B i hi
+  have hinner : innerAnodyneExtensions i := by
+    rw [innerAnodyneExtensions_eq_llp_rlp]
+    exact le_llp_rlp _ _ hi
+  exact hp _ ⟨innerHornInclusions_le_monomorphisms i hi, hinner.categoricalEquivalence⟩
+
+example : categoricalFibrations (terminal.from coherentIso.{u}) :=
+  antitone_rlp inf_le_left _ coherentIso.rlp_terminal_from
+
 end SSet
