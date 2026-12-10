@@ -12,8 +12,9 @@ The argument uses the boundary-lifting definition of finality (Definition 1.2.12
 it applies to any simplicial set equipped with final vertices in that sense.
 
 The restriction-map proof in `finalVertices` adapts `fullSubcomplexOnVertices` by
-unaoya in SerrePositivity at commit `d5ba1dd6c7b8fe902324105c69cf61dc4124e6ac`
-(Apache-2.0). [Upstream source](https://github.com/unaoya/SerrePositivity/blob/d5ba1dd6c7b8fe902324105c69cf61dc4124e6ac/SerrePositivity/InfinityCategories/Kerodon/TheHomotopyTheoryOfInfinityCategories/TruncatedObjectsAndHigherHomotopyCategories/TerminalVertices.lean#L24-L33)
+unaoya in SerrePositivity at commit `d5ba1dd6c7b8fe902324105c69cf61dc4124e6ac`.
+The Apache-2.0 license for that fragment is included in
+`LICENSES/SerrePositivity-Apache-2.0.txt`. [Upstream source](https://github.com/unaoya/SerrePositivity/blob/d5ba1dd6c7b8fe902324105c69cf61dc4124e6ac/SerrePositivity/InfinityCategories/Kerodon/TheHomotopyTheoryOfInfinityCategories/TruncatedObjectsAndHigherHomotopyCategories/TerminalVertices.lean#L24-L33)
 -/
 
 @[expose] public section
