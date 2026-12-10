@@ -1,4 +1,5 @@
 import LeanFormalizations.InfinityCosmos.HomotopyTwoCategory
+import LeanFormalizations.InfinityCosmos.Cotensor
 import LeanFormalizations.Quasicategories.DiscreteDiagrams
 import LeanFormalizations.Quasicategories.CardinalSmallness
 import LeanFormalizations.Quasicategories.FilteredDiagrams
@@ -18,6 +19,7 @@ import LeanFormalizations.Quasicategories.FibrationDuality
 import LeanFormalizations.Quasicategories.InnerAnodyneVertices
 import LeanFormalizations.Quasicategories.InnerAnodyneRestriction
 import LeanFormalizations.Quasicategories.BoundaryFactorization
+import LeanFormalizations.Quasicategories.CategoricalTrivialFibrations
 import LeanFormalizations.Quasicategories.SimplicialJoin
 import LeanFormalizations.Quasicategories.JoinExtensions
 import LeanFormalizations.Quasicategories.TrivialFibrationIsoClasses
