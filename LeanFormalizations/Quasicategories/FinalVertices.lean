@@ -10,6 +10,10 @@ For a quasicategory, Lurie's *Higher Topos Theory*, Proposition 1.2.12.9, identi
 full simplicial subset on the final vertices as either empty or a contractible Kan complex.
 The argument uses the boundary-lifting definition of finality (Definition 1.2.12.3), so
 it applies to any simplicial set equipped with final vertices in that sense.
+
+The restriction-map proof in `finalVertices` adapts `fullSubcomplexOnVertices` by
+unaoya in SerrePositivity at commit `d5ba1dd6c7b8fe902324105c69cf61dc4124e6ac`
+(Apache-2.0). [Upstream source](https://github.com/unaoya/SerrePositivity/blob/d5ba1dd6c7b8fe902324105c69cf61dc4124e6ac/SerrePositivity/InfinityCategories/Kerodon/TheHomotopyTheoryOfInfinityCategories/TruncatedObjectsAndHigherHomotopyCategories/TerminalVertices.lean#L24-L33)
 -/
 
 @[expose] public section
