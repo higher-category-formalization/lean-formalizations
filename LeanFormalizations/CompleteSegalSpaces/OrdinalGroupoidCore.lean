@@ -11,9 +11,10 @@ Consequently, all maps from the vertical weights of Riehl–Verity E.2.2(ii)
 land in the equivalence core of their target. This yields an isomorphism
 after singularization, natural in the target.
 
-The maximal-core construction also appears in the Apache-2.0
-`atoms-formal` project (`Isofibration.lean`, commit `e37fd87c`).
-The argument here uses explicit inverse triangles.
+For the general range-to-core construction, see Brendan Murphy's
+[Apache-2.0 atoms-formal formalization](https://github.com/Shamrock-Frost/atoms-formal/blob/e37fd87c8cbf74b8447e5bdc11080afe75447019/Atoms/ForMathlib/AlgebraicTopology/Quasicategory/Isofibration.lean)
+at commit `e37fd87c8cbf74b8447e5bdc11080afe75447019`.
+The ordinal-groupoid argument here uses explicit inverse triangles.
 -/
 
 @[expose] public section

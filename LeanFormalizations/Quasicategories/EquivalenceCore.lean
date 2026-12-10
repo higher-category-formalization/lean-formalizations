@@ -10,6 +10,11 @@ import Mathlib.AlgebraicTopology.SimplicialSet.Nerve
 A simplex belongs to the equivalence core if each of its one-dimensional
 restrictions admits a backward edge and both inverse triangles. This
 definition and its functoriality make sense for any simplicial set.
+
+The core subcomplex and induced map follow Brendan Murphy's
+[Apache-2.0 atoms-formal construction](https://github.com/Shamrock-Frost/atoms-formal/blob/e37fd87c8cbf74b8447e5bdc11080afe75447019/Atoms/ForMathlib/AlgebraicTopology/Quasicategory/Isofibration.lean)
+at commit `e37fd87c8cbf74b8447e5bdc11080afe75447019`.
+Here membership uses explicit inverse triangles.
 -/
 
 @[expose] public section
