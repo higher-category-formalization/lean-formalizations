@@ -13,6 +13,10 @@ horns and the source inclusion of the walking coherent isomorphism. For the
 comparison with the edge-lifting formulation, see
 `Isofibration.of_hasLiftingProperty_vertex` in
 `Shamrock-Frost/atoms-formal` at `e37fd87c8cbf74b8447e5bdc11080afe75447019`.
+
+The vertex equivalence uses the codiscrete nerve in
+[Mathlib's coherent interval](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/AlgebraicTopology/SimplicialSet/CoherentIso.lean)
+by the Johns Hopkins Category Theory Seminar and Arnoud van der Leer (Apache-2.0).
 -/
 
 public section
@@ -28,50 +32,74 @@ namespace SSet
 def coherentIso.sourceInclusion : Δ[0] ⟶ coherentIso.{u} :=
   yonedaEquiv.symm coherentIso.x₀
 
-/-- The walking coherent isomorphism lifts against every simplicial monomorphism over a point.
-Extend the function on vertices, then use the unique arrows between them in `WalkingIso`. -/
+/-- Maps into the walking coherent isomorphism are determined by their vertex assignments.
+The inverse sends a simplex to the unique chain of arrows with its assigned vertices. -/
+@[expose]
+def coherentIso.homEquivVertices (X : SSet.{u}) :
+    (X ⟶ coherentIso.{u}) ≃ (X _⦋0⦌ → WalkingIso.{u}) where
+  toFun f x := (f.app (op ⦋0⦌) x).obj 0
+  invFun vertices :=
+    { app d := ↾fun x ↦ Codiscrete.functor (fun j ↦
+        (vertices (X.map (SimplexCategory.const ⦋0⦌ d.unop j).op x)).as)
+      naturality {d e} h := by
+        apply ConcreteCategory.hom_ext
+        intro x
+        refine CategoryTheory.Functor.ext ?_ ?_
+        · intro j
+          change vertices (X.map (SimplexCategory.const ⦋0⦌ e.unop j).op (X.map h.unop.op x)) =
+            vertices (X.map (SimplexCategory.const ⦋0⦌ d.unop (h.unop.toOrderHom j)).op x)
+          rw [← ConcreteCategory.comp_apply, ← X.map_comp, ← op_comp, SimplexCategory.const_comp]
+        · intros
+          apply Subsingleton.elim }
+  left_inv f := by
+    apply NatTrans.ext
+    funext d
+    apply ConcreteCategory.hom_ext
+    intro x
+    refine CategoryTheory.Functor.ext ?_ ?_
+    · intro j
+      exact congrArg (fun s : coherentIso.{u} _⦋0⦌ ↦ s.obj 0)
+        (ConcreteCategory.congr_hom (f.naturality (SimplexCategory.const ⦋0⦌ d.unop j).op) x)
+    · intros
+      apply Subsingleton.elim
+  right_inv vertices := by
+    funext x
+    change vertices (X.map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op x) = vertices x
+    simp
+
+/-- Vertex evaluation into the coherent interval commutes with precomposition. -/
+theorem coherentIso.homEquivVertices_comp_apply {X Y : SSet.{u}} (i : X ⟶ Y)
+    (f : Y ⟶ coherentIso) (x : X _⦋0⦌) :
+    coherentIso.homEquivVertices X (i ≫ f) x =
+      coherentIso.homEquivVertices Y f (i.app (op ⦋0⦌) x) := rfl
+
+/-- The walking coherent isomorphism lifts against every simplicial monomorphism over a point. -/
 theorem coherentIso.rlp_terminal_from :
     (monomorphisms SSet.{u}).rlp (terminal.from coherentIso.{u}) := by
   intro X Y i hi
   let _ : Mono i := hi
   constructor
   intro f g sq
-  let v (d : SimplexCategoryᵒᵖ) (j : Fin (d.unop.len + 1)) :=
-    (SimplexCategory.const ⦋0⦌ d.unop j).op
-  let endpoints (x : X _⦋0⦌) : WalkingIso.{u} := (f.app (op ⦋0⦌) x).obj 0
-  let extend := Function.extend (i.app (op ⦋0⦌)) endpoints (fun _ ↦ WalkingIso.zero)
-  let l : Y ⟶ coherentIso.{u} :=
-    { app d := ↾fun y ↦ Codiscrete.functor (fun j ↦ (extend (Y.map (v d j) y)).as)
-      naturality {d e} h := by
-        apply ConcreteCategory.hom_ext
-        intro y
-        refine CategoryTheory.Functor.ext ?_ ?_
-        · intro j
-          change extend (Y.map (v e j) (Y.map h y)) = extend (Y.map (v d (h.unop.toOrderHom j)) y)
-          have hv : h ≫ v e j = v d (h.unop.toOrderHom j) := by
-            change h.unop.op ≫ (SimplexCategory.const ⦋0⦌ e.unop j).op = _
-            rw [← op_comp, SimplexCategory.const_comp]
-          rw [← ConcreteCategory.comp_apply, ← Y.map_comp, hv]
-        · intros
-          apply Subsingleton.elim }
-  refine CommSq.HasLift.mk' ⟨l, ?_, terminal.hom_ext _ _⟩
-  apply NatTrans.ext
-  funext d
-  apply ConcreteCategory.hom_ext
-  intro x
-  refine CategoryTheory.Functor.ext ?_ ?_
-  · intro j
-    change extend (Y.map (v d j) (i.app d x)) = (f.app d x).obj j
-    have h : i.app (op ⦋0⦌) (X.map (v d j) x) = Y.map (v d j) (i.app d x) :=
-      ConcreteCategory.congr_hom (i.naturality (v d j)) x
-    have hinj := (mono_iff_injective (i.app (op ⦋0⦌))).1 inferInstance
-    calc
-      _ = extend (i.app (op ⦋0⦌) (X.map (v d j) x)) := congrArg extend h.symm
-      _ = endpoints (X.map (v d j) x) := hinj.extend_apply endpoints _ _
-      _ = _ := congrArg (fun s : coherentIso.{u} _⦋0⦌ ↦ s.obj 0)
-        (ConcreteCategory.congr_hom (f.naturality (v d j)) x)
-  · intros
-    apply Subsingleton.elim
+  let vertices := coherentIso.homEquivVertices X f
+  let extend := Function.extend (i.app (op ⦋0⦌)) vertices (fun _ ↦ WalkingIso.zero)
+  refine CommSq.HasLift.mk' ⟨(coherentIso.homEquivVertices Y).symm extend, ?_,
+    terminal.hom_ext _ _⟩
+  apply (coherentIso.homEquivVertices X).injective
+  funext x
+  rw [coherentIso.homEquivVertices_comp_apply, Equiv.apply_symm_apply]
+  have hinj := (mono_iff_injective (i.app (op ⦋0⦌))).1 inferInstance
+  exact hinj.extend_apply vertices _ x
+
+-- Assign the two walking-arrow vertices to the two different interval vertices.
+example : ∃ f : (Δ[1] : SSet.{u}) ⟶ coherentIso.{u},
+    coherentIso.homEquivVertices _ f (SSet.stdSimplex.obj₀Equiv.symm 0) = WalkingIso.zero ∧
+    coherentIso.homEquivVertices _ f (SSet.stdSimplex.obj₀Equiv.symm 1) = WalkingIso.one := by
+  let vertices (v : (Δ[1] : SSet.{u}) _⦋0⦌) :=
+    if SSet.stdSimplex.obj₀Equiv v = 0 then WalkingIso.zero else WalkingIso.one
+  refine ⟨(coherentIso.homEquivVertices _).symm vertices, ?_⟩
+  rw [Equiv.apply_symm_apply]
+  simp only [vertices, Equiv.apply_symm_apply]
+  decide
 
 -- Lift the boundary of the edge between the two distinct vertices.
 example : ∃ l : (Δ[1] : SSet.{u}) ⟶ coherentIso.{u},
