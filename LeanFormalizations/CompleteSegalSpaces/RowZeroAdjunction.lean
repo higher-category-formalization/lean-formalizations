@@ -2,9 +2,13 @@ module
 
 public import LeanFormalizations.CompleteSegalSpaces.Reedy
 public import Mathlib.CategoryTheory.Adjunction.Basic
+public import Mathlib.CategoryTheory.Limits.Preserves.Basic
 
 import Mathlib.AlgebraicTopology.SimplicialSet.StdSimplex
 import Mathlib.CategoryTheory.Adjunction.Whiskering
+import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
+import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
+import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
 import Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
 
 /-!
@@ -27,6 +31,18 @@ namespace LeanFormalizations.CompleteSegalSpaces
 /-- Regard a simplicial set as a simplicial space with constant vertical levels. -/
 abbrev verticallyDiscrete : SSet.{u} ⥤ SimplicialObject SSet.{u} :=
   (whiskeringRight SimplexCategoryᵒᵖ (Type u) SSet.{u}).obj (Functor.const _)
+
+/-- The limit of vertically constant diagrams is vertically constant, level by
+level. This supplies finite-product preservation for Riehl–Verity E.2.2. -/
+instance verticallyDiscrete_preservesLimits : PreservesLimits verticallyDiscrete.{u} :=
+  inferInstanceAs (PreservesLimits
+    ((whiskeringRight SimplexCategoryᵒᵖ (Type u) SSet.{u}).obj (Functor.const _)))
+
+noncomputable example : IsTerminal (verticallyDiscrete.obj (⊤_ SSet.{u})) :=
+  IsTerminal.isTerminalObj _ _ terminalIsTerminal
+
+example : IsIso (prodComparison verticallyDiscrete (Δ[1] : SSet.{u}) Δ[1]) :=
+  inferInstance
 
 /-- Take the vertical vertices in each horizontal level. -/
 abbrev rowZero : SimplicialObject SSet.{u} ⥤ SSet.{u} :=
