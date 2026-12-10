@@ -5,3 +5,4 @@ import LeanFormalizations.CompleteSegalSpaces.Basic
 import LeanFormalizations.Quasicategories.LeftRightFibrations
 import LeanFormalizations.Quasicategories.InnerAnodyneVertices
 import LeanFormalizations.Quasicategories.InnerAnodyneRestriction
+import LeanFormalizations.Quasicategories.SimplicialJoin
