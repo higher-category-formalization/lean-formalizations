@@ -135,6 +135,84 @@ private theorem tensorCoords_lt_iff {X Y P Q : AugmentedSimplexCategory}
     rw [tensorCoords_inr_val, homOrderHomEquiv_inr_val]
     omega
 
+/-- A vertex in the left block of the target of a tensor map is hit exactly
+when its unshifted vertex is hit by the left factor map. -/
+theorem tensor_mem_range_inl {X Y P Q : AugmentedSimplexCategory}
+    (f : X ⟶ P) (g : Y ⟶ Q) (i : Fin (vertexCount P)) :
+    homOrderHomEquiv P (P ⊗ Q) (inl P Q) i ∈
+        Set.range (homOrderHomEquiv (X ⊗ Y) (P ⊗ Q) (f ⊗ₘ g)) ↔
+      i ∈ Set.range (homOrderHomEquiv X P f) := by
+  constructor
+  · rintro ⟨j, hj⟩
+    refine tensorVertexCases
+      (motive := fun k ↦ homOrderHomEquiv (X ⊗ Y) (P ⊗ Q) (f ⊗ₘ g) k =
+        homOrderHomEquiv P (P ⊗ Q) (inl P Q) i → i ∈ Set.range (homOrderHomEquiv X P f))
+      ?_ ?_ j hj
+    · intro k h
+      have hv := congrArg Fin.val h
+      rw [← tensorCoords_val (f ⊗ₘ g), tensorCoords_inl_val, homOrderHomEquiv_inl_val] at hv
+      exact ⟨k, Fin.ext hv⟩
+    · intro k h
+      have hv := congrArg Fin.val h
+      rw [← tensorCoords_val (f ⊗ₘ g), tensorCoords_inr_val, homOrderHomEquiv_inl_val] at hv
+      have hi := i.isLt
+      omega
+  · rintro ⟨k, rfl⟩
+    refine ⟨homOrderHomEquiv X (X ⊗ Y) (inl X Y) k, Fin.ext ?_⟩
+    rw [← tensorCoords_val (f ⊗ₘ g), tensorCoords_inl_val, homOrderHomEquiv_inl_val]
+
+/-- A vertex in the right block of the target of a tensor map is hit exactly
+when its vertex within that block is hit by the right factor map. -/
+theorem tensor_mem_range_inr {X Y P Q : AugmentedSimplexCategory}
+    (f : X ⟶ P) (g : Y ⟶ Q) (i : Fin (vertexCount Q)) :
+    homOrderHomEquiv Q (P ⊗ Q) (inr P Q) i ∈
+        Set.range (homOrderHomEquiv (X ⊗ Y) (P ⊗ Q) (f ⊗ₘ g)) ↔
+      i ∈ Set.range (homOrderHomEquiv Y Q g) := by
+  constructor
+  · rintro ⟨j, hj⟩
+    refine tensorVertexCases
+      (motive := fun k ↦ homOrderHomEquiv (X ⊗ Y) (P ⊗ Q) (f ⊗ₘ g) k =
+        homOrderHomEquiv Q (P ⊗ Q) (inr P Q) i → i ∈ Set.range (homOrderHomEquiv Y Q g))
+      ?_ ?_ j hj
+    · intro k h
+      have hv := congrArg Fin.val h
+      rw [← tensorCoords_val (f ⊗ₘ g), tensorCoords_inl_val, homOrderHomEquiv_inr_val] at hv
+      have hk := (homOrderHomEquiv X P f k).isLt
+      omega
+    · intro k h
+      have hv := congrArg Fin.val h
+      rw [← tensorCoords_val (f ⊗ₘ g), tensorCoords_inr_val, homOrderHomEquiv_inr_val] at hv
+      exact ⟨k, Fin.ext (Nat.add_left_cancel hv)⟩
+  · rintro ⟨k, rfl⟩
+    refine ⟨homOrderHomEquiv Y (X ⊗ Y) (inr X Y) k, Fin.ext ?_⟩
+    rw [← tensorCoords_val (f ⊗ₘ g), tensorCoords_inr_val, homOrderHomEquiv_inr_val]
+
+/-- The index map in a canonical cut parametrizes all vertices of its two segments.
+Precomposition by it therefore preserves the vertex image. -/
+theorem joinCutObject_range_comp (K : AugmentedSimplexCategory) (c : Fin (vertexCount K + 1))
+    {D : AugmentedSimplexCategory}
+    (f : (joinCutObject K c).left.1.unop ⊗ (joinCutObject K c).left.2.unop ⟶ D) :
+    Set.range (homOrderHomEquiv K D ((joinCutObject K c).hom.unop ≫ f)) =
+      Set.range (homOrderHomEquiv _ D f) := by
+  let h := cutTensorEq c
+  let s : K ⟶ (joinCutObject K c).left.1.unop ⊗ (joinCutObject K c).left.2.unop :=
+    (joinCutObject K c).hom.unop
+  change Set.range (homOrderHomEquiv K D (s ≫ f)) = Set.range (homOrderHomEquiv _ D f)
+  have hs : Function.Surjective (homOrderHomEquiv K _ s) := by
+    change Function.Surjective (homOrderHomEquiv K _ (eqToHom h.symm))
+    intro j
+    refine ⟨Fin.cast (congrArg vertexCount h) j, Fin.ext ?_⟩
+    rw [coords_eqToHom_val]
+    rfl
+  ext y
+  constructor
+  · rintro ⟨i, hi⟩
+    rw [coords_comp_apply] at hi
+    exact ⟨_, hi⟩
+  · rintro ⟨j, hj⟩
+    obtain ⟨i, hi⟩ := hs j
+    exact ⟨i, by rw [coords_comp_apply, hi, hj]⟩
+
 private theorem joinCutObject_cut (c : Fin (vertexCount K + 1)) :
     joinIndexCut (joinCutObject K c) = c := by
   symm
@@ -311,5 +389,35 @@ example (K : AugmentedSimplexCategory) :
     joinIndexCut (joinCutObject K ⟨0, Nat.zero_lt_succ _⟩) =
       ⟨0, Nat.zero_lt_succ _⟩ :=
   joinCutObject_cut _
+
+private def imageExampleLeft : (WithInitial.of ⦋0⦌ : AugmentedSimplexCategory) ⟶ .of ⦋1⦌ :=
+  inclusion.map (SimplexCategory.δ (0 : Fin 2))
+
+private def imageExampleRight : (WithInitial.of ⦋1⦌ : AugmentedSimplexCategory) ⟶ .of ⦋1⦌ :=
+  inclusion.map (⦋1⦌.const ⦋1⦌ 0)
+
+-- The left vertex 0 stays absent despite the nonidentity right map.
+example :
+    homOrderHomEquiv _ _ (inl (.of ⦋1⦌) (.of ⦋1⦌)) ⟨0, by decide⟩ ∉
+      Set.range (homOrderHomEquiv _ _ (imageExampleLeft ⊗ₘ imageExampleRight)) := by
+  rw [tensor_mem_range_inl]
+  rintro ⟨j, hj⟩
+  have he : j = ⟨0, by decide⟩ := @Subsingleton.elim (Fin 1) inferInstance _ _
+  rw [he] at hj
+  exact (by decide : (SimplexCategory.δ (0 : Fin 2)).toOrderHom 0 ≠ 0) hj
+
+-- The right vertex 0 is hit, even though the left map hits just vertex 1.
+example :
+    homOrderHomEquiv _ _ (inr (.of ⦋1⦌) (.of ⦋1⦌)) ⟨0, by decide⟩ ∈
+      Set.range (homOrderHomEquiv _ _ (imageExampleLeft ⊗ₘ imageExampleRight)) := by
+  rw [tensor_mem_range_inr]
+  exact ⟨⟨0, by decide⟩, rfl⟩
+
+example {X P Q : AugmentedSimplexCategory} (f : X ⟶ P) (g : WithInitial.star ⟶ Q)
+    (i : Fin (vertexCount Q)) :
+    homOrderHomEquiv Q _ (inr P Q) i ∉ Set.range (homOrderHomEquiv _ _ (f ⊗ₘ g)) := by
+  rw [tensor_mem_range_inr]
+  rintro ⟨j, _⟩
+  exact Fin.elim0 j
 
 end LeanFormalizations.Quasicategories
