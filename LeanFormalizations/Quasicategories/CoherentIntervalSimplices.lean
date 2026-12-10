@@ -9,10 +9,14 @@ import Mathlib.AlgebraicTopology.SimplicialSet.Degenerate
 
 The coherent interval is the nerve of the codiscrete category on two objects.
 Its nondegenerate simplices are alternating sequences, determined by the first
-vertex. The description and first-face formula are compared with
+vertex. The proofs of the adjacency criterion, alternating-simplex parity,
+zeroth face and uniqueness were adapted from
 [Brendan Murphy's isofibration development](https://github.com/Shamrock-Frost/atoms-formal/blob/e37fd87c8cbf74b8447e5bdc11080afe75447019/Atoms/ForMathlib/AlgebraicTopology/Quasicategory/Isofibration.lean#L278-L345)
-at commit `e37fd87c8cbf74b8447e5bdc11080afe75447019),
-[Apache-2.0](https://github.com/Shamrock-Frost/atoms-formal/blob/e37fd87c8cbf74b8447e5bdc11080afe75447019/LICENSE).
+at commit `e37fd87c8cbf74b8447e5bdc11080afe75447019`. This file uses Mathlib's
+codiscrete equivalence and exposes an equivalence with both computation rules.
+The adapted portions are under the upstream
+[Apache-2.0 license](https://github.com/Shamrock-Frost/atoms-formal/blob/e37fd87c8cbf74b8447e5bdc11080afe75447019/LICENSE),
+included in `LICENSES/Atoms-Apache-2.0.txt`.
 -/
 
 public section
