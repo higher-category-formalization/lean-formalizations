@@ -55,6 +55,7 @@ import LeanFormalizations.Quasicategories.OrdinalSumCuts
 import LeanFormalizations.Quasicategories.JoinExtensions
 import LeanFormalizations.Quasicategories.PointJoinFaceIndices
 import LeanFormalizations.Quasicategories.JoinExtensionsAdjunction
+import LeanFormalizations.Quasicategories.RightMappingSpaces
 import LeanFormalizations.Quasicategories.QuasicategoryReplacement
 import LeanFormalizations.Quasicategories.LimitCones
 import LeanFormalizations.Quasicategories.FiberSquares
