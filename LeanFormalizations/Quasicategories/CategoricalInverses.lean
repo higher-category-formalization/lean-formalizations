@@ -86,4 +86,37 @@ theorem categoricalEquivalences_iff_exists_inverse {A B : SSet.{u}} [Quasicatego
         ← post_functionSpaceIsoClass, hA, post_functionSpaceIsoClass, Category.id_comp]
     exact ⟨hleft.injective, hright.surjective⟩
 
+/-- A map of quasicategories is a categorical equivalence exactly when postcomposition
+induces a bijection on the isomorphism classes of every simplicial function space. -/
+theorem categoricalEquivalences_iff_postcomposition {A B : SSet.{u}} [Quasicategory A]
+    [Quasicategory B] (f : A ⟶ B) :
+    categoricalEquivalences f ↔ ∀ K : SSet.{u},
+      Function.Bijective ((hoFunctor ⋙ isomorphismClasses).map ((ihom K).map f)) := by
+  rw [categoricalEquivalences_iff_exists_inverse]
+  constructor
+  · rintro ⟨g, hA, hB⟩ K
+    let F := hoFunctor ⋙ isomorphismClasses
+    have hleft : Function.LeftInverse (F.map ((ihom K).map g)) (F.map ((ihom K).map f)) := by
+      intro z
+      obtain ⟨k, rfl⟩ := functionSpaceIsoClass_surjective K A z
+      change (hoFunctor ⋙ isomorphismClasses).map ((ihom K).map g)
+        ((hoFunctor ⋙ isomorphismClasses).map ((ihom K).map f) (functionSpaceIsoClass k)) = _
+      rw [post_functionSpaceIsoClass, post_functionSpaceIsoClass, Category.assoc,
+        ← pre_functionSpaceIsoClass, hA, pre_functionSpaceIsoClass, Category.comp_id]
+    have hright : Function.RightInverse (F.map ((ihom K).map g)) (F.map ((ihom K).map f)) := by
+      intro z
+      obtain ⟨k, rfl⟩ := functionSpaceIsoClass_surjective K B z
+      change (hoFunctor ⋙ isomorphismClasses).map ((ihom K).map f)
+        ((hoFunctor ⋙ isomorphismClasses).map ((ihom K).map g) (functionSpaceIsoClass k)) = _
+      rw [post_functionSpaceIsoClass, post_functionSpaceIsoClass, Category.assoc,
+        ← pre_functionSpaceIsoClass, hB, pre_functionSpaceIsoClass, Category.comp_id]
+    exact ⟨hleft.injective, hright.surjective⟩
+  · intro h
+    obtain ⟨z, hz⟩ := (h B).surjective (functionSpaceIsoClass (𝟙 B))
+    obtain ⟨g, rfl⟩ := functionSpaceIsoClass_surjective B A z
+    rw [post_functionSpaceIsoClass] at hz
+    refine ⟨g, (h A).injective ?_, hz⟩
+    rw [post_functionSpaceIsoClass, post_functionSpaceIsoClass, Category.id_comp, Category.assoc,
+      ← pre_functionSpaceIsoClass, hz, pre_functionSpaceIsoClass, Category.comp_id]
+
 end SSet
