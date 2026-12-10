@@ -87,4 +87,66 @@ noncomputable def rightMappingSpaceHomEquiv (T : SSet.{u}) (x y : X _⦋0⦌) :
     rw [e.symm_apply_apply]
     rfl
 
+/-- Restriction in the test simplicial set commutes with the join correspondence. -/
+theorem rightMappingSpaceHomEquiv_naturality {T U : SSet.{u}} (x y : X _⦋0⦌)
+    (k : U ⟶ T) (f : T ⟶ rightMappingSpace x y) :
+    (rightMappingSpaceHomEquiv U x y (k ≫ f)).val =
+      ((simplicialJoinUnderRight (Δ[0] : SSet.{u})).map k).right ≫
+        (rightMappingSpaceHomEquiv T x y f).val := by
+  let p : Under (Δ[0] : SSet.{u}) := Under.mk (SSet.const y)
+  let adj := simplicialJoinUnderRightAdjunction (Δ[0] : SSet.{u})
+  let proj : rightMappingSpace x y ⟶ (leftJoinExtensionsArrow Δ[0] ⋙ Arrow.leftFunc).obj p :=
+    pullback.fst (leftJoinExtensionsProjection p.hom) (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X)
+  change ((adj.homEquiv U p).symm ((k ≫ f) ≫ proj)).right =
+    ((simplicialJoinUnderRight (Δ[0] : SSet.{u})).map k).right ≫
+      ((adj.homEquiv T p).symm (f ≫ proj)).right
+  rw [Category.assoc]
+  exact congrArg Under.Hom.right (adj.homEquiv_naturality_left_symm k (f ≫ proj))
+
+/-- The vertices of the right mapping simplicial set are the edges from source to target. -/
+noncomputable def rightMappingSpaceVertexEquiv (x y : X _⦋0⦌) :
+    (rightMappingSpace x y) _⦋0⦌ ≃ SSet.Edge x y := by
+  let s := simplicialJoinStdIso.{u} 0 0
+  have hl : simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫ s.hom = SSet.stdSimplex.δ (1 : Fin 2) := by
+    dsimp [s]
+    rw [simplicialJoinStdIso_inl]
+    apply congrArg SSet.stdSimplex.map
+    ext j
+    fin_cases j
+    decide
+  have hr : simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0] ≫ s.hom = SSet.stdSimplex.δ (0 : Fin 2) := by
+    dsimp [s]
+    rw [simplicialJoinStdIso_inr]
+    apply congrArg SSet.stdSimplex.map
+    ext j
+    fin_cases j
+    decide
+  refine (SSet.yonedaEquiv.symm.trans (rightMappingSpaceHomEquiv (Δ[0] : SSet.{u}) x y)).trans ?_
+  refine
+    { toFun := ?_
+      invFun := ?_
+      left_inv := ?_
+      right_inv := ?_ }
+  · intro a
+    let edgeMap := s.inv ≫ a.val
+    have hx : SSet.stdSimplex.δ (1 : Fin 2) ≫ edgeMap = SSet.const x := by
+      rw [← hl, Category.assoc]
+      simp [edgeMap, a.property.1]
+    have hy : SSet.stdSimplex.δ (0 : Fin 2) ≫ edgeMap = SSet.const y := by
+      rw [← hr, Category.assoc]
+      simp [edgeMap, a.property.2]
+    exact SSet.Edge.mk (SSet.yonedaEquiv edgeMap)
+      (by rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, hx, SSet.yonedaEquiv_const])
+      (by rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, hy, SSet.yonedaEquiv_const])
+  · intro e
+    refine ⟨s.hom ≫ SSet.yonedaEquiv.symm e.edge, ?_, ?_⟩
+    · rw [← Category.assoc, hl, e.δ_one_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero]
+    · rw [← Category.assoc, hr, e.δ_zero_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero]
+  · intro a
+    apply Subtype.ext
+    simp
+  · intro e
+    apply SSet.Edge.ext
+    simp
+
 end LeanFormalizations.Quasicategories
