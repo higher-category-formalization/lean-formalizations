@@ -1,0 +1,341 @@
+module
+
+public import LeanFormalizations.Quasicategories.LeftHornOvercategoryRestriction
+public import LeanFormalizations.Quasicategories.RightMappingSpaces
+
+/-!
+# Postcomposition in right mapping simplicial sets
+
+An extension over an edge restricts to a right mapping simplex at each
+endpoint. In a quasicategory, restriction to the first endpoint lifts
+against every monomorphism. A section defines postcomposition by
+reading off the last endpoint. At a vertex, the extension is the
+actual triangle witnessing composition. See Lurie, *Higher Topos
+Theory*, Proposition 1.2.2.3 and §2.1.2.
+-/
+
+public section
+
+open CategoryTheory Limits Opposite MorphismProperty
+open scoped CategoryTheory.Prod Simplicial
+
+universe u
+
+namespace LeanFormalizations.Quasicategories
+
+noncomputable section
+
+private theorem leftJoinExtensions_transport_projection {D X : SSet.{u}}
+    {p q : D ⟶ X} (h : p = q) :
+    eqToHom (congrArg leftJoinExtensions h) ≫ leftJoinExtensionsProjection q =
+      leftJoinExtensionsProjection p := by
+  subst q
+  simp
+
+private theorem leftJoinExtensions_transport_app_right {D X : SSet.{u}}
+    {p q : D ⟶ X} (h : p = q) {n : SimplexCategoryᵒᵖ} (f : (leftJoinExtensions p).obj n) :
+    ((eqToHom (congrArg leftJoinExtensions h)).app n f).right = f.right := by
+  subst q
+  rfl
+
+private theorem leftJoinExtensionsRestrict_comp {D E K X : SSet.{u}}
+    (k : D ⟶ E) (l : E ⟶ K) (p : K ⟶ X) :
+    leftJoinExtensionsRestrict (k ≫ l) p =
+      leftJoinExtensionsRestrict l p ≫ leftJoinExtensionsRestrict k (l ≫ p) ≫
+        eqToHom (congrArg leftJoinExtensions (Category.assoc k l p).symm) := by
+  apply SSet.hom_ext
+  intro n
+  apply ConcreteCategory.hom_ext
+  intro f
+  apply Under.UnderMorphism.ext
+  change simplicialJoinBifunctor.map (𝟙 _ ×ₘ (k ≫ l)) ≫ f.right =
+    ((eqToHom (congrArg leftJoinExtensions (Category.assoc k l p).symm)).app n
+      ((leftJoinExtensionsRestrict k (l ≫ p)).app n ((leftJoinExtensionsRestrict l p).app n f))).right
+  rw [leftJoinExtensions_transport_app_right (Category.assoc k l p).symm]
+  let T := SSet.stdSimplex.obj n.unop
+  let r : simplicialJoin T K ⟶ X := f.right
+  change simplicialJoinBifunctor.map (𝟙 T ×ₘ (k ≫ l)) ≫ r =
+    simplicialJoinBifunctor.map (𝟙 T ×ₘ k) ≫ simplicialJoinBifunctor.map (𝟙 T ×ₘ l) ≫ r
+  rw [← Category.assoc, ← Functor.map_comp, prod_comp, Category.id_comp]
+
+private theorem isIso_leftJoinExtensionsRestrict {D E X : SSet.{u}}
+    (k : D ⟶ E) [IsIso k] (p : E ⟶ X) :
+    IsIso (leftJoinExtensionsRestrict k p) := by
+  let appIso (n : SimplexCategoryᵒᵖ) : IsIso ((leftJoinExtensionsRestrict k p).app n) := by
+    apply (CategoryTheory.isIso_iff_bijective _).2
+    let T := SSet.stdSimplex.obj n.unop
+    let kT := simplicialJoinBifunctor.map (𝟙 T ×ₘ k)
+    let lT := simplicialJoinBifunctor.map (𝟙 T ×ₘ inv k)
+    have hleft : kT ≫ lT = 𝟙 _ := by
+      dsimp [kT, lT]
+      rw [← Functor.map_comp, prod_comp, Category.id_comp, IsIso.hom_inv_id]
+      exact simplicialJoinBifunctor.map_id _
+    have hright : lT ≫ kT = 𝟙 _ := by
+      dsimp [kT, lT]
+      rw [← Functor.map_comp, prod_comp, Category.id_comp, IsIso.inv_hom_id]
+      exact simplicialJoinBifunctor.map_id _
+    constructor
+    · intro a b hab
+      apply Under.UnderMorphism.ext
+      have eq : kT ≫ a.right = kT ≫ b.right := congrArg (fun g ↦ g.right) hab
+      have cancel (r : simplicialJoin T E ⟶ X) : lT ≫ kT ≫ r = r := by
+        rw [← Category.assoc, hright, Category.id_comp]
+      exact (cancel _).symm.trans ((congrArg (lT ≫ ·) eq).trans (cancel _))
+    · intro g
+      let r : simplicialJoin T D ⟶ X := g.right
+      have hr : simplicialJoinInr T D ≫ r = k ≫ p := Under.w g
+      let f : (simplicialJoinUnderRight E).obj T ⟶ Under.mk p :=
+        Under.homMk (lT ≫ r) (by
+          change simplicialJoinInr T E ≫ lT ≫ r = p
+          dsimp only [lT]
+          rw [← Category.assoc, simplicialJoinInr_naturality, Category.assoc, hr, IsIso.inv_hom_id_assoc])
+      refine ⟨f, Under.UnderMorphism.ext ?_⟩
+      change kT ≫ lT ≫ r = r
+      rw [← Category.assoc, hleft, Category.id_comp]
+  exact @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ appIso
+
+private def firstVertexHornIso : (Δ[0] : SSet.{u}) ≅ (Λ[1, 0] : SSet.{u}) := by
+  have h : SSet.horn.{u} 1 0 = SSet.stdSimplex.face {1}ᶜ := by
+    apply le_antisymm
+    · rw [SSet.horn_eq_iSup]
+      refine iSup_le fun j ↦ ?_
+      have hj : j.val ≠ 0 := j.property
+      have eq : j.val = 1 := by
+        rcases j with ⟨j, _⟩
+        fin_cases j <;> simp_all
+      rw [eq]
+    · exact SSet.face_le_horn (1 : Fin 2) 0 (by decide)
+  exact SSet.stdSimplex.faceSingletonComplIso (1 : Fin 2) ≪≫ SSet.Subcomplex.eqToIso h.symm
+
+private theorem firstVertexHornIso_hom_ι :
+    firstVertexHornIso.{u}.hom ≫ (SSet.horn 1 0).ι = SSet.stdSimplex.δ (1 : Fin 2) := by
+  dsimp [firstVertexHornIso]
+  rw [Category.assoc, SSet.Subcomplex.eqToIso_hom, SSet.Subcomplex.homOfLE_ι,
+    SSet.stdSimplex.faceSingletonComplIso_hom_ι]
+
+private theorem rlp_leftJoinExtensionsRestrict_firstVertex {X : SSet.{u}} [X.Quasicategory]
+    (p : (Δ[1] : SSet.{u}) ⟶ X) :
+    (monomorphisms SSet.{u}).rlp (leftJoinExtensionsRestrict (SSet.stdSimplex.δ (1 : Fin 2)) p) := by
+  rw [← firstVertexHornIso_hom_ι, leftJoinExtensionsRestrict_comp]
+  have : IsIso (leftJoinExtensionsRestrict firstVertexHornIso.hom ((SSet.horn 1 0).ι ≫ p)) :=
+    isIso_leftJoinExtensionsRestrict _ _
+  exact (monomorphisms SSet.{u}).rlp.comp_mem _ _
+    (rlp_monomorphisms_leftJoinExtensionsRestrict_horn 0 (by decide) p)
+    ((monomorphisms SSet.{u}).rlp.comp_mem _ _ (rlp_of_isIso (monomorphisms _) _) (rlp_of_isIso (monomorphisms _) _))
+
+/-- Extensions over an edge with the free simplex constantly at the specified source. -/
+def rightMappingSpaceOverEdge {X : SSet.{u}} (x : X _⦋0⦌) {y z : X _⦋0⦌}
+    (e : SSet.Edge y z) : SSet.{u} :=
+  pullback (leftJoinExtensionsProjection (SSet.yonedaEquiv.symm e.edge))
+    (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X)
+
+private def restrictOverVertexMap {X : SSet.{u}} {p : (Δ[1] : SSet.{u}) ⟶ X}
+    (w : X _⦋0⦌) (i : Fin 2) (h : SSet.stdSimplex.δ i ≫ p = SSet.const w) :
+    leftJoinExtensions p ⟶ leftJoinExtensions (SSet.const w : Δ[0] ⟶ X) :=
+  leftJoinExtensionsRestrict (SSet.stdSimplex.δ i) p ≫ eqToHom (congrArg leftJoinExtensions h)
+
+private theorem restrictOverVertexMap_projection {X : SSet.{u}} {p : (Δ[1] : SSet.{u}) ⟶ X}
+    (w : X _⦋0⦌) (i : Fin 2) (h : SSet.stdSimplex.δ i ≫ p = SSet.const w) :
+    restrictOverVertexMap w i h ≫ leftJoinExtensionsProjection (SSet.const w : Δ[0] ⟶ X) =
+      leftJoinExtensionsProjection p := by
+  rw [restrictOverVertexMap, Category.assoc, leftJoinExtensions_transport_projection h,
+    leftJoinExtensionsRestrict_projection]
+
+private def restrictOverVertex {X : SSet.{u}} {p : (Δ[1] : SSet.{u}) ⟶ X}
+    (x w : X _⦋0⦌) (i : Fin 2) (h : SSet.stdSimplex.δ i ≫ p = SSet.const w) :
+    pullback (leftJoinExtensionsProjection p) (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X) ⟶
+      rightMappingSpace x w :=
+  pullback.lift (pullback.fst _ _ ≫ restrictOverVertexMap w i h)
+    (pullback.snd _ _) (by rw [Category.assoc, restrictOverVertexMap_projection w i h, pullback.condition])
+
+/-- Restrict extensions over an edge to its first endpoint. -/
+def rightMappingSpaceOverEdgeToSource {X : SSet.{u}} (x : X _⦋0⦌) {y z : X _⦋0⦌}
+    (e : SSet.Edge y z) : rightMappingSpaceOverEdge x e ⟶ rightMappingSpace x y :=
+  restrictOverVertex x y 1 (e.δ_one_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero y))
+
+/-- Restrict extensions over an edge to its last endpoint. -/
+def rightMappingSpaceOverEdgeToTarget {X : SSet.{u}} (x : X _⦋0⦌) {y z : X _⦋0⦌}
+    (e : SSet.Edge y z) : rightMappingSpaceOverEdge x e ⟶ rightMappingSpace x z :=
+  restrictOverVertex x z 0 (e.δ_zero_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero z))
+
+/-- Restriction from the actual edge cone to its first endpoint lifts every monomorphism. -/
+theorem rlp_rightMappingSpaceOverEdgeToSource {X : SSet.{u}} [X.Quasicategory]
+    (x : X _⦋0⦌) {y z : X _⦋0⦌} (e : SSet.Edge y z) :
+    (monomorphisms SSet.{u}).rlp (rightMappingSpaceOverEdgeToSource x e) := by
+  let p : (Δ[1] : SSet.{u}) ⟶ X := SSet.yonedaEquiv.symm e.edge
+  let s : (Δ[0] : SSet.{u}) ⟶ X := SSet.const x
+  let h : SSet.stdSimplex.δ (1 : Fin 2) ≫ p = SSet.const y :=
+    e.δ_one_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero y)
+  let q := leftJoinExtensionsProjection (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X)
+  let r := restrictOverVertexMap y 1 h
+  let m := restrictOverVertex x y 1 h
+  have hrlp : (monomorphisms SSet.{u}).rlp r :=
+    (monomorphisms SSet.{u}).rlp.comp_mem _ _ (rlp_leftJoinExtensionsRestrict_firstVertex p)
+      (rlp_of_isIso (monomorphisms SSet.{u}) _)
+  have pb : IsPullback (pullback.fst (leftJoinExtensionsProjection p) s) m r (pullback.fst q s) := by
+    refine IsPullback.of_bot ?_ ?_ (IsPullback.of_hasPullback q s)
+    · have hs : m ≫ pullback.snd q s = pullback.snd (leftJoinExtensionsProjection p) s :=
+        pullback.lift_snd _ _ _
+      rw [hs, restrictOverVertexMap_projection y 1 h]
+      exact IsPullback.of_hasPullback _ _
+    · exact (pullback.lift_fst _ _ _).symm
+  exact (monomorphisms SSet.{u}).rlp.of_isPullback pb hrlp
+
+private theorem rightMappingSpaceOverEdge_sectionExists {X : SSet.{u}} [X.Quasicategory]
+    (x : X _⦋0⦌) {y z : X _⦋0⦌} (e : SSet.Edge y z) :
+    ∃ s : rightMappingSpace x y ⟶ rightMappingSpaceOverEdge x e,
+      s ≫ rightMappingSpaceOverEdgeToSource x e = 𝟙 _ := by
+  let Y := rightMappingSpace x y
+  let W := rightMappingSpaceOverEdge x e
+  let q := rightMappingSpaceOverEdgeToSource x e
+  let A : Y.Subcomplex := ⊥
+  have hA : Limits.IsInitial (A : SSet.{u}) := SSet.Subcomplex.isInitialBot
+  have : HasLiftingProperty A.ι q :=
+    rlp_rightMappingSpaceOverEdgeToSource x e _ (show Mono A.ι from inferInstance)
+  let sq : CommSq (hA.to W) A.ι q (𝟙 Y) := ⟨hA.hom_ext _ _⟩
+  exact ⟨sq.lift, sq.fac_right⟩
+
+/-- A chosen lift extending the simplices of the source mapping space over the edge. -/
+def rightMappingSpaceOverEdgeSection {X : SSet.{u}} [X.Quasicategory]
+    (x : X _⦋0⦌) {y z : X _⦋0⦌} (e : SSet.Edge y z) :
+    rightMappingSpace x y ⟶ rightMappingSpaceOverEdge x e :=
+  (rightMappingSpaceOverEdge_sectionExists x e).choose
+
+/-- The chosen extensions restrict to the given simplices at the source of the edge. -/
+theorem rightMappingSpaceOverEdgeSection_comp {X : SSet.{u}} [X.Quasicategory]
+    (x : X _⦋0⦌) {y z : X _⦋0⦌} (e : SSet.Edge y z) :
+    rightMappingSpaceOverEdgeSection x e ≫ rightMappingSpaceOverEdgeToSource x e = 𝟙 _ :=
+  (rightMappingSpaceOverEdge_sectionExists x e).choose_spec
+
+/-- Postcomposition is restriction of the chosen extensions to the target of the edge. -/
+def rightMappingSpacePostcompose {X : SSet.{u}} [X.Quasicategory]
+    (x : X _⦋0⦌) {y z : X _⦋0⦌} (e : SSet.Edge y z) :
+    rightMappingSpace x y ⟶ rightMappingSpace x z :=
+  rightMappingSpaceOverEdgeSection x e ≫ rightMappingSpaceOverEdgeToTarget x e
+
+private theorem rightMappingSpaceVertexEquiv_edge {X : SSet.{u}} (x w : X _⦋0⦌)
+    (s : (rightMappingSpace x w) _⦋0⦌) :
+    (rightMappingSpaceVertexEquiv x w s).edge =
+      SSet.yonedaEquiv ((simplicialJoinStdIso.{u} 0 0).inv ≫
+        ((pullback.fst (leftJoinExtensionsProjection (SSet.const w : Δ[0] ⟶ X))
+          (SSet.const x : Δ[0] ⟶ X)).app _ s).right) := by
+  let P := (Δ[0] : SSet.{u})
+  let p : Under P := Under.mk (SSet.const w)
+  let e := (simplicialJoinUnderRightAdjunction P).homEquiv P p
+  let f : rightMappingSpace x w ⟶ leftJoinExtensions p.hom :=
+    pullback.fst (leftJoinExtensionsProjection p.hom) (SSet.const x : P ⟶ X)
+  let a := e.symm (SSet.yonedaEquiv.symm s ≫ f)
+  have eq := simplicialJoinUnderRight_homEquiv_app_right a (op ⦋0⦌)
+    (SSet.yonedaEquiv (𝟙 P))
+  change ((e a).app _ (SSet.yonedaEquiv (𝟙 P))).right = _ at eq
+  rw [show e a = SSet.yonedaEquiv.symm s ≫ f from e.apply_symm_apply _] at eq
+  change (f.app (op ⦋0⦌) ((SSet.yonedaEquiv.symm s).app _ (SSet.yonedaEquiv (𝟙 P)))).right = _ at eq
+  rw [SSet.yonedaEquiv_symm_app_id, Equiv.symm_apply_apply] at eq
+  have mapId : simplicialJoinBifunctor.map (𝟙 P ×ₘ 𝟙 P) = 𝟙 _ :=
+    simplicialJoinBifunctor.map_id _
+  rw [mapId] at eq
+  let aMap : simplicialJoin P P ⟶ X := a.right
+  let fMap : simplicialJoin P P ⟶ X := (f.app (op ⦋0⦌) s).right
+  change fMap = 𝟙 _ ≫ aMap at eq
+  rw [Category.id_comp] at eq
+  change SSet.yonedaEquiv ((simplicialJoinStdIso.{u} 0 0).inv ≫ aMap) =
+    SSet.yonedaEquiv ((simplicialJoinStdIso.{u} 0 0).inv ≫ fMap)
+  rw [eq]
+
+private theorem restrictOverVertex_vertex {X : SSet.{u}} {p : (Δ[1] : SSet.{u}) ⟶ X}
+    (x w : X _⦋0⦌) (i : Fin 2) (h : SSet.stdSimplex.δ i ≫ p = SSet.const w)
+    (s : (pullback (leftJoinExtensionsProjection p) (SSet.const x : Δ[0] ⟶ X)) _⦋0⦌) :
+    (rightMappingSpaceVertexEquiv x w ((restrictOverVertex x w i h).app _ s)).edge =
+      SSet.yonedaEquiv ((simplicialJoinStdIso.{u} 0 0).inv ≫
+        simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.stdSimplex.δ i) ≫
+        ((pullback.fst (leftJoinExtensionsProjection p) (SSet.const x : Δ[0] ⟶ X)).app _ s).right) := by
+  rw [rightMappingSpaceVertexEquiv_edge]
+  let f : rightMappingSpace x w ⟶ leftJoinExtensions (SSet.const w : Δ[0] ⟶ X) :=
+    pullback.fst (leftJoinExtensionsProjection (SSet.const w : Δ[0] ⟶ X))
+      (SSet.const x : Δ[0] ⟶ X)
+  have proj : restrictOverVertex x w i h ≫ f =
+      pullback.fst (leftJoinExtensionsProjection p) (SSet.const x : Δ[0] ⟶ X) ≫
+        restrictOverVertexMap w i h := pullback.lift_fst _ _ _
+  change SSet.yonedaEquiv ((simplicialJoinStdIso.{u} 0 0).inv ≫
+    (((restrictOverVertex x w i h) ≫ f).app _ s).right) = _
+  rw [proj]
+  change SSet.yonedaEquiv ((simplicialJoinStdIso.{u} 0 0).inv ≫
+    ((eqToHom (congrArg leftJoinExtensions h)).app _ ((leftJoinExtensionsRestrict
+      (SSet.stdSimplex.δ i) p).app _ ((pullback.fst (leftJoinExtensionsProjection p)
+      (SSet.const x : Δ[0] ⟶ X)).app _ s))).right) = _
+  rw [leftJoinExtensions_transport_app_right h]
+  rfl
+
+private theorem pointJoinEdge_delta (i : Fin 2) :
+    simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.stdSimplex.δ i) ≫
+        (simplicialJoinStdIso.{u} 0 1).hom =
+      (simplicialJoinStdIso.{u} 0 0).hom ≫ SSet.stdSimplex.δ i.succ := by
+  have hId : SSet.stdSimplex.{u}.map (𝟙 ⦋0⦌) = 𝟙 Δ[0] := SSet.stdSimplex.map_id _
+  rw [← hId, CosimplicialObject.δ, simplicialJoinStdIso_naturality]
+  congr 1
+  apply congrArg SSet.stdSimplex.map
+  ext k : 3
+  fin_cases i <;> fin_cases k <;> decide
+
+private theorem pointJoinEdge_opposite :
+    simplicialJoinInr (Δ[0] : SSet.{u}) Δ[1] ≫ (simplicialJoinStdIso.{u} 0 1).hom =
+      SSet.stdSimplex.δ (0 : Fin 3) := by
+  rw [simplicialJoinStdIso_inr, CosimplicialObject.δ]
+  apply congrArg SSet.stdSimplex.map
+  ext k : 3
+  fin_cases k <;> decide
+
+/-- An extension over the edge at a vertex is an actual composition triangle
+with the two endpoint edges obtained by restriction. -/
+def rightMappingSpaceOverEdgeTriangle {X : SSet.{u}}
+    (x : X _⦋0⦌) {y z : X _⦋0⦌} (e : SSet.Edge y z) (s : (rightMappingSpaceOverEdge x e) _⦋0⦌) :
+    SSet.Edge.CompStruct
+      (rightMappingSpaceVertexEquiv x y ((rightMappingSpaceOverEdgeToSource x e).app _ s))
+      e
+      (rightMappingSpaceVertexEquiv x z ((rightMappingSpaceOverEdgeToTarget x e).app _ s)) := by
+  let p : (Δ[1] : SSet.{u}) ⟶ X := SSet.yonedaEquiv.symm e.edge
+  let f := pullback.fst (leftJoinExtensionsProjection p) (SSet.const x : Δ[0] ⟶ X)
+  let a := f.app (op ⦋0⦌) s
+  let r : simplicialJoin (Δ[0] : SSet.{u}) Δ[1] ⟶ X := a.right
+  let j := simplicialJoinStdIso.{u} 0 1
+  let j₀ := simplicialJoinStdIso.{u} 0 0
+  have edge (i : Fin 2) :
+      SSet.stdSimplex.δ i.succ ≫ j.inv = j₀.inv ≫
+        simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.stdSimplex.δ i) := by
+    apply (cancel_mono j.hom).1
+    rw [Category.assoc, Iso.inv_hom_id, Category.comp_id, Category.assoc,
+      pointJoinEdge_delta, ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
+  refine SSet.Edge.CompStruct.mk (SSet.yonedaEquiv (j.inv ≫ r)) ?_ ?_ ?_
+  · rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc]
+    change SSet.yonedaEquiv ((SSet.stdSimplex.δ (1 : Fin 2).succ ≫ j.inv) ≫ r) = _
+    rw [edge, Category.assoc]
+    exact (restrictOverVertex_vertex x y 1
+      (e.δ_one_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero y)) s).symm
+  · have base : SSet.stdSimplex.δ (0 : Fin 3) ≫ j.inv = simplicialJoinInr (Δ[0] : SSet.{u}) Δ[1] := by
+      rw [← pointJoinEdge_opposite, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+    have hr : simplicialJoinInr (Δ[0] : SSet.{u}) Δ[1] ≫ r = p := Under.w a
+    rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc, base, hr]
+    exact SSet.yonedaEquiv.apply_symm_apply e.edge
+  · rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc]
+    change SSet.yonedaEquiv ((SSet.stdSimplex.δ (0 : Fin 2).succ ≫ j.inv) ≫ r) = _
+    rw [edge, Category.assoc]
+    exact (restrictOverVertex_vertex x z 0
+      (e.δ_zero_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero z)) s).symm
+
+/-- At vertices the postcomposition map returns the long edge of the
+chosen composition triangle. -/
+def rightMappingSpacePostcompose_triangle {X : SSet.{u}} [X.Quasicategory]
+    (x : X _⦋0⦌) {y z : X _⦋0⦌} (e : SSet.Edge y z) (s : (rightMappingSpace x y) _⦋0⦌) :
+    SSet.Edge.CompStruct (rightMappingSpaceVertexEquiv x y s) e
+      (rightMappingSpaceVertexEquiv x z ((rightMappingSpacePostcompose x e).app _ s)) := by
+  have eq : (rightMappingSpaceOverEdgeToSource x e).app _ ((rightMappingSpaceOverEdgeSection x e).app _ s) = s :=
+    ConcreteCategory.congr_hom (congr_app (rightMappingSpaceOverEdgeSection_comp x e) (op ⦋0⦌)) s
+  change SSet.Edge.CompStruct (rightMappingSpaceVertexEquiv x y s) e
+    (rightMappingSpaceVertexEquiv x z ((rightMappingSpaceOverEdgeToTarget x e).app _
+      ((rightMappingSpaceOverEdgeSection x e).app _ s)))
+  simpa only [eq] using rightMappingSpaceOverEdgeTriangle x e
+    ((rightMappingSpaceOverEdgeSection x e).app _ s)
+
+end
+
+end LeanFormalizations.Quasicategories
