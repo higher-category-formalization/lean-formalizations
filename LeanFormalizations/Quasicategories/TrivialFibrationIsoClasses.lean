@@ -19,6 +19,7 @@ isomorphism-classes comparison used in Cisinski's account of categorical equival
 public section
 
 open CategoryTheory Limits MorphismProperty Opposite
+open CartesianMonoidalCategory (fst lift)
 open scoped Simplicial
 
 universe u
@@ -112,17 +113,84 @@ private theorem isIsomorphic_of_same_image {X Y : SSet.{u}}
   · simpa using HomotopyCategory.homMk_comp_homMk h.homInvId
   · simpa using HomotopyCategory.homMk_comp_homMk h.invHomId
 
+private theorem exists_section_of_rlp_mono {X Y : SSet.{u}} {p : X ⟶ Y}
+    (hp : (monomorphisms SSet.{u}).rlp p) : ∃ s : Y ⟶ X, s ≫ p = 𝟙 Y := by
+  let A : Y.Subcomplex := ⊥
+  have sq : CommSq (Subcomplex.isInitialBot.to X) A.ι p (𝟙 Y) :=
+    ⟨Subsingleton.elim _ _⟩
+  have := hp A.ι (monomorphisms.infer_property A.ι)
+  exact ⟨sq.lift, sq.fac_right⟩
+
+open MonoidalCategory in
+/-- A map lifting against the monomorphisms has a section and a coherent homotopy
+from the composite with that section to the identity, over the base. -/
+theorem exists_coherentSection_of_rlp_monomorphisms {X Y : SSet.{u}} {p : X ⟶ Y}
+    (hp : (monomorphisms SSet.{u}).rlp p) :
+    ∃ (s : Y ⟶ X) (H : X ⊗ coherentIso.{u} ⟶ X),
+      s ≫ p = 𝟙 Y ∧
+      lift (𝟙 X) (SSet.const coherentIso.x₀) ≫ H = p ≫ s ∧
+      lift (𝟙 X) (SSet.const coherentIso.x₁) ≫ H = 𝟙 X ∧
+      H ≫ p = fst X coherentIso ≫ p := by
+  obtain ⟨s, hs⟩ := exists_section_of_rlp_mono hp
+  let i := X ◁ coherentEndpoints
+  have : Mono i := by
+    apply (NatTrans.mono_iff_mono_app i).2
+    intro d
+    apply (mono_iff_injective _).2
+    intro a b h
+    let _ : Mono coherentEndpoints.{u} := coherentEndpoints_mono
+    change (a.1, coherentEndpoints.app d a.2) = (b.1, coherentEndpoints.app d b.2) at h
+    have h₁ := congrArg (Prod.fst : X.obj d × coherentIso.obj d → X.obj d) h
+    have h₂ := congrArg (Prod.snd : X.obj d × coherentIso.obj d → coherentIso.obj d) h
+    exact Prod.ext h₁ ((mono_iff_injective (coherentEndpoints.app d)).1 inferInstance h₂)
+  let boundary : X ⊗ twoPoints ⟶ X :=
+    { app d := ↾fun ab ↦ if ab.2.down then ab.1 else (p ≫ s).app d ab.1
+      naturality {d e} f := by
+        apply ConcreteCategory.hom_ext
+        rintro ⟨a, ⟨b⟩⟩
+        cases b
+        · exact ConcreteCategory.congr_hom ((p ≫ s).naturality f) a
+        · rfl }
+  have sq : CommSq boundary i p (fst X coherentIso ≫ p) := by
+    constructor
+    apply SSet.hom_ext
+    intro d
+    apply ConcreteCategory.hom_ext
+    rintro ⟨a, ⟨b⟩⟩
+    cases b
+    · have h : (p ≫ s) ≫ p = p := by rw [Category.assoc, hs, Category.comp_id]
+      exact ConcreteCategory.congr_hom (congr_app h d) a
+    · rfl
+  have := hp i (show Mono i from inferInstance)
+  let endpoint (b : Bool) : X ⟶ X ⊗ twoPoints :=
+    lift (𝟙 X) { app _ := ↾fun _ ↦ ULift.up b }
+  have endpoint_comp (b : Bool) :
+      endpoint b ≫ i = lift (𝟙 X) (SSet.const (if b then coherentIso.x₁ else coherentIso.x₀)) := by
+    apply CartesianMonoidalCategory.hom_ext
+    · simp [endpoint, i]
+    · simp only [Category.assoc, i, CartesianMonoidalCategory.whiskerLeft_snd,
+        CartesianMonoidalCategory.lift_snd]
+      apply SSet.hom_ext
+      intro d
+      apply ConcreteCategory.hom_ext
+      intro x
+      cases b <;> rfl
+  have fac (b : Bool) : lift (𝟙 X) (SSet.const (if b then coherentIso.x₁ else coherentIso.x₀)) ≫
+      sq.lift = (if b then 𝟙 X else p ≫ s) := by
+    rw [← endpoint_comp, Category.assoc, sq.fac_left]
+    apply SSet.hom_ext
+    intro d
+    apply ConcreteCategory.hom_ext
+    intro x
+    cases b <;> rfl
+  exact ⟨s, sq.lift, hs, fac false, fac true, sq.fac_right⟩
+
 /-- Right lifting against monomorphisms implies bijectivity on isomorphism classes
 of the homotopy categories. -/
 theorem bijective_hoIsoClasses_of_rlp_monomorphisms {X Y : SSet.{u}} {p : X ⟶ Y}
     (hp : (monomorphisms SSet.{u}).rlp p) :
     Function.Bijective ((hoFunctor ⋙ isomorphismClasses).map p) := by
-  let A : Y.Subcomplex := ⊥
-  have sq : CommSq (Subcomplex.isInitialBot.to X) A.ι p (𝟙 Y) :=
-    ⟨Subsingleton.elim _ _⟩
-  have := hp A.ι (monomorphisms.infer_property A.ι)
-  let s := sq.lift
-  have hs : s ≫ p = 𝟙 Y := sq.fac_right
+  obtain ⟨s, hs⟩ := exists_section_of_rlp_mono hp
   let F := hoFunctor ⋙ isomorphismClasses
   have hright : Function.RightInverse (F.map s) (F.map p) := by
     intro y
