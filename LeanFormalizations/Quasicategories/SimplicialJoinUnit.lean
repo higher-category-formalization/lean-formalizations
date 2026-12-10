@@ -119,6 +119,101 @@ theorem augmentedJoinAssociator_naturality {X X' Y Y' Z Z' : AugmentedSSet.{u}}
   simpa only [augmentedJoinDayMap, augmentedJoinAssociator] using
     (DayConvolution.associator_naturality f g h)
 
+local notation "ε" => (𝟙_ AugmentedSimplexCategoryᵒᵖ)
+local notation "joinUnit" => augmentedOrdinalSum.lanUnit
+
+/-- Insert an augmented simplicial set as the left block of a join, using a
+chosen value of the right input at the empty ordinal. -/
+@[expose] def augmentedJoinInl (X Y : AugmentedSSet.{u}) (y : Y.obj ε) :
+    X ⟶ augmentedJoinBifunctor.obj (X, Y) where
+  app d := ↾fun x ↦
+    (augmentedJoinBifunctor.obj (X, Y)).map (ρ_ d).hom
+      (((joinUnit).app (X ⊠ Y)).app (d, ε) (x, y))
+  naturality {d e} f := by
+    apply ConcreteCategory.hom_ext
+    intro x
+    let J := augmentedJoinBifunctor.obj (X, Y)
+    let η := (joinUnit).app (X ⊠ Y)
+    have hu := types_congr_hom (η.naturality (f ×ₘ 𝟙 ε)) (x, y)
+    change η.app (e, ε) (X.map f x, Y.map (𝟙 ε) y) =
+      J.map (f ▷ ε) (η.app (d, ε) (x, y)) at hu
+    rw [show Y.map (𝟙 ε) y = y from types_congr_hom (Y.map_id ε) y] at hu
+    have hm : J.map (f ▷ ε) ≫ J.map (ρ_ e).hom =
+        J.map (ρ_ d).hom ≫ J.map f := by
+      rw [← J.map_comp, rightUnitor_naturality, J.map_comp]
+    exact (congrArg (J.map (ρ_ e).hom) hu).trans
+      (types_congr_hom hm (η.app (d, ε) (x, y)))
+
+/-- The augmented left inclusion is natural in its left input. -/
+theorem augmentedJoinInl_naturality_left {X X' Y : AugmentedSSet.{u}}
+    (f : X ⟶ X') (y : Y.obj ε) :
+    augmentedJoinInl X Y y ≫ augmentedJoinBifunctor.map (f ×ₘ 𝟙 Y) =
+      f ≫ augmentedJoinInl X' Y y := by
+  rw [← augmentedJoinDayMap]
+  ext d x
+  let t := DayConvolution.map f (𝟙 Y)
+  let v := (DayConvolution.unit X Y).app (d, ε) (x, y)
+  let J := augmentedJoinBifunctor.obj (X, Y)
+  let J' := augmentedJoinBifunctor.obj (X', Y)
+  have hu : t.app (d ⊗ ε) v = (DayConvolution.unit X' Y).app (d, ε) (f.app d x, y) :=
+    types_congr_hom (DayConvolution.unit_app_map_app f (𝟙 Y) d ε) (x, y)
+  change t.app d (J.map (ρ_ d).hom v) =
+    J'.map (ρ_ d).hom ((DayConvolution.unit X' Y).app (d, ε) (f.app d x, y))
+  exact (types_congr_hom (t.naturality (ρ_ d).hom) v).trans
+    (congrArg (J'.map (ρ_ d).hom) hu)
+
+/-- Reassociation carries the left inclusion to the join of the identity
+of the first input and the left inclusion of the second input. -/
+theorem augmentedJoinInl_comp_associator (X Y Z : AugmentedSSet.{u}) (z : Z.obj ε) :
+    augmentedJoinInl (augmentedJoinBifunctor.obj (X, Y)) Z z ≫
+        (augmentedJoinAssociator X Y Z).hom =
+      augmentedJoinBifunctor.map (𝟙 X ×ₘ augmentedJoinInl Y Z z) := by
+  let J := augmentedJoinBifunctor.obj (X, Y)
+  let α := (augmentedJoinAssociator X Y Z).hom
+  let η := (joinUnit).app (X ⊠ Y)
+  let := (augmentedJoinIsPointwiseLeftKanExtension X Y).isLeftKanExtension
+  apply Functor.hom_ext_of_isLeftKanExtension _ η
+  apply NatTrans.ext
+  funext p
+  obtain ⟨a, b⟩ := p
+  change (DayConvolution.unit X Y).app (a, b) ≫
+      (augmentedJoinInl J Z z).app (a ⊗ b) ≫ α.app (a ⊗ b) =
+    (DayConvolution.unit X Y).app (a, b) ≫
+      (augmentedJoinBifunctor.map (𝟙 X ×ₘ augmentedJoinInl Y Z z)).app (a ⊗ b)
+  rw [← augmentedJoinDayMap, DayConvolution.unit_app_map_app]
+  apply ConcreteCategory.hom_ext
+  rintro ⟨x, y⟩
+  change α.app (a ⊗ b) ((augmentedJoinInl J Z z).app (a ⊗ b) (η.app (a, b) (x, y))) =
+    (DayConvolution.unit X (augmentedJoinBifunctor.obj (Y, Z))).app (a, b)
+      (x, (augmentedJoinInl Y Z z).app b y)
+  let W := augmentedJoinBifunctor.obj (Y, Z)
+  let L := augmentedJoinBifunctor.obj (J, Z)
+  let R := augmentedJoinBifunctor.obj (X, W)
+  let y' := (DayConvolution.unit Y Z).app (b, ε) (y, z)
+  let l := (DayConvolution.unit J Z).app (a ⊗ b, ε) (η.app (a, b) (x, y), z)
+  let r := (DayConvolution.unit X W).app (a, b ⊗ ε) (x, y')
+  change α.app (a ⊗ b) (L.map (ρ_ (a ⊗ b)).hom l) =
+    (DayConvolution.unit X W).app (a, b) (x, W.map (ρ_ b).hom y')
+  have ha : α.app ((a ⊗ b) ⊗ ε) l = R.map (α_ a b ε).inv r :=
+    types_congr_hom (DayConvolution.associator_hom_unit_unit X Y Z a b ε)
+      ((x, y), z)
+  have hc : (α_ a b ε).inv ≫ (ρ_ (a ⊗ b)).hom = a ◁ (ρ_ b).hom := by
+    monoidal_coherence
+  have hu := types_congr_hom ((DayConvolution.unit X W).naturality
+    (𝟙 a ×ₘ (ρ_ b).hom)) (x, y')
+  change (DayConvolution.unit X W).app (a, b) (X.map (𝟙 a) x, W.map (ρ_ b).hom y') =
+    R.map (a ◁ (ρ_ b).hom) r at hu
+  rw [show X.map (𝟙 a) x = x from types_congr_hom (X.map_id a) x] at hu
+  have hm : R.map (α_ a b ε).inv ≫ R.map (ρ_ (a ⊗ b)).hom =
+      R.map (a ◁ (ρ_ b).hom) := by
+    rw [← R.map_comp, hc]
+  calc
+    _ = R.map (ρ_ (a ⊗ b)).hom (α.app ((a ⊗ b) ⊗ ε) l) :=
+      types_congr_hom (α.naturality (ρ_ (a ⊗ b)).hom) l
+    _ = R.map (ρ_ (a ⊗ b)).hom (R.map (α_ a b ε).inv r) := congrArg _ ha
+    _ = R.map (a ◁ (ρ_ b).hom) r := types_congr_hom hm r
+    _ = _ := hu.symm
+
 end Associativity
 
 private theorem preservesColimitsOfShape_tensorRight (v : Type u) (d : AugmentedSimplexCategoryᵒᵖ) :
