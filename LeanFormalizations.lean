@@ -2,6 +2,7 @@ import LeanFormalizations.InfinityCosmos.HomotopyTwoCategory
 import LeanFormalizations.Quasicategories.DiscreteDiagrams
 import LeanFormalizations.Quasicategories.CardinalSmallness
 import LeanFormalizations.Quasicategories.FilteredDiagrams
+import LeanFormalizations.Quasicategories.FilteredPosets
 import LeanFormalizations.Quasicategories.FinalObjects
 import LeanFormalizations.Quasicategories.FinalVertices
 import LeanFormalizations.CompleteSegalSpaces.Basic
