@@ -3,6 +3,8 @@ module
 public import LeanFormalizations.Quasicategories.SimplicialJoinAugmentation
 public import LeanFormalizations.Quasicategories.SimplicialJoinUnit
 
+import Mathlib.CategoryTheory.Monoidal.Opposite
+
 /-!
 # Associativity of ordinary simplicial joins
 
@@ -14,8 +16,8 @@ inputs formed by the two successive ordinary joins.
 
 public section
 
-open CategoryTheory
-open scoped CategoryTheory.Prod
+open CategoryTheory MonoidalCategory Opposite
+open scoped CategoryTheory.Prod CategoryTheory.MonoidalCategory.ExternalProduct
 
 universe u
 
@@ -103,6 +105,83 @@ theorem simplicialJoinAssociator_naturality {X X' Y Y' Z Z' : SSet.{u}}
   have middle := CommSq.mk (augmentedJoinAssociator_naturality (terminalAugmentation.map f)
     (terminalAugmentation.map g) (terminalAugmentation.map h))
   exact (restriction.map_commSq (left.vert_comp (middle.vert_comp right))).w
+
+private theorem restrict_augmentedJoinInl (X Y : SSet.{u}) :
+    restriction.map
+      (augmentedJoinInl (terminalAugmentation.obj X) (terminalAugmentation.obj Y) PUnit.unit) =
+    simplicialJoinInl X Y := by
+  ext d x
+  obtain ⟨d⟩ := d
+  let X' := terminalAugmentation.obj X
+  let Y' := terminalAugmentation.obj Y
+  let J := augmentedJoinBifunctor.obj (X', Y')
+  let a : AugmentedSimplexCategoryᵒᵖ := op (.of d)
+  let η := augmentedOrdinalSum.lanUnit.app (X' ⊠ Y')
+  change J.map (ρ_ a).hom (η.app (a, 𝟙_ AugmentedSimplexCategoryᵒᵖ) (x, PUnit.unit)) =
+    η.app (a, 𝟙_ AugmentedSimplexCategoryᵒᵖ) (x, PUnit.unit)
+  have hρ : (ρ_ a).hom = 𝟙 a := rfl
+  exact types_congr_hom ((congrArg J.map hρ).trans (J.map_id a)) _
+
+private theorem terminalAugmentation_map_inl (Y Z : SSet.{u}) :
+    terminalAugmentation.map (simplicialJoinInl Y Z) ≫ (terminalAugmentationJoinIso Y Z).hom =
+      augmentedJoinInl (terminalAugmentation.obj Y) (terminalAugmentation.obj Z) PUnit.unit := by
+  apply NatTrans.ext
+  funext d
+  obtain ⟨d⟩ := d
+  cases d with
+  | star =>
+    apply ConcreteCategory.hom_ext
+    intro x
+    let e := augmentedJoinEmptyValueIso (terminalAugmentation.obj Y) (terminalAugmentation.obj Z)
+    exact e.toEquiv.injective (@Subsingleton.elim (PUnit.{u + 1} × PUnit.{u + 1}) inferInstance _ _)
+  | of d =>
+    rw [NatTrans.comp_app, terminalAugmentationJoinIso_hom_app_of]
+    change (simplicialJoinInl Y Z).app (op d) ≫ 𝟙 _ = _
+    rw [Category.comp_id]
+    exact (NatTrans.congr_app (restrict_augmentedJoinInl Y Z) (op d)).symm
+
+private theorem restrict_terminalAugmentationJoinIso_hom (X Y : SSet.{u}) :
+    restriction.map (terminalAugmentationJoinIso X Y).hom = 𝟙 (simplicialJoin X Y) := by
+  apply NatTrans.ext
+  funext d
+  exact terminalAugmentationJoinIso_hom_app_of X Y d.unop
+
+/-- Reassociating the ordinary join after inserting the left pair is the same
+as joining the first factor to the inclusion of the middle factor. -/
+theorem simplicialJoinInl_comp_associator (X Y Z : SSet.{u}) :
+    simplicialJoinInl (simplicialJoin X Y) Z ≫ (simplicialJoinAssociator X Y Z).hom =
+      simplicialJoinBifunctor.map (𝟙 X ×ₘ simplicialJoinInl Y Z) := by
+  let X' := terminalAugmentation.obj X
+  let Y' := terminalAugmentation.obj Y
+  let Z' := terminalAugmentation.obj Z
+  let z : Z'.obj (𝟙_ AugmentedSimplexCategoryᵒᵖ) := PUnit.unit
+  have hl : augmentedJoinInl (terminalAugmentation.obj (simplicialJoin X Y)) Z' z ≫
+        augmentedJoinBifunctor.map ((terminalAugmentationJoinIso X Y).hom ×ₘ 𝟙 Z') =
+      (terminalAugmentationJoinIso X Y).hom ≫
+        augmentedJoinInl (augmentedJoinBifunctor.obj (X', Y')) Z' z :=
+    augmentedJoinInl_naturality_left (terminalAugmentationJoinIso X Y).hom z
+  have hr : augmentedJoinBifunctor.map (𝟙 X' ×ₘ augmentedJoinInl Y' Z' z) ≫
+      (augmentedJoinRightComparison X Y Z).inv =
+        augmentedJoinBifunctor.map (𝟙 X' ×ₘ terminalAugmentation.map (simplicialJoinInl Y Z)) := by
+    change augmentedJoinBifunctor.map (𝟙 X' ×ₘ augmentedJoinInl Y' Z' z) ≫
+      augmentedJoinBifunctor.map (𝟙 X' ×ₘ (terminalAugmentationJoinIso Y Z).inv) = _
+    rw [← Functor.map_comp, prod_comp, Category.id_comp, ← terminalAugmentation_map_inl,
+      Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  rw [← restrict_augmentedJoinInl]
+  change restriction.map _ ≫ restriction.map
+      ((augmentedJoinLeftComparison X Y Z).hom ≫ (augmentedJoinAssociator X' Y' Z').hom ≫
+        (augmentedJoinRightComparison X Y Z).inv) = _
+  rw [← restriction.map_comp, ← Category.assoc]
+  change restriction.map
+      ((augmentedJoinInl _ Z' PUnit.unit ≫
+        augmentedJoinBifunctor.map ((terminalAugmentationJoinIso X Y).hom ×ₘ 𝟙 Z')) ≫ _) = _
+  rw [hl, Category.assoc, ← Category.assoc
+    (augmentedJoinInl (augmentedJoinBifunctor.obj (X', Y')) Z' z),
+    augmentedJoinInl_comp_associator X' Y' Z' z,
+    hr, restriction.map_comp, restrict_terminalAugmentationJoinIso_hom]
+  erw [Category.id_comp]
+  exact congrArg (fun f ↦ restriction.map (augmentedJoinBifunctor.map
+    (f ×ₘ terminalAugmentation.map (simplicialJoinInl Y Z)))) (terminalAugmentation.map_id X).symm
 
 end
 
