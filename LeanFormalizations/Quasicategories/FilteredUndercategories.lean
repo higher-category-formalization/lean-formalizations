@@ -4,16 +4,17 @@ public import LeanFormalizations.Quasicategories.FilteredDiagrams
 public import LeanFormalizations.Quasicategories.JoinExtensions
 
 import LeanFormalizations.Quasicategories.JoinExtensionsAdjunction
-import LeanFormalizations.Quasicategories.PointUndercategoryLeftFibration
 import LeanFormalizations.Quasicategories.SimplicialJoinAssociativity
 import LeanFormalizations.Quasicategories.SimplicialJoinSmallness
+import LeanFormalizations.Quasicategories.UndercategoryLeftFibration
 
 /-!
 # Filteredness and vertices of undercategories
 
 The first assertion of HTT Remark 5.3.1.11 expresses filteredness by the
 nonemptiness of the undercategory of each small diagram. Its vertices are
-the extensions across the diagram's right cone.
+the extensions across the diagram's right cone. HTT Lemma 5.3.1.21
+gives filteredness of the entire undercategory of a small diagram.
 -/
 
 public section
@@ -86,16 +87,23 @@ theorem IsKappaFiltered.extend_in_joinExtensions {C K D : SSet.{u}} {κ : Cardin
   rw [← adj.homEquiv_naturality_left, ht]
   exact (adj.homEquiv D base).apply_symm_apply f
 
+/-- The undercategory of a `κ`-small diagram in a `κ`-filtered quasicategory
+is `κ`-filtered (HTT Lemma 5.3.1.21). -/
+theorem IsKappaFiltered.joinExtensions {C K : SSet.{u}} {κ : Cardinal.{v}}
+    (hC : IsKappaFiltered C κ) (hK : IsKappaSmall K κ) (p : K ⟶ C) :
+    IsKappaFiltered (joinExtensions p) κ := by
+  let _ := hC.quasicategory
+  exact ⟨quasicategory_joinExtensions p, hC.isRegular, fun hD f ↦
+    hC.extend_in_joinExtensions hK p hD f⟩
+
 /-- A point undercategory of a `κ`-filtered quasicategory is `κ`-filtered.
 This is HTT Lemma 5.3.1.21 for a diagram indexed by a single vertex. -/
 theorem IsKappaFiltered.joinExtensions_point {C : SSet.{u}} {κ : Cardinal.{v}}
     (hC : IsKappaFiltered C κ) (p : (Δ[0] : SSet.{u}) ⟶ C) :
-    IsKappaFiltered (joinExtensions p) κ := by
-  let _ := hC.quasicategory
+    IsKappaFiltered (LeanFormalizations.Quasicategories.joinExtensions p) κ := by
   have hpoint : IsKappaSmall (Δ[0] : SSet.{u}) Cardinal.aleph0.{v} :=
     (isKappaSmall_aleph0_iff _).2 inferInstance
-  exact ⟨quasicategory_joinExtensions_point p, hC.isRegular, fun hD f ↦
-    hC.extend_in_joinExtensions (hpoint.of_le hC.isRegular.aleph0_le) p hD f⟩
+  exact hC.joinExtensions (hpoint.of_le hC.isRegular.aleph0_le) p
 
 -- The diagram given by the identity of the walking arrow has a cocone.
 example : Nonempty ((joinExtensions (𝟙 (Δ[1] : SSet.{u}))) _⦋0⦌) := by
