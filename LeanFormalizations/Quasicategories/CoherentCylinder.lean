@@ -9,9 +9,10 @@ The Cartesian product with the walking coherent isomorphism gives a cylinder.
 The first projection is a trivial fibration. Pairing with either endpoint gives
 a section that passes the categorical-equivalence test.
 
-The interval and cylinder are those in Brendan Murphy's Joyal model construction
-in `Shamrock-Frost/atoms-formal` at `e37fd87c8cbf74b8447e5bdc11080afe75447019`,
-`Atoms/Homotopical/Simplicial/Joyal.lean`, lines 15–49 (Apache-2.0).
+The interval and cylinder follow Brendan Murphy's Joyal model construction
+in `Shamrock-Frost/atoms-formal` at `e37fd87c8cbf74b8447e5bdc11080afe75447019`.
+[Pinned construction](https://github.com/Shamrock-Frost/atoms-formal/blob/e37fd87c8cbf74b8447e5bdc11080afe75447019/Atoms/Homotopical/Simplicial/Joyal.lean#L15-L49)
+· [Apache-2.0 license](https://github.com/Shamrock-Frost/atoms-formal/blob/e37fd87c8cbf74b8447e5bdc11080afe75447019/LICENSE)
 -/
 
 public section
