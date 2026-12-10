@@ -11,6 +11,12 @@ import Mathlib.AlgebraicTopology.SimplicialSet.Presentable
 
 The two one-sided pairs of HTT Remark 2.0.0.6 come from the small-object
 argument for the corresponding subfamilies of ordinary horn inclusions.
+
+The finite-presentability argument for horn domains adapts Joël Riou's
+Mathlib proof to a subfamily of horns. Copyright (c) 2026 Joël Riou. The
+adapted part is provided under Apache-2.0, reproduced in
+`LICENSES/Mathlib-Apache-2.0.txt`.
+[Upstream source at 56a0058](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/AlgebraicTopology/SimplicialSet/AnodyneExtensions/Basic.lean#L103-L109)
 -/
 
 public section
