@@ -4,6 +4,8 @@ public import LeanFormalizations.CompleteSegalSpaces.CoherentNerve
 public import LeanFormalizations.Quasicategories.CategoricalEquivalences
 public import LeanFormalizations.InfinityCosmos.CoherentEndpointPushoutProduct
 
+import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.PushoutProduct
+
 /-!
 # Horns in the ordinal-groupoid weights
 
@@ -18,7 +20,7 @@ anodyne extension, using the coherent interval as in Definition 1.1.23.
 public section
 
 open CategoryTheory Limits MonoidalCategory MorphismProperty Opposite
-open CartesianMonoidalCategory (lift)
+open CartesianMonoidalCategory (fst snd lift)
 open SSet
 open scoped Simplicial
 
@@ -129,6 +131,117 @@ theorem categoricalAnodyneExtensions_ordinalGroupoidHorn {n : ℕ} (i : Fin (n +
   apply categoricalEquivalences.of_postcomp _ p (pointProjectionGroupoidSimplex i)
   rw [h]
   exact pointProjectionHorn i
+
+-- The two homotopies make the original inclusion a retract of its
+-- pushout-product with the initial endpoint of the standard interval.
+private theorem anodyneExtensions_of_compatible_deformation
+    {A X : SSet.{u}} {f : A ⟶ X} [Mono f] (r : X ⟶ A)
+    (H : X ⊗ Δ[1] ⟶ X) (G : A ⊗ Δ[1] ⟶ A)
+    (h₀ : ι₀ (X := X) ≫ H = r ≫ f)
+    (h₁ : ι₁ (X := X) ≫ H = 𝟙 X)
+    (g₀ : ι₀ (X := A) ≫ G = f ≫ r)
+    (g₁ : ι₁ (X := A) ≫ G = 𝟙 A)
+    (comm : (f ▷ (Δ[1] : SSet.{u})) ≫ H = G ≫ f) :
+    anodyneExtensions f := by
+  have hj : anodyneExtensions (stdSimplex.δ.{u} (1 : Fin 2)) := by
+    have hhorn : horn.{u} 1 (0 : Fin 2) = stdSimplex.face {(1 : Fin 2)}ᶜ := by
+      apply le_antisymm _ (face_le_horn 1 0 (by decide))
+      rw [horn_eq_iSup]
+      apply iSup_le
+      intro k
+      obtain ⟨k, hk⟩ := k
+      fin_cases k
+      · exact (hk rfl).elim
+      · exact le_rfl
+    let e : (stdSimplex.face.{u} {(1 : Fin 2)}ᶜ : SSet.{u}) ≅
+        (horn 1 (0 : Fin 2) : SSet.{u}) :=
+      ⟨Subcomplex.homOfLE hhorn.ge, Subcomplex.homOfLE hhorn.le, rfl, rfl⟩
+    apply (anodyneExtensions.arrow_mk_iso_iff
+      (Arrow.isoMk ((stdSimplex.faceSingletonComplIso 1) ≪≫ e) (Iso.refl _) ?_)).2
+    · exact anodyneExtensions.horn_ι 0
+    · change ((stdSimplex.faceSingletonComplIso 1).hom ≫
+        Subcomplex.homOfLE hhorn.ge) ≫ (horn 1 (0 : Fin 2)).ι =
+          stdSimplex.δ (1 : Fin 2) ≫ 𝟙 _
+      rw [Category.assoc, Subcomplex.homOfLE_ι, stdSimplex.faceSingletonComplIso_hom_ι,
+        Category.comp_id]
+  let j := stdSimplex.δ.{u} (1 : Fin 2)
+  let sq := Functor.PushoutObjObj.ofHasPushout (curriedTensor SSet.{u}) f j
+  have first_eq (Y : SSet.{u}) :
+      (Y ◁ j) = fst Y Δ[0] ≫ ι₀ (X := Y) := by
+    apply CartesianMonoidalCategory.hom_ext
+    · simp
+    · simp [j, stdSimplex.δ_one_eq_const]
+  have push : anodyneExtensions sq.ι :=
+    anodyneExtensions_pushoutObjObjι sq hj
+  let q : sq.pt ⟶ A := sq.isPushout.desc (fst X Δ[0] ≫ r) G (by
+    change (f ▷ (Δ[0] : SSet.{u})) ≫ fst X Δ[0] ≫ r = (A ◁ j) ≫ G
+    rw [first_eq A, Category.assoc, g₀]
+    simp)
+  let introArrow : Arrow.mk f ⟶ Arrow.mk sq.ι :=
+    Arrow.homMk (ι₁ (X := A) ≫ sq.inr) (ι₁ (X := X)) (by
+      change (ι₁ (X := A) ≫ sq.inr) ≫ sq.ι = f ≫ ι₁ (X := X)
+      rw [Category.assoc, sq.inr_ι]
+      exact ι₁_comp f)
+  let projArrow : Arrow.mk sq.ι ⟶ Arrow.mk f :=
+    Arrow.homMk q H (by
+      change q ≫ f = sq.ι ≫ H
+      apply sq.hom_ext
+      · dsimp only [q]
+        rw [sq.isPushout.inl_desc_assoc, sq.inl_ι_assoc]
+        change (fst X Δ[0] ≫ r) ≫ f = (X ◁ j) ≫ H
+        rw [first_eq X, Category.assoc, Category.assoc, h₀]
+      · dsimp only [q]
+        rw [sq.isPushout.inr_desc_assoc, sq.inr_ι_assoc]
+        exact comm.symm)
+  refine MorphismProperty.of_retract ⟨introArrow, projArrow, ?_⟩ push
+  apply Arrow.hom_ext
+  · change (ι₁ (X := A) ≫ sq.inr) ≫ q = 𝟙 A
+    rw [Category.assoc, sq.isPushout.inr_desc, g₁]
+  · exact h₁
+
+/-- The ordinal-groupoid horn inclusion also has the left lifting property
+against ordinary Kan fibrations. -/
+theorem anodyneExtensions_ordinalGroupoidHorn {n : ℕ} (i : Fin (n + 2)) :
+    anodyneExtensions (ordinalGroupoidHorn.{u} (n + 1) i).ι := by
+  let W := groupoidSimplex.{u} (n + 1)
+  let T := ordinalGroupoidHorn.{u} (n + 1) i
+  let P := yonedaEquiv.symm coherentIso.hom.{u}.edge
+  let r : W ⟶ (T : SSet.{u}) :=
+    stdSimplex.isTerminalObj₀.from W ≫
+      Subcomplex.lift (SSet.const (apex i)) (const_mem_horn i)
+  let H : W ⊗ Δ[1] ⟶ W := (W ◁ P) ≫ contraction i
+  let G : (T : SSet.{u}) ⊗ Δ[1] ⟶ (T : SSet.{u}) :=
+    ((T : SSet.{u}) ◁ P) ≫ Subcomplex.lift (T.ι ▷ coherentIso ≫ contraction i)
+      (contraction_range i)
+  have compat : T.ι ▷ (Δ[1] : SSet.{u}) ≫ H = G ≫ T.ι := by
+    dsimp only [H, G]
+    rw [Category.assoc, Subcomplex.lift_ι, ← Category.assoc, ← Category.assoc,
+      whisker_exchange]
+  have switchVertex (X : SSet.{u}) (k : Fin 2) :
+      lift (𝟙 X) (SSet.const (stdSimplex.obj₀Equiv.symm k)) ≫ X ◁ P =
+        lift (𝟙 X) (SSet.const (if k = 0 then coherentIso.x₀ else coherentIso.x₁)) := by
+    apply CartesianMonoidalCategory.hom_ext
+    · simp
+    · simp only [Category.assoc, CartesianMonoidalCategory.whiskerLeft_snd,
+        CartesianMonoidalCategory.lift_snd_assoc, const_comp]
+      fin_cases k <;> rfl
+  have hs : ι₀ (X := W) ≫ H = r ≫ T.ι := by
+    dsimp only [H, r]
+    rw [← Category.assoc, show ι₀ (X := W) =
+        lift (𝟙 W) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) from rfl,
+      switchVertex W 0, ite_eq_left rfl, contraction_zero, Category.assoc, Subcomplex.lift_ι,
+      SSet.comp_const]
+  have ht : ι₁ (X := W) ≫ H = 𝟙 W := by
+    dsimp only [H]
+    rw [← Category.assoc, show ι₁ (X := W) =
+        lift (𝟙 W) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) from rfl,
+      switchVertex W 1, ite_eq_right (by decide), contraction_one]
+  apply anodyneExtensions_of_compatible_deformation r H G hs ht _ _ compat
+  · apply (cancel_mono T.ι).1
+    rw [Category.assoc, ← compat, ← Category.assoc, ι₀_comp T.ι, Category.assoc, hs, ← Category.assoc]
+  · apply (cancel_mono T.ι).1
+    rw [Category.assoc, ← compat, ← Category.assoc, ι₁_comp T.ι, Category.assoc, ht,
+      Category.comp_id, Category.id_comp]
 
 /-- The pushout-product of an ordinal-groupoid horn inclusion with a simplicial
 monomorphism is categorical anodyne. -/

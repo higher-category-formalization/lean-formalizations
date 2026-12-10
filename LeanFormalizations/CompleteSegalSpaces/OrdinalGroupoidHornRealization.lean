@@ -13,9 +13,9 @@ import Mathlib.CategoryTheory.LiftingProperties.Adjunction
 The ordinary horn and the ordinal-groupoid horn are colimits of the same
 pattern of cofaces and their pairwise intersections. The face comparisons
 identify the two diagrams after vertical realization. This identifies the
-realized ordinary horn inclusion with a categorical anodyne inclusion.
-Adjunction then gives Kan lifting for the vertical singular functor on
-categorical fibrations, using the weights of Riehl–Verity E.2.2(ii).
+realized ordinary horn inclusion with an inclusion that is anodyne for
+both categorical and ordinary Kan fibrations. Adjunction transfers these
+lifts to the vertical singular functor of Riehl–Verity E.2.2(ii).
 
 The same face-cover calculation realizes the boundary inclusion as a
 subcomplex inclusion. This gives preservation of simplicial trivial
@@ -190,18 +190,21 @@ theorem ordinalGroupoidRealizationHornIso_hom_ι {n : ℕ} (i : Fin (n + 2)) :
   faceCoverRealizationIso_hom_ι (fun j : HornIndex i ↦ faceVertices j.1)
     (standardHornCover i) (groupoidHornCover i)
 
+private noncomputable def ordinalGroupoidRealizationHornArrowIso {n : ℕ} (i : Fin (n + 2)) :
+    Arrow.mk (ordinalGroupoidRealization.{u}.map (horn (n + 1) i).ι) ≅
+      Arrow.mk (ordinalGroupoidHorn (n + 1) i).ι :=
+  Arrow.isoMk (ordinalGroupoidRealizationHornIso i)
+    (ordinalGroupoidRealizationStdSimplexIso.app ⦋n + 1⦌)
+    (ordinalGroupoidRealizationHornIso_hom_ι i)
+
 /-- The vertical realization carries every ordinary horn inclusion to a
 categorical anodyne extension. -/
 theorem ordinalGroupoidRealization_horn_categoricalAnodyne {n : ℕ} (i : Fin (n + 2)) :
     categoricalAnodyneExtensions
       (ordinalGroupoidRealization.{u}.map (horn (n + 1) i).ι) := by
-  let a : Arrow.mk (ordinalGroupoidRealization.{u}.map (horn (n + 1) i).ι) ≅
-      Arrow.mk (ordinalGroupoidHorn (n + 1) i).ι :=
-    Arrow.isoMk (ordinalGroupoidRealizationHornIso i)
-      (ordinalGroupoidRealizationStdSimplexIso.app ⦋n + 1⦌)
-      (ordinalGroupoidRealizationHornIso_hom_ι i)
   change (monomorphisms SSet ⊓ categoricalEquivalences) _
-  exact ((monomorphisms SSet ⊓ categoricalEquivalences).arrow_mk_iso_iff a).2
+  exact ((monomorphisms SSet ⊓ categoricalEquivalences).arrow_mk_iso_iff
+    (ordinalGroupoidRealizationHornArrowIso i)).2
     (categoricalAnodyneExtensions_ordinalGroupoidHorn i)
 
 
@@ -215,6 +218,29 @@ theorem ordinalGroupoidSingular_fibration {A B : SSet.{u}} {p : A ⟶ B}
   obtain ⟨n, ⟨i⟩⟩ := hj
   exact (ordinalGroupoidAdjunction.hasLiftingProperty_iff _ _).1
     (hp _ (ordinalGroupoidRealization_horn_categoricalAnodyne (n := n) i))
+
+/-- The realization of every ordinary horn inclusion is anodyne for the
+Kan lifting property. -/
+theorem ordinalGroupoidRealization_horn_anodyne {n : ℕ} (i : Fin (n + 2)) :
+    anodyneExtensions (ordinalGroupoidRealization.{u}.map (horn (n + 1) i).ι) := by
+  exact (anodyneExtensions.arrow_mk_iso_iff (ordinalGroupoidRealizationHornArrowIso i)).2
+    (anodyneExtensions_ordinalGroupoidHorn i)
+
+/-- Ordinal-groupoid singularization also preserves ordinary Kan fibrations. -/
+theorem ordinalGroupoidSingular_fibration_of_fibration {A B : SSet.{u}} {p : A ⟶ B}
+    [HomotopicalAlgebra.Fibration p] :
+    HomotopicalAlgebra.Fibration (ordinalGroupoidSingular.map p) := by
+  rw [SSet.modelCategoryQuillen.fibration_iff]
+  intro X Y j hj
+  simp only [SSet.modelCategoryQuillen.J, iSup_iff] at hj
+  obtain ⟨n, ⟨i⟩⟩ := hj
+  exact (ordinalGroupoidAdjunction.hasLiftingProperty_iff _ _).1
+    (ordinalGroupoidRealization_horn_anodyne i p ((HomotopicalAlgebra.fibration_iff p).1 inferInstance))
+
+-- The outer two-horn lifts after realization against ordinary Kan fibrations.
+example : anodyneExtensions
+    (ordinalGroupoidRealization.{0}.map (horn 2 (0 : Fin 3)).ι) :=
+  ordinalGroupoidRealization_horn_anodyne 0
 
 /-- The union of all cofaces of the ordinal-groupoid weight. -/
 def ordinalGroupoidBoundary (n : ℕ) : (ordinalGroupoidNerve.{u}.obj ⦋n⦌).Subcomplex :=
