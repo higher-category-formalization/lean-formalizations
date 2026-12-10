@@ -7,12 +7,13 @@ import Mathlib.CategoryTheory.Monoidal.Closed.Types
 import Mathlib.CategoryTheory.Monoidal.Opposite
 
 /-!
-# The empty simplicial set is the join unit
+# The simplicial join unit and the augmented associator
 
 The augmentation of the initial simplicial set is singleton at the empty ordinal
 and initial everywhere else. This identifies it as the unit for the augmented
 Day convolution. The Kan extension unit then identifies the unitors with the
-canonical inclusions in the simplicial join of HTT §1.2.8.
+canonical inclusions in the simplicial join of HTT §1.2.8. The same pointwise
+Kan structure supplies the natural associator of augmented joins.
 -/
 
 public section
@@ -72,6 +73,53 @@ private def augmentedJoinDayConvolution (X Y : AugmentedSSet.{u}) : DayConvoluti
   convolution := augmentedJoinBifunctor.obj (X, Y)
   unit := augmentedOrdinalSum.lanUnit.app (X ⊠ Y)
   isPointwiseLeftKanExtensionUnit := augmentedJoinIsPointwiseLeftKanExtension X Y
+
+section Associativity
+
+attribute [local instance] augmentedJoinDayConvolution
+
+private theorem preservesJoinColimits_tensorRight (v : Type u) (d : AugmentedSimplexCategoryᵒᵖ) :
+    PreservesColimitsOfShape (CostructuredArrow (tensor AugmentedSimplexCategoryᵒᵖ) d)
+      (tensorRight v) :=
+  preservesColimitsOfShape_of_natIso (BraidedCategory.tensorLeftIsoTensorRight v)
+
+attribute [local instance] preservesJoinColimits_tensorRight
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem augmentedJoinDayMap {X X' Y Y' : AugmentedSSet.{u}}
+    (f : X ⟶ X') (g : Y ⟶ Y') :
+    DayConvolution.map f g = augmentedJoinBifunctor.map (f ×ₘ g) := by
+  let := (augmentedJoinIsPointwiseLeftKanExtension X Y).isLeftKanExtension
+  apply Functor.hom_ext_of_isLeftKanExtension _ (augmentedOrdinalSum.lanUnit.app (X ⊠ Y))
+  apply NatTrans.ext
+  funext p
+  obtain ⟨x, y⟩ := p
+  change (DayConvolution.unit X Y).app (x, y) ≫ (DayConvolution.map f g).app (x ⊗ y) =
+    (DayConvolution.unit X Y).app (x, y) ≫
+      (augmentedJoinBifunctor.map (f ×ₘ g)).app (x ⊗ y)
+  rw [DayConvolution.unit_app_map_app]
+  exact (NatTrans.congr_app (augmentedOrdinalSum.lanUnit.naturality
+    ((externalProductBifunctor _ _ _).map (f ×ₘ g))) (x, y))
+
+/-- The associator of the augmented simplicial join is the associator of its
+pointwise Day convolution over ordinal sum. -/
+def augmentedJoinAssociator (X Y Z : AugmentedSSet.{u}) :
+    augmentedJoinBifunctor.obj (augmentedJoinBifunctor.obj (X, Y), Z) ≅
+      augmentedJoinBifunctor.obj (X, augmentedJoinBifunctor.obj (Y, Z)) :=
+  DayConvolution.associator X Y Z
+
+/-- The augmented join associator is natural in all three factors for the
+actual augmented simplicial join bifunctor. -/
+theorem augmentedJoinAssociator_naturality {X X' Y Y' Z Z' : AugmentedSSet.{u}}
+    (f : X ⟶ X') (g : Y ⟶ Y') (h : Z ⟶ Z') :
+    augmentedJoinBifunctor.map ((augmentedJoinBifunctor.map (f ×ₘ g)) ×ₘ h) ≫
+        (augmentedJoinAssociator X' Y' Z').hom =
+      (augmentedJoinAssociator X Y Z).hom ≫
+        augmentedJoinBifunctor.map (f ×ₘ (augmentedJoinBifunctor.map (g ×ₘ h))) := by
+  simpa only [augmentedJoinDayMap, augmentedJoinAssociator] using
+    (DayConvolution.associator_naturality f g h)
+
+end Associativity
 
 private theorem preservesColimitsOfShape_tensorRight (v : Type u) (d : AugmentedSimplexCategoryᵒᵖ) :
     PreservesColimitsOfShape (CostructuredArrow emptyOrdinalFunctor d) (tensorRight v) :=
