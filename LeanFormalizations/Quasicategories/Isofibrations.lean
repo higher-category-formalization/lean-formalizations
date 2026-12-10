@@ -32,6 +32,11 @@ namespace SSet
 def coherentIso.sourceInclusion : Δ[0] ⟶ coherentIso.{u} :=
   yonedaEquiv.symm coherentIso.x₀
 
+/-- The inclusion of the source is the constant simplex at that vertex. -/
+theorem coherentIso.sourceInclusion_eq_const :
+    coherentIso.sourceInclusion.{u} = SSet.const coherentIso.x₀ :=
+  SSet.yonedaEquiv_symm_zero _
+
 /-- Maps into the walking coherent isomorphism are determined by their vertex assignments.
 The inverse sends a simplex to the unique chain of arrows with its assigned vertices. -/
 @[expose]
