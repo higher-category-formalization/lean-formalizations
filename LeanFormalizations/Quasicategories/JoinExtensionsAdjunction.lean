@@ -122,6 +122,23 @@ theorem simplicialJoinUnderLeft_homEquiv_projection {K U : SSet.{u}} {p : Under 
   rw [Category.comp_id, ← Category.assoc, simplicialJoinInr_naturality, Category.assoc,
     SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
 
+/-- On a simplex of the free shape, the adjoint map joins its representing map
+with the fixed right factor. -/
+theorem simplicialJoinUnderRight_homEquiv_app_right {K U : SSet.{u}} {p : Under K}
+    (f : (simplicialJoinUnderRight K).obj U ⟶ p)
+    (d : SimplexCategoryᵒᵖ) (x : U.obj d) :
+    (((simplicialJoinUnderRightAdjunction K).homEquiv U p f).app d x).right =
+      simplicialJoinBifunctor.map (SSet.yonedaEquiv.symm x ×ₘ 𝟙 K) ≫ f.right := by
+  let L := simplicialJoinUnderRight K
+  let : PreservesColimitsOfSize.{0, u} L :=
+    ⟨fun {J} _ ↦ simplicialJoinUnderRight_preservesColimitsOfShape K J⟩
+  have h := adjunctionFromColimitPreservation_app L f d x
+  rw [simplicialJoinUnderRightAdjunction, Adjunction.homEquiv_ofNatIsoRight_apply]
+  change (((adjunctionFromColimitPreservation L).homEquiv U p f).app d x ≫ (underMkIso p).hom).right = _
+  rw [h]
+  change (simplicialJoinBifunctor.map (SSet.yonedaEquiv.symm x ×ₘ 𝟙 K) ≫ f.right) ≫ 𝟙 _ = _
+  rw [Category.comp_id]
+
 /-- The overcategory projection is the restriction of an adjoint map to the free left factor. -/
 theorem simplicialJoinUnderRight_homEquiv_projection {K U : SSet.{u}} {p : Under K}
     (f : (simplicialJoinUnderRight K).obj U ⟶ p) :
@@ -131,20 +148,16 @@ theorem simplicialJoinUnderRight_homEquiv_projection {K U : SSet.{u}} {p : Under
   intro d
   apply ConcreteCategory.hom_ext
   intro x
-  let L := simplicialJoinUnderRight K
-  let : PreservesColimitsOfSize.{0, u} L :=
-    ⟨fun {J} _ ↦ simplicialJoinUnderRight_preservesColimitsOfShape K J⟩
-  have h := adjunctionFromColimitPreservation_app L f d x
-  rw [simplicialJoinUnderRightAdjunction, Adjunction.homEquiv_ofNatIsoRight_apply]
   change SSet.yonedaEquiv
     (simplicialJoinInl (SSet.stdSimplex.obj d.unop) K ≫
-      (((adjunctionFromColimitPreservation L).homEquiv U p f).app d x ≫ (underMkIso p).hom).right) = _
-  rw [h]
+      (((simplicialJoinUnderRightAdjunction K).homEquiv U p f).app d x).right) =
+    (simplicialJoinInl U K ≫ f.right).app d x
+  rw [simplicialJoinUnderRight_homEquiv_app_right]
   let r : simplicialJoin U K ⟶ p.right := f.right
   change SSet.yonedaEquiv (simplicialJoinInl (SSet.stdSimplex.obj d.unop) K ≫
-    (simplicialJoinBifunctor.map (SSet.yonedaEquiv.symm x ×ₘ 𝟙 K) ≫ r) ≫ 𝟙 _) =
+    (simplicialJoinBifunctor.map (SSet.yonedaEquiv.symm x ×ₘ 𝟙 K) ≫ r)) =
     (simplicialJoinInl U K ≫ r).app d x
-  rw [Category.comp_id, ← Category.assoc, simplicialJoinInl_naturality, Category.assoc,
+  rw [← Category.assoc, simplicialJoinInl_naturality, Category.assoc,
     SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
 
 example :
