@@ -1,4 +1,5 @@
 import LeanFormalizations.Quasicategories.CardinalSmallness
+import LeanFormalizations.Quasicategories.FilteredDiagrams
 import LeanFormalizations.Quasicategories.FinalObjects
 import LeanFormalizations.Quasicategories.FinalVertices
 import LeanFormalizations.CompleteSegalSpaces.Basic
