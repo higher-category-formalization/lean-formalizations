@@ -4,6 +4,7 @@ public import LeanFormalizations.Quasicategories.CardinalSmallness
 public import LeanFormalizations.Quasicategories.SimplicialJoin
 public import Mathlib.AlgebraicTopology.Quasicategory.Nerve
 public import Mathlib.SetTheory.Cardinal.Regular
+import Mathlib.AlgebraicTopology.SimplicialSet.Monoidal
 
 /-!
 # Filtered quasicategories
@@ -72,5 +73,42 @@ theorem isKappaFiltered_stdSimplexOne {κ : Cardinal.{v}} (hκ : κ.IsRegular) :
   congr 1
   ext i
   fin_cases i <;> decide
+
+/-- A simplicial retract of a `κ`-filtered quasicategory is `κ`-filtered. -/
+theorem IsKappaFiltered.of_retract {C D : SSet.{u}} {κ : Cardinal.{v}} (hD : IsKappaFiltered D κ)
+    (s : C ⟶ D) (r : D ⟶ C) (hr : s ≫ r = 𝟙 C) : IsKappaFiltered C κ where
+  quasicategory := by
+    have : SSet.Quasicategory D := hD.quasicategory
+    constructor
+    intro n i f h₀ hₙ
+    obtain ⟨g, hg⟩ := SSet.Quasicategory.hornFilling h₀ hₙ (f ≫ s)
+    refine ⟨g ≫ r, ?_⟩
+    rw [← Category.assoc, ← hg, Category.assoc, hr, Category.comp_id]
+  isRegular := hD.isRegular
+  extend hK f := by
+    obtain ⟨g, hg⟩ := hD.extend hK (f ≫ s)
+    refine ⟨g ≫ r, ?_⟩
+    rw [← Category.assoc, hg, Category.assoc, hr, Category.comp_id]
+
+/-- A `κ`-filtered quasicategory is filtered at every regular cardinal at most `κ`. -/
+theorem IsKappaFiltered.of_le {C : SSet.{u}} {κ κ' : Cardinal.{v}} (hC : IsKappaFiltered C κ)
+    (hκ' : κ'.IsRegular) (hκ : κ' ≤ κ) : IsKappaFiltered C κ' where
+  quasicategory := hC.quasicategory
+  isRegular := hκ'
+  extend hK f := hC.extend (HasCardinalLT.of_le hK hκ) f
+
+/-- Simplicial isomorphisms preserve filteredness, the isomorphism case of
+HTT Remark 5.3.1.11. -/
+theorem isKappaFiltered_iff_of_iso {C D : SSet.{u}} (e : C ≅ D) (κ : Cardinal.{v}) :
+    IsKappaFiltered C κ ↔ IsKappaFiltered D κ :=
+  ⟨fun h ↦ h.of_retract e.inv e.hom e.inv_hom_id, fun h ↦ h.of_retract e.hom e.inv e.hom_inv_id⟩
+
+-- A vertex retract of the walking arrow is filtered at ℵ₀ by comparison with κ.
+example {κ : Cardinal.{u}} (hκ : κ.IsRegular) : IsFiltered (Δ[0] : SSet.{u}) := by
+  let s : (Δ[0] : SSet.{u}) ⟶ Δ[1] := SSet.const (SSet.stdSimplex.obj₀Equiv.symm 1)
+  let r : (Δ[1] : SSet.{u}) ⟶ Δ[0] := SSet.stdSimplex.isTerminalObj₀.from _
+  have hr : s ≫ r = 𝟙 (Δ[0] : SSet.{u}) := SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
+  exact ((isKappaFiltered_stdSimplexOne hκ).of_retract s r hr).of_le
+    Cardinal.isRegular_aleph0 hκ.aleph0_le
 
 end LeanFormalizations.Quasicategories
