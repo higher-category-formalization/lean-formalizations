@@ -1,4 +1,5 @@
 import LeanFormalizations.Quasicategories.CardinalSmallness
+import LeanFormalizations.Quasicategories.FilteredDiagrams
 import LeanFormalizations.Quasicategories.FinalObjects
 import LeanFormalizations.Quasicategories.FinalVertices
 import LeanFormalizations.CompleteSegalSpaces.Basic
@@ -7,4 +8,5 @@ import LeanFormalizations.Quasicategories.InnerAnodyneVertices
 import LeanFormalizations.Quasicategories.InnerAnodyneRestriction
 import LeanFormalizations.Quasicategories.SimplicialJoin
 import LeanFormalizations.Quasicategories.TrivialFibrationIsoClasses
+import LeanFormalizations.Quasicategories.CategoricalEquivalences
 import LeanFormalizations.Quasicategories.Isofibrations
