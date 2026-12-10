@@ -3,3 +3,4 @@ import LeanFormalizations.Quasicategories.FinalObjects
 import LeanFormalizations.Quasicategories.FinalVertices
 import LeanFormalizations.CompleteSegalSpaces.Basic
 import LeanFormalizations.Quasicategories.LeftRightFibrations
+import LeanFormalizations.Quasicategories.InnerAnodyneVertices
