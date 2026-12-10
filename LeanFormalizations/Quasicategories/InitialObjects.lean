@@ -5,8 +5,9 @@ public import LeanFormalizations.Quasicategories.FinalObjects
 /-!
 # Initial and zero vertices
 
-Initiality is finality in the simplicial opposite. Reversal identifies this with the
-boundary extension condition at vertex zero, the dual of HTT Proposition 1.2.12.4.
+Initiality is finality in the simplicial opposite. Reversal gives the dual of the
+boundary condition in HTT Definition 1.2.12.3. For quasicategories, HTT Proposition
+1.2.12.4 and Remark 1.2.12.6 identify the condition with initiality.
 The zero and pointed predicates implement Higher Algebra Definition 1.1.1.1
 when the ambient simplicial set is a quasicategory.
 -/
