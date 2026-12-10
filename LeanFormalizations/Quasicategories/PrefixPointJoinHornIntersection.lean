@@ -19,7 +19,8 @@ universe u
 
 namespace LeanFormalizations.Quasicategories
 
-private theorem preimage_face_delta {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1)) :
+/-- Pulling back a coface along a different coface deletes the corresponding original vertex. -/
+theorem preimage_face_delta {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1)) :
     (SSet.stdSimplex.face.{u} {i.succAbove j}ᶜ).preimage (SSet.stdSimplex.δ i) =
       SSet.stdSimplex.face {j}ᶜ := by
   ext ⟨⟨d⟩⟩ x
@@ -41,7 +42,8 @@ theorem prefixPointJoinHorn_preimage_base {n : ℕ} (i : Fin (n + 2)) :
   intro j
   simpa only [Fin.succAbove_zero] using preimage_face_delta.{u} (0 : Fin (n + 3)) j.val
 
-private theorem image_preimage_eq_inf_range {X Y : SSet.{u}} (B : Y.Subcomplex) (f : X ⟶ Y) :
+/-- The image of a preimage is the intersection with the range of the map. -/
+theorem image_preimage_eq_inf_range {X Y : SSet.{u}} (B : Y.Subcomplex) (f : X ⟶ Y) :
     (B.preimage f).image f = B ⊓ SSet.Subcomplex.range f := by
   ext d z
   change (∃ x, f.app d x ∈ B.obj d ∧ f.app d x = z) ↔
