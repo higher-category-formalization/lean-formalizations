@@ -3,6 +3,11 @@ module
 public import LeanFormalizations.Quasicategories.FilteredDiagrams
 public import LeanFormalizations.Quasicategories.JoinExtensions
 
+import LeanFormalizations.Quasicategories.JoinExtensionsAdjunction
+import LeanFormalizations.Quasicategories.PointUndercategoryLeftFibration
+import LeanFormalizations.Quasicategories.SimplicialJoinAssociativity
+import LeanFormalizations.Quasicategories.SimplicialJoinSmallness
+
 /-!
 # Filteredness and vertices of undercategories
 
@@ -14,7 +19,7 @@ the extensions across the diagram's right cone.
 public section
 
 open CategoryTheory
-open scoped Simplicial
+open scoped Simplicial CategoryTheory.Prod
 
 universe u v
 
@@ -45,6 +50,52 @@ theorem isKappaFiltered_iff_nonempty_joinExtensions (C : SSet.{u}) [SSet.Quasica
   · intro h
     exact ⟨inferInstance, hκ, fun {K} hK f ↦
       (nonempty_joinExtensions_vertices_iff f).1 (h K hK f)⟩
+
+/-- A `κ`-small diagram in the undercategory of a `κ`-small diagram
+admits a right cone when the ambient quasicategory is `κ`-filtered.
+This is the extension assertion of HTT Lemma 5.3.1.21. -/
+theorem IsKappaFiltered.extend_in_joinExtensions {C K D : SSet.{u}} {κ : Cardinal.{v}}
+    (hC : IsKappaFiltered C κ) (hK : IsKappaSmall K κ) (p : K ⟶ C)
+    (hD : IsKappaSmall D κ) (f : D ⟶ joinExtensions p) :
+    ∃ g : simplicialJoin D (Δ[0] : SSet.{u}) ⟶ joinExtensions p,
+      simplicialJoinInl D Δ[0] ≫ g = f := by
+  let L := simplicialJoinUnderLeft K
+  let adj := simplicialJoinUnderLeftAdjunction K
+  let base := Under.mk p
+  let q := (adj.homEquiv D base).symm f
+  have hq : simplicialJoinInl K D ≫ q.right = p := Under.w q
+  obtain ⟨w, hw⟩ := hC.extend (IsKappaSmall.join hC.isRegular.aleph0_le hK hD) q.right
+  let e := simplicialJoinAssociator K D (Δ[0] : SSet.{u})
+  let v := e.inv ≫ w
+  let i := simplicialJoinInl D (Δ[0] : SSet.{u})
+  have hi : simplicialJoinBifunctor.map (𝟙 K ×ₘ i) ≫ v = q.right := by
+    rw [← simplicialJoinInl_comp_associator]
+    simpa only [e, v, Category.assoc, Iso.hom_inv_id_assoc] using hw
+  have hinc : simplicialJoinInl K D ≫ simplicialJoinBifunctor.map (𝟙 K ×ₘ i) =
+      simplicialJoinInl K (simplicialJoin D Δ[0]) := by
+    simpa only [Category.id_comp] using simplicialJoinInl_naturality (𝟙 K) i
+  have hv : simplicialJoinInl K (simplicialJoin D Δ[0]) ≫ v = p := by
+    calc
+      _ = (simplicialJoinInl K D ≫ simplicialJoinBifunctor.map (𝟙 K ×ₘ i)) ≫ v :=
+        congrArg (fun g ↦ g ≫ v) hinc.symm
+      _ = p := by rw [Category.assoc, hi, hq]
+  let t : L.obj (simplicialJoin D Δ[0]) ⟶ base := Under.homMk v hv
+  have ht : L.map i ≫ t = q := Under.UnderMorphism.ext hi
+  refine ⟨adj.homEquiv (simplicialJoin D Δ[0]) base t, ?_⟩
+  change i ≫ adj.homEquiv (simplicialJoin D Δ[0]) base t = f
+  rw [← adj.homEquiv_naturality_left, ht]
+  exact (adj.homEquiv D base).apply_symm_apply f
+
+/-- A point undercategory of a `κ`-filtered quasicategory is `κ`-filtered.
+This is HTT Lemma 5.3.1.21 for a diagram indexed by a single vertex. -/
+theorem IsKappaFiltered.joinExtensions_point {C : SSet.{u}} {κ : Cardinal.{v}}
+    (hC : IsKappaFiltered C κ) (p : (Δ[0] : SSet.{u}) ⟶ C) :
+    IsKappaFiltered (joinExtensions p) κ := by
+  let _ := hC.quasicategory
+  have hpoint : IsKappaSmall (Δ[0] : SSet.{u}) Cardinal.aleph0.{v} :=
+    (isKappaSmall_aleph0_iff _).2 inferInstance
+  exact ⟨quasicategory_joinExtensions_point p, hC.isRegular, fun hD f ↦
+    hC.extend_in_joinExtensions (hpoint.of_le hC.isRegular.aleph0_le) p hD f⟩
 
 -- The diagram given by the identity of the walking arrow has a cocone.
 example : Nonempty ((joinExtensions (𝟙 (Δ[1] : SSet.{u}))) _⦋0⦌) := by
