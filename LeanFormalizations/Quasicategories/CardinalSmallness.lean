@@ -54,6 +54,26 @@ theorem IsKappaSmall.subcomplex {X : SSet.{u}} {κ : Cardinal.{v}}
     (hX : IsKappaSmall X κ) (A : X.Subcomplex) : IsKappaSmall (A : SSet.{u}) κ :=
   hX.of_mono A.ι
 
+/-- The vertices of a `κ`-small simplicial set have cardinality strictly less than `κ`. -/
+theorem IsKappaSmall.vertices {X : SSet.{u}} {κ : Cardinal.{v}} (hX : IsKappaSmall X κ) :
+    HasCardinalLT (X _⦋0⦌) κ := by
+  refine HasCardinalLT.of_injective hX (fun x : X _⦋0⦌ ↦ SSet.N.mk (n := 0) x (by simp)) ?_
+  intro x y h
+  have hs : SSet.S.mk (dim := 0) x = SSet.S.mk (dim := 0) y := congrArg SSet.N.toS h
+  exact (SSet.S.ext_iff x y).1 hs
+
+/-- The image of the vertices of a `κ`-small diagram is again strictly smaller than `κ`. -/
+theorem IsKappaSmall.vertexRange {X Y : SSet.{u}} {κ : Cardinal.{v}} (hX : IsKappaSmall X κ)
+    (f : X ⟶ Y) : HasCardinalLT (Set.range (f.app (op ⦋0⦌))) κ := by
+  refine hX.vertices.of_surjective (fun x ↦ ⟨f.app (op ⦋0⦌) x, Set.mem_range_self x⟩) ?_
+  rintro ⟨y, x, rfl⟩
+  exact ⟨x, rfl⟩
+
+example : HasCardinalLT
+    (Set.range ((SSet.const (SSet.stdSimplex.obj₀Equiv.symm 0) : (Δ[1] : SSet.{u}) ⟶ Δ[0]).app
+      (op ⦋0⦌))) Cardinal.aleph0.{v} :=
+  ((isKappaSmall_aleph0_iff _).2 inferInstance).vertexRange _
+
 example : IsKappaSmall (Δ[1] : SSet.{u}) Cardinal.aleph0.{v} :=
   (isKappaSmall_aleph0_iff _).2 inferInstance
 
