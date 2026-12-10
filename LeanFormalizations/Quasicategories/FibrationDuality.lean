@@ -1,12 +1,14 @@
 module
 
 public import LeanFormalizations.Quasicategories.LeftRightFibrations
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
 
 /-!
-# Duality of left and right fibrations
+# Duality of horn lifting
 
 Reversing each ordinal exchanges the left and right horns. HTT Remark 2.0.0.7
 uses this involution to exchange the corresponding fibrations and anodyne maps.
+It also preserves inner horns and hence inner fibrations.
 -/
 
 @[expose] public section
@@ -75,10 +77,43 @@ private def opOpArrowIso {X Y : SSet.{u}} (p : X ⟶ Y) :
   Arrow.isoMk (SSet.opFunctorCompOpFunctorIso.app X) (SSet.opFunctorCompOpFunctorIso.app Y)
     (SSet.opFunctorCompOpFunctorIso.hom.naturality p).symm
 
-private theorem rightFibrations_iff_op_leftFibrations {X Y : SSet.{u}} (p : X ⟶ Y) :
+/-- A map is a right fibration exactly when its simplicial opposite is a left fibration. -/
+theorem rightFibrations_iff_op_leftFibrations {X Y : SSet.{u}} (p : X ⟶ Y) :
     rightFibrations p ↔ leftFibrations (SSet.opFunctor.map p) :=
   (MorphismProperty.arrow_mk_iso_iff rightFibrations (opOpArrowIso p)).symm.trans
     (leftFibrations_iff_op_rightFibrations (SSet.opFunctor.map p)).symm
+
+private theorem innerHornIndex_rev {n : ℕ} {i : Fin (n + 1)}
+    (h0 : 0 < i) (hn : i < Fin.last n) : 0 < i.rev ∧ i.rev < Fin.last n := by
+  constructor
+  · rw [← Fin.rev_last, Fin.rev_lt_rev]
+    exact hn
+  · rw [← Fin.rev_zero, Fin.rev_lt_rev]
+    exact h0
+
+/-- The simplicial opposite preserves and reflects inner fibrations. -/
+theorem innerFibrations_iff_op_innerFibrations {X Y : SSet.{u}} (p : X ⟶ Y) :
+    SSet.innerFibrations p ↔ SSet.innerFibrations (SSet.opFunctor.map p) := by
+  constructor
+  · intro h
+    rintro _ _ _ @⟨n, i, h0, hn⟩
+    obtain ⟨h0', hn'⟩ := innerHornIndex_rev h0 hn
+    rw [← Fin.rev_rev i]
+    exact (hasLiftingProperty_opHorn_iff p (n + 2) i.rev).2
+      (h _ (SSet.innerHornInclusions.intro i.rev h0' hn'))
+  · intro h
+    rintro _ _ _ @⟨n, i, h0, hn⟩
+    obtain ⟨h0', hn'⟩ := innerHornIndex_rev h0 hn
+    exact (hasLiftingProperty_opHorn_iff p (n + 2) i).1
+      (h _ (SSet.innerHornInclusions.intro i.rev h0' hn'))
+
+/-- The simplicial opposite of a quasicategory is a quasicategory. -/
+theorem quasicategory_op {X : SSet.{u}} [SSet.Quasicategory X] : SSet.Quasicategory X.op := by
+  let F := SSet.opEquivalence.{u}.functor
+  let p := Limits.terminal.from X
+  let t := Limits.terminalIsTerminal.isTerminalObj F
+  exact (SSet.quasicategory_iff_of_isTerminal (F.map p) t).2
+    ⟨(innerFibrations_iff_op_innerFibrations p).1 (SSet.mem_innerFibrations p)⟩
 
 /-- Reversing simplices changes left anodyne maps into right anodyne maps and conversely. -/
 theorem leftAnodyneExtensions_iff_op_rightAnodyneExtensions {A B : SSet.{u}} (i : A ⟶ B) :
