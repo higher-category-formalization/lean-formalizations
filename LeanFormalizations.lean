@@ -35,5 +35,6 @@ import LeanFormalizations.Quasicategories.LimitCones
 import LeanFormalizations.Quasicategories.FiberSquares
 import LeanFormalizations.Quasicategories.TrivialFibrationIsoClasses
 import LeanFormalizations.Quasicategories.CategoricalEquivalences
+import LeanFormalizations.Quasicategories.CategoricalProducts
 import LeanFormalizations.Quasicategories.CoherentCylinder
 import LeanFormalizations.Quasicategories.Isofibrations
