@@ -15,8 +15,8 @@ a retraction of the inclusion into the right cone on the whole quasicategory.
 
 @[expose] public section
 
-open CategoryTheory MonoidalCategory Opposite
-open scoped Simplicial CategoryTheory.Prod CategoryTheory.MonoidalCategory.ExternalProduct
+open CategoryTheory
+open scoped Simplicial CategoryTheory.Prod
 
 universe u v
 
@@ -45,16 +45,6 @@ theorem isFiltered_iff (C : SSet.{u}) :
   · rintro ⟨hC, h⟩
     exact ⟨hC, Cardinal.isRegular_aleph0, fun {K} hK f ↦ h K ((isKappaSmall_aleph0_iff K).1 hK) f⟩
 
-private theorem simplicialJoinInl_naturality {X X' Y Y' : SSet.{u}}
-    (f : X ⟶ X') (g : Y ⟶ Y') :
-    f ≫ simplicialJoinInl X' Y' =
-      simplicialJoinInl X Y ≫ simplicialJoinBifunctor.map (f ×ₘ g) := by
-  ext d x
-  have h := congr_app (augmentedOrdinalSum.lanUnit.naturality
-    ((externalProductBifunctor _ _ _).map (terminalAugmentation.map f ×ₘ terminalAugmentation.map g)))
-      (AugmentedSimplexCategory.inclusion.op.obj d, op WithInitial.star)
-  exact ConcreteCategory.congr_hom (CC := fun T : Type u ↦ T) h (x, PUnit.unit)
-
 /-- A retraction of the inclusion into the right cone gives extensions of all
 small diagrams, as in the first assertion of HTT Example 5.3.1.9. -/
 theorem isKappaFiltered_of_retract {C : SSet.{u}} [SSet.Quasicategory C] {κ : Cardinal.{v}}
@@ -64,7 +54,7 @@ theorem isKappaFiltered_of_retract {C : SSet.{u}} [SSet.Quasicategory C] {κ : C
   isRegular := hκ
   extend {_} _ f := by
     refine ⟨simplicialJoinBifunctor.map (f ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ r, ?_⟩
-    rw [← Category.assoc, ← simplicialJoinInl_naturality, Category.assoc, hr, Category.comp_id]
+    rw [← Category.assoc, simplicialJoinInl_naturality, Category.assoc, hr, Category.comp_id]
 
 /-- The walking arrow is `κ`-filtered. Its right cone retracts onto the arrow
 by sending the new vertex to the target. -/
