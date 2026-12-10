@@ -129,7 +129,8 @@ theorem terminalLeftFibrationLiftsLastTwoHorn {X D : SSet.{u}} (t : IsTerminal D
       _ = g := hT₀
 
 set_option backward.isDefEq.respectTransparency.types false in
-private noncomputable def oppositeHornArrowIso (n : ℕ) (i : Fin (n + 1)) :
+/-- Reversing a standard horn identifies its inclusion with the opposite inclusion. -/
+noncomputable def oppositeHornArrowIso (n : ℕ) (i : Fin (n + 1)) :
     Arrow.mk Λ[n, i.rev].ι ≅ Arrow.mk (SSet.opFunctor.{u}.map Λ[n, i].ι) := by
   let e := SSet.stdSimplex.opIso.{u} (SimplexCategory.mk n)
   let A := Λ[n, i].op
@@ -149,7 +150,8 @@ private noncomputable def oppositeHornArrowIso (n : ℕ) (i : Fin (n + 1)) :
   rw [Category.assoc, SSet.Subcomplex.fromPreimage_ι, ← Category.assoc]
   rfl
 
-private theorem oppositeHornLiftingIff {X D : SSet.{u}} (p : X ⟶ D) (n : ℕ) (i : Fin (n + 1)) :
+/-- Opposites transport horn lifting by reversing the missing face index. -/
+theorem oppositeHornLiftingIff {X D : SSet.{u}} (p : X ⟶ D) (n : ℕ) (i : Fin (n + 1)) :
     HasLiftingProperty Λ[n, i.rev].ι (SSet.opFunctor.map p) ↔
       HasLiftingProperty Λ[n, i].ι p := by
   rw [HasLiftingProperty.iff_of_arrow_iso_left (oppositeHornArrowIso n i) _]
