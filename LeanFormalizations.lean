@@ -2,3 +2,4 @@ import LeanFormalizations.Quasicategories.CardinalSmallness
 import LeanFormalizations.Quasicategories.FinalObjects
 import LeanFormalizations.CompleteSegalSpaces.Basic
 import LeanFormalizations.Quasicategories.LeftRightFibrations
+import LeanFormalizations.Quasicategories.InnerAnodyneVertices
