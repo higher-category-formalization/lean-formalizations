@@ -5,6 +5,7 @@ import LeanFormalizations.InfinityCosmos.HomotopyTwoCategory
 import LeanFormalizations.InfinityCosmos.Cotensor
 import LeanFormalizations.InfinityCosmos.QuasicategoryCotensor
 import LeanFormalizations.InfinityCosmos.QuasicategoryProducts
+import LeanFormalizations.InfinityCosmos.QuasicategoryPullbacks
 import LeanFormalizations.Quasicategories.DiscreteDiagrams
 import LeanFormalizations.Quasicategories.CardinalSmallness
 import LeanFormalizations.Quasicategories.FilteredDiagrams
