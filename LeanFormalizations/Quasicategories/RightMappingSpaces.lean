@@ -14,7 +14,7 @@ maps. See Lurie, *Higher Topos Theory*, §1.2.2 and Proposition 1.2.9.2.
 
 @[expose] public section
 
-open CategoryTheory Limits
+open CategoryTheory Limits Opposite
 open scoped Simplicial
 
 universe u
@@ -148,5 +148,59 @@ noncomputable def rightMappingSpaceVertexEquiv (x y : X _⦋0⦌) :
   · intro e
     apply SSet.Edge.ext
     simp
+
+/-- A map of simplicial sets acts on right mapping simplicial sets by postcomposition. -/
+noncomputable def rightMappingSpaceMap {Y : SSet.{u}} (f : X ⟶ Y) (x y : X _⦋0⦌) :
+    rightMappingSpace x y ⟶ rightMappingSpace (f.app (op ⦋0⦌) x) (f.app (op ⦋0⦌) y) := by
+  let T := rightMappingSpace x y
+  let e := rightMappingSpaceHomEquiv T x y (𝟙 T)
+  refine (rightMappingSpaceHomEquiv T (f.app (op ⦋0⦌) x) (f.app (op ⦋0⦌) y)).symm
+    ⟨e.val ≫ f, ?_, ?_⟩
+  · rw [← Category.assoc, e.property.1, SSet.const_comp]
+  · rw [← Category.assoc, e.property.2, SSet.const_comp]
+
+/-- Under the join correspondence, the induced map postcomposes by the ambient map. -/
+theorem rightMappingSpaceMap_homEquiv {Y T : SSet.{u}} (f : X ⟶ Y) (x y : X _⦋0⦌)
+    (g : T ⟶ rightMappingSpace x y) :
+    (rightMappingSpaceHomEquiv T (f.app (op ⦋0⦌) x) (f.app (op ⦋0⦌) y)
+      (g ≫ rightMappingSpaceMap f x y)).val = (rightMappingSpaceHomEquiv T x y g).val ≫ f := by
+  let V := rightMappingSpace x y
+  have hmap : (rightMappingSpaceHomEquiv V (f.app (op ⦋0⦌) x) (f.app (op ⦋0⦌) y)
+      (rightMappingSpaceMap f x y)).val = (rightMappingSpaceHomEquiv V x y (𝟙 V)).val ≫ f := by
+    unfold rightMappingSpaceMap
+    rw [Equiv.apply_symm_apply]
+  have hrestrict := rightMappingSpaceHomEquiv_naturality x y g (𝟙 V)
+  rw [Category.comp_id] at hrestrict
+  rw [rightMappingSpaceHomEquiv_naturality, hmap]
+  exact (Category.assoc _ _ _).symm.trans
+    (congrArg (fun a : simplicialJoin T (Δ[0] : SSet.{u}) ⟶ X => a ≫ f) hrestrict.symm)
+
+/-- The ambient identity induces the identity on right mapping simplicial sets. -/
+theorem rightMappingSpaceMap_id (x y : X _⦋0⦌) : rightMappingSpaceMap (𝟙 X) x y = 𝟙 _ := by
+  apply (rightMappingSpaceHomEquiv (rightMappingSpace x y) x y).injective
+  apply Subtype.ext
+  simpa only [Category.id_comp, Category.comp_id] using!
+    rightMappingSpaceMap_homEquiv (𝟙 X) x y (𝟙 (rightMappingSpace x y))
+
+/-- Composition of ambient maps induces composition on right mapping simplicial sets. -/
+theorem rightMappingSpaceMap_comp {Y Z : SSet.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
+    (x y : X _⦋0⦌) :
+    rightMappingSpaceMap (f ≫ g) x y =
+      rightMappingSpaceMap f x y ≫ rightMappingSpaceMap g (f.app (op ⦋0⦌) x) (f.app (op ⦋0⦌) y) := by
+  let T := rightMappingSpace x y
+  let x' := f.app (op ⦋0⦌) x
+  let y' := f.app (op ⦋0⦌) y
+  let x'' := g.app (op ⦋0⦌) x'
+  let y'' := g.app (op ⦋0⦌) y'
+  apply (rightMappingSpaceHomEquiv T x'' y'').injective
+  apply Subtype.ext
+  have hfg := rightMappingSpaceMap_homEquiv (f ≫ g) x y (𝟙 T)
+  have hf := rightMappingSpaceMap_homEquiv f x y (𝟙 T)
+  rw [Category.id_comp] at hfg hf
+  calc
+    _ = (rightMappingSpaceHomEquiv T x y (𝟙 T)).val ≫ (f ≫ g) := hfg
+    _ = (rightMappingSpaceHomEquiv T x' y' (rightMappingSpaceMap f x y)).val ≫ g := by
+      rw [hf, Category.assoc]
+    _ = _ := (rightMappingSpaceMap_homEquiv g x' y' (rightMappingSpaceMap f x y)).symm
 
 end LeanFormalizations.Quasicategories
