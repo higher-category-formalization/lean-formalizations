@@ -16,6 +16,7 @@ import LeanFormalizations.Quasicategories.InitialObjects
 import LeanFormalizations.Quasicategories.FinalVertices
 import LeanFormalizations.CompleteSegalSpaces.Basic
 import LeanFormalizations.CompleteSegalSpaces.Reedy
+import LeanFormalizations.CompleteSegalSpaces.RowZeroAdjunction
 import LeanFormalizations.CompleteSegalSpaces.Segal
 import LeanFormalizations.CompleteSegalSpaces.DiscreteFibrations
 import LeanFormalizations.Quasicategories.LeftRightFibrations
