@@ -10,6 +10,7 @@ import LeanFormalizations.CompleteSegalSpaces.Basic
 import LeanFormalizations.CompleteSegalSpaces.Reedy
 import LeanFormalizations.CompleteSegalSpaces.Segal
 import LeanFormalizations.CompleteSegalSpaces.DiscreteFibrations
+import LeanFormalizations.CompleteSegalSpaces.DiscreteExample
 import LeanFormalizations.Quasicategories.LeftRightFibrations
 import LeanFormalizations.Quasicategories.FibrationDuality
 import LeanFormalizations.Quasicategories.InnerAnodyneVertices
