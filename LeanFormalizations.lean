@@ -10,3 +10,4 @@ import LeanFormalizations.Quasicategories.InnerAnodyneRestriction
 import LeanFormalizations.Quasicategories.SimplicialJoin
 import LeanFormalizations.Quasicategories.TrivialFibrationIsoClasses
 import LeanFormalizations.Quasicategories.CategoricalEquivalences
+import LeanFormalizations.Quasicategories.Isofibrations
