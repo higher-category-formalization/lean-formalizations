@@ -17,6 +17,10 @@ strict 2-category of Riehl–Verity, *Elements of ∞-Category Theory* (2022), D
 1.4.1 and Digression 1.4.2. Its underlying ordinary category is the original category.
 When a simplicial hom is a quasicategory, each 2-cell in that hom is represented by
 a single edge, as in the first assertion of Lemma 1.4.3(i).
+
+The change-of-enrichment proof generalizes Emily Riehl's Mathlib construction for
+quasicategories (Apache-2.0).
+[`SSet.QCat.catEnrichedOrdinaryCategory`](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/AlgebraicTopology/Quasicategory/StrictBicategory.lean#L53-L58)
 -/
 
 @[expose] public section
