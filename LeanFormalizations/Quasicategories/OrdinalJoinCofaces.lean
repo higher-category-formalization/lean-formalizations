@@ -25,7 +25,8 @@ arithmetic identification of its dimension. -/
 def joinLeftCofaceOrdinalIso (m n : ℕ) : tensorObjOf ⦋m + 1⦌ ⦋n⦌ ≅ ⦋m + n + 2⦌ :=
   eqToIso (congrArg SimplexCategory.mk (by omega : (m + 1) + n + 1 = m + n + 2))
 
-private theorem joinLeftCofaceOrdinalIso_val (m n : ℕ)
+/-- Normalizing the dimension of the joined ordinal preserves vertex indices. -/
+theorem joinLeftCofaceOrdinalIso_val (m n : ℕ)
     (i : Fin ((tensorObjOf ⦋m + 1⦌ ⦋n⦌).len + 1)) :
     ((joinLeftCofaceOrdinalIso m n).hom.toOrderHom i).val = i.val := by
   simp [joinLeftCofaceOrdinalIso, SimplexCategory.eqToHom_toOrderHom]
