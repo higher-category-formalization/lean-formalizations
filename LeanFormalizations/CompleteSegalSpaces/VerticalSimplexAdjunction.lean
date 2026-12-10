@@ -34,7 +34,7 @@ Its bidegree `(m,d)` at `B` is `B_m × Δ[n]_d`. -/
 abbrev externalStandardSimplex (n : ℕ) : SSet.{u} ⥤ SimplicialObject SSet.{u} :=
   (whiskeringRight SimplexCategoryᵒᵖ (Type u) SSet.{u}).obj (verticalSimplexCopower n)
 
-/-- Take the horizontal simplicial set of vertical `n)-simplices in each level. -/
+/-- Take the horizontal simplicial set of vertical `n`-simplices in each level. -/
 abbrev horizontalColumnFunctor (n : ℕ) : SimplicialObject SSet.{u} ⥤ SSet.{u} :=
   (whiskeringRight SimplexCategoryᵒᵖ SSet.{u} (Type u)).obj
     ((evaluation SimplexCategoryᵒᵖ (Type u)).obj (op ⦋n⦌))
