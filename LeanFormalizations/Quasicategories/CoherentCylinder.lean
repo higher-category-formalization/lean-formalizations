@@ -49,6 +49,35 @@ theorem coherentIso.categoricalEquivalence_cylinder_endpoint (A : SSet.{u})
   rw [CartesianMonoidalCategory.lift_fst]
   exact categoricalEquivalences.id_mem A
 
+/-- On vertices, the coherent interval contraction is Boolean conjunction.
+The codiscrete nerve realizes this assignment on all simplices. -/
+@[expose]
+def coherentIso.sourceContraction : coherentIso.{u} ⊗ coherentIso.{u} ⟶ coherentIso.{u} :=
+  (coherentIso.homEquivVertices _).symm fun s ↦
+    if WalkingIso.equivBool (s.2.obj 0) then s.1.obj 0 else WalkingIso.zero
+
+/-- The contraction starts at the constant source, ends at the identity, and fixes the source. -/
+theorem coherentIso.sourceContraction_equations :
+    (lift (𝟙 _) (SSet.const coherentIso.x₀) ≫ coherentIso.sourceContraction.{u} =
+      SSet.const coherentIso.x₀) ∧
+    (lift (𝟙 _) (SSet.const coherentIso.x₁) ≫ coherentIso.sourceContraction.{u} = 𝟙 _) ∧
+    (lift (SSet.const coherentIso.x₀) (𝟙 _) ≫ coherentIso.sourceContraction.{u} =
+      SSet.const coherentIso.x₀) := by
+  refine ⟨?_, ?_, ?_⟩ <;> apply (coherentIso.homEquivVertices _).injective <;> funext v <;>
+    rw [coherentIso.homEquivVertices_comp_apply, coherentIso.sourceContraction, Equiv.apply_symm_apply]
+  · rfl
+  · rfl
+  · change (if WalkingIso.equivBool (v.obj 0) then WalkingIso.zero else WalkingIso.zero) =
+      WalkingIso.zero
+    split <;> rfl
+
+example : coherentIso.homEquivVertices _ coherentIso.sourceContraction.{u}
+      (coherentIso.x₁, coherentIso.x₀) = WalkingIso.zero ∧
+    coherentIso.homEquivVertices _ coherentIso.sourceContraction.{u}
+      (coherentIso.x₁, coherentIso.x₁) = WalkingIso.one := by
+  simp only [coherentIso.sourceContraction, Equiv.apply_symm_apply]
+  exact ⟨rfl, rfl⟩
+
 -- The two endpoint sections of the walking-arrow cylinder are distinct.
 example : lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const coherentIso.x₀) ≠
     lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const coherentIso.x₁) := by
