@@ -1,5 +1,6 @@
 import LeanFormalizations.InfinityCosmos.HomotopyTwoCategory
 import LeanFormalizations.InfinityCosmos.Cotensor
+import LeanFormalizations.InfinityCosmos.QuasicategoryCotensor
 import LeanFormalizations.Quasicategories.DiscreteDiagrams
 import LeanFormalizations.Quasicategories.CardinalSmallness
 import LeanFormalizations.Quasicategories.FilteredDiagrams
