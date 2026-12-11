@@ -75,6 +75,19 @@ theorem rlp_monomorphisms_joinExtensionsRestrict_of_rightAnodyne
   rw [← joinExtensionsRelativeComparison_fst k p q]
   exact (monomorphisms SSet.{u}).rlp.comp_mem cmp π hcmp (rlp_of_isIso _ π)
 
+/-- Restricting an overcategory along a monomorphism in a quasicategory gives a right
+fibration. The adjoint lifting comparison turns a right horn test into a right-anodyne
+undercategory restriction. -/
+theorem rightFibrations_leftJoinExtensionsRestrict_of_mono
+    {K L X : SSet.{u}} [X.Quasicategory] (k : K ⟶ L) [Mono k] (p : L ⟶ X) :
+    rightFibrations (leftJoinExtensionsRestrict k p) := by
+  intro A B j hj
+  have ha : rightAnodyneExtensions j := by
+    intro E F f hf
+    exact hf j hj
+  exact hasLiftingProperty_leftJoinExtensionsRestrict_of_joinExtensionsRestrict j k p
+    (fun q ↦ (rlp_monomorphisms_joinExtensionsRestrict_of_rightAnodyne j ha q) k inferInstance)
+
 /-- Restriction of an overcategory along a left anodyne map lifts every
 simplicial monomorphism. -/
 theorem rlp_monomorphisms_leftJoinExtensionsRestrict_of_leftAnodyne
