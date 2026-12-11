@@ -35,6 +35,14 @@ def firstOuterTwoHornPrismHornCorner (n : ℕ) :
   (horn.edge 2 0 0 1 (Fin.zero_le _) (by decide),
     stdSimplex.objEquiv.symm (SimplexCategory.const ⦋1⦌ ⦋n + 1⦌ 0))
 
+/-- The base coordinate of the actual prism corner is the constant edge at vertex zero. -/
+theorem firstOuterTwoHornPrismHornCorner_snd (n : ℕ) :
+    (firstOuterTwoHornPrismHornCorner.{u} n).2 =
+      (Δ[n + 1] : SSet.{u}).map (SimplexCategory.const ⦋1⦌ ⦋0⦌ 0).op
+        (stdSimplex.obj₀Equiv.symm 0) := by
+  unfold firstOuterTwoHornPrismHornCorner
+  rfl
+
 private theorem firstOuterTwoHornPrismHornCorner_ι (n : ℕ) :
     (Subcomplex.unionProd.ι₂ (horn 2 0) (boundary (n + 1))).app (op ⦋1⦌)
         (firstOuterTwoHornPrismHornCorner.{u} n) = firstOuterHornPrismCorner 1 n := by
