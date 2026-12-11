@@ -85,7 +85,8 @@ theorem horizontalWeightedMapTranspose_app_apply (X : SimplicialObject SSet.{u})
   rfl
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem horizontalWeightedMapTranspose_restrict (X : SimplicialObject SSet.{u})
+/-- Restricting a horizontal weight transposes to precomposition. -/
+theorem horizontalWeightedMapTranspose_restrict (X : SimplicialObject SSet.{u})
     {K L B : SSet.{u}} (i : K ⟶ L) (f : B ⟶ horizontalWeightedLimit X L) :
     horizontalWeightedMapTranspose X K B (f ≫ horizontalRestriction X i) =
       i ≫ horizontalWeightedMapTranspose X L B f := by
@@ -100,7 +101,8 @@ private theorem horizontalWeightedMapTranspose_restrict (X : SimplicialObject SS
   rfl
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem horizontalWeightedMapTranspose_precomp (X : SimplicialObject SSet.{u})
+/-- Precomposing a family transposes to restriction of the exchanged weight. -/
+theorem horizontalWeightedMapTranspose_precomp (X : SimplicialObject SSet.{u})
     {K A B : SSet.{u}} (j : A ⟶ B) (f : B ⟶ horizontalWeightedLimit X K) :
     horizontalWeightedMapTranspose X K A (j ≫ f) =
       horizontalWeightedMapTranspose X K B f ≫ horizontalRestriction (transposeSimplicialSpace X) j := by
