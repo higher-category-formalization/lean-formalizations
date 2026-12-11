@@ -30,6 +30,12 @@ noncomputable def pointOvercategoryIdentity {C : SSet.{u}} (y : C _⦋0⦌) :
     (leftJoinExtensions (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌ :=
   (leftJoinExtensionsSimplexEquiv _ ⦋0⦌).symm ⟨SSet.const y, SSet.comp_const _ _⟩
 
+/-- The joined extension representing the identity is the constant map. -/
+theorem pointOvercategoryIdentity_right {C : SSet.{u}} (y : C _⦋0⦌) :
+    (pointOvercategoryIdentity y).right = SSet.const y := by
+  rw [pointOvercategoryIdentity]
+  rfl
+
 /-- The overcategory projection takes the identity vertex to its source `y`. -/
 @[simp]
 theorem leftJoinExtensionsProjection_app_identity {C : SSet.{u}} (y : C _⦋0⦌) :
