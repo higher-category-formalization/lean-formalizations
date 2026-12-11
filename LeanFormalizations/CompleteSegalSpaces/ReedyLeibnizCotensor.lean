@@ -1,13 +1,19 @@
 module
 
 public import LeanFormalizations.CompleteSegalSpaces.CoherentNerveMappingSpaces
+public import LeanFormalizations.CompleteSegalSpaces.CoherentNerveVerticalNaturality
 public import LeanFormalizations.CompleteSegalSpaces.ReedyExternalProductLifting
 public import LeanFormalizations.CompleteSegalSpaces.RowZeroAdjunction
+public import LeanFormalizations.Quasicategories.Isofibrations
 public import Mathlib.CategoryTheory.Monoidal.PushoutProduct
 
+import LeanFormalizations.CompleteSegalSpaces.CompleteSegalCotensor
+import LeanFormalizations.CompleteSegalSpaces.CompleteSegalRelativeRestriction
 import LeanFormalizations.CompleteSegalSpaces.RelativeReedyFibrations
 import LeanFormalizations.CompleteSegalSpaces.CoherentNerveFibrant
+import LeanFormalizations.InfinityCosmos.CoherentBoundaryLeibnizLifting
 import LeanFormalizations.InfinityCosmos.LeibnizCotensor
+import LeanFormalizations.InfinityCosmos.QuasicategoryPullbacks
 import Mathlib.AlgebraicTopology.Quasicategory.Nerve
 
 /-!
@@ -19,7 +25,11 @@ lift against a Leibniz cotensor into an exterior boundary calculation
 against the original Reedy fibration. The horizontal pushout product
 is a monomorphism. This gives the ambient lifting clause for the
 complete Segal space model in Riehl–Verity, *Elements of ∞-Category
-Theory*, 1.2.1, E.1.3(i), and E.2.2.
+Theory*, 1.2.1, E.1.3(i), and E.2.2. A transposed relative
+restriction is a quasicategory isofibration when both simplicial
+spaces are complete Segal. This gives trivial Reedy Leibniz
+cotensors for weights with the left lifting property against
+quasicategory isofibrations.
 -/
 
 @[expose] public section
@@ -126,5 +136,100 @@ example :
       (SSet.quasicategoryIsofibrations_terminal_from SSet.coherentIso.{0})
   exact ⟨isReedyFibration_verticallyDiscreteLeibnizCotensor _
     (coherentNerve_isReedyFibration_of_quasicategoryIsofibrations hf) P, P.π_fst, P.π_snd⟩
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The relative restriction of a complete Segal Reedy fibration
+along any vertical monomorphism is a quasicategory isofibration after transposition. -/
+theorem quasicategoryIsofibrations_relativeTransposeHorizontalRestriction
+    {X Y : BisimplicialSet.{u}} {f : X ⟶ Y} (hf : IsReedyFibration f)
+    (hX : IsCompleteSegalSpaceSpec X) (hY : IsCompleteSegalSpaceSpec Y)
+    {A B : SSet.{u}} (j : A ⟶ B) [Mono j] :
+    SSet.quasicategoryIsofibrations (relativeHorizontalRestriction (horizontalColumnFunctors.flip.map f) j) := by
+  rw [SSet.quasicategoryIsofibrations_iff]
+  constructor
+  · rw [SSet.innerFibration_iff]
+    rintro U V k @⟨n, i, h₀, h₁⟩
+    apply (relativeHorizontalRestriction_hasLiftingProperty_iff_transpose f (SSet.horn (n + 2) i).ι j).1
+    exact relativeHorizontalRestriction_innerHorn_rlp_monomorphisms hf hX.1 hY.1 n i h₀ h₁ j inferInstance
+  · exact (relativeHorizontalRestriction_hasLiftingProperty_iff_transpose f SSet.coherentIso.sourceInclusion j).1
+      (relativeHorizontalRestriction_coherentSource_rlp_monomorphisms hf hX hY j inferInstance)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The actual relative restriction target after transposition is
+a quasicategory. -/
+theorem quasicategory_relativeTransposeHorizontalRestrictionTarget
+    {X Y : BisimplicialSet.{u}} (f : X ⟶ Y)
+    (hX : IsCompleteSegalSpaceSpec X) (hY : IsCompleteSegalSpaceSpec Y)
+    {A B : SSet.{u}} (j : A ⟶ B) [Mono j] :
+    SSet.Quasicategory (relativeHorizontalRestrictionTarget (horizontalColumnFunctors.flip.map f) j) := by
+  let Z := transposeSimplicialSpace Y
+  let g := horizontalWeightedLimitMap (horizontalColumnFunctors.flip.map f) A
+  let : SSet.Quasicategory
+      (horizontalWeightedLimit (transposeSimplicialSpace X) A) :=
+    quasicategory_transposeHorizontalWeightedLimit_of_isSegalSpace hX.1 A
+  have p : SSet.quasicategoryIsofibrations (horizontalRestriction Z j) :=
+    ((isCompleteSegalSpaceSpec_iff_transpose_isofibrations Y).1 hY).2 j
+  exact (SSet.quasicategory_and_isofibration_of_isPullback
+    (IsPullback.of_hasPullback g (horizontalRestriction Z j)).flip p).1
+
+set_option backward.isDefEq.respectTransparency false in
+/-- For a complete Segal Reedy fibration, the Leibniz cotensor along a
+weight that lifts on the left of quasicategory isofibrations is a
+trivial Reedy fibration. -/
+theorem isReedyTrivialFibration_verticallyDiscreteLeibnizCotensor_of_llp
+    {K L : SSet.{u}} {X Y : BisimplicialSet.{u}} {f : X ⟶ Y} (i : K ⟶ L)
+    (hi : SSet.quasicategoryIsofibrations.llp i) (hf : IsReedyFibration f)
+    (hX : IsCompleteSegalSpaceSpec X) (hY : IsCompleteSegalSpaceSpec Y)
+    (sq : MonoidalClosed.internalHom.PullbackObjObj (verticallyDiscrete.map i) f) :
+    IsReedyTrivialFibration sq.π := by
+  apply (isReedyTrivialFibration_iff_relativeHorizontalRestriction_mono _).2
+  intro P Q h hh A B j hj
+  let : Mono j := hj
+  let T := relativeHorizontalRestriction (horizontalColumnFunctors.flip.map f) j
+  let : SSet.Quasicategory (relativeHorizontalRestrictionTarget (horizontalColumnFunctors.flip.map f) j) :=
+    quasicategory_relativeTransposeHorizontalRestrictionTarget f hX hY j
+  have hT : SSet.quasicategoryIsofibrations T :=
+    quasicategoryIsofibrations_relativeTransposeHorizontalRestriction hf hX hY j
+  let C := Functor.PullbackObjObj.ofHasPullback MonoidalClosed.internalHom h T
+  have hC : SSet.quasicategoryIsofibrations C.π :=
+    Quasicategories.quasicategoryIsofibrations_leibnizCotensor hT C
+  let k := (Arrow.mk i □ Arrow.mk h).hom
+  apply (relativeHorizontalRestriction_hasLiftingProperty_iff_externalPushoutProduct h j sq.π).2
+  apply (internalHomAdjunction₂.hasLiftingProperty_iff
+    (Functor.PushoutObjObj.ofHasPushout (curriedTensor BisimplicialSet.{u}) (verticallyDiscrete.map i)
+      (Functor.PushoutObjObj.ofHasPushout simplicialSpaceExternalProduct h j).ι) sq).1
+  apply (HasLiftingProperty.iff_of_arrow_iso_left (exteriorPushoutProductAssocIso i h j) f).2
+  apply (relativeHorizontalRestriction_hasLiftingProperty_iff_externalPushoutProduct k j f).1
+  apply (relativeHorizontalRestriction_hasLiftingProperty_iff_transpose f k j).2
+  apply (HasLiftingProperty.iff_of_arrow_iso_left
+    (MonoidalCategory.Arrow.PushoutProduct.braiding (Arrow.mk i) (Arrow.mk h)) T).2
+  exact (internalHomAdjunction₂.hasLiftingProperty_iff
+    (Functor.PushoutObjObj.ofHasPushout (curriedTensor SSet) h i) C).2 (hi C.π hC)
+
+-- The coherent interval provides the lifting test for the Leibniz
+-- cotensor over a genuinely nonterminal horizontal base.
+set_option backward.isDefEq.respectTransparency false in
+example :
+    let B := nerve (Fin 2)
+    let A := nerve (Fin 3) ⨯ B
+    let f : A ⟶ B := prod.snd
+    let g := coherentNerve.map f
+    let i := verticallyDiscrete.map SSet.coherentIso.sourceInclusion.{0}
+    let P := Functor.PullbackObjObj.ofHasPullback MonoidalClosed.internalHom i g
+    IsReedyTrivialFibration P.π ∧
+      HasLiftingProperty (SSet.boundary.{0} 1).ι (relativeMatchingMap P.π 1) := by
+  intro B A f g i P
+  have hf : SSet.quasicategoryIsofibrations f :=
+    SSet.quasicategoryIsofibrations.of_isPullback (IsPullback.of_hasBinaryProduct' _ _)
+      (SSet.quasicategoryIsofibrations_terminal_from (nerve (Fin 3)))
+  let : SSet.InnerFibration f := ((SSet.quasicategoryIsofibrations_iff f).1 hf).1
+  let : SSet.Quasicategory A := SSet.quasicategory_of_innerFibration f
+  have hi : SSet.quasicategoryIsofibrations.llp SSet.coherentIso.sourceInclusion.{0} :=
+    fun _ _ p hp ↦ ((SSet.quasicategoryIsofibrations_iff p).1 hp).2
+  have hP := isReedyTrivialFibration_verticallyDiscreteLeibnizCotensor_of_llp
+    SSet.coherentIso.sourceInclusion hi (coherentNerve_isReedyFibration_of_quasicategoryIsofibrations hf)
+    (coherentNerve_completeSegal_conditions_of_quasicategory A)
+    (coherentNerve_completeSegal_conditions_of_quasicategory B) P
+  exact ⟨hP, hP 1 _ inferInstance⟩
 
 end LeanFormalizations.CompleteSegalSpaces
