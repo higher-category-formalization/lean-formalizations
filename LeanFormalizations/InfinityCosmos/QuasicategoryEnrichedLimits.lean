@@ -24,6 +24,17 @@ open CategoryTheory CategoryTheory.Limits MonoidalClosed Opposite SimplicialCate
 
 universe u v w
 
+set_option backward.isDefEq.respectTransparency false in
+/-- Mathlib's native simplicial composition agrees with composition of
+cartesian internal homs, as seen by uncurrying to evaluation. -/
+theorem SSet.eComp_eq_monoidalClosed_comp (X Y Z : SSet.{u}) :
+    eComp SSet.{u} X Y Z = MonoidalClosed.comp X Y Z := by
+  apply (uncurry_injective (A := X))
+  rw [MonoidalClosed.comp_eq, uncurry_curry]
+  ext n x
+  rcases x with ⟨a, f, g⟩
+  rfl
+
 namespace SSet.QCat
 
 /-- The native simplicial representable is the ambient internal hom restricted
