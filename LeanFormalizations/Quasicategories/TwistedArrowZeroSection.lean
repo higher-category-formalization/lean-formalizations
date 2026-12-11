@@ -252,12 +252,6 @@ private def joinedMiddleVertex {X : SSet.{u}} :
     (Δ[0] : SSet.{u}) ⟶ simplicialJoin (simplicialJoin X (Δ[0] : SSet.{u})) X :=
   simplicialJoinInr X Δ[0] ≫ simplicialJoinInl (simplicialJoin X Δ[0]) X
 
-private theorem joinedMiddleVertex_from_right {X : SSet.{u}} :
-    simplicialJoinInl (Δ[0] : SSet.{u}) X ≫
-      simplicialJoinBifunctor.map (simplicialJoinInr X (Δ[0] : SSet.{u}) ×ₘ 𝟙 X) =
-      (joinedMiddleVertex : (Δ[0] : SSet.{u}) ⟶ _) :=
-  simplicialJoinInl_naturality _ _
-
 private theorem joinedLongEdgeMap_left {X : SSet.{u}}
     (h : simplicialJoin (simplicialJoin X (Δ[0] : SSet.{u})) X ⟶ X)
     (r : simplicialJoin X (Δ[0] : SSet.{u}) ⟶ X)
