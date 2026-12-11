@@ -43,8 +43,14 @@ def opHornIso (n : ℕ) (i : Fin (n + 1)) :
         rw [Category.assoc, hj, ← Category.assoc, hk, Category.assoc]
         simp) }
   change Arrow.mk A.ι ≅ Arrow.mk (SSet.horn.{u} n i.rev).ι
-  rw [← SSet.op_horn i]
-  exact Arrow.isoMk' A.ι B.ι e' e hj
+  let h : B = SSet.horn n i.rev := SSet.op_horn i
+  exact Arrow.isoMk' A.ι (SSet.horn n i.rev).ι (e' ≪≫ SSet.Subcomplex.eqToIso h) e (by
+    rw [Iso.trans_hom, Category.assoc, SSet.Subcomplex.eqToIso_hom, SSet.Subcomplex.homOfLE_ι, hj])
+
+/-- On the standard simplex, the inverse horn comparison reverses all vertex indices. -/
+theorem opHornIso_inv_right (n : ℕ) (i : Fin (n + 1)) :
+    (opHornIso.{u} n i).inv.right = (SSet.stdSimplex.opIso ⦋n⦌).inv :=
+  rfl
 
 private theorem hasLiftingProperty_opHorn_iff {X Y : SSet.{u}} (p : X ⟶ Y)
     (n : ℕ) (i : Fin (n + 1)) :
