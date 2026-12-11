@@ -27,13 +27,6 @@ namespace LeanFormalizations.Quasicategories.KanHomotopyCategory
 
 open SSet
 
-private theorem vertexFiberMap_rebase {X X' Y : SSet.{u}} (p : X ⟶ Y) (q : X' ⟶ Y)
-    (f : X ⟶ X') (hf : f ≫ q = p) {v w : (Δ[0] : SSet.{u}) ⟶ Y} (h : v = w) :
-    vertexFiberMap p q f hf v ≫ eqToHom (congrArg (fun a : Δ[0] ⟶ Y ↦ pullback q a) h) =
-      eqToHom (congrArg (fun a : Δ[0] ⟶ Y ↦ pullback p a) h) ≫ vertexFiberMap p q f hf w := by
-  subst w
-  simp
-
 /-- Postcomposition of sections commutes with evaluation in the named source fiber. -/
 theorem sectionSpacePostcompose_edgeSourceEvaluation {X X' Y : SSet.{u}}
     (p : X ⟶ Y) (q : X' ⟶ Y) (f : X ⟶ X') (hf : f ≫ q = p)
