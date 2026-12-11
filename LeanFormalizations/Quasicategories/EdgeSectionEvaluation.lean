@@ -164,7 +164,8 @@ theorem leftFibrations_edgeSectionEvaluation_target {X Y : SSet.{u}} (p : X ⟶ 
   have hR := leftFibrations.of_isPullback h (leftFibrations_internalHomComparison hp q)
   exact leftFibrations.comp_mem _ _ hR (rlp_of_isIso _ _)
 
-private theorem kanComplex_standardPoint : KanComplex (Δ[0] : SSet.{u}) := by
+/-- The standard point is a Kan complex. -/
+theorem kanComplex_standardPoint : KanComplex (Δ[0] : SSet.{u}) := by
   have h : (fibrations SSet.{u}) (terminal.from (Δ[0] : SSet.{u})) := by
     let e := stdSimplex.isTerminalObj₀.{u}.uniqueUpToIso
       (terminalIsTerminal : IsTerminal (⊤_ SSet.{u}))
