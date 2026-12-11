@@ -3,6 +3,7 @@ module
 public import LeanFormalizations.Quasicategories.CoconeFibersPushouts
 public import LeanFormalizations.Quasicategories.LeftMappingSpaceContractions
 public import LeanFormalizations.Quasicategories.MappingSpacesKan
+public import LeanFormalizations.Quasicategories.RepresentableColimitCocones
 public import LeanFormalizations.Quasicategories.SuspensionLoopSquares
 
 import LeanFormalizations.Quasicategories.LeftAnodyneOvercategoryRestriction
@@ -16,7 +17,9 @@ over their common source. The strict cocone fiber therefore has the
 actual projections of the corresponding pullback. Source restriction
 from the edge fiber is a Kan fibration in a quasicategory, and last-vertex
 restriction lifts against all monomorphisms. As a consequence, the edge
-fiber is contractible when the last vertex is initial.
+fiber is contractible when the last vertex is initial. For a suspension
+colimit cocone the actual mapping space out of its apex is equivalent to
+this pullback of Kan fibrations.
 
 See Lurie, *Higher Topos Theory*, Proposition 2.1.2.5, and *Higher Algebra*, §1.1.2.
 See also Cnossen, *Stable Homotopy Theory and Higher Algebra*, Definition 4.1.6 and Lemma 4.1.7.
@@ -164,6 +167,64 @@ theorem isPullback_suspensionSpanCoconeFiber {x z : X _⦋0⦌} (e : SSet.Edge x
       (leftMappingSpaceOverEdgeToSource e y) (leftMappingSpaceOverEdgeToSource e y) :=
   isPullback_coconeFiberRestrictTo_of_isPushout SSet.horn₂₀.isPushout
     (suspensionSpan_legs e.edge).1 (suspensionSpan_legs e.edge).2 (edgeDiagram_source e) (edgeDiagram_source e) y
+
+
+/-- The first projection of the actual repeated-edge pullback is a Kan fibration. -/
+theorem fibration_suspensionSpanCoconeFiberToFirst [X.Quasicategory]
+    {x z : X _⦋0⦌} (e : SSet.Edge x z) (y : X _⦋0⦌) :
+    Fibration (suspensionSpanCoconeFiberToFirst e y) := by
+  rw [SSet.modelCategoryQuillen.fibration_iff]
+  exact SSet.modelCategoryQuillen.J.rlp.of_isPullback (isPullback_suspensionSpanCoconeFiber e y).flip
+    ((SSet.modelCategoryQuillen.fibration_iff _).mp (fibration_leftMappingSpaceOverEdgeToSource e y))
+
+/-- The second projection of the actual repeated-edge pullback is a Kan fibration. -/
+theorem fibration_suspensionSpanCoconeFiberToSecond [X.Quasicategory]
+    {x z : X _⦋0⦌} (e : SSet.Edge x z) (y : X _⦋0⦌) :
+    Fibration (suspensionSpanCoconeFiberToSecond e y) := by
+  rw [SSet.modelCategoryQuillen.fibration_iff]
+  exact SSet.modelCategoryQuillen.J.rlp.of_isPullback (isPullback_suspensionSpanCoconeFiber e y)
+    ((SSet.modelCategoryQuillen.fibration_iff _).mp (fibration_leftMappingSpaceOverEdgeToSource e y))
+
+/-- The fixed-target edge cocone fiber is Kan in a quasicategory. -/
+theorem leftMappingSpaceOverEdge_kanComplex [X.Quasicategory]
+    {x z : X _⦋0⦌} (e : SSet.Edge x z) (y : X _⦋0⦌) :
+    (leftMappingSpaceOverEdge e y).KanComplex := by
+  let : (leftMappingSpace x y).KanComplex := leftMappingSpace_kanComplex x y
+  let : Fibration (leftMappingSpaceOverEdgeToSource e y) :=
+    fibration_leftMappingSpaceOverEdgeToSource e y
+  exact isFibrant_of_fibration (leftMappingSpaceOverEdgeToSource e y)
+
+/-- The actual fixed-target cocone fiber of the repeated-edge span is Kan in a quasicategory. -/
+theorem suspensionSpanCoconeFiber_kanComplex [X.Quasicategory]
+    {x z : X _⦋0⦌} (e : SSet.Edge x z) (y : X _⦋0⦌) :
+    (suspensionSpanCoconeFiber e y).KanComplex := by
+  let : (leftMappingSpaceOverEdge e y).KanComplex := leftMappingSpaceOverEdge_kanComplex e y
+  let : Fibration (suspensionSpanCoconeFiberToFirst e y) :=
+    fibration_suspensionSpanCoconeFiberToFirst e y
+  exact isFibrant_of_fibration (suspensionSpanCoconeFiberToFirst e y)
+
+/-- Mapping out of the chosen colimit apex of a repeated-edge span ending at an initial
+vertex gives the actual Kan pullback of the two contractible fixed-target edge cocone
+spaces. The comparison is the section of apex restriction followed by span restriction. -/
+theorem exists_suspensionCoconeRepresentableKanPullback [X.Quasicategory]
+    {x z : X _⦋0⦌} (e : SSet.Edge x z) (hz : IsInitial X z)
+    {c : (joinExtensions (suspensionSpan e.edge)) _⦋0⦌}
+    (hc : IsColimitCocone (suspensionSpan e.edge) c) (y : X _⦋0⦌) :
+    ∃ s : leftMappingSpace (colimitCoconeApex (suspensionSpan e.edge) c) y ⟶
+        pullback (joinExtensionsProjection (undercategoryCoconeDiagram (suspensionSpan e.edge) c))
+          (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X),
+      s ≫ colimitCoconeApexRestrictionAtVertex (suspensionSpan e.edge) c y = 𝟙 _ ∧
+      SSet.categoricalEquivalences
+        (s ≫ colimitCoconeRestrictionAtVertex (suspensionSpan e.edge) c y) ∧
+      IsPullback (suspensionSpanCoconeFiberToFirst e y) (suspensionSpanCoconeFiberToSecond e y)
+        (leftMappingSpaceOverEdgeToSource e y) (leftMappingSpaceOverEdgeToSource e y) ∧
+      (suspensionSpanCoconeFiber e y).KanComplex ∧
+      Fibration (leftMappingSpaceOverEdgeToSource e y) ∧
+      (monomorphisms SSet.{u}).rlp (terminal.from (leftMappingSpaceOverEdge e y)) := by
+  obtain ⟨s, hs, he⟩ := exists_colimitCoconeRepresentableComparison hc y
+  exact ⟨s, hs, he, isPullback_suspensionSpanCoconeFiber e y,
+    suspensionSpanCoconeFiber_kanComplex e y, fibration_leftMappingSpaceOverEdgeToSource e y,
+    leftMappingSpaceOverEdge_terminal_rlp_of_isInitial e hz y⟩
 
 end
 
