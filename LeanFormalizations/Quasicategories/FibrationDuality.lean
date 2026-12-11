@@ -142,4 +142,21 @@ example : rightAnodyneExtensions (SSet.opFunctor.{u}.map (SSet.horn 1 0).ι) :=
   (leftAnodyneExtensions_iff_op_rightAnodyneExtensions _).1
     (by intro _ _ p hp; exact hp _ (leftHornInclusions.intro 0 (by decide)))
 
+/-- Simplicial opposite preserves and reflects lifting against all monomorphisms. -/
+theorem rlp_monomorphisms_op_iff {X Y : SSet.{u}} (p : X ⟶ Y) :
+    (monomorphisms SSet.{u}).rlp (SSet.opFunctor.map p) ↔ (monomorphisms SSet.{u}).rlp p := by
+  let : SSet.opFunctor.{u}.IsEquivalence := SSet.opEquivalence.isEquivalence_functor
+  constructor
+  · intro h A B i hi
+    let : Mono i := hi
+    exact (SSet.opFunctor.hasLiftingProperty_iff_of_isEquivalence i p).1
+      (h (SSet.opFunctor.map i) inferInstance)
+  · intro h A B i hi
+    let : Mono i := hi
+    have hh : HasLiftingProperty (SSet.opFunctor.map (SSet.opFunctor.map i)) (SSet.opFunctor.map p) :=
+      (SSet.opFunctor.hasLiftingProperty_iff_of_isEquivalence (SSet.opFunctor.map i) p).2
+        (h (SSet.opFunctor.map i) inferInstance)
+    exact (HasLiftingProperty.iff_of_arrow_iso_left
+      (Arrow.isoOfNatIso SSet.opFunctorCompOpFunctorIso (Arrow.mk i)) _).1 hh
+
 end LeanFormalizations.Quasicategories
