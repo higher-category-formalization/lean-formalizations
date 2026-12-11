@@ -37,8 +37,7 @@ private def ordinalGroupoidSingularComparison :
 @[no_expose]
 noncomputable def ordinalGroupoidAdjunction :
     ordinalGroupoidRealization.{u} ⊣ ordinalGroupoidSingular.{u} :=
-  (Presheaf.uliftYonedaAdjunction.{u} _
-    (uliftYoneda.{u}.leftKanExtensionUnit ordinalGroupoidNerve.{u})).ofNatIsoRight
+  (simplicialWeightsYonedaAdjunction ordinalGroupoidNerve.{u}).ofNatIsoRight
       ordinalGroupoidSingularComparison
 
 /-- The vertical realization recovers the original weights on representables, naturally in
@@ -46,7 +45,7 @@ the simplex index. -/
 @[no_expose]
 noncomputable def ordinalGroupoidRealizationStdSimplexIso :
     SSet.stdSimplex.{u} ⋙ ordinalGroupoidRealization ≅ ordinalGroupoidNerve :=
-  Presheaf.isExtensionAlongULiftYoneda.{u} ordinalGroupoidNerve
+  (asIso (uliftYoneda.{u}.leftKanExtensionUnit ordinalGroupoidNerve)).symm
 
 /-- The coherent nerve applies the vertical singular functor to the horizontal exponentials. -/
 theorem coherentNerve_eq_ordinalGroupoidSingular :

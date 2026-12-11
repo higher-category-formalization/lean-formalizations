@@ -73,15 +73,26 @@ private noncomputable def nervePresheafIso : coherentNerve.{u} ≅ restrictedNer
       ULift.up (coherentNerveSimplexEquiv A m.unop n.unop x ≫ f)
     rw [coherentNerveSimplexEquiv_map])
 
+-- Each tested Mathlib pin uses only one of the two API calls below.
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
+/-- The Yoneda extension of simplicial weights is left adjoint to the restricted Yoneda functor. -/
+@[no_expose]
+noncomputable def simplicialWeightsYonedaAdjunction {C : Type} [SmallCategory C]
+    (weights : C ⥤ SSet.{u}) :
+    uliftYoneda.{u}.leftKanExtension weights ⊣ Presheaf.restrictedULiftYoneda.{u} weights := by
+  -- Mathlib changed the name and made the left Kan extension argument implicit.
+  first
+  | exact Presheaf.restrictedULiftYonedaAdjunction.{u} (uliftYoneda.{u}.leftKanExtensionUnit weights)
+  | exact Presheaf.uliftYonedaAdjunction.{u} (uliftYoneda.{u}.leftKanExtension weights)
+      (uliftYoneda.{u}.leftKanExtensionUnit weights)
+
 /-- The Yoneda extension of the weights is left adjoint to the coherent nerve
 constructed on ambient simplicial sets. -/
 @[no_expose]
 noncomputable def coherentNerveAdjunction : coherentNerveRealization.{u} ⊣ coherentNerve.{u} :=
   (bisimplicialPresheafEquivalence.{u}.toAdjunction.comp
-    (Presheaf.uliftYonedaAdjunction.{u} (A := coherentNerveWeights.{u})
-      (uliftYoneda.{u}.leftKanExtension coherentNerveWeights)
-      (uliftYoneda.{u}.leftKanExtensionUnit coherentNerveWeights))).ofNatIsoRight
-        nervePresheafIso.symm
+    (simplicialWeightsYonedaAdjunction coherentNerveWeights.{u})).ofNatIsoRight nervePresheafIso.symm
 
 /-- The realization sends each bisimplicial representable to its two weights. -/
 noncomputable def coherentNerveRealizationRepresentableIso (m n : SimplexCategory) :
@@ -90,7 +101,7 @@ noncomputable def coherentNerveRealizationRepresentableIso (m n : SimplexCategor
         SSet.stdSimplex.obj m ⊗ ordinalGroupoidNerve.obj n :=
   (uliftYoneda.{u}.leftKanExtension coherentNerveWeights).mapIso
       (bisimplicialPresheafEquivalence.counitIso.app (uliftYoneda.{u}.obj (m, n))) ≪≫
-    (Presheaf.isExtensionAlongULiftYoneda.{u} coherentNerveWeights).app (m, n)
+    (asIso (uliftYoneda.{u}.leftKanExtensionUnit coherentNerveWeights)).symm.app (m, n)
 
 noncomputable example :
     coherentNerveRealization.{0}.obj
