@@ -405,6 +405,52 @@ enriched functors out of the collage. The inverse is enriched descent. -/
 
 end Classification
 
+section EndpointPushout
+
+variable {E : Type*} [EnrichedCategory SSet.{u} E]
+
+/-- Restricting descent to the identity collage precomposes the target functor with
+the attaching map and keeps the source functor and transformation. -/
+theorem identityCollageMap_comp_desc
+    (S : EnrichedFunctor SSet.{u} C E) (T : EnrichedFunctor SSet.{u} D E)
+    (α : GradedNatTrans (𝟙_ (Center SSet.{u})) S (F.comp SSet.{u} T)) :
+    (identityCollageMap F).comp SSet.{u} (desc F S T α) =
+      desc (EnrichedFunctor.id SSet.{u} C) S (F.comp SSet.{u} T) α := by
+  refine EnrichedFunctor.ext SSet.{u} ?_ ?_
+  · rintro (a | a) <;> rfl
+  · rintro (a | a) (b | b) <;> rfl
+
+/-- The target endpoint square is a strict pushout of simplicial enriched categories.
+Compatible maps from the identity collage and the target extend uniquely. -/
+theorem existsUnique_endpointPushout
+    (G : EnrichedFunctor SSet.{u} (SimplicialEnrichedCollage (EnrichedFunctor.id SSet.{u} C)) E)
+    (T : EnrichedFunctor SSet.{u} D E)
+    (h : (targetInclusion (EnrichedFunctor.id SSet.{u} C)).comp SSet.{u} G =
+      F.comp SSet.{u} T) :
+    ∃! H : EnrichedFunctor SSet.{u} (SimplicialEnrichedCollage F) E,
+      (identityCollageMap F).comp SSet.{u} H = G ∧ (targetInclusion F).comp SSet.{u} H = T := by
+  let I := EnrichedFunctor.id SSet.{u} C
+  obtain ⟨⟨S, U, α⟩, rfl⟩ := (collageFunctorEquiv I).symm.surjective G
+  change U = F.comp SSet.{u} T at h
+  subst U
+  refine ⟨desc F S T α, ⟨identityCollageMap_comp_desc F S T α, targetInclusion_comp_desc F S T α⟩,
+    ?_⟩
+  rintro H ⟨hG, hT⟩
+  obtain ⟨⟨R, V, β⟩, rfl⟩ := (collageFunctorEquiv F).symm.surjective H
+  change V = T at hT
+  subst V
+  -- The target restrictions now agree. Injectivity of descent recovers the source and bridges.
+  have he := (collageFunctorEquiv I (E := E)).symm.injective
+    (show (collageFunctorEquiv I).symm ⟨R, F.comp SSet.{u} T, β⟩ =
+      (collageFunctorEquiv I).symm ⟨S, F.comp SSet.{u} T, α⟩ from
+        (identityCollageMap_comp_desc F R T β).symm.trans hG)
+  obtain rfl := (Sigma.mk.inj he).1
+  have he' := sigma_mk_injective he
+  obtain rfl := sigma_mk_injective he'
+  rfl
+
+end EndpointPushout
+
 end SimplicialEnrichedCollage
 
 end LeanFormalizations.Quasicategories
