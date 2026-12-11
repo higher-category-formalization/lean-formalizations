@@ -142,7 +142,9 @@ theorem coherentNerveSimplicialHomMap_parameter {A B K : SSet.{u}}
   rw [← CartesianMonoidalCategory.prodComparison_inv_natural_whiskerLeft_assoc,
     ← coherentNerve.map_comp, ← uncurry_eq, Category.assoc]
 
-private theorem uncurry_lift_comp {C : Type*} [Category* C] [CartesianMonoidalCategory C]
+/-- Uncurrying the composite of two internal-hom families passes the first
+output and the common parameter to the second family. -/
+theorem uncurry_lift_comp {C : Type*} [Category* C] [CartesianMonoidalCategory C]
     [MonoidalClosed C] {A B D K : C} (f : K ⟶ (ihom A).obj B) (g : K ⟶ (ihom B).obj D) :
     uncurry (lift f g ≫ MonoidalClosed.comp A B D) =
       lift (uncurry f) (snd A K) ≫ uncurry g := by
@@ -179,7 +181,9 @@ private theorem nerveParameterInput_pair {A B K : SSet.{u}} (f : A ⊗ K ⟶ B) 
   · simp only [Category.assoc, CartesianMonoidalCategory.prodComparison_snd, hSnd]
     rw [nerveParameterInput_snd, nerveParameterInput_snd, CartesianMonoidalCategory.lift_snd_assoc]
 
-private theorem rowZero_homEquiv_lift {K : SSet.{u}} {X Y : SimplicialObject SSet.{u}}
+/-- The zero-row adjunct of a pair is the pair of the adjuncts followed by
+the inverse of the zero-row product comparison. -/
+theorem rowZero_homEquiv_lift {K : SSet.{u}} {X Y : SimplicialObject SSet.{u}}
     (f : verticallyDiscrete.obj K ⟶ X) (g : verticallyDiscrete.obj K ⟶ Y) :
     verticallyDiscreteAdjRowZero.homEquiv K (X ⊗ Y) (lift f g) =
       lift (verticallyDiscreteAdjRowZero.homEquiv K X f)

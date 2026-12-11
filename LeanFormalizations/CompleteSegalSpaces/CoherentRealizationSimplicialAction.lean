@@ -16,7 +16,8 @@ through the simplicial hom actions.
 public section
 
 open CategoryTheory MonoidalCategory MonoidalClosed
-open CartesianMonoidalCategory (fst snd)
+open Limits (PreservesLimits)
+open CartesianMonoidalCategory (fst snd lift prodComparison terminalComparison)
 open scoped Simplicial
 
 universe u
@@ -113,6 +114,177 @@ theorem coherentNerveMappingSpaceIso_inv_app_eq_unit
   rw [Iso.inv_hom_id_app, Category.assoc, hNatural, ← Category.assoc,
     coherentNerveSimplicialHomMap_comp_mappingSpaceIso, ← NatTrans.comp_app, ← pre_map, hTriangle]
   exact (congrArg (fun t => t.app B) (pre_id (R.obj X))).symm
+
+local instance : PreservesLimits rowZero.{u} :=
+  verticallyDiscreteAdjRowZero.rightAdjoint_preservesLimits
+
+private noncomputable def realizationHomTensorIso (X : SimplicialObject SSet.{u}) (K : SSet.{u}) :
+    coherentNerveRealization.obj (X ⊗ verticallyDiscrete.obj K) ≅
+      coherentNerveRealization.obj X ⊗ K :=
+  coherentNerveRealization.mapIso (β_ X (verticallyDiscrete.obj K)) ≪≫
+    (coherentNerveRealizationProjectionIso K).app X ≪≫ (β_ K (coherentNerveRealization.obj X))
+
+private theorem realizationHomTensorIso_hom_fst (X : SimplicialObject SSet.{u}) (K : SSet.{u}) :
+    (realizationHomTensorIso X K).hom ≫ fst (coherentNerveRealization.obj X) K =
+      coherentNerveRealization.map (fst X (verticallyDiscrete.obj K)) := by
+  let R := coherentNerveRealization.{u}
+  let dK := verticallyDiscrete.obj K
+  simp only [realizationHomTensorIso, Iso.trans_hom, Category.assoc]
+  change R.map ((β_ X dK).hom) ≫ (coherentNerveRealizationProjectionIso K).hom.app X ≫
+    (β_ K (R.obj X)).hom ≫ fst (R.obj X) K = _
+  rw [CartesianMonoidalCategory.braiding_hom_fst, coherentNerveRealizationProjectionIso_hom_app_snd,
+    ← R.map_comp, CartesianMonoidalCategory.braiding_hom_snd]
+
+private theorem realizationHomTensorIso_hom_snd (X : SimplicialObject SSet.{u}) (K : SSet.{u}) :
+    (realizationHomTensorIso X K).hom ≫ snd (coherentNerveRealization.obj X) K =
+      coherentNerveRealization.map (snd X (verticallyDiscrete.obj K)) ≫
+        verticallyDiscreteRealizationIso.hom.app K := by
+  let R := coherentNerveRealization.{u}
+  let dK := verticallyDiscrete.obj K
+  simp only [realizationHomTensorIso, Iso.trans_hom, Category.assoc]
+  change R.map ((β_ X dK).hom) ≫ (coherentNerveRealizationProjectionIso K).hom.app X ≫
+    (β_ K (R.obj X)).hom ≫ snd (R.obj X) K = _
+  rw [CartesianMonoidalCategory.braiding_hom_snd, coherentNerveRealizationProjectionIso_hom_app_fst,
+    ← R.map_comp_assoc, CartesianMonoidalCategory.braiding_hom_fst]
+
+private theorem realizationHomTensorIso_inv_pair {X Y : SimplicialObject SSet.{u}}
+    {K : SSet.{u}} (f : X ⊗ verticallyDiscrete.obj K ⟶ Y) :
+    (realizationHomTensorIso X K).inv ≫
+        coherentNerveRealization.map (lift f (snd X (verticallyDiscrete.obj K))) =
+      lift ((realizationHomTensorIso X K).inv ≫ coherentNerveRealization.map f)
+        (snd (coherentNerveRealization.obj X) K) ≫ (realizationHomTensorIso Y K).inv := by
+  let R := coherentNerveRealization.{u}
+  let e := realizationHomTensorIso X K
+  let e' := realizationHomTensorIso Y K
+  change e.inv ≫ R.map (lift f (snd X (verticallyDiscrete.obj K))) =
+    lift (e.inv ≫ R.map f) (snd (R.obj X) K) ≫ e'.inv
+  apply (cancel_mono e'.hom).1
+  simp only [Category.assoc, e'.inv_hom_id]
+  apply CartesianMonoidalCategory.hom_ext
+  · simp only [Category.assoc]
+    change e.inv ≫ R.map (lift f (snd X (verticallyDiscrete.obj K))) ≫ e'.hom ≫
+      fst (R.obj Y) K = _
+    rw [realizationHomTensorIso_hom_fst, ← R.map_comp, CartesianMonoidalCategory.lift_fst]
+    exact ((congrArg (lift (e.inv ≫ R.map f) (snd (R.obj X) K) ≫ ·)
+      (Category.id_comp (fst (R.obj Y) K))).trans (CartesianMonoidalCategory.lift_fst _ _)).symm
+  · simp only [Category.assoc]
+    change e.inv ≫ R.map (lift f (snd X (verticallyDiscrete.obj K))) ≫ e'.hom ≫
+      snd (R.obj Y) K = _
+    rw [realizationHomTensorIso_hom_snd, ← R.map_comp_assoc, CartesianMonoidalCategory.lift_snd,
+      ← realizationHomTensorIso_hom_snd, e.inv_hom_id_assoc, Category.id_comp,
+      CartesianMonoidalCategory.lift_snd]
+
+private theorem coherentRealizationSimplicialHomMap_parameter_iso
+    {X Y : SimplicialObject SSet.{u}} {K : SSet.{u}} (w : K ⟶ rowZero.obj ((ihom X).obj Y)) :
+    uncurry (w ≫ coherentRealizationSimplicialHomMap X Y) =
+      (realizationHomTensorIso X K).inv ≫ coherentNerveRealization.map
+        (uncurry ((verticallyDiscreteAdjRowZero.homEquiv K ((ihom X).obj Y)).symm w)) := by
+  rw [coherentRealizationSimplicialHomMap_parameter]
+  simp only [realizationHomTensorIso, Iso.trans_inv, coherentNerveRealization.mapIso_inv, Category.assoc]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The realization action preserves internal-hom composition with one common
+simplicial parameter for the two families of maps. -/
+theorem coherentRealizationSimplicialHomMap_comp (X Y Z : SimplicialObject SSet.{u}) :
+    inv (prodComparison rowZero ((ihom X).obj Y) ((ihom Y).obj Z)) ≫
+        rowZero.map (MonoidalClosed.comp X Y Z) ≫ coherentRealizationSimplicialHomMap X Z =
+      (coherentRealizationSimplicialHomMap X Y ⊗ₘ coherentRealizationSimplicialHomMap Y Z) ≫
+        MonoidalClosed.comp (coherentNerveRealization.obj X) (coherentNerveRealization.obj Y)
+          (coherentNerveRealization.obj Z) := by
+  let R := coherentNerveRealization.{u}
+  let v := verticallyDiscreteAdjRowZero.{u}
+  let H := (ihom X).obj Y
+  let J := (ihom Y).obj Z
+  let K := rowZero.obj H ⊗ rowZero.obj J
+  let f := (v.homEquiv K H).symm (fst (rowZero.obj H) (rowZero.obj J))
+  let g := (v.homEquiv K J).symm (snd (rowZero.obj H) (rowZero.obj J))
+  let p := inv (prodComparison rowZero H J)
+  let c := MonoidalClosed.comp X Y Z
+  have hLift : v.homEquiv K (H ⊗ J) (lift f g) = p := by
+    rw [rowZero_homEquiv_lift]
+    change lift (v.homEquiv K H f) (v.homEquiv K J g) ≫ p = p
+    dsimp only [f, g]
+    rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply,
+      CartesianMonoidalCategory.lift_fst_snd, Category.id_comp]
+  have hFamily : (v.homEquiv K ((ihom X).obj Z)).symm (p ≫ rowZero.map c) = lift f g ≫ c := by
+    rw [← hLift, ← v.homEquiv_naturality_right, Equiv.symm_apply_apply]
+  have hf :
+      uncurry (fst (rowZero.obj H) (rowZero.obj J) ≫ coherentRealizationSimplicialHomMap X Y) =
+        (realizationHomTensorIso X K).inv ≫ R.map (uncurry f) :=
+    coherentRealizationSimplicialHomMap_parameter_iso _
+  have hg :
+      uncurry (snd (rowZero.obj H) (rowZero.obj J) ≫ coherentRealizationSimplicialHomMap Y Z) =
+        (realizationHomTensorIso Y K).inv ≫ R.map (uncurry g) :=
+    coherentRealizationSimplicialHomMap_parameter_iso _
+  apply MonoidalClosed.uncurry_injective
+  rw [← Category.assoc]
+  change uncurry ((p ≫ rowZero.map c) ≫ coherentRealizationSimplicialHomMap X Z) = _
+  rw [coherentRealizationSimplicialHomMap_parameter_iso, hFamily]
+  change (realizationHomTensorIso X K).inv ≫ R.map (uncurry (lift f g ≫ MonoidalClosed.comp X Y Z)) = _
+  rw [uncurry_lift_comp, R.map_comp, ← Category.assoc, realizationHomTensorIso_inv_pair, Category.assoc,
+    ← CartesianMonoidalCategory.lift_fst_comp_snd_comp (coherentRealizationSimplicialHomMap X Y)
+      (coherentRealizationSimplicialHomMap Y Z), uncurry_lift_comp, hf, hg]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- On ordinary maps, the simplicial hom action agrees with realization. -/
+theorem coherentRealizationSimplicialHomMap_curry' {X Y : SimplicialObject SSet.{u}} (f : X ⟶ Y) :
+    inv (terminalComparison rowZero) ≫ rowZero.map (curry' f) ≫
+      coherentRealizationSimplicialHomMap X Y = curry' (coherentNerveRealization.map f) := by
+  let R := coherentNerveRealization.{u}
+  let v := verticallyDiscreteAdjRowZero.{u}
+  let K := 𝟙_ SSet.{u}
+  let z := CartesianMonoidalCategory.toUnit (verticallyDiscrete.obj K)
+  let p := inv (terminalComparison rowZero)
+  have hTerminal : v.homEquiv K _ z = p := by
+    apply (cancel_mono (terminalComparison rowZero)).1
+    change v.homEquiv K _ z ≫ terminalComparison rowZero = p ≫ terminalComparison rowZero
+    rw [IsIso.inv_hom_id]
+    exact CartesianMonoidalCategory.toUnit_unique _ _
+  have hFamily : (v.homEquiv K ((ihom X).obj Y)).symm (p ≫ rowZero.map (curry' f)) =
+      z ≫ curry' f := by
+    rw [← hTerminal, ← v.homEquiv_naturality_right, Equiv.symm_apply_apply]
+  have hUncurry : uncurry (z ≫ curry' f) = fst X (verticallyDiscrete.obj K) ≫ f := by
+    rw [uncurry_natural_left]
+    change X ◁ z ≫ uncurry (curry ((ρ_ X).hom ≫ f)) = _
+    rw [uncurry_curry, CartesianMonoidalCategory.whiskerLeft_toUnit_comp_rightUnitor_hom_assoc]
+  apply MonoidalClosed.uncurry_injective
+  rw [← Category.assoc]
+  change uncurry ((p ≫ rowZero.map (curry' f)) ≫ coherentRealizationSimplicialHomMap X Y) =
+    uncurry (curry ((ρ_ (R.obj X)).hom ≫ R.map f))
+  rw [coherentRealizationSimplicialHomMap_parameter_iso, hFamily, hUncurry,
+    uncurry_curry, R.map_comp, ← reassoc_of% (realizationHomTensorIso_hom_fst X K),
+    Iso.inv_hom_id_assoc, CartesianMonoidalCategory.rightUnitor_hom]
+
+example (X : SimplicialObject SSet.{u}) :
+    inv (terminalComparison rowZero) ≫ rowZero.map (MonoidalClosed.id X) ≫
+      coherentRealizationSimplicialHomMap X X = MonoidalClosed.id (coherentNerveRealization.obj X) := by
+  simpa only [coherentNerveRealization.map_id, curry'_id] using
+    coherentRealizationSimplicialHomMap_curry' (𝟙 X)
+
+-- The first map selects the walking-arrow parameter. The second records its
+-- input and the same parameter, so their composition records it twice.
+example :
+    let K := (Δ[1] : SSet.{u})
+    let X := verticallyDiscrete.obj (Δ[0] : SSet.{u})
+    let Y := verticallyDiscrete.obj K
+    let Z := Y ⊗ Y
+    let f : Y ⟶ (ihom X).obj Y := curry (snd X Y)
+    let g : Y ⟶ (ihom Y).obj Z := curry (𝟙 Z)
+    let f₀ := verticallyDiscreteAdjRowZero.homEquiv K _ f
+    let g₀ := verticallyDiscreteAdjRowZero.homEquiv K _ g
+    uncurry (lift f g ≫ MonoidalClosed.comp X Y Z) = lift (snd X Y) (snd X Y) ∧
+      lift f₀ g₀ ≫ inv (prodComparison rowZero ((ihom X).obj Y) ((ihom Y).obj Z)) ≫
+        rowZero.map (MonoidalClosed.comp X Y Z) ≫ coherentRealizationSimplicialHomMap X Z =
+      lift (f₀ ≫ coherentRealizationSimplicialHomMap X Y) (g₀ ≫ coherentRealizationSimplicialHomMap Y Z) ≫
+        MonoidalClosed.comp (coherentNerveRealization.obj X) (coherentNerveRealization.obj Y)
+          (coherentNerveRealization.obj Z) := by
+  intro K X Y Z f g f₀ g₀
+  constructor
+  · rw [uncurry_lift_comp]
+    simp only [f, g, uncurry_curry]
+    exact Category.comp_id _
+  · rw [coherentRealizationSimplicialHomMap_comp, CartesianMonoidalCategory.lift_map_assoc]
 
 -- Starting with a nonconstant family on the realized source, use the
 -- nerve and unit transpose and then the realization and counit transpose.
