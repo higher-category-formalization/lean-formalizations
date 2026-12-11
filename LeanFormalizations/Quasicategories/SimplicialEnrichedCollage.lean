@@ -353,6 +353,58 @@ theorem mixedEdge_desc (a : C) :
 
 end Descent
 
+section Classification
+
+variable {E : Type*} [EnrichedCategory SSet.{u} E]
+
+/-- The images of the bridges under an outgoing enriched functor are natural on the
+whole source hom simplicial sets. -/
+@[expose] noncomputable def bridgeTransform
+    (G : EnrichedFunctor SSet.{u} (SimplicialEnrichedCollage F) E) :
+    GradedNatTrans (𝟙_ (Center SSet.{u})) ((sourceInclusion F).comp SSet.{u} G)
+      (F.comp SSet.{u} ((targetInclusion F).comp SSet.{u} G)) where
+  app a := mixedEdge F a ≫ G.map (source F a) (target F (F.obj a))
+  naturality a b := by
+    apply NatTrans.ext
+    funext n
+    apply ConcreteCategory.hom_ext
+    rintro ⟨⟨⟩, f⟩
+    exact (congrArg (fun k : (a ⟶[SSet.{u}] b) ⟶
+      G.obj (source F a) ⟶[SSet.{u}] G.obj (target F (F.obj b)) ↦ k.app n f)
+      (mixedEdge_postcomp_map F G a b)).trans
+        (congrArg (fun k : (F.obj a ⟶[SSet.{u}] F.obj b) ⟶
+          G.obj (source F a) ⟶[SSet.{u}] G.obj (target F (F.obj b)) ↦
+          k.app n ((F.map a b).app n f)) (mixedEdge_precomp_map F G a (F.obj b))).symm
+
+/-- An enriched functor on the collage is recovered from its restrictions and bridge images. -/
+theorem desc_bridgeTransform (G : EnrichedFunctor SSet.{u} (SimplicialEnrichedCollage F) E) :
+    desc F ((sourceInclusion F).comp SSet.{u} G) ((targetInclusion F).comp SSet.{u} G)
+      (bridgeTransform F G) = G := by
+  refine EnrichedFunctor.ext SSet.{u} ?_ ?_
+  · rintro (a | d) <;> rfl
+  · rintro (a | d) (b | e)
+    · rfl
+    · exact mixedEdge_precomp_map F G a e
+    · exact emptyIsInitial.hom_ext _ _
+    · rfl
+
+/-- Restriction to the two blocks and evaluation at the bridges classify simplicial
+enriched functors out of the collage. The inverse is enriched descent. -/
+@[expose] noncomputable def collageFunctorEquiv :
+    EnrichedFunctor SSet.{u} (SimplicialEnrichedCollage F) E ≃
+      (Σ S : EnrichedFunctor SSet.{u} C E, Σ T : EnrichedFunctor SSet.{u} D E,
+        GradedNatTrans (𝟙_ (Center SSet.{u})) S (F.comp SSet.{u} T)) where
+  toFun G := ⟨(sourceInclusion F).comp SSet.{u} G, (targetInclusion F).comp SSet.{u} G,
+    bridgeTransform F G⟩
+  invFun X := desc F X.1 X.2.1 X.2.2
+  left_inv := desc_bridgeTransform F
+  right_inv := by
+    rintro ⟨S, T, α⟩
+    refine Sigma.ext rfl (heq_of_eq (Sigma.ext rfl (heq_of_eq ?_)))
+    exact GradedNatTrans.ext (funext (mixedEdge_desc F S T α))
+
+end Classification
+
 end SimplicialEnrichedCollage
 
 end LeanFormalizations.Quasicategories
