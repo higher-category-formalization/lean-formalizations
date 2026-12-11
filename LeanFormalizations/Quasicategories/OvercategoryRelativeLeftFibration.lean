@@ -44,4 +44,19 @@ theorem leftFibrations_leftJoinExtensionsRelativeComparison {K L X Y : SSet.{u}}
   let po := IsPushout.of_hasPushout f g
   have hv : leftAnodyneExtensions v := leftAnodyneExtensions_of_isPushout_horn_join k i po hs ht
   exact hasLiftingProperty_leftJoinExtensionsRelativeComparison_of_isPushout j k p q po hs ht (hv q hq)
+/-- The joined pushout of a left-anodyne map and a monomorphism has
+a left-anodyne map into the ambient join (HTT Lemma 2.1.2.4). -/
+theorem leftAnodyneExtensions_of_isPushout_join {A B K L Q : SSet.{u}}
+    (j : A ⟶ B) (hj : leftAnodyneExtensions j) (k : K ⟶ L) [Mono k]
+    {s : simplicialJoin A L ⟶ Q} {t : simplicialJoin B K ⟶ Q}
+    (po : IsPushout (simplicialJoinBifunctor.map (𝟙 A ×ₘ k))
+      (simplicialJoinBifunctor.map (j ×ₘ 𝟙 K)) s t)
+    {v : Q ⟶ simplicialJoin B L}
+    (hs : s ≫ v = simplicialJoinBifunctor.map (j ×ₘ 𝟙 L))
+    (ht : t ≫ v = simplicialJoinBifunctor.map (𝟙 B ×ₘ k)) :
+    leftAnodyneExtensions v := by
+  intro X Y q hq
+  exact hasLiftingProperty_of_leftJoinExtensionsRelativeComparison j k q po hs ht
+    (fun p ↦ hj _ (leftFibrations_leftJoinExtensionsRelativeComparison k p q hq))
+
 end LeanFormalizations.Quasicategories
