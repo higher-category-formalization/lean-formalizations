@@ -25,13 +25,6 @@ namespace LeanFormalizations.Quasicategories
 
 noncomputable section
 
-private theorem leftJoinExtensions_transport_projection {D X : SSet.{u}}
-    {p q : D ⟶ X} (h : p = q) :
-    eqToHom (congrArg leftJoinExtensions h) ≫ leftJoinExtensionsProjection q =
-      leftJoinExtensionsProjection p := by
-  subst q
-  simp
-
 private theorem leftJoinExtensions_transport_app_right {D X : SSet.{u}}
     {p q : D ⟶ X} (h : p = q) {n : SimplexCategoryᵒᵖ} (f : (leftJoinExtensions p).obj n) :
     ((eqToHom (congrArg leftJoinExtensions h)).app n f).right = f.right := by

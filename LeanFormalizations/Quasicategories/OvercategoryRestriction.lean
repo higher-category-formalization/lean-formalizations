@@ -68,6 +68,14 @@ theorem leftJoinExtensionsRestrict_projection {K L X : SSet.{u}} (k : K ⟶ L) (
     SSet.yonedaEquiv (simplicialJoinInl (SSet.stdSimplex.obj d.unop) L ≫ r)
   rw [← Category.assoc, simplicialJoinInl_naturality, Category.id_comp]
 
+/-- Transporting a diagram by equality preserves its overcategory projection. -/
+theorem leftJoinExtensions_transport_projection {D X : SSet.{u}}
+    {p q : D ⟶ X} (h : p = q) :
+    eqToHom (congrArg leftJoinExtensions h) ≫ leftJoinExtensionsProjection q =
+      leftJoinExtensionsProjection p := by
+  subst q
+  simp
+
 /-- Under the join–slice adjunction, overcategory restriction is precomposition
 by the actual join map on the right factor. -/
 theorem leftJoinExtensionsRestrict_homEquiv {U K L X : SSet.{u}} (k : K ⟶ L) (p : L ⟶ X)
