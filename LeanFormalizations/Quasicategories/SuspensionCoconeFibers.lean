@@ -1,6 +1,7 @@
 module
 
 public import LeanFormalizations.Quasicategories.CoconeFibersPushouts
+public import LeanFormalizations.Quasicategories.LeftMappingSpaceContractions
 public import LeanFormalizations.Quasicategories.MappingSpacesKan
 public import LeanFormalizations.Quasicategories.SuspensionLoopSquares
 
@@ -13,10 +14,12 @@ import LeanFormalizations.Quasicategories.OneSidedFibrationsKanBase
 The suspension span is the pushout of two copies of its defining edge
 over their common source. The strict cocone fiber therefore has the
 actual projections of the corresponding pullback. Source restriction
-from the edge fiber is a Kan fibration in a quasicategory.
+from the edge fiber is a Kan fibration in a quasicategory, and last-vertex
+restriction lifts against all monomorphisms. As a consequence, the edge
+fiber is contractible when the last vertex is initial.
 
-See Lurie, *Higher Algebra*, §1.1.2 and Cnossen, *Stable Homotopy Theory
-and Higher Algebra*, Definition 4.1.6 and Lemma 4.1.7.
+See Lurie, *Higher Topos Theory*, Proposition 2.1.2.5, and *Higher Algebra*, §1.1.2.
+See also Cnossen, *Stable Homotopy Theory and Higher Algebra*, Definition 4.1.6 and Lemma 4.1.7.
 -/
 
 public section
@@ -43,6 +46,19 @@ private theorem edgeDiagram_source {x z : X _⦋0⦌} (e : SSet.Edge x z) :
       (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X) :=
   e.δ_one_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero x)
 
+private theorem isPullback_coconeFiberRestrictTo
+    {K L : SSet.{u}} {d : L ⟶ X} {d' : K ⟶ X} (k : K ⟶ L) (h : k ≫ d = d')
+    (y : X _⦋0⦌) :
+    IsPullback
+      (pullback.fst (joinExtensionsProjection d) (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X))
+      (coconeFiberRestrictTo k h y)
+      (joinExtensionsRestrictTo k h)
+      (pullback.fst (joinExtensionsProjection d') (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X)) := by
+  refine IsPullback.of_bot ?_ ?_ (IsPullback.of_hasPullback _ _)
+  · rw [coconeFiberRestrictTo_snd k h y, joinExtensionsRestrictTo_projection k h]
+    exact IsPullback.of_hasPullback _ _
+  · exact (coconeFiberRestrictTo_fst k h y).symm
+
 /-- Restrict the actual edge cocone with fixed target to its source vertex. -/
 def leftMappingSpaceOverEdgeToSource {x z : X _⦋0⦌} (e : SSet.Edge x z) (y : X _⦋0⦌) :
     leftMappingSpaceOverEdge e y ⟶ leftMappingSpace x y :=
@@ -55,25 +71,78 @@ theorem fibration_leftMappingSpaceOverEdgeToSource [X.Quasicategory]
   let : (leftMappingSpace x y).KanComplex := leftMappingSpace_kanComplex x y
   apply fibration_of_leftFibrations_of_kanComplex
   let p : (Δ[1] : SSet.{u}) ⟶ X := SSet.yonedaEquiv.symm e.edge
-  let s : (Δ[0] : SSet.{u}) ⟶ X := SSet.const y
   let k := SSet.stdSimplex.δ (1 : Fin 2)
-  let π := joinExtensionsProjection p
-  let π' := joinExtensionsProjection (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X)
-  let m := joinExtensionsRestrictTo k (edgeDiagram_source e)
-  have h : leftFibrations m := by
+  have h : leftFibrations (joinExtensionsRestrictTo k (edgeDiagram_source e)) := by
     change leftFibrations (joinExtensionsRestrict k p ≫ eqToHom (congrArg joinExtensions (edgeDiagram_source e)))
     exact leftFibrations.comp_mem _ _ (leftFibrations_joinExtensionsRestrict_of_mono k p)
       (rlp_of_isIso leftHornInclusions _)
-  let r : pullback π s ⟶ pullback π' s := coconeFiberRestrictTo k (edgeDiagram_source e) y
-  have pb : IsPullback (pullback.fst π s) r m (pullback.fst π' s) := by
-    refine IsPullback.of_bot ?_ ?_ (IsPullback.of_hasPullback π' s)
-    · have hs : r ≫ pullback.snd π' s = pullback.snd π s :=
-        coconeFiberRestrictTo_snd k (edgeDiagram_source e) y
-      have hm : m ≫ π' = π := joinExtensionsRestrictTo_projection k (edgeDiagram_source e)
-      rw [hs, hm]
-      exact IsPullback.of_hasPullback _ _
-    · exact (coconeFiberRestrictTo_fst k (edgeDiagram_source e) y).symm
-  exact leftFibrations.of_isPullback pb h
+  exact leftFibrations.of_isPullback (isPullback_coconeFiberRestrictTo k (edgeDiagram_source e) y) h
+
+private def lastVertexHornIso : (Δ[0] : SSet.{u}) ≅ (Λ[1, 1] : SSet.{u}) := by
+  have h : SSet.horn.{u} 1 1 = SSet.stdSimplex.face {0}ᶜ := by
+    apply le_antisymm
+    · rw [SSet.horn_eq_iSup]
+      refine iSup_le fun j ↦ ?_
+      have hj : j.val ≠ 1 := j.property
+      have eq : j.val = 0 := by
+        rcases j with ⟨j, _⟩
+        fin_cases j <;> simp_all
+      rw [eq]
+    · exact SSet.face_le_horn (0 : Fin 2) 1 (by decide)
+  exact SSet.stdSimplex.faceSingletonComplIso (0 : Fin 2) ≪≫ SSet.Subcomplex.eqToIso h.symm
+
+private theorem lastVertexHornIso_hom_ι :
+    lastVertexHornIso.{u}.hom ≫ (SSet.horn 1 1).ι = SSet.stdSimplex.δ (0 : Fin 2) := by
+  dsimp [lastVertexHornIso]
+  rw [Category.assoc, SSet.Subcomplex.eqToIso_hom, SSet.Subcomplex.homOfLE_ι,
+    SSet.stdSimplex.faceSingletonComplIso_hom_ι]
+
+private theorem rightAnodyneExtensions_lastVertex :
+    rightAnodyneExtensions (SSet.stdSimplex.δ (0 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) := by
+  rw [← lastVertexHornIso_hom_ι]
+  change rightFibrations.llp _
+  apply rightFibrations.llp.comp_mem _ _ (llp_of_isIso rightFibrations _)
+  intro E F f hf
+  exact hf _ (rightHornInclusions.intro 1 (by decide))
+
+private theorem edgeDiagram_target {x z : X _⦋0⦌} (e : SSet.Edge x z) :
+    SSet.stdSimplex.δ (0 : Fin 2) ≫ SSet.yonedaEquiv.symm e.edge =
+      (SSet.const z : (Δ[0] : SSet.{u}) ⟶ X) :=
+  e.δ_zero_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero z)
+
+/-- Restrict the actual edge cocone with fixed target to the last vertex of its diagram. -/
+def leftMappingSpaceOverEdgeToTarget {x z : X _⦋0⦌} (e : SSet.Edge x z) (y : X _⦋0⦌) :
+    leftMappingSpaceOverEdge e y ⟶ leftMappingSpace z y :=
+  coconeFiberRestrictTo (SSet.stdSimplex.δ (0 : Fin 2)) (edgeDiagram_target e) y
+
+/-- The last-vertex restriction between actual fixed-target fibers lifts against all
+simplicial monomorphisms. -/
+theorem rlp_monomorphisms_leftMappingSpaceOverEdgeToTarget [X.Quasicategory]
+    {x z : X _⦋0⦌} (e : SSet.Edge x z) (y : X _⦋0⦌) :
+    (monomorphisms SSet.{u}).rlp (leftMappingSpaceOverEdgeToTarget e y) := by
+  let p : (Δ[1] : SSet.{u}) ⟶ X := SSet.yonedaEquiv.symm e.edge
+  let k := SSet.stdSimplex.δ (0 : Fin 2)
+  have h : (monomorphisms SSet.{u}).rlp (joinExtensionsRestrictTo k (edgeDiagram_target e)) := by
+    change (monomorphisms SSet.{u}).rlp
+      (joinExtensionsRestrict k p ≫ eqToHom (congrArg joinExtensions (edgeDiagram_target e)))
+    exact (monomorphisms SSet.{u}).rlp.comp_mem _ _
+      (rlp_monomorphisms_joinExtensionsRestrict_of_rightAnodyne k rightAnodyneExtensions_lastVertex p)
+      (rlp_of_isIso _ _)
+  exact (monomorphisms SSet.{u}).rlp.of_isPullback
+    (isPullback_coconeFiberRestrictTo k (edgeDiagram_target e) y) h
+
+/-- An edge ending at an initial vertex has a contractible fixed-target cocone space,
+expressed by lifting against every simplicial monomorphism over the terminal simplicial set. -/
+theorem leftMappingSpaceOverEdge_terminal_rlp_of_isInitial [X.Quasicategory]
+    {x z : X _⦋0⦌} (e : SSet.Edge x z) (hz : IsInitial X z) (y : X _⦋0⦌) :
+    (monomorphisms SSet.{u}).rlp (terminal.from (leftMappingSpaceOverEdge e y)) := by
+  have h : terminal.from (leftMappingSpaceOverEdge e y) =
+      leftMappingSpaceOverEdgeToTarget e y ≫ terminal.from (leftMappingSpace z y) :=
+    terminalIsTerminal.hom_ext _ _
+  rw [h]
+  exact (monomorphisms SSet.{u}).rlp.comp_mem _ _
+    (rlp_monomorphisms_leftMappingSpaceOverEdgeToTarget e y)
+    (leftMappingSpace_terminal_rlp_of_isInitial z y hz)
 
 /-- The strict cocone fiber of the actual suspension span at a fixed target. -/
 def suspensionSpanCoconeFiber {x z : X _⦋0⦌} (e : SSet.Edge x z) (y : X _⦋0⦌) : SSet.{u} :=
