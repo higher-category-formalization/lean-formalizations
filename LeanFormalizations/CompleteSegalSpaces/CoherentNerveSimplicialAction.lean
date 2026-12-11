@@ -33,6 +33,7 @@ local instance : PreservesLimits rowZero.{u} :=
 
 /-- The canonical action of coherent nerve on the simplicial hom from `A` to
 `B`, with the target given by the zero row of the actual internal hom. -/
+@[expose]
 noncomputable def coherentNerveSimplicialHomMap (A B : SSet.{u}) :
     (ihom A).obj B ⟶ rowZero.obj ((ihom (coherentNerve.obj A)).obj (coherentNerve.obj B)) :=
   (coherentNerveCompRowZeroIso.inv.app ((ihom A).obj B)) ≫
