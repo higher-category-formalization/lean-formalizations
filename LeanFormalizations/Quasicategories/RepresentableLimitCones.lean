@@ -48,6 +48,7 @@ theorem simplicialJoinInl_overcategoryConeDiagram (p : K ⟶ X) (c : (leftJoinEx
   exact (SSet.yonedaEquiv.symm_apply_apply _).symm
 
 /-- Restrict extensions of the entire chosen cone to its apex. -/
+@[expose]
 def limitConeApexRestriction (p : K ⟶ X) (c : (leftJoinExtensions p) _⦋0⦌) :
     leftJoinExtensions (overcategoryConeDiagram p c) ⟶
       leftJoinExtensions (SSet.const (limitConeApex p c) : (Δ[0] : SSet.{u}) ⟶ X) :=

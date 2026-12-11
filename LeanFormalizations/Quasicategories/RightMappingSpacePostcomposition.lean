@@ -31,7 +31,8 @@ private theorem leftJoinExtensions_transport_app_right {D X : SSet.{u}}
   subst q
   rfl
 
-private theorem leftJoinExtensionsRestrict_comp {D E K X : SSet.{u}}
+/-- Restriction along a composite is the composite of restrictions with its diagram transport. -/
+theorem leftJoinExtensionsRestrict_comp {D E K X : SSet.{u}}
     (k : D ⟶ E) (l : E ⟶ K) (p : K ⟶ X) :
     leftJoinExtensionsRestrict (k ≫ l) p =
       leftJoinExtensionsRestrict l p ≫ leftJoinExtensionsRestrict k (l ≫ p) ≫
@@ -51,7 +52,8 @@ private theorem leftJoinExtensionsRestrict_comp {D E K X : SSet.{u}}
     simplicialJoinBifunctor.map (𝟙 T ×ₘ k) ≫ simplicialJoinBifunctor.map (𝟙 T ×ₘ l) ≫ r
   rw [← Category.assoc, ← Functor.map_comp, prod_comp, Category.id_comp]
 
-private theorem isIso_leftJoinExtensionsRestrict {D E X : SSet.{u}}
+/-- Restriction along an isomorphism of diagram shapes is an isomorphism. -/
+theorem isIso_leftJoinExtensionsRestrict {D E X : SSet.{u}}
     (k : D ⟶ E) [IsIso k] (p : E ⟶ X) :
     IsIso (leftJoinExtensionsRestrict k p) := by
   let appIso (n : SimplexCategoryᵒᵖ) : IsIso ((leftJoinExtensionsRestrict k p).app n) := by
