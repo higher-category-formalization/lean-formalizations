@@ -149,17 +149,24 @@ theorem leftAnodyneExtensions_initialEndpoint :
   intro E F q hq
   exact hq _ (leftHornInclusions.intro 0 (by decide))
 
+/-- In a left fibration, evaluation at a left-anodyne point inclusion is trivial Kan. -/
+theorem rlp_monomorphisms_pointSectionEvaluation_of_leftAnodyne
+    {B X Y : SSet.{u}} (p : X ⟶ Y) (hp : leftFibrations p) (g : B ⟶ Y)
+    (i : (Δ[0] : SSet.{u}) ⟶ B) (hi : leftAnodyneExtensions i) :
+    (MorphismProperty.monomorphisms SSet.{u}).rlp (pointSectionEvaluation p g i) := by
+  let q := Functor.PullbackObjObj.ofHasPullback internalHom i p
+  obtain ⟨k, _, _, h⟩ := isPullback_sectionSpaceRestriction i p g q
+  have hπ := rlp_monomorphisms_internalHomComparison_of_leftAnodyne hi hp q
+  have hR := ((MorphismProperty.monomorphisms SSet.{u}).rlp).of_isPullback h hπ
+  exact ((MorphismProperty.monomorphisms SSet.{u}).rlp).comp_mem _ _ hR
+    (MorphismProperty.rlp_of_isIso _ _)
+
 /-- The source evaluation of sections over an edge of a left fibration is a trivial Kan fibration. -/
 theorem rlp_monomorphisms_edgeSectionEvaluation_source {X Y : SSet.{u}} (p : X ⟶ Y)
     (hp : leftFibrations p) (g : Δ[1] ⟶ Y) :
-    (monomorphisms SSet.{u}).rlp (edgeSectionEvaluation p g 1) := by
-  let i := stdSimplex.δ.{u} (1 : Fin 2)
-  let q := Functor.PullbackObjObj.ofHasPullback internalHom i p
-  obtain ⟨k, _, _, h⟩ := isPullback_sectionSpaceRestriction i p g q
-  have hπ := rlp_monomorphisms_internalHomComparison_of_leftAnodyne
-    leftAnodyneExtensions_initialEndpoint hp q
-  have hR := ((monomorphisms SSet.{u}).rlp).of_isPullback h hπ
-  exact ((monomorphisms SSet.{u}).rlp).comp_mem _ _ hR (rlp_of_isIso _ _)
+    (monomorphisms SSet.{u}).rlp (edgeSectionEvaluation p g 1) :=
+  rlp_monomorphisms_pointSectionEvaluation_of_leftAnodyne p hp g (stdSimplex.δ 1)
+    leftAnodyneExtensions_initialEndpoint
 
 /-- The target evaluation of sections over an edge of a left fibration is a left fibration. -/
 theorem leftFibrations_edgeSectionEvaluation_target {X Y : SSet.{u}} (p : X ⟶ Y)
