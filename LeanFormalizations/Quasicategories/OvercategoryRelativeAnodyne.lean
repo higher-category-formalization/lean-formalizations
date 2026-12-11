@@ -6,7 +6,7 @@ public import LeanFormalizations.Quasicategories.LeftHornRelativeOvercategoryLif
 public import LeanFormalizations.Quasicategories.JoinInnerAnodyneExtensions
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.PullbackObjObj
 import Mathlib.AlgebraicTopology.SimplicialSet.Monomorphisms
-import Mathlib.CategoryTheory.Limits.Types.Coproducts
+import LeanFormalizations.Quasicategories.RightFibrationTrivialLiftingCancellation
 
 /-!
 # Relative projections along left-anodyne restrictions
@@ -62,27 +62,6 @@ theorem rlp_monomorphisms_iff_of_split_baseChange
   refine ⟨l.l ≫ a, ?_, ?_⟩
   · rw [← Category.assoc, l.fac_left, pb.lift_fst]
   · rw [Category.assoc, pb.w, ← Category.assoc, l.fac_right, Category.assoc, hs, Category.comp_id]
-
-private theorem rlp_monomorphisms_of_trivial_first {X Y Z : SSet.{u}} (q : X ⟶ Y) (p : Y ⟶ Z)
-    (hq : (monomorphisms SSet.{u}).rlp q) (hqp : (monomorphisms SSet.{u}).rlp (q ≫ p)) :
-    (monomorphisms SSet.{u}).rlp p := by
-  intro A B i hi
-  refine ⟨fun {a g} sq ↦ ?_⟩
-  let start : CommSq (initial.to X) (initial.to A) q a := ⟨initial.hom_ext _ _⟩
-  have monoInit : Mono (initial.to A) := by
-    apply (NatTrans.mono_iff_mono_app (initial.to A)).2
-    intro d
-    apply (CategoryTheory.mono_iff_injective _).2
-    have ini : IsInitial ((⊥_ SSet.{u}).obj d) :=
-      IsInitial.isInitialObj ((evaluation _ (Type u)).obj d) _ initialIsInitial
-    have empty := (Types.initial_iff_empty _).1 ⟨ini⟩
-    exact fun x _ _ ↦ (empty.false x).elim
-  obtain ⟨k⟩ := ((hq (initial.to A) monoInit).sq_hasLift start).exists_lift
-  let over : CommSq k.l i (q ≫ p) g :=
-    ⟨by rw [← Category.assoc, k.fac_right, sq.w]⟩
-  obtain ⟨l⟩ := ((hqp i hi).sq_hasLift over).exists_lift
-  exact CommSq.HasLift.mk' ⟨l.l ≫ q, by rw [← Category.assoc, l.fac_left, k.fac_right],
-    (Category.assoc _ _ _).trans l.fac_right⟩
 
 private theorem restrictTo_comp_retraction {K L Y : SSet.{u}}
     (k : K ⟶ L) (r : L ⟶ K) (h : k ≫ r = 𝟙 K)
@@ -202,7 +181,7 @@ theorem rlp_monomorphisms_leftJoinExtensionsRelativeProjection_iff_of_retract
       (monomorphisms SSet.{u}).rlp (j ≫ u) := by
     rw [← hApp, ← Category.assoc]
     exact ((monomorphisms SSet.{u}).rlp.cancel_right_of_respectsIso _ _)
-  exact happ.trans (⟨fun h ↦ hu.2 (rlp_monomorphisms_of_trivial_first j u hj h),
+  exact happ.trans (⟨fun h ↦ hu.2 (rlp_monomorphisms_of_rlp_precomp j u hj h),
     fun h ↦ (monomorphisms SSet.{u}).rlp.comp_mem j u hj (hu.1 h)⟩)
 
 end LeanFormalizations.Quasicategories
