@@ -27,7 +27,8 @@ namespace LeanFormalizations.Quasicategories
 
 open SSet KanHomotopyCategory
 
-private noncomputable def simplicialHomotopyOfCylinder {X Y : SSet.{u}} {f g : X ⟶ Y}
+/-- A simplicial cylinder map with the prescribed endpoints defines a homotopy. -/
+noncomputable def simplicialHomotopyOfCylinder {X Y : SSet.{u}} {f g : X ⟶ Y}
     (K : X ⊗ Δ[1] ⟶ Y) (h₀ : SSet.ι₀ ≫ K = f) (h₁ : SSet.ι₁ ≫ K = g) :
     SSet.Homotopy f g where
   h := K
@@ -40,7 +41,8 @@ private noncomputable def simplicialHomotopyOfCylinder {X Y : SSet.{u}} {f g : X
     rintro ⟨x, _⟩
     exact x.property.elim
 
-private theorem hasSimplicialHomotopyInverse_of_strictRetraction {X Y : SSet.{u}}
+/-- A strict retraction with the specified cylinder homotopy gives a homotopy inverse. -/
+theorem hasSimplicialHomotopyInverse_of_strictRetraction {X Y : SSet.{u}}
     (i : X ⟶ Y) (r : Y ⟶ X) (hr : i ≫ r = 𝟙 X)
     (H : Y ⊗ Δ[1] ⟶ Y)
     (h₀ : SSet.ι₀ ≫ H = r ≫ i) (h₁ : SSet.ι₁ ≫ H = 𝟙 Y) :
