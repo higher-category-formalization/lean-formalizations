@@ -2,6 +2,7 @@ module
 
 public import LeanFormalizations.CompleteSegalSpaces.CoherentRealizationVerticalNaturality
 public import LeanFormalizations.CompleteSegalSpaces.CoherentNerveMappingSpaces
+public import LeanFormalizations.CompleteSegalSpaces.VerticallyDiscreteRealization
 import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 
 /-!
@@ -22,6 +23,7 @@ cotensors and mapping spaces. These are the ambient calculations in Riehl–Veri
 public section
 
 open CategoryTheory Functor Limits MonoidalCategory MonoidalClosed Opposite
+open CartesianMonoidalCategory (fst snd lift)
 open scoped Simplicial
 
 universe u
@@ -289,6 +291,311 @@ theorem coherentNerveRealizationProjectionIso_natural_weight {K L : SSet.{u}} (k
         (projectionTarget K).map e.inv ≫ (projectionTargetMap k).app X
   exact transportNaturality e.hom e.inv h
 
+set_option backward.isDefEq.respectTransparency false in
+private theorem projectionIso_hom_app_inverse (K : SSet.{u})
+    (P : (SimplexCategory × SimplexCategory)ᵒᵖ ⥤ Type u) :
+    (coherentNerveRealizationProjectionIso K).hom.app (bisimplicialPresheafEquivalence.inverse.obj P) =
+      (projectionAllPresheaves K).hom.app P := by
+  let E := bisimplicialPresheafEquivalence.{u}
+  let e := E.counitIso.app P
+  have h : (projectionSource K).map (E.inverse.map (E.counitInv.app P)) ≫
+      (projectionAllPresheaves K).hom.app (E.functor.obj (E.inverse.obj P)) =
+    (projectionAllPresheaves K).hom.app P ≫ (projectionTarget K).map (E.inverse.map (E.counitInv.app P)) :=
+    (projectionAllPresheaves K).hom.naturality e.inv
+  simp only [coherentNerveRealizationProjectionIso, Iso.trans_hom, NatTrans.comp_app,
+    isoWhiskerRight_hom, isoWhiskerLeft_hom, whiskerRight_app, whiskerLeft_app, Iso.symm_hom,
+    Functor.associator_hom_app, Functor.leftUnitor_hom_app, Category.id_comp]
+  change (projectionSource K).map (E.unit.app (E.inverse.obj P)) ≫
+      (projectionAllPresheaves K).hom.app (E.functor.obj (E.inverse.obj P)) ≫
+      (projectionTarget K).map (E.unitInv.app (E.inverse.obj P)) =
+    (projectionAllPresheaves K).hom.app P
+  rw [E.unit_app_inverse, E.unitInv_app_inverse]
+  calc
+    _ = ((projectionAllPresheaves K).hom.app P ≫
+          (projectionTarget K).map (E.inverse.map (E.counitInv.app P))) ≫
+        (projectionTarget K).map (E.inverse.map (E.counit.app P)) :=
+      (Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) h)
+    _ = _ := by
+      rw [Category.assoc, ← (projectionTarget K).map_comp, ← E.inverse.map_comp]
+      rw [E.counitIso.inv_hom_id_app]
+      change (projectionAllPresheaves K).hom.app P ≫
+        (projectionTarget K).map (E.inverse.map (𝟙 P)) = _
+      rw [E.inverse.map_id, (projectionTarget K).map_id]
+      exact Category.comp_id _
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem projectionIso_hom_app_productRepresentable (K : SSet.{u})
+    (p : SimplexCategory × SimplexCategory) :
+    (coherentNerveRealizationProjectionIso K).hom.app (productRepresentable.obj p) =
+      (compareOnProductRepresentables K).hom.app p := by
+  let e := productRepresentableIso.app p
+  have he := (projectionIso_hom_app_inverse K (uliftYoneda.obj p)).trans
+    (projectionAllPresheaves_hom_app_uliftYoneda K p)
+  have h : (projectionSource K).map e.hom ≫ (compareOnRepresentables K).hom.app p =
+      (coherentNerveRealizationProjectionIso K).hom.app (productRepresentable.obj p) ≫
+        (projectionTarget K).map e.hom :=
+    (congrArg ((projectionSource K).map e.hom ≫ ·) he).symm.trans
+      ((coherentNerveRealizationProjectionIso K).hom.naturality e.hom)
+  simp only [compareOnRepresentables, Iso.trans_hom, NatTrans.comp_app, Functor.associator_hom_app,
+    Category.id_comp, Category.comp_id, isoWhiskerRight_hom, whiskerRight_app, Iso.symm_hom] at h
+  change (projectionSource K).map e.hom ≫
+      (projectionSource K).map e.inv ≫ (compareOnProductRepresentables K).hom.app p ≫
+        (projectionTarget K).map e.hom =
+    (coherentNerveRealizationProjectionIso K).hom.app (productRepresentable.obj p) ≫
+      (projectionTarget K).map e.hom at h
+  have hId := ((projectionSource K).mapIso e).hom_inv_id
+  change (projectionSource K).map e.hom ≫ (projectionSource K).map e.inv = 𝟙 _ at hId
+  have hc := (Category.assoc ((projectionSource K).map e.hom) ((projectionSource K).map e.inv)
+    ((compareOnProductRepresentables K).hom.app p ≫ (projectionTarget K).map e.hom)).symm.trans
+      ((congrArg (· ≫ _) hId).trans (Category.id_comp _))
+  exact (cancel_mono ((projectionTarget K).map e.hom)).1 (h.symm.trans hc)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem hom_ext_on_productRepresentables (K : SSet.{u})
+    {G : SimplicialObject SSet.{u} ⥤ SSet.{u}} {a b : projectionSource K ⟶ G}
+    (h : ∀ p, a.app (productRepresentable.obj p) = b.app (productRepresentable.obj p)) : a = b := by
+  let := coherentNerveAdjunction.{u}.leftAdjoint_preservesColimits
+  let E := bisimplicialPresheafEquivalence.{u}
+  let F := projectionSource K
+  let S := E.inverse ⋙ F
+  let y := uliftYoneda.{u} (C := SimplexCategory × SimplexCategory)
+  have hp : whiskerLeft E.inverse a = whiskerLeft E.inverse b := by
+    apply S.hom_ext_of_isLeftKanExtension (𝟙 (y ⋙ S))
+    apply NatTrans.ext
+    funext p
+    let e := productRepresentableIso.app p
+    simp only [Category.id_comp, whiskerLeft_app]
+    change a.app (E.inverse.obj (y.obj p)) = b.app (E.inverse.obj (y.obj p))
+    apply (cancel_epi (F.map e.hom)).1
+    exact (a.naturality e.hom).trans ((congrArg (· ≫ G.map e.hom) (h p)).trans
+      (b.naturality e.hom).symm)
+  apply NatTrans.ext
+  funext X
+  let e := E.unitIso.app X
+  apply (cancel_mono (G.map e.hom)).1
+  exact (a.naturality e.hom).symm.trans
+    ((congrArg (F.map e.hom ≫ ·) (NatTrans.congr_app hp (E.functor.obj X))).trans (b.naturality e.hom))
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem compareOnProductRepresentables_snd (K : SSet.{u})
+    (p : SimplexCategory × SimplexCategory) :
+    (compareOnProductRepresentables K).hom.app p ≫
+        snd K (coherentNerveRealization.obj (productRepresentable.obj p)) =
+      coherentNerveRealization.map (snd (verticallyDiscrete.obj K) (productRepresentable.obj p)) := by
+  let D := SSet.stdSimplex.{u}.obj p.1
+  let I := ordinalGroupoidNerve.{u}.obj p.2
+  let E := externalStandardSimplexFunctors.{u}.obj p.2
+  let R := coherentNerveRealization.{u}
+  let e := coherentNerveRealizationExternalStandardSimplexFunctorsIso.{u}.app p.2
+  have hσ : (tensorProductRepresentableIso K).hom.app p ≫ E.map (snd K D) =
+      snd (verticallyDiscrete.obj K) (productRepresentable.obj p) := by
+    ext m n x
+    rfl
+  have hα : (α_ K D I).hom ≫ snd K (D ⊗ I) = snd K D ▷ I := by
+    apply CartesianMonoidalCategory.hom_ext <;> simp
+  have he : R.map (E.map (snd K D)) ≫ e.hom.app D =
+      e.hom.app (K ⊗ D) ≫ snd K D ▷ I :=
+    e.hom.naturality (snd K D)
+  simp only [compareOnProductRepresentables, Iso.trans_hom, NatTrans.comp_app,
+    isoWhiskerRight_hom, whiskerRight_app, productWeightsAssocIso, Iso.symm_hom,
+    ← Iso.app_hom, ← Iso.app_inv, realizeExternalRepresentables_app]
+  change (R.map ((tensorProductRepresentableIso K).hom.app p) ≫
+      e.hom.app (K ⊗ D) ≫ (α_ K D I).hom ≫ K ◁ e.inv.app D) ≫ snd K (R.obj (E.obj D)) =
+    R.map (snd (verticallyDiscrete.obj K) (productRepresentable.obj p))
+  simp only [Category.assoc, CartesianMonoidalCategory.whiskerLeft_snd, reassoc_of% hα,
+    ← reassoc_of% he, e.hom_inv_id_app]
+  change R.map ((tensorProductRepresentableIso K).hom.app p) ≫ R.map (E.map (snd K D)) ≫
+    𝟙 (R.obj (E.obj D)) = R.map (snd (verticallyDiscrete.obj K) (productRepresentable.obj p))
+  rw [Category.comp_id, ← R.map_comp, hσ]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem rowZero_recovery_comp_curry_snd (A : SSet.{u}) :
+    coherentNerveCompRowZeroIso.hom.app A ≫ curry (snd (ordinalGroupoidNerve.obj ⦋0⦌) A) =
+      (coherentNerveHorizontalColumnIso 0).hom.app A := by
+  ext m x
+  let I := ordinalGroupoidNerve.{u}.obj ⦋0⦌
+  let D := SSet.stdSimplex.{u}.obj m.unop
+  have hβ : snd I D ≫ lift (𝟙 D) (ordinalGroupoidNerveZeroIsTerminal.from D) = (β_ D I).inv := by
+    apply CartesianMonoidalCategory.hom_ext
+    · simpa only [Category.assoc, CartesianMonoidalCategory.lift_fst, Category.comp_id] using
+        (CartesianMonoidalCategory.braiding_inv_fst D I).symm
+    · exact ordinalGroupoidNerveZeroIsTerminal.hom_ext _ _
+  change (curry (snd I A)).app m ((coherentNerveCompRowZeroIso.hom.app A).app m x) =
+    ((coherentNerveHorizontalColumnIso 0).hom.app A).app m x
+  rw [coherentNerveCompRowZeroIso_hom_app_apply, coherentNerveHorizontalColumnIso_hom_app_apply,
+    ← SSet.yonedaEquiv_comp, ← curry_natural_left, CartesianMonoidalCategory.whiskerLeft_snd,
+    ← Category.assoc, hβ]
+
+private theorem homEquiv_leftAdjointUniq_comp
+    {C D : Type*} [Category* C] [Category* D] {F F' : C ⥤ D} {G : D ⥤ C}
+    (a : F ⊣ G) (b : F' ⊣ G) {X : C} {Y : D} (f : F'.obj X ⟶ Y) :
+    a.homEquiv X Y ((a.leftAdjointUniq b).hom.app X ≫ f) = b.homEquiv X Y f := by
+  rw [Adjunction.homEquiv_naturality_right, Adjunction.homEquiv_leftAdjointUniq_hom_app,
+    Adjunction.homEquiv_unit]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem externalRealization_zero_fst (B : SSet.{u}) :
+    (coherentNerveRealizationExternalStandardSimplexIso 0).hom.app B ≫
+        fst B (ordinalGroupoidNerve.obj ⦋0⦌) =
+      coherentNerveRealization.map (externalStandardSimplexZeroIso.hom.app B) ≫
+        verticallyDiscreteRealizationIso.hom.app B := by
+  let I := ordinalGroupoidNerve.{u}.obj ⦋0⦌
+  let s := verticalSimplexAdjunction.{u} 0
+  let a := s.comp coherentNerveAdjunction
+  let b := ihom.adjunction I
+  let e := coherentNerveHorizontalColumnIso.{u} 0
+  apply ((a.ofNatIsoRight e).homEquiv B B).injective
+  rw [coherentNerveRealizationExternalStandardSimplexIso_eq]
+  change (a.ofNatIsoRight e).homEquiv B B
+      (((a.ofNatIsoRight e).leftAdjointUniq b).hom.app B ≫ (β_ I B).hom ≫ fst B I) =
+    (a.ofNatIsoRight e).homEquiv B B
+      (coherentNerveRealization.map (externalStandardSimplexZeroIso.hom.app B) ≫
+        verticallyDiscreteRealizationIso.hom.app B)
+  rw [CartesianMonoidalCategory.braiding_hom_fst, homEquiv_leftAdjointUniq_comp,
+    Adjunction.homEquiv_ofNatIsoRight_apply]
+  have hm :
+      a.homEquiv B B (coherentNerveRealization.map (externalStandardSimplexZeroIso.hom.app B) ≫
+        verticallyDiscreteRealizationIso.hom.app B) = coherentNerveCompRowZeroIso.inv.app B := by
+    change (s.comp coherentNerveAdjunction).homEquiv B B _ = _
+    rw [Adjunction.comp_homEquiv]
+    change s.homEquiv B (coherentNerve.obj B)
+      (coherentNerveAdjunction.homEquiv _ _
+        (coherentNerveRealization.map (externalStandardSimplexZeroIso.hom.app B) ≫
+          verticallyDiscreteRealizationIso.hom.app B)) = _
+    rw [coherentNerveAdjunction.homEquiv_naturality_left,
+      externalStandardSimplexZeroIso_homEquiv]
+    exact verticallyDiscreteRealizationIso_hom_mate_comp B
+  rw [hm]
+  change curry (snd I B) = coherentNerveCompRowZeroIso.inv.app B ≫ e.hom.app B
+  rw [← rowZero_recovery_comp_curry_snd B, Iso.inv_hom_id_app_assoc]
+
+private noncomputable def externalProjection (B : SSet.{u}) (n : SimplexCategory) :
+    (externalStandardSimplexFunctors.obj n).obj B ⟶ verticallyDiscrete.obj B :=
+  (externalStandardSimplexFunctors.map (SimplexCategory.isTerminalZero.from n)).app B ≫
+    externalStandardSimplexZeroIso.hom.app B
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem externalProjection_app (B : SSet.{u}) (n : SimplexCategory) (m d : SimplexCategoryᵒᵖ)
+    (x : B.obj m) (t : (SSet.stdSimplex.{u}.obj n).obj d) :
+    ((externalProjection B n).app m).app d (x, t) = x := by
+  change (((externalStandardSimplexZeroIso.hom.app B).app m).app d)
+    (x, (SSet.stdSimplex.map (SimplexCategory.isTerminalZero.from n)).app d t) = x
+  exact externalStandardSimplexZeroIso_hom_app_apply B m d _ _
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem externalRealization_fst (B : SSet.{u}) (n : SimplexCategory) :
+    (coherentNerveRealizationExternalStandardSimplexFunctorsIso.app n).hom.app B ≫
+        fst B (ordinalGroupoidNerve.obj n) =
+      coherentNerveRealization.map (externalProjection B n) ≫ verticallyDiscreteRealizationIso.hom.app B := by
+  let R := coherentNerveRealization.{u}
+  let f := SimplexCategory.isTerminalZero.from n
+  have h : R.map ((externalStandardSimplexFunctors.map f).app B) ≫
+      (coherentNerveRealizationExternalStandardSimplexFunctorsIso.app ⦋0⦌).hom.app B =
+    (coherentNerveRealizationExternalStandardSimplexFunctorsIso.app n).hom.app B ≫
+      B ◁ ordinalGroupoidNerve.map f :=
+    NatTrans.congr_app (coherentNerveRealizationExternalStandardSimplexFunctorsIso.hom.naturality f) B
+  rw [← CartesianMonoidalCategory.whiskerLeft_fst B (ordinalGroupoidNerve.map f),
+    ← reassoc_of% h, coherentNerveRealizationExternalStandardSimplexFunctorsIso_app,
+    externalRealization_zero_fst, ← R.map_comp_assoc]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem compareOnProductRepresentables_fst (K : SSet.{u})
+    (p : SimplexCategory × SimplexCategory) :
+    (compareOnProductRepresentables K).hom.app p ≫
+        fst K (coherentNerveRealization.obj (productRepresentable.obj p)) =
+      coherentNerveRealization.map (fst (verticallyDiscrete.obj K) (productRepresentable.obj p)) ≫
+        verticallyDiscreteRealizationIso.hom.app K := by
+  let D := SSet.stdSimplex.{u}.obj p.1
+  let I := ordinalGroupoidNerve.{u}.obj p.2
+  let E := externalStandardSimplexFunctors.{u}.obj p.2
+  let R := coherentNerveRealization.{u}
+  let e := coherentNerveRealizationExternalStandardSimplexFunctorsIso.{u}.app p.2
+  have hσ : (tensorProductRepresentableIso K).hom.app p ≫
+        externalProjection (K ⊗ D) p.2 ≫ verticallyDiscrete.map (fst K D) =
+      fst (verticallyDiscrete.obj K) (productRepresentable.obj p) := by
+    ext m d x
+    change (((externalProjection (K ⊗ D) p.2).app m).app d ((x.1, x.2.1), x.2.2)).1 = x.1
+    rw [externalProjection_app]
+  have hρ : verticallyDiscreteRealizationIso.hom.app (K ⊗ D) ≫ fst K D =
+      R.map (verticallyDiscrete.map (fst K D)) ≫ verticallyDiscreteRealizationIso.hom.app K :=
+    (verticallyDiscreteRealizationIso.hom.naturality (fst K D)).symm
+  have hπ : K ◁ e.inv.app D ≫ fst K (R.obj (E.obj D)) = fst K (D ⊗ I) :=
+    CartesianMonoidalCategory.whiskerLeft_fst K (e.inv.app D)
+  have hα : (α_ K D I).hom ≫ fst K (D ⊗ I) = fst (K ⊗ D) I ≫ fst K D :=
+    CartesianMonoidalCategory.associator_hom_fst K D I
+  have he : e.hom.app (K ⊗ D) ≫ fst (K ⊗ D) I =
+      R.map (externalProjection (K ⊗ D) p.2) ≫ verticallyDiscreteRealizationIso.hom.app (K ⊗ D) :=
+    externalRealization_fst (K ⊗ D) p.2
+  simp only [compareOnProductRepresentables, Iso.trans_hom, NatTrans.comp_app, isoWhiskerRight_hom,
+    whiskerRight_app, productWeightsAssocIso, Iso.symm_hom, ← Iso.app_hom, ← Iso.app_inv,
+    realizeExternalRepresentables_app]
+  change (R.map ((tensorProductRepresentableIso K).hom.app p) ≫
+      e.hom.app (K ⊗ D) ≫ (α_ K D I).hom ≫ K ◁ e.inv.app D) ≫ fst K (R.obj (E.obj D)) =
+    R.map (fst (verticallyDiscrete.obj K) (productRepresentable.obj p)) ≫
+      verticallyDiscreteRealizationIso.hom.app K
+  simp only [Category.assoc, hπ, hα, reassoc_of% he, hρ]
+  rw [← R.map_comp_assoc, ← R.map_comp_assoc, Category.assoc, hσ]
+
+set_option backward.isDefEq.respectTransparency false in
+private noncomputable def canonicalRealizationProjection (K : SSet.{u}) :
+    projectionSource K ⟶ projectionTarget K where
+  app X := lift
+    (coherentNerveRealization.map (fst (verticallyDiscrete.obj K) X) ≫
+      verticallyDiscreteRealizationIso.hom.app K)
+    (coherentNerveRealization.map (snd (verticallyDiscrete.obj K) X))
+  naturality X Y f := by
+    let R := coherentNerveRealization.{u}
+    let dK := verticallyDiscrete.obj K
+    change R.map (dK ◁ f) ≫ lift
+        (R.map (fst dK Y) ≫ verticallyDiscreteRealizationIso.hom.app K) (R.map (snd dK Y)) =
+      lift (R.map (fst dK X) ≫ verticallyDiscreteRealizationIso.hom.app K)
+        (R.map (snd dK X)) ≫ K ◁ R.map f
+    apply CartesianMonoidalCategory.hom_ext
+    · change _ ≫ fst K (R.obj Y) = _ ≫ fst K (R.obj Y)
+      simp only [Category.assoc, CartesianMonoidalCategory.lift_fst,
+        CartesianMonoidalCategory.whiskerLeft_fst, ← R.map_comp_assoc]
+    · change _ ≫ snd K (R.obj Y) = _ ≫ snd K (R.obj Y)
+      have hX : lift (R.map (fst dK X) ≫ verticallyDiscreteRealizationIso.hom.app K)
+          (R.map (snd dK X)) ≫ snd K (R.obj X) = R.map (snd dK X) :=
+        CartesianMonoidalCategory.lift_snd _ _
+      have hY : lift (R.map (fst dK Y) ≫ verticallyDiscreteRealizationIso.hom.app K)
+          (R.map (snd dK Y)) ≫ snd K (R.obj Y) = R.map (snd dK Y) :=
+        CartesianMonoidalCategory.lift_snd _ _
+      simp only [Category.assoc, hY, CartesianMonoidalCategory.whiskerLeft_snd,
+        reassoc_of% hX, ← R.map_comp]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem projectionIso_hom_eq_canonical (K : SSet.{u}) :
+    (coherentNerveRealizationProjectionIso K).hom = canonicalRealizationProjection K := by
+  apply hom_ext_on_productRepresentables K
+  intro p
+  rw [projectionIso_hom_app_productRepresentable]
+  apply CartesianMonoidalCategory.hom_ext
+  · exact (compareOnProductRepresentables_fst K p).trans
+      (CartesianMonoidalCategory.lift_fst _ _).symm
+  · exact (compareOnProductRepresentables_snd K p).trans
+      (CartesianMonoidalCategory.lift_snd _ _).symm
+
+/-- The first projection of the coherent realization comparison is the
+realization of the first projection followed by vertical-discrete recovery. -/
+theorem coherentNerveRealizationProjectionIso_hom_app_fst (K : SSet.{u})
+    (X : SimplicialObject SSet.{u}) :
+    (coherentNerveRealizationProjectionIso K).hom.app X ≫ fst K (coherentNerveRealization.obj X) =
+      coherentNerveRealization.map (fst (verticallyDiscrete.obj K) X) ≫
+        verticallyDiscreteRealizationIso.hom.app K := by
+  rw [projectionIso_hom_eq_canonical]
+  exact CartesianMonoidalCategory.lift_fst _ _
+
+/-- The second projection of the coherent realization comparison is the
+realization of the second projection. -/
+theorem coherentNerveRealizationProjectionIso_hom_app_snd (K : SSet.{u})
+    (X : SimplicialObject SSet.{u}) :
+    (coherentNerveRealizationProjectionIso K).hom.app X ≫ snd K (coherentNerveRealization.obj X) =
+      coherentNerveRealization.map (snd (verticallyDiscrete.obj K) X) := by
+  rw [projectionIso_hom_eq_canonical]
+  exact CartesianMonoidalCategory.lift_snd _ _
+
 /-- The coherent nerve commutes with ambient simplicial cotensors, viewed as
 exponentials by the vertically discrete weight on the simplicial-space side. -/
 noncomputable def coherentNerveCotensorIso (K : SSet.{u}) :
@@ -446,5 +753,17 @@ example :
     rowZero.map ((pre f).app (coherentNerve.obj Δ[1])) ≫ (coherentNerveMappingSpaceIso X).hom.app Δ[1] =
       (coherentNerveMappingSpaceIso Y).hom.app Δ[1] ≫ (pre (coherentNerveRealization.map f)).app Δ[1] :=
   NatTrans.congr_app (coherentNerveMappingSpaceIso_natural_source _) Δ[1]
+
+-- Both actual projections with a walking arrow weight and a vertical boundary in the source.
+example :
+    let K := (Δ[1] : SSet.{u})
+    let X := verticallyDiscrete.obj K ⊗ (Functor.const SimplexCategoryᵒᵖ).obj (∂Δ[1] : SSet.{u})
+    ((coherentNerveRealizationProjectionIso K).hom.app X ≫ fst K (coherentNerveRealization.obj X) =
+      coherentNerveRealization.map (fst (verticallyDiscrete.obj K) X) ≫
+        verticallyDiscreteRealizationIso.hom.app K) ∧
+    ((coherentNerveRealizationProjectionIso K).hom.app X ≫ snd K (coherentNerveRealization.obj X) =
+      coherentNerveRealization.map (snd (verticallyDiscrete.obj K) X)) :=
+  ⟨coherentNerveRealizationProjectionIso_hom_app_fst _ _,
+    coherentNerveRealizationProjectionIso_hom_app_snd _ _⟩
 
 end LeanFormalizations.CompleteSegalSpaces
