@@ -56,6 +56,7 @@ theorem uncurry_functionSpaceDiagramPoint {B Y : SSet.{u}} (g : B ⟶ Y) (K : SS
   rw [← Category.assoc, CartesianMonoidalCategory.whiskerLeft_fst]
 
 /-- Maps into the section space are simplicial families of lifts of the base diagram. -/
+@[expose]
 noncomputable def sectionSpaceHomEquiv {B X Y : SSet.{u}} (p : X ⟶ Y) (g : B ⟶ Y)
     (K : SSet.{u}) :
     (K ⟶ sectionSpace p g) ≃
@@ -78,6 +79,7 @@ noncomputable def sectionSpaceHomEquiv {B X Y : SSet.{u}} (p : X ⟶ Y) (g : B �
     rw [pullback.lift_fst, uncurry_curry]
 
 /-- The map on section spaces given by precomposing with a map of shapes. -/
+@[expose]
 noncomputable def sectionSpaceRestriction {A B X Y : SSet.{u}} (i : A ⟶ B)
     (p : X ⟶ Y) (g : B ⟶ Y) : sectionSpace p g ⟶ sectionSpace p (i ≫ g) :=
   pullback.lift (pullback.fst _ _ ≫ (pre i).app X) (pullback.snd _ _) (by
