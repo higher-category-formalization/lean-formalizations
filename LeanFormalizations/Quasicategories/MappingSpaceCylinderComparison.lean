@@ -1,6 +1,7 @@
 module
 
 public import LeanFormalizations.Quasicategories.RepresentableColimitCocones
+public import LeanFormalizations.Quasicategories.FixedSourceArrows
 public import LeanFormalizations.Quasicategories.StandardCylinderPointJoin
 
 /-!
@@ -13,7 +14,7 @@ fiber of the arrow simplicial set. See HTT §1.2.2 and Notation 1.2.7.2.
 
 public section
 
-open CategoryTheory Limits MonoidalCategory Opposite
+open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite
 open scoped CategoryTheory.Prod Simplicial
 
 universe u
@@ -238,6 +239,181 @@ theorem mono_leftMappingSpaceToCylinderFiber (x y : X _⦋0⦌) :
   let : IsSplitEpi (cylinderToPrefixPointJoin.{u} n) := isSplitEpi_cylinderToPrefixPointJoin n
   exact SSet.yonedaEquiv.symm.injective ((leftMappingSpaceHomEquiv Δ[n] x y).injective
     (Subtype.ext ((cancel_epi _).1 he)))
+
+private noncomputable def pointUndercategoryJoinMap {T X : SSet.{u}} (x : X _⦋0⦌)
+    (a : T ⟶ joinExtensions (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X)) :
+    simplicialJoin Δ[0] T ⟶ X :=
+  ((simplicialJoinUnderLeftAdjunction (Δ[0] : SSet.{u})).homEquiv T
+    (Under.mk (SSet.const x))).symm a |>.right
+
+private theorem pointUndercategoryJoinMap_source {T X : SSet.{u}} (x : X _⦋0⦌)
+    (a : T ⟶ joinExtensions (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X)) :
+    simplicialJoinInl Δ[0] T ≫ pointUndercategoryJoinMap x a = SSet.const x := by
+  let e := (simplicialJoinUnderLeftAdjunction (Δ[0] : SSet.{u})).homEquiv T
+    (Under.mk (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X))
+  exact Under.w (e.symm a)
+
+private theorem pointUndercategoryJoinMap_target {T X : SSet.{u}} (x : X _⦋0⦌)
+    (a : T ⟶ joinExtensions (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X)) :
+    simplicialJoinInr Δ[0] T ≫ pointUndercategoryJoinMap x a = a ≫ joinExtensionsProjection (SSet.const x) := by
+  let e := (simplicialJoinUnderLeftAdjunction (Δ[0] : SSet.{u})).homEquiv T
+    (Under.mk (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X))
+  have h := simplicialJoinUnderLeft_homEquiv_projection (e.symm a)
+  change e (e.symm a) ≫ joinExtensionsProjection (SSet.const x) = _ at h
+  have ha : e (e.symm a) = a := e.apply_symm_apply a
+  exact h.symm.trans (congrArg (· ≫ joinExtensionsProjection (SSet.const x)) ha)
+
+private theorem pointUndercategoryJoinMap_naturality {T U X : SSet.{u}} (x : X _⦋0⦌)
+    (i : U ⟶ T) (a : T ⟶ joinExtensions (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X)) :
+    pointUndercategoryJoinMap x (i ≫ a) =
+      ((simplicialJoinUnderLeft (Δ[0] : SSet.{u})).map i).right ≫ pointUndercategoryJoinMap x a := by
+  let p : Under (Δ[0] : SSet.{u}) := Under.mk (SSet.const x)
+  let a' : T ⟶ (joinExtensionsArrow Δ[0] ⋙ Arrow.leftFunc).obj p := a
+  exact congrArg Under.Hom.right
+    ((simplicialJoinUnderLeftAdjunction (Δ[0] : SSet.{u})).homEquiv_naturality_left_symm i a')
+
+private def pointUndercategoryCylinderFamily {X : SSet.{u}} (x : X _⦋0⦌) (n : ℕ)
+    (a : (Δ[n] : SSet.{u}) ⟶ joinExtensions (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X)) :
+    (Δ[n] : SSet.{u}) ⟶ fixedSourceArrows x :=
+  (fixedSourceArrowsHomEquiv x).symm
+    ⟨cylinderToPrefixPointJoin n ≫ pointUndercategoryJoinMap x a, by
+      rw [← Category.assoc, (cylinderToPrefixPointJoin_endpoints n).1, Category.assoc,
+        pointUndercategoryJoinMap_source, SSet.comp_const]⟩
+
+private theorem pointUndercategoryCylinderFamily_computation {X : SSet.{u}} (x : X _⦋0⦌) (n : ℕ)
+    (a : (Δ[n] : SSet.{u}) ⟶ joinExtensions (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X)) :
+    (fixedSourceArrowsHomEquiv x (pointUndercategoryCylinderFamily x n a)).val =
+      cylinderToPrefixPointJoin n ≫ pointUndercategoryJoinMap x a := by
+  rw [pointUndercategoryCylinderFamily, Equiv.apply_symm_apply]
+
+private theorem pointUndercategoryCylinderFamily_naturality {X : SSet.{u}} (x : X _⦋0⦌)
+    {m n : ℕ} (i : ⦋m⦌ ⟶ ⦋n⦌)
+    (a : (Δ[n] : SSet.{u}) ⟶ joinExtensions (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X)) :
+    pointUndercategoryCylinderFamily x m (SSet.stdSimplex.map i ≫ a) =
+      SSet.stdSimplex.map i ≫ pointUndercategoryCylinderFamily x n a := by
+  apply (fixedSourceArrowsHomEquiv x).injective
+  apply Subtype.ext
+  rw [fixedSourceArrowsHomEquiv_naturality, pointUndercategoryCylinderFamily_computation,
+    pointUndercategoryCylinderFamily_computation]
+  rw [pointUndercategoryJoinMap_naturality, ← Category.assoc, cylinderToPrefixPointJoin_naturality,
+    Category.assoc]
+  rfl
+
+/-- The point undercategory maps to the actual fixed-source arrow simplicial set. -/
+def pointUndercategoryToFixedSourceArrows {X : SSet.{u}} (x : X _⦋0⦌) :
+    joinExtensions (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X) ⟶ fixedSourceArrows x :=
+  comparisonOfSimplexMaps (pointUndercategoryCylinderFamily x) (pointUndercategoryCylinderFamily_naturality x)
+
+/-- On a standard simplex, the comparison is precomposition of the actual join map by the collapse. -/
+theorem pointUndercategoryToFixedSourceArrows_computation {X : SSet.{u}} (x : X _⦋0⦌) {n : ℕ}
+    (a : (Δ[n] : SSet.{u}) ⟶ joinExtensions (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X)) :
+    (fixedSourceArrowsHomEquiv x (a ≫ pointUndercategoryToFixedSourceArrows x)).val =
+      cylinderToPrefixPointJoin n ≫
+        (((simplicialJoinUnderLeftAdjunction (Δ[0] : SSet.{u})).homEquiv (Δ[n] : SSet.{u})
+          (Under.mk (SSet.const x))).symm a).right := by
+  rw [pointUndercategoryToFixedSourceArrows, comp_comparisonOfSimplexMaps,
+    pointUndercategoryCylinderFamily_computation]
+  rfl
+
+/-- The comparison preserves the actual projection to the varying target. -/
+theorem pointUndercategoryToFixedSourceArrows_target {X : SSet.{u}} (x : X _⦋0⦌) :
+    pointUndercategoryToFixedSourceArrows x ≫ fixedSourceArrowsTarget x =
+      joinExtensionsProjection (SSet.const x) := by
+  apply SSet.hom_ext
+  rintro ⟨⟨n⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro a
+  let f := SSet.yonedaEquiv.symm a
+  have h : (f ≫ pointUndercategoryToFixedSourceArrows x) ≫ fixedSourceArrowsTarget x =
+      f ≫ joinExtensionsProjection (SSet.const x) := by
+    rw [← fixedSourceArrowsHomEquiv_target, pointUndercategoryToFixedSourceArrows,
+      comp_comparisonOfSimplexMaps, pointUndercategoryCylinderFamily_computation,
+      ← Category.assoc, (cylinderToPrefixPointJoin_endpoints n).2]
+    exact pointUndercategoryJoinMap_target x f
+  simpa only [Category.assoc, SSet.yonedaEquiv_comp, f, Equiv.apply_symm_apply] using
+    congrArg SSet.yonedaEquiv h
+
+private theorem fixedSourceTargetFiber_pullback {X : SSet.{u}} (x y : X _⦋0⦌) :
+    IsPullback
+      (pullback.fst (fixedSourceArrowsTarget x) (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X) ≫
+        fixedSourceArrowsInclusion x)
+      (pullback.snd (fixedSourceArrowsTarget x) (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X))
+      (arrowEndpoints X) (SSet.const (Y := X ⊗ X) (x, y)) := by
+  let p : (Δ[0] : SSet.{u}) ⟶ X := SSet.const y
+  let j : X ⟶ X ⊗ X := CartesianMonoidalCategory.lift (SSet.const x) (𝟙 X)
+  have hconst : p ≫ j = SSet.const (Y := X ⊗ X) (x, y) := by
+    apply CartesianMonoidalCategory.hom_ext
+    · rw [Category.assoc, show j ≫ CartesianMonoidalCategory.fst X X = SSet.const x from
+        CartesianMonoidalCategory.lift_fst _ _, SSet.comp_const]
+      rfl
+    · rw [Category.assoc, show j ≫ CartesianMonoidalCategory.snd X X = 𝟙 X from
+        CartesianMonoidalCategory.lift_snd _ _, Category.comp_id]
+      rfl
+  have h := (IsPullback.of_hasPullback (fixedSourceArrowsTarget x) p).paste_horiz
+    (isPullback_fixedSourceArrowsTarget x)
+  change IsPullback _ _ (arrowEndpoints X) (p ≫ j) at h
+  rw [hconst] at h
+  exact h
+
+/-- The strict target fiber of the fixed-source arrow family is the actual cylinder fiber. -/
+def fixedSourceTargetFiberIso {X : SSet.{u}} (x y : X _⦋0⦌) :
+    pullback (fixedSourceArrowsTarget x) (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X) ≅ cylinderMappingFiber x y :=
+  (fixedSourceTargetFiber_pullback x y).isoPullback
+
+private theorem fixedSourceTargetFiberIso_computation {T X : SSet.{u}} (x y : X _⦋0⦌)
+    (a : T ⟶ pullback (fixedSourceArrowsTarget x) (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X)) :
+    (cylinderMappingFiberHomEquiv x y (a ≫ (fixedSourceTargetFiberIso x y).hom)).val =
+      (fixedSourceArrowsHomEquiv x
+        (a ≫ pullback.fst (fixedSourceArrowsTarget x) (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X))).val := by
+  let j : cylinderMappingFiber x y ⟶ (ihom (Δ[1] : SSet.{u})).obj X :=
+    pullback.fst (arrowEndpoints X) (SSet.const (Y := X ⊗ X) (x, y) : (Δ[0] : SSet.{u}) ⟶ X ⊗ X)
+  let p := pullback.fst (fixedSourceArrowsTarget x) (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X)
+  have h : (fixedSourceTargetFiberIso x y).hom ≫ j = p ≫ fixedSourceArrowsInclusion x :=
+    (fixedSourceTargetFiber_pullback x y).isoPullback_hom_fst
+  rw [cylinderMappingFiberHomEquiv_uncurry, fixedSourceArrowsHomEquiv_uncurry]
+  change MonoidalClosed.uncurry ((a ≫ (fixedSourceTargetFiberIso x y).hom) ≫ j) =
+    MonoidalClosed.uncurry ((a ≫ p) ≫ fixedSourceArrowsInclusion x)
+  rw [Category.assoc, Category.assoc, h]
+
+/-- The comparison over the ambient simplicial set induces a map on strict target fibers. -/
+def pointUndercategoryToFixedSourceArrowsFiber {X : SSet.{u}} (x y : X _⦋0⦌) :
+    leftMappingSpace x y ⟶ pullback (fixedSourceArrowsTarget x) (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X) := by
+  let q := joinExtensionsProjection (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X)
+  let p : (Δ[0] : SSet.{u}) ⟶ X := SSet.const y
+  change pullback q p ⟶ pullback (fixedSourceArrowsTarget x) p
+  exact pullback.lift (pullback.fst q p ≫ pointUndercategoryToFixedSourceArrows x)
+    (pullback.snd q p) (by
+      rw [Category.assoc, pointUndercategoryToFixedSourceArrows_target, pullback.condition])
+
+private theorem leftMappingSpaceHomEquiv_val {T X : SSet.{u}} (x y : X _⦋0⦌)
+    (f : T ⟶ leftMappingSpace x y) :
+    (leftMappingSpaceHomEquiv T x y f).val = pointUndercategoryJoinMap x
+      (f ≫ pullback.fst (joinExtensionsProjection (SSet.const x)) (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X)) := rfl
+
+/-- On each strict target fiber, the over-base comparison gives the actual left mapping comparison. -/
+theorem pointUndercategoryToFixedSourceArrowsFiber_comp_iso {X : SSet.{u}} (x y : X _⦋0⦌) :
+    pointUndercategoryToFixedSourceArrowsFiber x y ≫ (fixedSourceTargetFiberIso x y).hom =
+      leftMappingSpaceToCylinderFiber x y := by
+  apply SSet.hom_ext
+  rintro ⟨⟨n⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro a
+  let f := SSet.yonedaEquiv.symm a
+  have h : f ≫ pointUndercategoryToFixedSourceArrowsFiber x y ≫ (fixedSourceTargetFiberIso x y).hom =
+      f ≫ leftMappingSpaceToCylinderFiber x y := by
+    apply (cylinderMappingFiberHomEquiv x y).injective
+    apply Subtype.ext
+    rw [← Category.assoc, fixedSourceTargetFiberIso_computation, Category.assoc]
+    let q := joinExtensionsProjection (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X)
+    let p : (Δ[0] : SSet.{u}) ⟶ X := SSet.const y
+    let pr : leftMappingSpace x y ⟶ joinExtensions (SSet.const x) := pullback.fst q p
+    have hfst : pointUndercategoryToFixedSourceArrowsFiber x y ≫ pullback.fst
+        (fixedSourceArrowsTarget x) p = pr ≫ pointUndercategoryToFixedSourceArrows x :=
+      pullback.lift_fst _ _ _
+    rw [hfst, ← Category.assoc f, pointUndercategoryToFixedSourceArrows,
+      comp_comparisonOfSimplexMaps, pointUndercategoryCylinderFamily_computation,
+      leftMappingSpaceToCylinderFiber_computation, leftMappingSpaceHomEquiv_val]
+  simpa only [SSet.yonedaEquiv_comp, f, Equiv.apply_symm_apply] using congrArg SSet.yonedaEquiv h
 
 end
 

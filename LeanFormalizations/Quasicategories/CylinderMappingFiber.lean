@@ -112,6 +112,15 @@ def cylinderMappingFiberHomEquiv {T X : SSet.{u}} (x y : X _⦋0⦌) :
   exact g.property
 
 
+/-- The actual fixed-endpoint cylinder is the uncurrying of the first pullback projection. -/
+theorem cylinderMappingFiberHomEquiv_uncurry {T X : SSet.{u}} (x y : X _⦋0⦌)
+    (a : T ⟶ cylinderMappingFiber x y) :
+    (cylinderMappingFiberHomEquiv x y a).val = MonoidalClosed.uncurry
+      (a ≫ pullback.fst (arrowEndpoints X)
+        (SSet.const (Y := X ⊗ X) (x, y) : (Δ[0] : SSet.{u}) ⟶ X ⊗ X)) := by
+  unfold cylinderMappingFiberHomEquiv
+  rfl
+
 /-- Precomposition of test simplicial sets is actual precomposition on the cylinder. -/
 theorem cylinderMappingFiberHomEquiv_naturality {S T X : SSet.{u}} (x y : X _⦋0⦌)
     (k : S ⟶ T) (f : T ⟶ cylinderMappingFiber x y) :
