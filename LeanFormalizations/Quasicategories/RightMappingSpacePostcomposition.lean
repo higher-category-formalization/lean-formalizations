@@ -1,5 +1,6 @@
 module
 
+public import LeanFormalizations.Quasicategories.ConeFibersPushouts
 public import LeanFormalizations.Quasicategories.LeftHornOvercategoryRestriction
 public import LeanFormalizations.Quasicategories.LeftRightFibrations
 public import LeanFormalizations.Quasicategories.FinalObjects
@@ -126,6 +127,7 @@ private theorem rlp_leftJoinExtensionsRestrict_firstVertex {X : SSet.{u}} [X.Qua
     ((monomorphisms SSet.{u}).rlp.comp_mem _ _ (rlp_of_isIso (monomorphisms _) _) (rlp_of_isIso (monomorphisms _) _))
 
 /-- Extensions over an edge with the free simplex constantly at the specified source. -/
+@[expose]
 def rightMappingSpaceOverEdge {X : SSet.{u}} (x : X _⦋0⦌) {y z : X _⦋0⦌}
     (e : SSet.Edge y z) : SSet.{u} :=
   pullback (leftJoinExtensionsProjection (SSet.yonedaEquiv.symm e.edge))
@@ -176,6 +178,20 @@ def rightMappingSpaceOverEdgeToSource {X : SSet.{u}} (x : X _⦋0⦌) {y z : X _
 def rightMappingSpaceOverEdgeToTarget {X : SSet.{u}} (x : X _⦋0⦌) {y z : X _⦋0⦌}
     (e : SSet.Edge y z) : rightMappingSpaceOverEdge x e ⟶ rightMappingSpace x z :=
   restrictOverVertex x z 0 (e.δ_zero_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero z))
+
+/-- The last-vertex map is the actual strict cone restriction at the specified source. -/
+theorem rightMappingSpaceOverEdgeToTarget_eq_coneFiberRestrictTo {X : SSet.{u}}
+    (x : X _⦋0⦌) {y z : X _⦋0⦌} (e : SSet.Edge y z) :
+    rightMappingSpaceOverEdgeToTarget x e =
+      coneFiberRestrictTo (SSet.stdSimplex.δ (0 : Fin 2))
+        (e.δ_zero_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero z)) x := by
+  let h := e.δ_zero_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero z)
+  unfold rightMappingSpaceOverEdgeToTarget restrictOverVertex
+  apply pullback.hom_ext
+  · rw [coneFiberRestrictTo_fst (SSet.stdSimplex.δ (0 : Fin 2)) h x]
+    exact pullback.lift_fst _ _ _
+  · rw [coneFiberRestrictTo_snd (SSet.stdSimplex.δ (0 : Fin 2)) h x]
+    exact pullback.lift_snd _ _ _
 
 /-- Restriction from the actual edge cone to its first endpoint lifts every monomorphism. -/
 theorem rlp_rightMappingSpaceOverEdgeToSource {X : SSet.{u}} [X.Quasicategory]
