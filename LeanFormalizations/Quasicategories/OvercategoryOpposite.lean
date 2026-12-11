@@ -144,7 +144,8 @@ private theorem oppositeJoinSimplexIso_inv_free (K : SSet.{u}) (d : SimplexCateg
   rw [Category.assoc, Iso.inv_hom_id, Category.comp_id, Category.assoc,
     oppositeJoinSimplexIso_free, Iso.inv_hom_id_assoc]
 
-private theorem yonedaEquiv_map_op {X : SSet.{u}} {d : SimplexCategory}
+/-- A simplex map becomes the opposite simplex under the standard simplex isomorphism. -/
+theorem yonedaEquiv_map_op {X : SSet.{u}} {d : SimplexCategory}
     (f : (SSet.stdSimplex.{u}).obj d ⟶ X) :
     SSet.yonedaEquiv ((SSet.stdSimplex.opIso d).inv ≫ (O).map f) =
       SSet.opObjEquiv.symm (SSet.yonedaEquiv f) := by
