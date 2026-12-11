@@ -12,7 +12,7 @@ a skeletal induction. The tensor preserves coproducts and the
 attaching pushout. Using its actual coproduct injections gives
 compatibility with each old boundary and retains the original horn.
 See HTT Proposition 4.2.1.2 for the comparison under construction
-and Riehl–Verity Corollaries D.4.6 and D.4.16 for the horn input.
+and Riehl–Verity Proposition D.4.6 and Corollary D.4.16 for the horn input.
 -/
 
 public section
