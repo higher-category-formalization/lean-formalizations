@@ -2,7 +2,10 @@ module
 
 public import LeanFormalizations.Quasicategories.FilteredDiagrams
 public import LeanFormalizations.Quasicategories.LeftRightFibrations
+public import LeanFormalizations.Quasicategories.PointOvercategoryFinal
 
+import LeanFormalizations.Quasicategories.FinalVertexFilteredness
+import LeanFormalizations.Quasicategories.OvercategoryRightFibration
 import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Pasting
 
@@ -13,11 +16,16 @@ The test for κ-right exactness pulls back each right fibration whose
 domain is κ-filtered (HTT Definition 5.3.2.1). Right fibrations are stable
 under base change, so pullback pasting proves closure under composition
 (HTT Proposition 5.3.2.4(1)).
+
+Every point overcategory supplies one of these tests. Its projection is a
+right fibration and its final identity gives filteredness at every regular
+cardinal (the forward implication of HTT Proposition 5.3.2.5).
 -/
 
 @[expose] public section
 
 open CategoryTheory Limits MorphismProperty
+open scoped Simplicial
 
 universe u v
 
@@ -61,5 +69,26 @@ theorem isKappaRightExact_of_isIso {C D : SSet.{u}} [C.Quasicategory] [D.Quasica
   baseChange p _ hP := by
     have : IsIso (pullback.snd f p) := (IsPullback.of_hasPullback f p).isIso_snd_of_isIso
     exact (isKappaFiltered_iff_of_iso (asIso (pullback.snd f p)) κ).mpr hP
+
+/-- Each point overcategory is `κ`-filtered at every regular cardinal,
+with the identity as its final vertex. -/
+theorem isKappaFiltered_pointOvercategory {D : SSet.{u}} [D.Quasicategory] {κ : Cardinal.{v}}
+    (hκ : κ.IsRegular) (y : D _⦋0⦌) :
+    IsKappaFiltered (leftJoinExtensions (SSet.const y : (Δ[0] : SSet.{u}) ⟶ D)) κ := by
+  let p : (Δ[0] : SSet.{u}) ⟶ D := SSet.const y
+  have : SSet.Quasicategory (leftJoinExtensions p) := quasicategory_leftJoinExtensions p
+  exact isKappaFiltered_of_isFinal hκ (pointOvercategoryIdentity y)
+    (isFinal_pointOvercategoryIdentity y)
+
+/-- A `κ`-right exact map has `κ`-filtered pullback along the projection
+of each point overcategory (HTT Proposition 5.3.2.5, (1) implies (2)). -/
+theorem IsKappaRightExact.pointOvercategoryPullback {C D : SSet.{u}} {κ : Cardinal.{v}}
+    {f : C ⟶ D} (hf : IsKappaRightExact f κ) (y : D _⦋0⦌) :
+    IsKappaFiltered
+      (pullback f (leftJoinExtensionsProjection (SSet.const y : (Δ[0] : SSet.{u}) ⟶ D))) κ := by
+  have : D.Quasicategory := hf.targetQuasicategory
+  let p : (Δ[0] : SSet.{u}) ⟶ D := SSet.const y
+  exact hf.baseChange (leftJoinExtensionsProjection p) (rightFibrations_leftJoinExtensionsProjection p)
+    (isKappaFiltered_pointOvercategory hf.isRegular y)
 
 end LeanFormalizations.Quasicategories
