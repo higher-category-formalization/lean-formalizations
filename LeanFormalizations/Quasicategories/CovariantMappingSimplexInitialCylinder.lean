@@ -1,7 +1,10 @@
 module
 
 public import LeanFormalizations.Quasicategories.CovariantMappingSimplexInitialEdgeApproximation
+public import Mathlib.AlgebraicTopology.SimplicialSet.Boundary
 
+import LeanFormalizations.Quasicategories.CovariantMappingSimplexFibers
+import Mathlib.AlgebraicTopology.SimplicialSet.Monomorphisms
 import Mathlib.CategoryTheory.Monoidal.Closed.Basic
 
 /-!
@@ -15,7 +18,8 @@ the cylinder attachment in the covariant form of
 [HTT §3.2.2](https://github.com/mjdonovan/HTT/blob/38bec533b6c3f80180a4d33425dd329e21602a67/chap3sec2-straight.tex#L500-L525).
 -/
 
-open CategoryTheory Limits MonoidalCategory Opposite SSet
+open CategoryTheory Limits MonoidalCategory MorphismProperty Opposite SSet
+open CartesianMonoidalCategory (fst snd)
 open scoped Simplicial
 
 public section
@@ -116,5 +120,78 @@ theorem covariantMappingSimplexInitialCylinderMap_comparison {n : ℕ} (A : Fin 
   rw [covariantMappingSimplexInitialCylinderMap, Category.assoc,
     covariantMappingSimplexInitialEdgeComparison_inl, ← Category.assoc,
     ← whiskerLeft_comp, initialEdgeFaceComparison_inl]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem initialProductMap_at_initialVertex {n : ℕ} (A : Fin (n + 1) ⥤ SSet.{u}) :
+    (A.obj 0 ◁ initialVertex.{u} n) ≫ covariantMappingSimplexInitialProductMap A =
+      fst (A.obj 0) (Δ[0] : SSet.{u}) ≫
+        (covariantMappingSimplexZeroIso
+          ((SimplexCategory.const ⦋0⦌ ⦋n⦌ 0).toOrderHom.toFunctor ⋙ A)).inv ≫
+        covariantMappingSimplexMap A (SimplexCategory.const ⦋0⦌ ⦋n⦌ 0) := by
+  let vertex := SimplexCategory.const ⦋0⦌ ⦋n⦌ 0
+  apply NatTrans.ext
+  funext d
+  apply ConcreteCategory.hom_ext
+  rintro ⟨x, z⟩
+  let c := SimplexCategory.const d.unop ⦋0⦌ 0
+  have hz : stdSimplex.objEquiv z = c := Subsingleton.elim _ _
+  have hs : (stdSimplex.map vertex).app d z = stdSimplex.objEquiv.symm (c ≫ vertex) := by
+    rw [← hz]
+    exact (congrArg (fun w ↦ (stdSimplex.map vertex).app d w)
+      (stdSimplex.objEquiv.symm_apply_apply z)).symm.trans
+        (stdSimplex.objEquiv_symm_comp (stdSimplex.objEquiv z) vertex).symm
+  change (covariantMappingSimplexInitialProductMap A).app d
+      (x, (stdSimplex.map vertex).app d z) =
+    (covariantMappingSimplexMap A vertex).app d
+      ((covariantMappingSimplexZeroIso (vertex.toOrderHom.toFunctor ⋙ A)).inv.app d x)
+  rw [hs, covariantMappingSimplexInitialProductMap_app, Equiv.apply_symm_apply]
+  have h : homOfLE (Fin.zero_le (0 : Fin (n + 1))) = 𝟙 _ := Subsingleton.elim _ _
+  change (⟨c ≫ vertex, (A.map (homOfLE (Fin.zero_le (0 : Fin (n + 1))))).app d x⟩ :
+    (covariantMappingSimplex A).obj d) = _
+  rw [h, A.map_id, covariantMappingSimplexZeroIso_inv_app]
+  rfl
+
+private theorem mono_initialProductMap_at_initialVertex {n : ℕ} (A : Fin (n + 1) ⥤ SSet.{u}) :
+    Mono ((A.obj 0 ◁ initialVertex.{u} n) ≫ covariantMappingSimplexInitialProductMap A) := by
+  rw [initialProductMap_at_initialVertex]
+  let vertex := SimplexCategory.const ⦋0⦌ ⦋n⦌ 0
+  let : Mono (stdSimplex.map vertex : (Δ[0] : SSet.{u}) ⟶ Δ[n]) :=
+    stdSimplex.isTerminalObj₀.mono_from _
+  have hMap : Mono (covariantMappingSimplexMap A vertex) :=
+    (isPullback_covariantMappingSimplexMap A vertex).mono_fst_of_mono
+  have hFst : Mono (fst (A.obj 0) (Δ[0] : SSet.{u})) := by
+    let : IsIso (fst (A.obj 0) (Δ[0] : SSet.{u})) :=
+      (BinaryFan.isLimit_iff_isIso_fst stdSimplex.isTerminalObj₀ (BinaryFan.mk _ _)).1
+        ⟨CartesianMonoidalCategory.tensorProductIsBinaryProduct _ _⟩
+    infer_instance
+  let e := covariantMappingSimplexZeroIso (vertex.toOrderHom.toFunctor ⋙ A)
+  change Mono (fst (A.obj 0) (Δ[0] : SSet.{u}) ≫ e.inv ≫ covariantMappingSimplexMap A vertex)
+  have hInv : Mono e.inv := inferInstance
+  exact mono_comp' hFst (mono_comp' hInv hMap)
+
+/-- A monic first transition makes the actual initial cylinder inclusion monic. -/
+theorem mono_covariantMappingSimplexInitialCylinderMap {n : ℕ} (A : Fin (n + 2) ⥤ SSet.{u})
+    [hfirst : Mono (A.map (homOfLE (Fin.zero_le (1 : Fin (n + 2)))))] :
+    Mono (covariantMappingSimplexInitialCylinderMap A) := by
+  let : Mono (initialTransition A) := hfirst
+  let B := (tailCoface n).toOrderHom.toFunctor ⋙ A
+  let : Mono (initialTransition A ▷ (Δ[0] : SSet.{u})) :=
+    (tensorRight (Δ[0] : SSet.{u})).map_mono _
+  let : Mono ((B.obj 0 ◁ initialVertex.{u} n) ≫ covariantMappingSimplexInitialProductMap B) :=
+    mono_initialProductMap_at_initialVertex B
+  exact (monomorphisms SSet.{u}).of_isPushout
+    (isPushout_covariantMappingSimplexInitialEdgeCylinder A) (by
+      change Mono ((initialTransition A ▷ (Δ[0] : SSet.{u})) ≫
+        (B.obj 0 ◁ initialVertex.{u} n) ≫ covariantMappingSimplexInitialProductMap B)
+      infer_instance)
+
+/-- The actual product with the two-endpoint boundary embeds in the mapping-simplex approximation. -/
+theorem mono_covariantMappingSimplexInitialCylinderBoundary {n : ℕ} (A : Fin (n + 2) ⥤ SSet.{u})
+    [Mono (A.map (homOfLE (Fin.zero_le (1 : Fin (n + 2)))))] :
+    Mono ((A.obj 0 ◁ ∂Δ[1].ι) ≫ covariantMappingSimplexInitialCylinderMap A) := by
+  let : Mono (A.obj 0 ◁ ∂Δ[1].ι) := (tensorLeft (A.obj 0)).map_mono _
+  let : Mono (covariantMappingSimplexInitialCylinderMap A) :=
+    mono_covariantMappingSimplexInitialCylinderMap A
+  infer_instance
 
 end LeanFormalizations.Quasicategories
