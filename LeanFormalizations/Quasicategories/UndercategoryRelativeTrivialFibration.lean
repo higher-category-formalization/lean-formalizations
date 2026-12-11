@@ -3,6 +3,7 @@ module
 public import LeanFormalizations.Quasicategories.JoinInnerAnodyneExtensions
 public import LeanFormalizations.Quasicategories.UndercategoryRelativeLifting
 public import LeanFormalizations.Quasicategories.OvercategoryRelativeLeftFibration
+public import LeanFormalizations.Quasicategories.SimplicialJoinSubcomplexPushout
 public import Mathlib.AlgebraicTopology.SimplicialSet.CategoryWithFibrations
 
 /-!
@@ -10,7 +11,8 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.CategoryWithFibrations
 
 The right-anodyne restriction case of HTT Proposition 2.1.2.5 follows by
 testing the relative comparison against arbitrary simplicial monomorphisms.
-The same argument applies to a Kan-anodyne restriction over a left fibration.
+The same argument applies to a Kan-anodyne restriction over a left fibration
+and any monomorphic restriction over a trivial Kan fibration.
 -/
 
 public section
@@ -72,5 +74,15 @@ theorem rlp_monomorphisms_joinExtensionsRelativeComparison_of_anodyne
   refine rlp_monomorphisms_joinExtensionsRelativeComparison_of_pushout_lifting k p q ?_
   intro A B Q j _ s t po v hs ht
   exact leftAnodyneExtensions_of_isPushout_join_of_anodyne k hk j po.flip ht hs q hq
+
+/-- Over a trivial Kan fibration, the relative undercategory comparison for a
+monomorphic diagram restriction lifts against every monomorphism. -/
+theorem rlp_monomorphisms_joinExtensionsRelativeComparison_of_rlp_monomorphisms
+    {K L X Y : SSet.{u}} (k : K ⟶ L) [Mono k] (p : L ⟶ X) (q : X ⟶ Y)
+    (hq : (monomorphisms SSet.{u}).rlp q) :
+    (monomorphisms SSet.{u}).rlp (joinExtensionsRelativeComparison k p q) := by
+  refine rlp_monomorphisms_joinExtensionsRelativeComparison_of_pushout_lifting k p q ?_
+  intro A B Q j _ s t po v hs ht
+  exact hq v (mono_of_isPushout_join k j po.flip ht hs)
 
 end LeanFormalizations.Quasicategories
