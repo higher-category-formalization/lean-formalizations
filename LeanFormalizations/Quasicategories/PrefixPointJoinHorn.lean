@@ -3,19 +3,23 @@ module
 public import LeanFormalizations.Quasicategories.PointJoinFaceIndices
 public import LeanFormalizations.Quasicategories.SimplicialJoinMonomorphisms
 public import LeanFormalizations.Quasicategories.SimplicialJoinStdNaturality
+public import LeanFormalizations.Quasicategories.SimplicialJoinSubcomplexUnions
+public import LeanFormalizations.Quasicategories.SimplicialJoinUnit
+public import Mathlib.AlgebraicTopology.SimplicialSet.Boundary
 public import Mathlib.AlgebraicTopology.SimplicialSet.Horn
 
 /-!
 # The horn obtained by prepending a point
 
 The image of the join with a horn, together with its base, is the horn
-whose omitted vertex index rises by one. This is the subcomplex calculation
-used with the join of HTT Definition 1.2.8.1 and its slice projections.
+whose omitted vertex index rises by one. Prepending a point to a standard
+boundary gives the horn at index zero. These are subcomplex calculations
+for the join of HTT Definition 1.2.8.1 and its slice projections.
 -/
 
 public section
 
-open CategoryTheory Opposite
+open CategoryTheory Limits Opposite
 open scoped CategoryTheory.Prod Simplicial
 
 universe u
@@ -142,6 +146,113 @@ theorem prefixPointJoinHorn_sup_base {n : ℕ} (i : Fin (n + 2)) :
       SSet.horn (n + 2) i.succ := by
   rw [prefixPointJoinHorn_image, prefixPointJoinStdIso_base, SSet.stdSimplex.range_δ]
   exact shiftedFaces_sup_base i
+
+private noncomputable abbrev prefixPointJoinedBoundaryMap (n : ℕ) :
+    simplicialJoin (Δ[0] : SSet.{u}) (∂Δ[n] : SSet.{u}) ⟶ Δ[n + 1] :=
+  simplicialJoinBifunctor.map (𝟙 Δ[0] ×ₘ (SSet.boundary n).ι) ≫ (prefixPointJoinStdIso n).hom
+
+private theorem range_precompose_iso {T U V : SSet.{u}} (e : T ≅ U) (f : U ⟶ V) :
+    SSet.Subcomplex.range (e.hom ≫ f) = SSet.Subcomplex.range f := by
+  rw [SSet.Subcomplex.range_comp, SSet.Subcomplex.range_eq_top, SSet.Subcomplex.image_top]
+
+private theorem prefixPointJoinStdIso_vertex :
+    simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫ (prefixPointJoinStdIso 0).hom =
+      SSet.stdSimplex.δ (1 : Fin 2) := by
+  simp only [prefixPointJoinStdIso, Iso.trans_hom, Functor.mapIso_hom, ← Category.assoc,
+    simplicialJoinStdIso_inl, ← Functor.map_comp, CosimplicialObject.δ]
+  apply congrArg SSet.stdSimplex.map
+  ext j : 3
+  change (prefixPointOrdinalIso 0).hom.toOrderHom ((inl' ⦋0⦌ ⦋0⦌).toOrderHom j) =
+    (SimplexCategory.δ (1 : Fin 2)).toOrderHom j
+  change Fin 1 at j
+  apply Fin.ext
+  rw [prefixPointOrdinalIso_value, inl'_eval]
+  simp [SimplexCategory.δ, Subsingleton.elim j 0]
+
+private theorem prefixPointJoinedBoundaryMap_range_zero :
+    SSet.Subcomplex.range (prefixPointJoinedBoundaryMap.{u} 0) = SSet.horn 1 0 := by
+  let P := (Δ[0] : SSet.{u})
+  let B := (∂Δ[0] : SSet.{u})
+  have hB : IsInitial B := by
+    change IsInitial (∂Δ[0] : SSet.{u})
+    rw [SSet.boundary_zero]
+    exact SSet.Subcomplex.isInitialBot
+  let e : (⊥_ SSet.{u}) ≅ B := initialIsInitial.uniqueUpToIso hB
+  let j := simplicialJoinBifunctor.mapIso ((Iso.refl P).prod e)
+  let : IsIso (simplicialJoinInl P (⊥_ SSet.{u})) := isIso_simplicialJoinInl_initial P
+  let k := asIso (simplicialJoinInl P (⊥_ SSet.{u})) ≪≫ j
+  have hk : k.hom = simplicialJoinInl P B := by
+    change simplicialJoinInl P (⊥_ SSet.{u}) ≫ simplicialJoinBifunctor.map (𝟙 P ×ₘ e.hom) = _
+    rw [simplicialJoinInl_naturality, Category.id_comp]
+  rw [← range_precompose_iso k, hk]
+  have h : simplicialJoinInl P B ≫ prefixPointJoinedBoundaryMap.{u} 0 =
+      SSet.stdSimplex.δ (1 : Fin 2) := by
+    rw [prefixPointJoinedBoundaryMap, ← Category.assoc, simplicialJoinInl_naturality,
+      Category.id_comp, prefixPointJoinStdIso_vertex]
+  rw [h, SSet.stdSimplex.range_δ]
+  apply le_antisymm
+  · exact SSet.face_le_horn (1 : Fin 2) 0 (by decide)
+  · rw [SSet.horn_eq_iSup]
+    refine iSup_le fun ⟨j, hj⟩ ↦ ?_
+    have hj' : j ≠ 0 := hj
+    have eq : j = 1 := by fin_cases j <;> simp_all
+    change SSet.stdSimplex.face {j}ᶜ ≤ SSet.stdSimplex.face {1}ᶜ
+    rw [eq]
+
+private theorem prefixPointJoinedBoundaryMap_range_succ (n : ℕ) :
+    SSet.Subcomplex.range (prefixPointJoinedBoundaryMap.{u} (n + 1)) = SSet.horn (n + 2) 0 := by
+  unfold prefixPointJoinedBoundaryMap
+  rw [SSet.Subcomplex.range_comp, SSet.boundary_eq_iSup, simplicialJoin_range_iSup_right,
+    SSet.Subcomplex.image_iSup]
+  have faceImage (i : Fin (n + 2)) :
+      (SSet.Subcomplex.range (simplicialJoinBifunctor.map
+          (𝟙 (Δ[0] : SSet.{u}) ×ₘ (SSet.stdSimplex.face {i}ᶜ).ι))).image
+          (prefixPointJoinStdIso (n + 1)).hom = SSet.stdSimplex.face {i.succ}ᶜ := by
+    rw [← SSet.Subcomplex.range_comp]
+    let e := simplicialJoinBifunctor.mapIso
+      ((Iso.refl (Δ[0] : SSet.{u})).prod (SSet.stdSimplex.faceSingletonComplIso i))
+    rw [← range_precompose_iso e, ← Category.assoc]
+    have he : e.hom ≫ simplicialJoinBifunctor.map (𝟙 Δ[0] ×ₘ (SSet.stdSimplex.face {i}ᶜ).ι) =
+        simplicialJoinBifunctor.map (𝟙 Δ[0] ×ₘ SSet.stdSimplex.δ i) := by
+      change simplicialJoinBifunctor.map (𝟙 Δ[0] ×ₘ (SSet.stdSimplex.faceSingletonComplIso i).hom) ≫
+          simplicialJoinBifunctor.map (𝟙 Δ[0] ×ₘ (SSet.stdSimplex.face {i}ᶜ).ι) = _
+      rw [← Functor.map_comp, prod_comp, Category.id_comp, SSet.stdSimplex.faceSingletonComplIso_hom_ι]
+    rw [he, prefixPointJoinStdIso_map_delta, range_precompose_iso, SSet.stdSimplex.range_δ]
+  simp only [faceImage]
+  apply le_antisymm
+  · exact iSup_le fun i ↦ SSet.face_le_horn i.succ 0 (Fin.succ_ne_zero i)
+  · rw [SSet.horn_eq_iSup]
+    apply iSup_le
+    rintro ⟨j, hj⟩
+    refine Fin.cases (motive := fun k ↦ k ≠ 0 →
+      SSet.stdSimplex.face.{u} {k}ᶜ ≤ ⨆ i : Fin (n + 2), SSet.stdSimplex.face {i.succ}ᶜ)
+      (fun h ↦ (h rfl).elim)
+      (fun i _ ↦ le_iSup (fun k : Fin (n + 2) ↦ SSet.stdSimplex.face.{u} {k.succ}ᶜ) i) j hj
+
+private theorem prefixPointJoinedBoundaryMap_range (n : ℕ) :
+    SSet.Subcomplex.range (prefixPointJoinedBoundaryMap.{u} n) = SSet.horn (n + 1) 0 := by
+  cases n with
+  | zero => exact prefixPointJoinedBoundaryMap_range_zero
+  | succ n => exact prefixPointJoinedBoundaryMap_range_succ n
+
+/-- A point joined with a standard boundary is the left horn at index zero. -/
+noncomputable def prefixPointJoinBoundaryIso (n : ℕ) :
+    simplicialJoin (Δ[0] : SSet.{u}) (∂Δ[n] : SSet.{u}) ≅ Λ[n + 1, 0] := by
+  haveI : Mono (simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ (SSet.boundary n).ι)) :=
+    simplicialJoin_map_mono _ _
+  haveI : Mono (prefixPointJoinedBoundaryMap.{u} n) := mono_comp _ _
+  exact asIso (SSet.Subcomplex.toRange (prefixPointJoinedBoundaryMap n)) ≪≫
+    SSet.Subcomplex.eqToIso (prefixPointJoinedBoundaryMap_range n)
+
+/-- The boundary-join map is the actual inclusion of the left horn under
+the two isomorphisms. -/
+theorem prefixPointJoinBoundaryIso_hom_ι (n : ℕ) :
+    (prefixPointJoinBoundaryIso.{u} n).hom ≫ (SSet.horn (n + 1) 0).ι =
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ (SSet.boundary n).ι) ≫
+        (prefixPointJoinStdIso n).hom := by
+  dsimp [prefixPointJoinBoundaryIso]
+  rw [Category.assoc, SSet.Subcomplex.eqToIso_hom, SSet.Subcomplex.homOfLE_ι,
+    SSet.Subcomplex.toRange_ι]
 
 -- The prepended vertex belongs to the hull of the inner horn at index 1.
 example : SSet.stdSimplex.const 3 0 (op ⦋0⦌) ∈
