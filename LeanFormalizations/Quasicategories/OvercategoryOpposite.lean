@@ -181,12 +181,14 @@ theorem leftJoinExtensionsOpIso_projection {K X : SSet.{u}} (p : K ⟶ X) :
   rw [← Category.assoc, oppositeJoinSimplexIso_inv_free, Category.assoc, ← Functor.map_comp]
   exact yonedaEquiv_map_op _
 
-private def oppositeUnderJoinSimplexIso (K : SSet.{u}) (d : SimplexCategory) :
+/-- The opposite of a join with a standard simplex on the right. -/
+def oppositeUnderJoinSimplexIso (K : SSet.{u}) (d : SimplexCategory) :
     (simplicialJoin K ((SSet.stdSimplex.{u}).obj d)).op ≅ simplicialJoin ((SSet.stdSimplex.{u}).obj d) K.op :=
   simplicialJoinOpIso K ((SSet.stdSimplex.{u}).obj d) ≪≫
     simplicialJoinBifunctor.mapIso ((SSet.stdSimplex.opIso d).prod (Iso.refl K.op))
 
-private theorem oppositeUnderJoinSimplexIso_fixed (K : SSet.{u}) (d : SimplexCategory) :
+/-- Under the opposite join comparison the fixed factor becomes the right inclusion. -/
+theorem oppositeUnderJoinSimplexIso_fixed (K : SSet.{u}) (d : SimplexCategory) :
     (O).map (simplicialJoinInl K ((SSet.stdSimplex.{u}).obj d)) ≫ (oppositeUnderJoinSimplexIso K d).hom =
       simplicialJoinInr ((SSet.stdSimplex.{u}).obj d) K.op := by
   simp only [oppositeUnderJoinSimplexIso, Iso.trans_hom, Functor.mapIso_hom, ← Category.assoc]
@@ -195,7 +197,8 @@ private theorem oppositeUnderJoinSimplexIso_fixed (K : SSet.{u}) (d : SimplexCat
       simplicialJoinBifunctor.map ((SSet.stdSimplex.opIso d).hom ×ₘ 𝟙 K.op) = _
   rw [simplicialJoinInr_naturality, Category.id_comp]
 
-private theorem oppositeUnderJoinSimplexIso_free (K : SSet.{u}) (d : SimplexCategory) :
+/-- The free simplex becomes the left inclusion after identifying the opposite simplex. -/
+theorem oppositeUnderJoinSimplexIso_free (K : SSet.{u}) (d : SimplexCategory) :
     (O).map (simplicialJoinInr K ((SSet.stdSimplex.{u}).obj d)) ≫ (oppositeUnderJoinSimplexIso K d).hom =
       (SSet.stdSimplex.opIso d).hom ≫ simplicialJoinInl ((SSet.stdSimplex.{u}).obj d) K.op := by
   simp only [oppositeUnderJoinSimplexIso, Iso.trans_hom, Functor.mapIso_hom, ← Category.assoc]
@@ -270,6 +273,15 @@ def joinExtensionsOpIso {K X : SSet.{u}} (p : K ⟶ X) :
       simplicialJoinBifunctor.map ((SSet.stdSimplex.{u}).map f.unop ×ₘ 𝟙 K.op) ≫
         ((oppositeUnderJoinSimplexIso K d.unop).inv ≫ (O).map t)
     rw [(O).map_comp, ← Category.assoc, ← Category.assoc, oppositeUnderJoinSimplexIso_inv_naturality])
+
+/-- The actual slice isomorphism acts on a simplex by taking the opposite
+join extension and identifying the two join shapes. -/
+theorem joinExtensionsOpIso_hom_app_right {K X : SSet.{u}} (p : K ⟶ X)
+    (d : SimplexCategoryᵒᵖ) (s : (joinExtensions p).op.obj d) :
+    ((joinExtensionsOpIso p).hom.app d s).right =
+      (oppositeUnderJoinSimplexIso K d.unop).inv ≫ (O).map (SSet.opObjEquiv s).right := by
+  unfold joinExtensionsOpIso undercategoryOpSimplexEquiv
+  exact oppositeUnderJoinSimplexHomEquiv_apply K X d.unop (SSet.opObjEquiv s).right
 
 private theorem oppositeUnderJoinSimplexIso_inv_free (K : SSet.{u}) (d : SimplexCategory) :
     simplicialJoinInl ((SSet.stdSimplex.{u}).obj d) K.op ≫ (oppositeUnderJoinSimplexIso K d).inv =
