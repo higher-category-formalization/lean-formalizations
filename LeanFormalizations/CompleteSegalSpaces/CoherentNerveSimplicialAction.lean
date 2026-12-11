@@ -10,6 +10,8 @@ simplicial mapping space. The coherent nerve acts on these mapping spaces
 through its Cartesian exponential comparison. We identify the action on
 families using the vertically discrete weight, as in the proof of
 Riehl–Verity, *Elements of ∞-Category Theory*, Proposition E.2.2(ii).
+The realization mapping-space comparison identifies this action with
+precomposition by the counit, giving a retraction on each hom object.
 -/
 
 public section
@@ -57,6 +59,54 @@ private theorem nerveParameterInput_snd (A K : SSet.{u}) :
   dsimp only [nerveParameterInput]
   rw [Category.assoc, CartesianMonoidalCategory.inv_prodComparison_map_snd,
     CartesianMonoidalCategory.whiskerLeft_snd]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem nerveParameterInput_counit (A K : SSet.{u}) :
+    coherentNerveRealization.map (nerveParameterInput A K) ≫
+        coherentNerveAdjunction.counit.app (A ⊗ K) =
+      coherentNerveRealization.map ((β_ (coherentNerve.obj A) (verticallyDiscrete.obj K)).hom) ≫
+        (coherentNerveRealizationProjectionIso K).hom.app (coherentNerve.obj A) ≫
+        (β_ K (coherentNerveRealization.obj (coherentNerve.obj A))).hom ≫
+        coherentNerveAdjunction.counit.app A ▷ K := by
+  let N := coherentNerve.{u}
+  let R := coherentNerveRealization.{u}
+  let a := coherentNerveAdjunction.{u}
+  let dK := verticallyDiscrete.obj K
+  let ρ := verticallyDiscreteRealizationIso.hom.app K
+  have hFst : R.map (N.map (fst A K)) ≫ a.counit.app A =
+      a.counit.app (A ⊗ K) ≫ fst A K := a.counit.naturality (fst A K)
+  have hSnd : R.map (N.map (snd A K)) ≫ a.counit.app K =
+      a.counit.app (A ⊗ K) ≫ snd A K := a.counit.naturality (snd A K)
+  have hWeight : R.map (nerveWeight K) ≫ a.counit.app K = ρ :=
+    (a.homEquiv _ _).symm_apply_apply _
+  have hFirst : R.map (nerveParameterInput A K) ≫ a.counit.app (A ⊗ K) ≫ fst A K =
+      R.map (fst (N.obj A) dK) ≫ a.counit.app A := by
+    rw [← hFst, ← R.map_comp_assoc, nerveParameterInput_fst]
+  have hSecond : R.map (nerveParameterInput A K) ≫ a.counit.app (A ⊗ K) ≫ snd A K =
+      R.map (snd (N.obj A) dK) ≫ ρ := by
+    rw [← hSnd, ← R.map_comp_assoc, nerveParameterInput_snd, R.map_comp, Category.assoc, hWeight]
+  apply CartesianMonoidalCategory.hom_ext
+  · change (R.map (nerveParameterInput A K) ≫ a.counit.app (A ⊗ K)) ≫ fst A K =
+      (R.map ((β_ (N.obj A) dK).hom) ≫ (coherentNerveRealizationProjectionIso K).hom.app (N.obj A) ≫
+        (β_ K (R.obj (N.obj A))).hom ≫ a.counit.app A ▷ K) ≫ fst A K
+    have hWhisker : (a.counit.app A ▷ K) ≫ fst A K =
+        fst (R.obj (N.obj A)) K ≫ a.counit.app A :=
+      CartesianMonoidalCategory.whiskerRight_fst (a.counit.app A) K
+    simp only [Category.assoc]
+    rw [hFirst, hWhisker, CartesianMonoidalCategory.braiding_hom_fst_assoc,
+      reassoc_of% (coherentNerveRealizationProjectionIso_hom_app_snd K (N.obj A)),
+      ← R.map_comp_assoc, CartesianMonoidalCategory.braiding_hom_snd]
+  · change (R.map (nerveParameterInput A K) ≫ a.counit.app (A ⊗ K)) ≫ snd A K =
+      (R.map ((β_ (N.obj A) dK).hom) ≫ (coherentNerveRealizationProjectionIso K).hom.app (N.obj A) ≫
+        (β_ K (R.obj (N.obj A))).hom ≫ a.counit.app A ▷ K) ≫ snd A K
+    have hWhisker : (a.counit.app A ▷ K) ≫ snd A K = snd (R.obj (N.obj A)) K :=
+      CartesianMonoidalCategory.whiskerRight_snd (a.counit.app A) K
+    simp only [Category.assoc]
+    rw [hSecond, hWhisker, CartesianMonoidalCategory.braiding_hom_snd,
+      coherentNerveRealizationProjectionIso_hom_app_fst]
+    change R.map (snd (N.obj A) dK) ≫ ρ =
+      R.map ((β_ (N.obj A) dK).hom) ≫ R.map (fst dK (N.obj A)) ≫ ρ
+    rw [← R.map_comp_assoc, CartesianMonoidalCategory.braiding_hom_fst]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Transposing the action on a `K`-parameterized map applies the nerve to
@@ -222,6 +272,71 @@ theorem coherentNerveSimplicialHomMap_curry' {A B : SSet.{u}} (f : A ⟶ B) :
       (congrArg (a.homEquiv K _) hFamily).trans (a.homEquiv_naturality_right _ _)
     _ = _ := by rw [hTerminal]
 
+set_option backward.isDefEq.respectTransparency false in
+/-- Under the original mapping-space comparison, the coherent nerve hom action
+is precomposition with the actual realization–nerve counit. -/
+theorem coherentNerveSimplicialHomMap_comp_mappingSpaceIso (A B : SSet.{u}) :
+    coherentNerveSimplicialHomMap A B ≫
+        (coherentNerveMappingSpaceIso (coherentNerve.obj A)).hom.app B =
+      (pre (coherentNerveAdjunction.counit.app A)).app B := by
+  let N := coherentNerve.{u}
+  let R := coherentNerveRealization.{u}
+  let a := coherentNerveAdjunction.{u}
+  let v := verticallyDiscreteAdjRowZero.{u}
+  let H := (ihom A).obj B
+  let X := N.obj A
+  let p := nerveParameterInput A H
+  let q := R.mapIso (β_ X (verticallyDiscrete.obj H)) ≪≫
+      (coherentNerveRealizationProjectionIso H).app X ≪≫ (β_ H (R.obj X))
+  let ev : A ⊗ H ⟶ B := (ihom.ev A).app B
+  have hAction : v.homEquiv H ((ihom X).obj (N.obj B)) (curry (p ≫ N.map ev)) =
+      coherentNerveSimplicialHomMap A B := by
+    have h := coherentNerveSimplicialHomMap_parameter (A := A) (B := B) (K := H) (𝟙 H)
+    have hEv : uncurry (𝟙 H) = ev := uncurry_id_eq_ev A B
+    change (𝟙 H) ≫ coherentNerveSimplicialHomMap A B =
+      v.homEquiv H ((ihom X).obj (N.obj B)) (curry (X ◁ nerveWeight H ≫
+        inv (prodComparison N A H) ≫ N.map (uncurry (𝟙 H)))) at h
+    rw [Category.id_comp, hEv] at h
+    change v.homEquiv H ((ihom X).obj (N.obj B)) (curry
+      ((X ◁ nerveWeight H ≫ inv (prodComparison N A H)) ≫ N.map ev)) = _
+    rw [Category.assoc]
+    exact h.symm
+  have hTranspose :
+      uncurry ((v.homEquiv H ((ihom X).obj (N.obj B))).symm
+        (coherentNerveSimplicialHomMap A B)) = p ≫ N.map ev := by
+    rw [← hAction, Equiv.symm_apply_apply, uncurry_curry]
+  have hCounit : R.map (N.map ev) ≫ a.counit.app B = a.counit.app (A ⊗ H) ≫ ev :=
+    a.counit.naturality ev
+  have hMate : R.map p ≫ a.counit.app (A ⊗ H) = q.hom ≫ a.counit.app A ▷ H := by
+    simp only [q, Iso.trans_hom, R.mapIso_hom, Category.assoc]
+    change R.map p ≫ a.counit.app (A ⊗ H) =
+      R.map ((β_ X (verticallyDiscrete.obj H)).hom) ≫
+        (coherentNerveRealizationProjectionIso H).hom.app X ≫
+        (β_ H (R.obj X)).hom ≫ a.counit.app A ▷ H
+    exact nerveParameterInput_counit A H
+  apply MonoidalClosed.uncurry_injective
+  rw [coherentNerveMappingSpaceIso_hom_app_uncurry, hTranspose, uncurry_pre]
+  change q.inv ≫ R.map (p ≫ N.map ev) ≫ a.counit.app B = a.counit.app A ▷ H ≫ ev
+  rw [R.map_comp, Category.assoc, hCounit, ← Category.assoc (R.map p), hMate,
+    Category.assoc, q.inv_hom_id_assoc]
+
+/-- The retraction on simplicial hom objects obtained by precomposing the
+realized family with the natural section of the counit. -/
+noncomputable def coherentNerveSimplicialHomRetraction (A B : SSet.{u}) :
+    rowZero.obj ((ihom (coherentNerve.obj A)).obj (coherentNerve.obj B)) ⟶ (ihom A).obj B :=
+  (coherentNerveMappingSpaceIso (coherentNerve.obj A)).hom.app B ≫
+    (pre (coherentNerveCounitSection.app A)).app B
+
+/-- The retraction recovers each simplicial family from its coherent nerve. -/
+theorem coherentNerveSimplicialHomMap_comp_retraction (A B : SSet.{u}) :
+    coherentNerveSimplicialHomMap A B ≫ coherentNerveSimplicialHomRetraction A B = 𝟙 _ := by
+  have hCounit : coherentNerveCounitSection.app A ≫ coherentNerveAdjunction.counit.app A = 𝟙 A :=
+    congrArg (fun t => t.app A) coherentNerveCounitSection_comp_counit
+  rw [coherentNerveSimplicialHomRetraction, ← Category.assoc,
+    coherentNerveSimplicialHomMap_comp_mappingSpaceIso, ← NatTrans.comp_app, ← pre_map,
+    hCounit]
+  exact congrArg (fun t => t.app B) (pre_id A)
+
 example (A : SSet.{u}) :
     MonoidalClosed.id A ≫ coherentNerveSimplicialHomMap A A =
       inv (terminalComparison rowZero) ≫ rowZero.map (MonoidalClosed.id (coherentNerve.obj A)) := by
@@ -250,5 +365,14 @@ example :
     simp only [f, g, uncurry_curry]
     exact Category.comp_id _
   · rw [coherentNerveSimplicialHomMap_comp, CartesianMonoidalCategory.lift_map_assoc]
+
+-- A family depending on both walking-arrow coordinates survives the round trip.
+example :
+    let A := (Δ[1] : SSet.{u})
+    let K := (Δ[1] : SSet.{u})
+    uncurry (curry ((β_ A K).hom) ≫ coherentNerveSimplicialHomMap A (K ⊗ A) ≫
+      coherentNerveSimplicialHomRetraction A (K ⊗ A)) = (β_ A K).hom := by
+  intro A K
+  rw [coherentNerveSimplicialHomMap_comp_retraction, Category.comp_id, uncurry_curry]
 
 end LeanFormalizations.CompleteSegalSpaces
