@@ -203,6 +203,42 @@ theorem leftMappingSpaceToCylinderFiber_computation (x y : X _⦋0⦌)
     Equiv.apply_symm_apply]
   rfl
 
+/-- The actual right comparison is a simplicial inclusion (HTT Remark 1.2.2.5). -/
+theorem mono_rightMappingSpaceToCylinderFiber (x y : X _⦋0⦌) :
+    Mono (rightMappingSpaceToCylinderFiber x y) := by
+  apply (NatTrans.mono_iff_mono_app _).2
+  rintro ⟨⟨n⟩⟩
+  apply (mono_iff_injective _).2
+  intro a b h
+  let f := SSet.yonedaEquiv.symm a
+  let g := SSet.yonedaEquiv.symm b
+  have hc : f ≫ rightMappingSpaceToCylinderFiber x y = g ≫ rightMappingSpaceToCylinderFiber x y := by
+    apply SSet.yonedaEquiv.injective
+    simpa only [SSet.yonedaEquiv_comp, f, g, Equiv.apply_symm_apply] using h
+  have he := congrArg (fun k ↦ (cylinderMappingFiberHomEquiv x y k).val) hc
+  rw [rightMappingSpaceToCylinderFiber_computation, rightMappingSpaceToCylinderFiber_computation] at he
+  let : IsSplitEpi (cylinderToSuffixPointJoin.{u} n) := isSplitEpi_cylinderToSuffixPointJoin n
+  exact SSet.yonedaEquiv.symm.injective ((rightMappingSpaceHomEquiv Δ[n] x y).injective
+    (Subtype.ext ((cancel_epi _).1 he)))
+
+/-- The actual left comparison is a simplicial inclusion (HTT Remark 1.2.2.5). -/
+theorem mono_leftMappingSpaceToCylinderFiber (x y : X _⦋0⦌) :
+    Mono (leftMappingSpaceToCylinderFiber x y) := by
+  apply (NatTrans.mono_iff_mono_app _).2
+  rintro ⟨⟨n⟩⟩
+  apply (mono_iff_injective _).2
+  intro a b h
+  let f := SSet.yonedaEquiv.symm a
+  let g := SSet.yonedaEquiv.symm b
+  have hc : f ≫ leftMappingSpaceToCylinderFiber x y = g ≫ leftMappingSpaceToCylinderFiber x y := by
+    apply SSet.yonedaEquiv.injective
+    simpa only [SSet.yonedaEquiv_comp, f, g, Equiv.apply_symm_apply] using h
+  have he := congrArg (fun k ↦ (cylinderMappingFiberHomEquiv x y k).val) hc
+  rw [leftMappingSpaceToCylinderFiber_computation, leftMappingSpaceToCylinderFiber_computation] at he
+  let : IsSplitEpi (cylinderToPrefixPointJoin.{u} n) := isSplitEpi_cylinderToPrefixPointJoin n
+  exact SSet.yonedaEquiv.symm.injective ((leftMappingSpaceHomEquiv Δ[n] x y).injective
+    (Subtype.ext ((cancel_epi _).1 he)))
+
 end
 
 end LeanFormalizations.Quasicategories

@@ -185,4 +185,125 @@ theorem cylinderToPrefixPointJoin_naturality {m n : ℕ} (f : ⦋m⦌ ⟶ ⦋n�
   simp only [Category.comp_id, Category.id_comp]
   congr 1
 
+private def suffixSectionFirst (n : ℕ) : Fin (n + 2) →o Fin 2 where
+  toFun i := if i.val ≤ n then 0 else 1
+  monotone' := by
+    intro i j hij
+    simp only [Fin.le_def] at hij
+    dsimp only
+    split <;> split <;> simp_all
+    omega
+
+private def suffixSectionSecond (n : ℕ) : Fin (n + 2) →o Fin (n + 1) where
+  toFun i := ⟨min i.val n, by omega⟩
+  monotone' := fun _ _ h ↦ min_le_min_right n h
+
+private def prefixSectionFirst (n : ℕ) : Fin (0 + n + 2) →o Fin 2 where
+  toFun i := if i.val = 0 then 0 else 1
+  monotone' := by
+    intro i j hij
+    simp only [Fin.le_def] at hij
+    dsimp only
+    split <;> split <;> simp_all
+
+private def prefixSectionSecond (n : ℕ) : Fin (0 + n + 2) →o Fin (n + 1) where
+  toFun i := ⟨i.val - 1, by have := i.isLt; omega⟩
+  monotone' := fun _ _ h ↦ Nat.sub_le_sub_right h 1
+
+private def cylinderOrdinalSection {d n : ℕ}
+    (a : Fin (d + 1) →o Fin 2) (b : Fin (d + 1) →o Fin (n + 1)) :
+    Δ[d] ⟶ (Δ[1] : SSet.{u}) ⊗ Δ[n] :=
+  CartesianMonoidalCategory.lift (SSet.stdSimplex.map (SimplexCategory.mkHom a))
+    (SSet.stdSimplex.map (SimplexCategory.mkHom b))
+
+private theorem cylinderOrdinalSection_comp {n p q : ℕ}
+    (a : Fin (p + q + 2) →o Fin 2) (b : Fin (p + q + 2) →o Fin (n + 1))
+    (left : ⦋n⦌ ⟶ ⦋p⦌) (right : ⦋n⦌ ⟶ ⦋q⦌)
+    (h : ∀ i, cylinderOrdinalBlocks left right (a i, b i) = i) :
+    cylinderOrdinalSection a b ≫ cylinderToOrdinalBlocks left right = 𝟙 (Δ[p + q + 1] : SSet.{u}) := by
+  apply SSet.hom_ext
+  rintro ⟨⟨m⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro z
+  apply SSet.stdSimplex.ext
+  intro j
+  exact h (z j)
+
+private theorem cylinderOrdinalBlocks_apply_zero {n p q : ℕ}
+    (left : ⦋n⦌ ⟶ ⦋p⦌) (right : ⦋n⦌ ⟶ ⦋q⦌) (a : Fin 2) (b : Fin (n + 1))
+    (ha : a = 0) : cylinderOrdinalBlocks left right (a, b) =
+    (inl' ⦋p⦌ ⦋q⦌).toOrderHom (left.toOrderHom b) := by
+  change (if a = 0 then (inl' ⦋p⦌ ⦋q⦌).toOrderHom (left.toOrderHom b)
+    else (inr' ⦋p⦌ ⦋q⦌).toOrderHom (right.toOrderHom b)) = _
+  rw [ite_eq_left ha]
+
+private theorem cylinderOrdinalBlocks_apply_nonzero {n p q : ℕ}
+    (left : ⦋n⦌ ⟶ ⦋p⦌) (right : ⦋n⦌ ⟶ ⦋q⦌) (a : Fin 2) (b : Fin (n + 1))
+    (ha : a ≠ 0) : cylinderOrdinalBlocks left right (a, b) =
+    (inr' ⦋p⦌ ⦋q⦌).toOrderHom (right.toOrderHom b) := by
+  change (if a = 0 then (inl' ⦋p⦌ ⦋q⦌).toOrderHom (left.toOrderHom b)
+    else (inr' ⦋p⦌ ⦋q⦌).toOrderHom (right.toOrderHom b)) = _
+  rw [ite_eq_right ha]
+
+/-- The actual cylinder collapse onto the suffix point join is a split epimorphism. -/
+theorem isSplitEpi_cylinderToSuffixPointJoin (n : ℕ) :
+    IsSplitEpi (cylinderToSuffixPointJoin.{u} n) := by
+  let sec := cylinderOrdinalSection (suffixSectionFirst n) (suffixSectionSecond n)
+  let left : ⦋n⦌ ⟶ ⦋n⦌ := 𝟙 _
+  let right : ⦋n⦌ ⟶ ⦋0⦌ := SimplexCategory.const _ _ 0
+  have h : sec ≫ cylinderToOrdinalBlocks left right = 𝟙 (Δ[n + 1] : SSet.{u}) := by
+    apply cylinderOrdinalSection_comp (p := n) (q := 0)
+    intro i
+    by_cases hi : i.val ≤ n
+    · have hfirst : suffixSectionFirst n i = 0 := by
+        change (if i.val ≤ n then (0 : Fin 2) else 1) = 0
+        rw [ite_eq_left hi]
+      rw [cylinderOrdinalBlocks_apply_zero _ _ _ _ hfirst, inl'_eval]
+      apply Fin.ext
+      exact min_eq_left hi
+    · have hfirst : suffixSectionFirst n i ≠ 0 := by
+        change (if i.val ≤ n then (0 : Fin 2) else 1) ≠ 0
+        rw [ite_eq_right hi]
+        decide
+      rw [cylinderOrdinalBlocks_apply_nonzero _ _ _ _ hfirst, inr'_eval]
+      apply Fin.ext
+      change n + 1 = i.val
+      have := i.isLt
+      omega
+  apply IsSplitEpi.mk'
+  refine ⟨(simplicialJoinStdIso n 0).hom ≫ sec, ?_⟩
+  change ((simplicialJoinStdIso n 0).hom ≫ sec) ≫
+    (cylinderToOrdinalBlocks left right ≫ (simplicialJoinStdIso n 0).inv) = _
+  rw [Category.assoc, reassoc_of% h, Iso.hom_inv_id]
+
+/-- The actual cylinder collapse onto the prefix point join is a split epimorphism. -/
+theorem isSplitEpi_cylinderToPrefixPointJoin (n : ℕ) :
+    IsSplitEpi (cylinderToPrefixPointJoin.{u} n) := by
+  let sec := cylinderOrdinalSection (prefixSectionFirst n) (prefixSectionSecond n)
+  let left : ⦋n⦌ ⟶ ⦋0⦌ := SimplexCategory.const _ _ 0
+  let right : ⦋n⦌ ⟶ ⦋n⦌ := 𝟙 _
+  have h : sec ≫ cylinderToOrdinalBlocks left right = 𝟙 (Δ[0 + n + 1] : SSet.{u}) := by
+    apply cylinderOrdinalSection_comp (p := 0) (q := n)
+    intro i
+    by_cases hi : i.val = 0
+    · have hfirst : prefixSectionFirst n i = 0 := by
+        change (if i.val = 0 then (0 : Fin 2) else 1) = 0
+        rw [ite_eq_left hi]
+      rw [cylinderOrdinalBlocks_apply_zero _ _ _ _ hfirst, inl'_eval]
+      apply Fin.ext
+      exact hi.symm
+    · have hfirst : prefixSectionFirst n i ≠ 0 := by
+        change (if i.val = 0 then (0 : Fin 2) else 1) ≠ 0
+        rw [ite_eq_right hi]
+        decide
+      rw [cylinderOrdinalBlocks_apply_nonzero _ _ _ _ hfirst, inr'_eval]
+      apply Fin.ext
+      change 1 + (i.val - 1) = i.val
+      omega
+  apply IsSplitEpi.mk'
+  refine ⟨(simplicialJoinStdIso 0 n).hom ≫ sec, ?_⟩
+  change ((simplicialJoinStdIso 0 n).hom ≫ sec) ≫
+    (cylinderToOrdinalBlocks left right ≫ (simplicialJoinStdIso 0 n).inv) = _
+  rw [Category.assoc, reassoc_of% h, Iso.hom_inv_id]
+
 end LeanFormalizations.Quasicategories
