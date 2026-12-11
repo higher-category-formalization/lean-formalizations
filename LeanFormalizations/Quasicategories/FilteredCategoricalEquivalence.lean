@@ -28,7 +28,8 @@ universe u v
 
 namespace LeanFormalizations.Quasicategories
 
-private theorem exists_coherentIso_of_isomorphic_vertices {Q : SSet.{u}} [Q.Quasicategory]
+/-- An isomorphism of vertices in the homotopy category is realized by the coherent interval. -/
+theorem exists_coherentIso_of_isomorphic_vertices {Q : SSet.{u}} [Q.Quasicategory]
     {x y : Q _⦋0⦌} (e : HomotopyCategory.mk x ≅ HomotopyCategory.mk y) :
     ∃ (h : coherentIso.{u} ⟶ Q),
       h.app (op ⦋0⦌) coherentIso.x₀ = x ∧ h.app (op ⦋0⦌) coherentIso.x₁ = y := by
