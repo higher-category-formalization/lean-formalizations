@@ -38,6 +38,7 @@ import LeanFormalizations.Quasicategories.PosetNerveCones
 import LeanFormalizations.Quasicategories.FinalObjects
 import LeanFormalizations.Quasicategories.InitialObjects
 import LeanFormalizations.Quasicategories.ZeroEdges
+import LeanFormalizations.Quasicategories.CoherentZeroTriangles
 import LeanFormalizations.Quasicategories.FinalVertices
 import LeanFormalizations.CompleteSegalSpaces.Basic
 import LeanFormalizations.CompleteSegalSpaces.Reedy
