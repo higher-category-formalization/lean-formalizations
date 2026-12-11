@@ -73,7 +73,8 @@ private theorem rlp_monomorphisms_sourceEndpoint (X : SSet.{u}) [X.KanComplex] :
   rw [sourceEndpoint_eq_pre]
   exact (monomorphisms _).rlp.comp_mem _ _ liftPre (rlp_of_isIso _ _)
 
-private theorem rlp_monomorphisms_fixedSourceArrows_terminal {X : SSet.{u}} [X.KanComplex]
+/-- Fixed-source paths in a Kan complex lift every monomorphism over the terminal object. -/
+theorem rlp_monomorphisms_fixedSourceArrows_terminal {X : SSet.{u}} [X.KanComplex]
     (b : X _⦋0⦌) : (monomorphisms SSet.{u}).rlp (terminal.from (fixedSourceArrows b)) := by
   let v : (Δ[0] : SSet.{u}) ⟶ X := SSet.const b
   let q : fixedSourceArrows b ⟶ (Δ[0] : SSet.{u}) := pullback.snd (arrowEndpoint X 0) v
@@ -86,12 +87,14 @@ private theorem rlp_monomorphisms_fixedSourceArrows_terminal {X : SSet.{u}} [X.K
   exact (monomorphisms _).rlp.comp_mem _ _ hq (rlp_of_isIso _ _)
 
 
-private theorem kanFibration_pullback_fst {A B S : SSet.{u}} (f : A ⟶ S) (p : B ⟶ S)
+/-- The first projection of the pullback of a Kan fibration is a Kan fibration. -/
+theorem kanFibration_pullback_fst {A B S : SSet.{u}} (f : A ⟶ S) (p : B ⟶ S)
     [Fibration p] : Fibration (pullback.fst f p) :=
   (SSet.modelCategoryQuillen.fibration_iff _).2 (SSet.modelCategoryQuillen.J.rlp.of_isPullback
     (IsPullback.of_hasPullback f p).flip ((SSet.modelCategoryQuillen.fibration_iff p).1 inferInstance))
 
-private theorem kanFibration_pullback_snd {A B S : SSet.{u}} (p : A ⟶ S) [Fibration p]
+/-- The second projection of the pullback of a Kan fibration is a Kan fibration. -/
+theorem kanFibration_pullback_snd {A B S : SSet.{u}} (p : A ⟶ S) [Fibration p]
     (f : B ⟶ S) : Fibration (pullback.snd p f) :=
   (SSet.modelCategoryQuillen.fibration_iff _).2 (SSet.modelCategoryQuillen.J.rlp.of_isPullback
     (IsPullback.of_hasPullback p f) ((SSet.modelCategoryQuillen.fibration_iff p).1 inferInstance))
@@ -113,7 +116,8 @@ private theorem kanComplex_terminal : (⊤_ SSet.{u}).KanComplex := by
   rw [show terminal.from (⊤_ SSet.{u}) = 𝟙 _ from terminal.hom_ext _ _]
   infer_instance
 
-private theorem homotopyInverse_of_terminal_comparison {A B : SSet.{u}}
+/-- A map between Kan complexes with homotopy-invertible terminal maps is a homotopy equivalence. -/
+theorem homotopyInverse_of_terminal_comparison {A B : SSet.{u}}
     [A.KanComplex] [B.KanComplex] (f : A ⟶ B)
     (ha : HasSimplicialHomotopyInverse (terminal.from A))
     (hb : HasSimplicialHomotopyInverse (terminal.from B)) :
@@ -129,7 +133,8 @@ private theorem homotopyInverse_of_terminal_comparison {A B : SSet.{u}}
     exact (isIso_classOf_iff_hasSimplicialHomotopyInverse _).2 ha
   exact (isIso_classOf_iff_hasSimplicialHomotopyInverse _).1 (IsIso.of_isIso_comp_right u v)
 
-private theorem homotopyInverse_of_terminal_point {A : SSet.{u}} [A.KanComplex]
+/-- A chosen vertex of a contractible Kan complex gives a homotopy equivalence from the point. -/
+theorem homotopyInverse_of_terminal_point {A : SSet.{u}} [A.KanComplex]
     (a : A _⦋0⦌) (h : HasSimplicialHomotopyInverse (terminal.from A)) :
     HasSimplicialHomotopyInverse (SSet.const a : (Δ[0] : SSet.{u}) ⟶ A) := by
   have : (Δ[0] : SSet.{u}).KanComplex := kanComplex_standardPoint
@@ -161,7 +166,8 @@ private theorem exists_map_to_fixedSourceArrows {A B : SSet.{u}} (f : A ⟶ B)
   rw [← fixedSourceArrowsHomEquiv_target, Equiv.apply_symm_apply]
   exact l₁
 
-private theorem pullback_fibration_of_fixedSourceTarget {X : SSet.{u}} [X.KanComplex]
+/-- Free endpoint evaluation on fixed-source paths in a Kan complex is a Kan fibration. -/
+theorem pullback_fibration_of_fixedSourceTarget {X : SSet.{u}} [X.KanComplex]
     (x : X _⦋0⦌) : Fibration (fixedSourceArrowsTarget x) :=
   fibration_of_leftFibrations_of_kanComplex _ (leftFibrations_fixedSourceArrowsTarget x)
 
