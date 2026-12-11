@@ -177,4 +177,129 @@ theorem rlp_monomorphisms_leftJoinExtensionsRelativeComparison_horn
       rw [← Category.assoc, standardHornJoinToHorn_comp_inclusion, Category.assoc,
         Iso.hom_inv_id, Category.comp_id]
 
+/-- If all relative overcategory comparisons across the fixed diagram map
+lift against the free map, the joined pushout lifts against the ambient map. -/
+theorem hasLiftingProperty_of_leftJoinExtensionsRelativeComparison
+    {A B K L X Y Q : SSet.{u}} (j : A ⟶ B) (k : K ⟶ L) (q : X ⟶ Y)
+    {s : simplicialJoin A L ⟶ Q} {t : simplicialJoin B K ⟶ Q}
+    (po : IsPushout (simplicialJoinBifunctor.map (𝟙 A ×ₘ k))
+      (simplicialJoinBifunctor.map (j ×ₘ 𝟙 K)) s t)
+    {v : Q ⟶ simplicialJoin B L}
+    (hs : s ≫ v = simplicialJoinBifunctor.map (j ×ₘ 𝟙 L))
+    (ht : t ≫ v = simplicialJoinBifunctor.map (𝟙 B ×ₘ k))
+    (h : ∀ p : L ⟶ X, HasLiftingProperty j (leftJoinExtensionsRelativeComparison k p q)) :
+    HasLiftingProperty v q := by
+  refine ⟨fun {d c} sq ↦ ?_⟩
+  let a := s ≫ d
+  let b := t ≫ d
+  have hab : simplicialJoinBifunctor.map (𝟙 A ×ₘ k) ≫ a =
+      simplicialJoinBifunctor.map (j ×ₘ 𝟙 K) ≫ b := by
+    dsimp only [a, b]
+    rw [← Category.assoc, ← Category.assoc, po.w]
+  have haq : simplicialJoinBifunctor.map (j ×ₘ 𝟙 L) ≫ c = a ≫ q := by
+    rw [← hs, Category.assoc, ← sq.w, ← Category.assoc]
+  have hbq : simplicialJoinBifunctor.map (𝟙 B ×ₘ k) ≫ c = b ≫ q := by
+    rw [← ht, Category.assoc, ← sq.w, ← Category.assoc]
+  let p := simplicialJoinInr A L ≫ a
+  have hpK : simplicialJoinInr B K ≫ b = k ≫ p := by
+    calc
+      simplicialJoinInr B K ≫ b =
+          simplicialJoinInr A K ≫ simplicialJoinBifunctor.map (j ×ₘ 𝟙 K) ≫ b := by
+        rw [← Category.assoc (simplicialJoinInr A K), simplicialJoinInr_naturality, Category.id_comp]
+      _ = simplicialJoinInr A K ≫ simplicialJoinBifunctor.map (𝟙 A ×ₘ k) ≫ a := by
+        rw [hab]
+      _ = k ≫ p := by
+        rw [← Category.assoc, simplicialJoinInr_naturality, Category.assoc]
+  have hpY : simplicialJoinInr B L ≫ c = p ≫ q := by
+    calc
+      simplicialJoinInr B L ≫ c =
+          simplicialJoinInr A L ≫ simplicialJoinBifunctor.map (j ×ₘ 𝟙 L) ≫ c := by
+        rw [← Category.assoc, simplicialJoinInr_naturality, Category.id_comp]
+      _ = p ≫ q := by rw [haq, ← Category.assoc]
+  let adjL := simplicialJoinUnderRightAdjunction L
+  let adjK := simplicialJoinUnderRightAdjunction K
+  let af : (simplicialJoinUnderRight L).obj A ⟶ Under.mk p := Under.homMk a rfl
+  let bf : (simplicialJoinUnderRight K).obj B ⟶ Under.mk (k ≫ p) := Under.homMk b hpK
+  let cf : (simplicialJoinUnderRight L).obj B ⟶ Under.mk (p ≫ q) := Under.homMk c hpY
+  let fa : A ⟶ leftJoinExtensions p := adjL.homEquiv A (Under.mk p) af
+  let gb : B ⟶ leftJoinExtensions (k ≫ p) := adjK.homEquiv B (Under.mk (k ≫ p)) bf
+  let gc : B ⟶ leftJoinExtensions (p ≫ q) := adjL.homEquiv B (Under.mk (p ≫ q)) cf
+  have condition : gb ≫ leftJoinExtensionsPostcomp (k ≫ p) q ≫ (leftJoinExtensionsAssocIso k p q).hom =
+      gc ≫ leftJoinExtensionsRestrict k (p ≫ q) := by
+    rw [← Category.assoc gb]
+    let bfq := bf ≫ Under.homMk (V := Under.mk ((k ≫ p) ≫ q)) q rfl
+    have hm : (Under.homMk bfq.right ((Under.w bfq).trans (Category.assoc k p q)) :
+        (simplicialJoinUnderRight K).obj B ⟶ Under.mk (k ≫ p ≫ q)) =
+        restrictJoinUnderRight k (p ≫ q) cf :=
+      Under.UnderMorphism.ext hbq.symm
+    exact (congrArg (fun f : B ⟶ leftJoinExtensions ((k ≫ p) ≫ q) ↦
+        f ≫ (leftJoinExtensionsAssocIso k p q).hom)
+      (leftJoinExtensionsPostcomp_homEquiv (k ≫ p) q bf)).trans
+      ((leftJoinExtensionsAssocIso_homEquiv k p q bfq).trans
+        ((congrArg (adjK.homEquiv B (Under.mk (k ≫ p ≫ q))) hm).trans
+          (leftJoinExtensionsRestrict_homEquiv k (p ≫ q) cf).symm))
+  let g := pullback.lift gb gc condition
+  have hfst : g ≫ pullback.fst _ _ = gb := pullback.lift_fst _ _ _
+  have hsnd : g ≫ pullback.snd _ _ = gc := pullback.lift_snd _ _ _
+  let r := leftJoinExtensionsRelativeComparison k p q
+  have comm : fa ≫ r = j ≫ g := by
+    apply pullback.hom_ext
+    · rw [Category.assoc fa, leftJoinExtensionsRelativeComparison_fst, Category.assoc j, hfst]
+      exact (leftJoinExtensionsRestrict_homEquiv k p af).trans
+        ((congrArg (adjK.homEquiv A (Under.mk (k ≫ p)))
+          (Under.UnderMorphism.ext hab)).trans (adjK.homEquiv_naturality_left j bf))
+    · rw [Category.assoc fa, leftJoinExtensionsRelativeComparison_snd, Category.assoc j, hsnd]
+      exact (leftJoinExtensionsPostcomp_homEquiv p q af).trans
+        ((congrArg (adjL.homEquiv A (Under.mk (p ≫ q)))
+          (Under.UnderMorphism.ext haq.symm)).trans (adjL.homEquiv_naturality_left j cf))
+  let rsq : CommSq fa j r g := ⟨comm⟩
+  let : rsq.HasLift := (h p).sq_hasLift rsq
+  let m := (adjL.homEquiv B (Under.mk p)).symm rsq.lift
+  have hm : adjL.homEquiv B (Under.mk p) m = rsq.lift :=
+    (adjL.homEquiv B (Under.mk p)).apply_symm_apply _
+  have hA : (simplicialJoinUnderRight L).map j ≫ m = af := by
+    apply (adjL.homEquiv A (Under.mk p)).injective
+    rw [adjL.homEquiv_naturality_left, hm]
+    exact rsq.fac_left
+  have hB : restrictJoinUnderRight k p m = bf := by
+    apply (adjK.homEquiv B (Under.mk (k ≫ p))).injective
+    rw [← leftJoinExtensionsRestrict_homEquiv, hm]
+    change rsq.lift ≫ leftJoinExtensionsRestrict k p = gb
+    rw [← leftJoinExtensionsRelativeComparison_fst (q := q)]
+    change rsq.lift ≫ r ≫ pullback.fst _ _ = gb
+    rw [← Category.assoc rsq.lift, rsq.fac_right]
+    exact hfst
+  have hC : m ≫ Under.homMk (V := Under.mk (p ≫ q)) q rfl = cf := by
+    apply (adjL.homEquiv B (Under.mk (p ≫ q))).injective
+    rw [← leftJoinExtensionsPostcomp_homEquiv, hm]
+    change rsq.lift ≫ leftJoinExtensionsPostcomp p q = gc
+    rw [← leftJoinExtensionsRelativeComparison_snd (k := k)]
+    change rsq.lift ≫ r ≫ pullback.snd _ _ = gc
+    rw [← Category.assoc rsq.lift, rsq.fac_right]
+    exact hsnd
+  let ell : simplicialJoin B L ⟶ X := m.right
+  refine CommSq.HasLift.mk' ⟨ell, ?_, congrArg Under.Hom.right hC⟩
+  apply po.hom_ext
+  · rw [← Category.assoc s, hs]
+    exact congrArg Under.Hom.right hA
+  · rw [← Category.assoc t, ht]
+    exact congrArg Under.Hom.right hB
+
+/-- The canonical map from the joined span of a monomorphism and a
+left horn in the right factor is inner anodyne. -/
+theorem innerAnodyneExtensions_of_isPushout_join_leftHorn
+    {A B Q : SSet.{u}} (j : A ⟶ B) [Mono j] {n : ℕ} (i : Fin (n + 2))
+    (hi : i < Fin.last (n + 1))
+    {s : simplicialJoin A Δ[n + 1] ⟶ Q} {t : simplicialJoin B Λ[n + 1, i] ⟶ Q}
+    (po : IsPushout (simplicialJoinBifunctor.map (𝟙 A ×ₘ (SSet.horn (n + 1) i).ι))
+      (simplicialJoinBifunctor.map (j ×ₘ 𝟙 (Λ[n + 1, i] : SSet.{u}))) s t)
+    {v : Q ⟶ simplicialJoin B Δ[n + 1]}
+    (hs : s ≫ v = simplicialJoinBifunctor.map (j ×ₘ 𝟙 (Δ[n + 1] : SSet.{u})))
+    (ht : t ≫ v = simplicialJoinBifunctor.map (𝟙 B ×ₘ (SSet.horn (n + 1) i).ι)) :
+    SSet.innerAnodyneExtensions v := by
+  intro X Y q hq
+  let : SSet.InnerFibration q := (SSet.innerFibration_iff q).2 hq
+  exact hasLiftingProperty_of_leftJoinExtensionsRelativeComparison j _ q po hs ht
+    (fun p ↦ rlp_monomorphisms_leftJoinExtensionsRelativeComparison_horn q i hi p j inferInstance)
+
 end LeanFormalizations.Quasicategories
