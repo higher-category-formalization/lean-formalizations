@@ -11,7 +11,8 @@ Coherent realization carries the product of a simplicial space with a
 vertically discrete simplicial set to the product of the realization with that
 simplicial set. The formula on bisimplicial representables is natural in both
 simplex indices. Both sides preserve colimits, so Yoneda density extends the
-comparison to all simplicial spaces.
+comparison to all simplicial spaces, including naturality in maps of the
+horizontal weight.
 
 Taking right adjoints gives the coherent nerve comparison for simplicial
 cotensors. These are the ambient calculations in Riehl–Verity, *Elements of
@@ -123,6 +124,57 @@ private noncomputable abbrev projectionTarget (K : SSet.{u}) :
     SimplicialObject SSet.{u} ⥤ SSet.{u} :=
   coherentNerveRealization ⋙ tensorLeft K
 
+private noncomputable def projectionSourceMap {K L : SSet.{u}} (k : K ⟶ L) :
+    projectionSource K ⟶ projectionSource L :=
+  whiskerRight ((curriedTensor _).map (verticallyDiscrete.map k)) coherentNerveRealization
+
+private noncomputable def projectionTargetMap {K L : SSet.{u}} (k : K ⟶ L) :
+    projectionTarget K ⟶ projectionTarget L :=
+  whiskerLeft coherentNerveRealization ((curriedTensor _).map k)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem realizeExternalRepresentables_app {D : Type*} [Category* D] (F : D ⥤ SSet.{u})
+    (p : D × SimplexCategory) :
+    (realizeExternalRepresentables F).app p =
+      (coherentNerveRealizationExternalStandardSimplexFunctorsIso.app p.2).app (F.obj p.1) := by
+  apply Iso.ext
+  simp [realizeExternalRepresentables]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem compareOnProductRepresentables_natural_weight {K L : SSet.{u}} (k : K ⟶ L)
+    (p : SimplexCategory × SimplexCategory) :
+    (projectionSourceMap k).app (productRepresentable.obj p) ≫
+        (compareOnProductRepresentables L).hom.app p =
+      (compareOnProductRepresentables K).hom.app p ≫
+        (projectionTargetMap k).app (productRepresentable.obj p) := by
+  let D := SSet.stdSimplex.{u}.obj p.1
+  let I := ordinalGroupoidNerve.{u}.obj p.2
+  let E := externalStandardSimplexFunctors.{u}.obj p.2
+  let R := coherentNerveRealization.{u}
+  let e := coherentNerveRealizationExternalStandardSimplexFunctorsIso.{u}.app p.2
+  have h₁ :
+      (verticallyDiscrete.map k ▷ productRepresentable.obj p) ≫
+        (tensorProductRepresentableIso L).hom.app p =
+      (tensorProductRepresentableIso K).hom.app p ≫ E.map (k ▷ D) := by
+    ext m n x
+    rfl
+  have h₂ : R.map (E.map (k ▷ D)) ≫ e.hom.app (L ⊗ D) =
+      e.hom.app (K ⊗ D) ≫ (k ▷ D) ▷ I :=
+    e.hom.naturality (k ▷ D)
+  simp only [compareOnProductRepresentables, Iso.trans_hom, NatTrans.comp_app,
+    isoWhiskerRight_hom, whiskerRight_app, productWeightsAssocIso,
+    Iso.symm_hom, ← Iso.app_hom, ← Iso.app_inv, realizeExternalRepresentables_app]
+  change R.map (verticallyDiscrete.map k ▷ productRepresentable.obj p) ≫
+        R.map ((tensorProductRepresentableIso L).hom.app p) ≫
+        e.hom.app (L ⊗ D) ≫ (α_ L D I).hom ≫ L ◁ e.inv.app D =
+      (R.map ((tensorProductRepresentableIso K).hom.app p) ≫
+        e.hom.app (K ⊗ D) ≫ (α_ K D I).hom ≫ K ◁ e.inv.app D) ≫
+        k ▷ R.obj (productRepresentable.obj p)
+  simp only [Category.assoc]
+  rw [← R.map_comp_assoc, h₁, R.map_comp_assoc, reassoc_of% h₂,
+    associator_naturality_left_assoc, ← whisker_exchange]
+  rfl
+
 private noncomputable def compareOnRepresentables (K : SSet.{u}) :
     uliftYoneda.{u} ⋙ (bisimplicialPresheafEquivalence.inverse ⋙ projectionSource K) ≅
       uliftYoneda.{u} ⋙ (bisimplicialPresheafEquivalence.inverse ⋙ projectionTarget K) :=
@@ -139,6 +191,70 @@ private noncomputable def projectionAllPresheaves (K : SSet.{u}) :
     (compareOnRepresentables K).symm) ≪≫
     (Presheaf.uniqueExtensionAlongULiftYoneda.{u} _ (Iso.refl _)).symm
 
+set_option backward.isDefEq.respectTransparency false in
+private theorem projectionAllPresheaves_hom_app_uliftYoneda (K : SSet.{u})
+    (p : SimplexCategory × SimplexCategory) :
+    (projectionAllPresheaves K).hom.app (uliftYoneda.obj p) =
+      (compareOnRepresentables K).hom.app p := by
+  let := coherentNerveAdjunction.{u}.leftAdjoint_preservesColimits
+  let S := bisimplicialPresheafEquivalence.inverse ⋙ projectionSource K
+  let T := bisimplicialPresheafEquivalence.inverse ⋙ projectionTarget K
+  let e := compareOnRepresentables K
+  let α := uliftYoneda.leftKanExtensionUnit (uliftYoneda ⋙ T)
+  let : S.IsLeftKanExtension e.inv :=
+    Presheaf.isLeftKanExtension_of_preservesColimits S e.symm
+  let : T.IsLeftKanExtension (𝟙 (uliftYoneda ⋙ T)) :=
+    Presheaf.isLeftKanExtension_of_preservesColimits T (Iso.refl (uliftYoneda ⋙ T))
+  have hS := S.descOfIsLeftKanExtension_fac_app e.inv _ α p
+  have hT := (uliftYoneda.leftKanExtension (uliftYoneda ⋙ T)).descOfIsLeftKanExtension_fac_app
+    α T (𝟙 _) p
+  rw [← cancel_epi (e.inv.app p)]
+  change e.inv.app p ≫
+      ((Presheaf.uniqueExtensionAlongULiftYoneda S e.symm).hom.app (uliftYoneda.obj p) ≫
+        (Presheaf.uniqueExtensionAlongULiftYoneda T (Iso.refl _)).inv.app (uliftYoneda.obj p)) =
+    e.inv.app p ≫ e.hom.app p
+  rw [← Category.assoc]
+  change (e.inv.app p ≫ (S.descOfIsLeftKanExtension e.inv _ α).app (uliftYoneda.obj p)) ≫
+      ((uliftYoneda.leftKanExtension (uliftYoneda ⋙ T)).descOfIsLeftKanExtension
+        α T (𝟙 _)).app (uliftYoneda.obj p) = e.inv.app p ≫ e.hom.app p
+  rw [hS, hT, e.inv_hom_id_app]
+  rfl
+
+private theorem transportNaturality
+    {C D : Type*} [Category* C] [Category* D] {F F' G G' : C ⥤ D}
+    {α : F ⟶ F'} {β : G ⟶ G'} {X Y : C} (f : X ⟶ Y) (g : Y ⟶ X)
+    {s : F.obj Y ⟶ G.obj Y} {t : F'.obj Y ⟶ G'.obj Y}
+    (h : α.app Y ≫ t = s ≫ β.app Y) :
+    α.app X ≫ F'.map f ≫ t ≫ G'.map g = F.map f ≫ s ≫ G.map g ≫ β.app X := by
+  rw [← α.naturality_assoc, reassoc_of% h, ← β.naturality]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem projectionAllPresheaves_natural_weight {K L : SSet.{u}} (k : K ⟶ L) :
+    whiskerLeft bisimplicialPresheafEquivalence.inverse (projectionSourceMap k) ≫
+        (projectionAllPresheaves L).hom =
+      (projectionAllPresheaves K).hom ≫
+        whiskerLeft bisimplicialPresheafEquivalence.inverse (projectionTargetMap k) := by
+  let := coherentNerveAdjunction.{u}.leftAdjoint_preservesColimits
+  let S := bisimplicialPresheafEquivalence.inverse ⋙ projectionSource K
+  let y := uliftYoneda.{u} (C := SimplexCategory × SimplexCategory)
+  apply S.hom_ext_of_isLeftKanExtension (𝟙 (y ⋙ S))
+  apply NatTrans.ext
+  funext p
+  simp only [NatTrans.comp_app, Category.id_comp, whiskerLeft_app]
+  change (projectionSourceMap k).app _ ≫ (projectionAllPresheaves L).hom.app (uliftYoneda.obj p) =
+    (projectionAllPresheaves K).hom.app (uliftYoneda.obj p) ≫ (projectionTargetMap k).app _
+  rw [projectionAllPresheaves_hom_app_uliftYoneda, projectionAllPresheaves_hom_app_uliftYoneda]
+  let e := productRepresentableIso.app p
+  simp only [compareOnRepresentables, Iso.trans_hom, NatTrans.comp_app, Functor.associator_hom_app,
+    Category.id_comp, Category.comp_id, isoWhiskerRight_hom, whiskerRight_app, Iso.symm_hom,
+    Category.assoc]
+  change (projectionSourceMap k).app _ ≫
+      (projectionSource L).map e.inv ≫ (compareOnProductRepresentables L).hom.app p ≫
+        (projectionTarget L).map e.hom =
+    (projectionSource K).map e.inv ≫ (compareOnProductRepresentables K).hom.app p ≫
+      (projectionTarget K).map e.hom ≫ (projectionTargetMap k).app _
+  exact transportNaturality e.inv e.hom (compareOnProductRepresentables_natural_weight k p)
+
 /-- Coherent realization carries the product with a vertically discrete simplicial
 set to the product with that simplicial set, naturally in the simplicial space. -/
 noncomputable def coherentNerveRealizationProjectionIso (K : SSet.{u}) :
@@ -149,6 +265,29 @@ noncomputable def coherentNerveRealizationProjectionIso (K : SSet.{u}) :
     Functor.associator _ _ _ ≪≫ isoWhiskerLeft E.functor (projectionAllPresheaves K) ≪≫
     (Functor.associator _ _ _).symm ≪≫ isoWhiskerRight E.unitIso.symm (projectionTarget K) ≪≫
     Functor.leftUnitor _
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The projection formula for coherent realization commutes with maps of the
+horizontal weight. -/
+theorem coherentNerveRealizationProjectionIso_natural_weight {K L : SSet.{u}} (k : K ⟶ L)
+    (X : SimplicialObject SSet.{u}) :
+    coherentNerveRealization.map (verticallyDiscrete.map k ▷ X) ≫
+        (coherentNerveRealizationProjectionIso L).hom.app X =
+      (coherentNerveRealizationProjectionIso K).hom.app X ≫
+        k ▷ coherentNerveRealization.obj X := by
+  let E := bisimplicialPresheafEquivalence.{u}
+  let e := E.unitIso.app X
+  have h := NatTrans.congr_app (projectionAllPresheaves_natural_weight k) (E.functor.obj X)
+  simp only [coherentNerveRealizationProjectionIso, Iso.trans_hom, NatTrans.comp_app,
+    isoWhiskerRight_hom, isoWhiskerLeft_hom, whiskerRight_app, whiskerLeft_app, Iso.symm_hom,
+    Functor.associator_hom_app, Functor.leftUnitor_hom_app, Category.id_comp,
+    Category.assoc]
+  change (projectionSourceMap k).app X ≫
+      (projectionSource L).map e.hom ≫
+        (projectionAllPresheaves L).hom.app (E.functor.obj X) ≫ (projectionTarget L).map e.inv =
+    (projectionSource K).map e.hom ≫ (projectionAllPresheaves K).hom.app (E.functor.obj X) ≫
+        (projectionTarget K).map e.inv ≫ (projectionTargetMap k).app X
+  exact transportNaturality e.hom e.inv h
 
 /-- The coherent nerve commutes with ambient simplicial cotensors, viewed as
 exponentials by the vertically discrete weight on the simplicial-space side. -/
@@ -164,5 +303,16 @@ noncomputable example :
     coherentNerveRealization.obj (verticallyDiscrete.obj (Δ[1] : SSet.{0}) ⊗ X) ≅
       (Δ[1] : SSet.{0}) ⊗ coherentNerveRealization.obj X :=
   (coherentNerveRealizationProjectionIso Δ[1]).app _
+
+-- Test a face of the horizontal weight with a vertical boundary as part of the source.
+example :
+    let X := verticallyDiscrete.obj (Δ[1] : SSet.{u}) ⊗
+      (Functor.const SimplexCategoryᵒᵖ).obj (∂Δ[1] : SSet.{u})
+    let k := SSet.stdSimplex.{u}.map (SimplexCategory.δ (0 : Fin 2))
+    coherentNerveRealization.map (verticallyDiscrete.map k ▷ X) ≫
+        (coherentNerveRealizationProjectionIso Δ[1]).hom.app X =
+      (coherentNerveRealizationProjectionIso Δ[0]).hom.app X ≫
+        k ▷ coherentNerveRealization.obj X :=
+  coherentNerveRealizationProjectionIso_natural_weight _ _
 
 end LeanFormalizations.CompleteSegalSpaces
