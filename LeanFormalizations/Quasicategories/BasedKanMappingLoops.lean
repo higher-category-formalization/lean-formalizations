@@ -87,18 +87,6 @@ theorem rlp_monomorphisms_fixedSourceArrows_terminal {X : SSet.{u}} [X.KanComple
   exact (monomorphisms _).rlp.comp_mem _ _ hq (rlp_of_isIso _ _)
 
 
-/-- The first projection of the pullback of a Kan fibration is a Kan fibration. -/
-theorem kanFibration_pullback_fst {A B S : SSet.{u}} (f : A ⟶ S) (p : B ⟶ S)
-    [Fibration p] : Fibration (pullback.fst f p) :=
-  (SSet.modelCategoryQuillen.fibration_iff _).2 (SSet.modelCategoryQuillen.J.rlp.of_isPullback
-    (IsPullback.of_hasPullback f p).flip ((SSet.modelCategoryQuillen.fibration_iff p).1 inferInstance))
-
-/-- The second projection of the pullback of a Kan fibration is a Kan fibration. -/
-theorem kanFibration_pullback_snd {A B S : SSet.{u}} (p : A ⟶ S) [Fibration p]
-    (f : B ⟶ S) : Fibration (pullback.snd p f) :=
-  (SSet.modelCategoryQuillen.fibration_iff _).2 (SSet.modelCategoryQuillen.J.rlp.of_isPullback
-    (IsPullback.of_hasPullback p f) ((SSet.modelCategoryQuillen.fibration_iff p).1 inferInstance))
-
 private def isoOfHomotopyInverse {A B : KanHomotopyCategory.{u}}
     (f : A.obj ⟶ B.obj) (h : HasSimplicialHomotopyInverse f) : A ≅ B := by
   let := (isIso_classOf_iff_hasSimplicialHomotopyInverse (X := A) (Y := B) f).2 h
