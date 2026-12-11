@@ -30,19 +30,25 @@ namespace LeanFormalizations.CompleteSegalSpaces
 noncomputable instance simplicialSpaceMonoidalClosed : MonoidalClosed (SimplicialObject SSet.{u}) :=
   cartesianClosedOfEquiv bisimplicialPresheafEquivalence.{u}.symm
 
-/-- Separate the product of horizontal weights from the vertical standard
-simplex by the pointwise product associator. -/
-@[expose] def externalProductObjectIso (K B : SSet.{u}) (n : ℕ) :
+private def externalProductDegreeIso (K B : SSet.{u}) (m d : SimplexCategoryᵒᵖ) (n : ℕ) :
+    (((externalStandardSimplex n).obj (K ⊗ B)).obj m).obj d ≅
+      (((verticallyDiscrete.obj K) ⊗ (externalStandardSimplex n).obj B).obj m).obj d :=
+  (Equiv.prodAssoc _ _ _).toIso
+
+private def externalProductLevelIso (K B : SSet.{u}) (m : SimplexCategoryᵒᵖ) (n : ℕ) :
+    ((externalStandardSimplex n).obj (K ⊗ B)).obj m ≅
+      ((verticallyDiscrete.obj K) ⊗ (externalStandardSimplex n).obj B).obj m :=
+  NatIso.ofComponents (fun d ↦ externalProductDegreeIso K B m d n) (fun θ ↦ by
+    apply ConcreteCategory.hom_ext
+    intro x
+    rfl)
+
+private def externalProductObjectIso (K B : SSet.{u}) (n : ℕ) :
     (externalStandardSimplex n).obj (K ⊗ B) ≅
       (verticallyDiscrete.obj K) ⊗ (externalStandardSimplex n).obj B :=
-  NatIso.ofComponents
-    (fun m ↦ NatIso.ofComponents (fun d ↦ (Equiv.prodAssoc _ _ _).toIso) (fun θ ↦ by
-      apply ConcreteCategory.hom_ext
-      intro x
-      rfl))
-    (fun θ ↦ by
-      ext d x
-      rfl)
+  NatIso.ofComponents (fun m ↦ externalProductLevelIso K B m n) (fun θ ↦ by
+    ext d x
+    rfl)
 
 private def externalProductTensorIso (B : SSet.{u}) (n : ℕ) :
     tensorRight B ⋙ externalStandardSimplex n ≅

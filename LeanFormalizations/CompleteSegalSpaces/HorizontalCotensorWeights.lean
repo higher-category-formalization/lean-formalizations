@@ -24,6 +24,13 @@ universe u
 namespace LeanFormalizations.CompleteSegalSpaces
 
 set_option backward.isDefEq.respectTransparency false in
+private def horizontalExternalProductAssoc (K L : SSet.{u}) (n : ℕ) :
+    (externalStandardSimplex n).obj (K ⊗ L) ≅
+      (verticallyDiscrete.obj K) ⊗ (externalStandardSimplex n).obj L :=
+  α_ (verticallyDiscrete.obj K) (verticallyDiscrete.obj L)
+    ((Functor.const SimplexCategoryᵒᵖ).obj (Δ[n] : SSet.{u}))
+
+set_option backward.isDefEq.respectTransparency false in
 private theorem verticalSimplexAdjunction_homEquiv_map {n k : ℕ} (θ : ⦋n⦌ ⟶ ⦋k⦌)
     {L : SSet.{u}} {X : SimplicialObject SSet.{u}} (f : (externalStandardSimplex k).obj L ⟶ X) :
     (verticalSimplexAdjunction k).homEquiv L X f ≫ (horizontalColumnFunctors.map θ.op).app X =
@@ -61,14 +68,14 @@ private noncomputable def horizontalCotensorWeightEquiv (K L : SSet.{u})
       (K ⊗ L ⟶ horizontalColumn X (op ⦋n⦌)) :=
   ((verticalSimplexAdjunction n).homEquiv L _).symm.trans
     (((ihom.adjunction (verticallyDiscrete.obj K)).homEquiv _ X).symm.trans
-      (((externalProductObjectIso K L n).symm.homCongr (Iso.refl X)).trans
+      (((horizontalExternalProductAssoc K L n).symm.homCongr (Iso.refl X)).trans
         ((verticalSimplexAdjunction n).homEquiv (K ⊗ L) X)))
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem externalProductObjectIso_hom_vertical (K L : SSet.{u})
+private theorem horizontalExternalProductAssoc_hom_vertical (K L : SSet.{u})
     {n k : ℕ} (θ : ⦋n⦌ ⟶ ⦋k⦌) :
-    (externalStandardSimplexFunctors.map θ).app (K ⊗ L) ≫ (externalProductObjectIso K L k).hom =
-      (externalProductObjectIso K L n).hom ≫
+    (externalStandardSimplexFunctors.map θ).app (K ⊗ L) ≫ (horizontalExternalProductAssoc K L k).hom =
+      (horizontalExternalProductAssoc K L n).hom ≫
         (verticallyDiscrete.obj K ◁ (externalStandardSimplexFunctors.map θ).app L) := by
   apply NatTrans.ext
   funext m
@@ -79,10 +86,10 @@ private theorem externalProductObjectIso_hom_vertical (K L : SSet.{u})
   rfl
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem externalProductObjectIso_hom_weight (K : SSet.{u}) {L M : SSet.{u}}
+private theorem horizontalExternalProductAssoc_hom_weight (K : SSet.{u}) {L M : SSet.{u}}
     (i : L ⟶ M) (n : ℕ) :
-    (externalStandardSimplex n).map (K ◁ i) ≫ (externalProductObjectIso K M n).hom =
-      (externalProductObjectIso K L n).hom ≫
+    (externalStandardSimplex n).map (K ◁ i) ≫ (horizontalExternalProductAssoc K M n).hom =
+      (horizontalExternalProductAssoc K L n).hom ≫
         (verticallyDiscrete.obj K ◁ (externalStandardSimplex n).map i) := by
   apply NatTrans.ext
   funext m
@@ -114,9 +121,9 @@ private theorem horizontalCotensorWeightEquiv_vertical (K L : SSet.{u})
   erw [hp, c.homEquiv_naturality_left_symm, verticalSimplexAdjunction_homEquiv_map θ]
   apply congrArg (a.homEquiv (K ⊗ L) X)
   let q := (c.homEquiv ((externalStandardSimplex k).obj L) X).symm p
-  change (externalProductObjectIso K L n).hom ≫ (verticallyDiscrete.obj K ◁ e.app L) ≫ q ≫ 𝟙 X =
-    e.app (K ⊗ L) ≫ (externalProductObjectIso K L k).hom ≫ q ≫ 𝟙 X
-  rw [← Category.assoc, ← externalProductObjectIso_hom_vertical K L θ, Category.assoc]
+  change (horizontalExternalProductAssoc K L n).hom ≫ (verticallyDiscrete.obj K ◁ e.app L) ≫ q ≫ 𝟙 X =
+    e.app (K ⊗ L) ≫ (horizontalExternalProductAssoc K L k).hom ≫ q ≫ 𝟙 X
+  rw [← Category.assoc, ← horizontalExternalProductAssoc_hom_vertical K L θ, Category.assoc]
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem horizontalCotensorWeightEquiv_weight (K : SSet.{u}) {L M : SSet.{u}}
@@ -131,10 +138,10 @@ private theorem horizontalCotensorWeightEquiv_weight (K : SSet.{u}) {L M : SSet.
     ← a.homEquiv_naturality_left (K ◁ i)]
   apply congrArg (a.homEquiv (K ⊗ L) X)
   let q := (c.homEquiv ((externalStandardSimplex n).obj M) X).symm ((a.homEquiv M _).symm f)
-  change (externalProductObjectIso K L n).hom ≫
+  change (horizontalExternalProductAssoc K L n).hom ≫
       (verticallyDiscrete.obj K ◁ (externalStandardSimplex n).map i) ≫ q ≫ 𝟙 X =
-    (externalStandardSimplex n).map (K ◁ i) ≫ (externalProductObjectIso K M n).hom ≫ q ≫ 𝟙 X
-  rw [← Category.assoc, ← externalProductObjectIso_hom_weight K i n, Category.assoc]
+    (externalStandardSimplex n).map (K ◁ i) ≫ (horizontalExternalProductAssoc K M n).hom ≫ q ≫ 𝟙 X
+  rw [← Category.assoc, ← horizontalExternalProductAssoc_hom_weight K i n, Category.assoc]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Taking the horizontal limit of a vertically discrete cotensor is equivalent
