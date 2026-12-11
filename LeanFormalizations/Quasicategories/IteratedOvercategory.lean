@@ -32,6 +32,12 @@ def overcategoryConeDiagram (p : K ⟶ X) (c : (leftJoinExtensions p) _⦋0⦌) 
     simplicialJoin (Δ[0] : SSet.{u}) K ⟶ X :=
   c.right
 
+/-- The cone diagram is the underlying join extension of the vertex. -/
+theorem overcategoryConeDiagram_eq_right (p : K ⟶ X) (c : (leftJoinExtensions p) _⦋0⦌) :
+    overcategoryConeDiagram p c = c.right := by
+  unfold overcategoryConeDiagram
+  rfl
+
 @[reassoc]
 theorem simplicialJoinInr_overcategoryConeDiagram (p : K ⟶ X) (c : (leftJoinExtensions p) _⦋0⦌) :
     simplicialJoinInr (Δ[0] : SSet.{u}) K ≫ overcategoryConeDiagram p c = p :=
