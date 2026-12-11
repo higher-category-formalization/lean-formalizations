@@ -122,6 +122,68 @@ private theorem exists_section_of_rlp_mono {X Y : SSet.{u}} {p : X ⟶ Y}
   exact ⟨sq.lift, sq.fac_right⟩
 
 open MonoidalCategory in
+/-- Two lifts of the same map into the base of a trivial Kan fibration are
+coherently homotopic over that map. -/
+theorem exists_coherentHomotopy_over_of_rlp_monomorphisms {A X Y : SSet.{u}}
+    {p : X ⟶ Y} (hp : (monomorphisms SSet.{u}).rlp p) {f g : A ⟶ X} {b : A ⟶ Y}
+    (hf : f ≫ p = b) (hg : g ≫ p = b) :
+    ∃ H : A ⊗ coherentIso.{u} ⟶ X,
+      lift (𝟙 A) (SSet.const coherentIso.x₀) ≫ H = f ∧
+      lift (𝟙 A) (SSet.const coherentIso.x₁) ≫ H = g ∧
+      H ≫ p = fst A coherentIso ≫ b := by
+  let i := A ◁ coherentEndpoints
+  have : Mono i := by
+    apply (NatTrans.mono_iff_mono_app i).2
+    intro d
+    apply (mono_iff_injective _).2
+    intro a b h
+    let _ : Mono coherentEndpoints.{u} := coherentEndpoints_mono
+    change (a.1, coherentEndpoints.app d a.2) = (b.1, coherentEndpoints.app d b.2) at h
+    have h₁ := congrArg (Prod.fst : A.obj d × coherentIso.obj d → A.obj d) h
+    have h₂ := congrArg (Prod.snd : A.obj d × coherentIso.obj d → coherentIso.obj d) h
+    exact Prod.ext h₁ ((mono_iff_injective (coherentEndpoints.app d)).1 inferInstance h₂)
+  let boundary : A ⊗ twoPoints ⟶ X :=
+    { app d := ↾fun ab ↦ if ab.2.down then g.app d ab.1 else f.app d ab.1
+      naturality {d e} φ := by
+        apply ConcreteCategory.hom_ext
+        rintro ⟨a, ⟨b⟩⟩
+        cases b
+        · exact ConcreteCategory.congr_hom (f.naturality φ) a
+        · exact ConcreteCategory.congr_hom (g.naturality φ) a }
+  have sq : CommSq boundary i p (fst A coherentIso ≫ b) := by
+    constructor
+    apply SSet.hom_ext
+    intro d
+    apply ConcreteCategory.hom_ext
+    rintro ⟨a, ⟨b⟩⟩
+    cases b
+    · exact ConcreteCategory.congr_hom (congr_app hf d) a
+    · exact ConcreteCategory.congr_hom (congr_app hg d) a
+  have := hp i (show Mono i from inferInstance)
+  let endpoint (b : Bool) : A ⟶ A ⊗ twoPoints :=
+    lift (𝟙 A) { app _ := ↾fun _ ↦ ULift.up b }
+  have endpoint_comp (b : Bool) :
+      endpoint b ≫ i = lift (𝟙 A) (SSet.const (if b then coherentIso.x₁ else coherentIso.x₀)) := by
+    apply CartesianMonoidalCategory.hom_ext
+    · simp [endpoint, i]
+    · simp only [Category.assoc, i, CartesianMonoidalCategory.whiskerLeft_snd,
+        CartesianMonoidalCategory.lift_snd]
+      apply SSet.hom_ext
+      intro d
+      apply ConcreteCategory.hom_ext
+      intro x
+      cases b <;> rfl
+  have fac (b : Bool) : lift (𝟙 A) (SSet.const (if b then coherentIso.x₁ else coherentIso.x₀)) ≫
+      sq.lift = (if b then g else f) := by
+    rw [← endpoint_comp, Category.assoc, sq.fac_left]
+    apply SSet.hom_ext
+    intro d
+    apply ConcreteCategory.hom_ext
+    intro x
+    cases b <;> rfl
+  exact ⟨sq.lift, fac false, fac true, sq.fac_right⟩
+
+open MonoidalCategory in
 /-- A map lifting against the monomorphisms has a section and a coherent homotopy
 from the composite with that section to the identity, over the base. -/
 theorem exists_coherentSection_of_rlp_monomorphisms {X Y : SSet.{u}} {p : X ⟶ Y}
@@ -132,58 +194,10 @@ theorem exists_coherentSection_of_rlp_monomorphisms {X Y : SSet.{u}} {p : X ⟶ 
       lift (𝟙 X) (SSet.const coherentIso.x₁) ≫ H = 𝟙 X ∧
       H ≫ p = fst X coherentIso ≫ p := by
   obtain ⟨s, hs⟩ := exists_section_of_rlp_mono hp
-  let i := X ◁ coherentEndpoints
-  have : Mono i := by
-    apply (NatTrans.mono_iff_mono_app i).2
-    intro d
-    apply (mono_iff_injective _).2
-    intro a b h
-    let _ : Mono coherentEndpoints.{u} := coherentEndpoints_mono
-    change (a.1, coherentEndpoints.app d a.2) = (b.1, coherentEndpoints.app d b.2) at h
-    have h₁ := congrArg (Prod.fst : X.obj d × coherentIso.obj d → X.obj d) h
-    have h₂ := congrArg (Prod.snd : X.obj d × coherentIso.obj d → coherentIso.obj d) h
-    exact Prod.ext h₁ ((mono_iff_injective (coherentEndpoints.app d)).1 inferInstance h₂)
-  let boundary : X ⊗ twoPoints ⟶ X :=
-    { app d := ↾fun ab ↦ if ab.2.down then ab.1 else (p ≫ s).app d ab.1
-      naturality {d e} f := by
-        apply ConcreteCategory.hom_ext
-        rintro ⟨a, ⟨b⟩⟩
-        cases b
-        · exact ConcreteCategory.congr_hom ((p ≫ s).naturality f) a
-        · rfl }
-  have sq : CommSq boundary i p (fst X coherentIso ≫ p) := by
-    constructor
-    apply SSet.hom_ext
-    intro d
-    apply ConcreteCategory.hom_ext
-    rintro ⟨a, ⟨b⟩⟩
-    cases b
-    · have h : (p ≫ s) ≫ p = p := by rw [Category.assoc, hs, Category.comp_id]
-      exact ConcreteCategory.congr_hom (congr_app h d) a
-    · rfl
-  have := hp i (show Mono i from inferInstance)
-  let endpoint (b : Bool) : X ⟶ X ⊗ twoPoints :=
-    lift (𝟙 X) { app _ := ↾fun _ ↦ ULift.up b }
-  have endpoint_comp (b : Bool) :
-      endpoint b ≫ i = lift (𝟙 X) (SSet.const (if b then coherentIso.x₁ else coherentIso.x₀)) := by
-    apply CartesianMonoidalCategory.hom_ext
-    · simp [endpoint, i]
-    · simp only [Category.assoc, i, CartesianMonoidalCategory.whiskerLeft_snd,
-        CartesianMonoidalCategory.lift_snd]
-      apply SSet.hom_ext
-      intro d
-      apply ConcreteCategory.hom_ext
-      intro x
-      cases b <;> rfl
-  have fac (b : Bool) : lift (𝟙 X) (SSet.const (if b then coherentIso.x₁ else coherentIso.x₀)) ≫
-      sq.lift = (if b then 𝟙 X else p ≫ s) := by
-    rw [← endpoint_comp, Category.assoc, sq.fac_left]
-    apply SSet.hom_ext
-    intro d
-    apply ConcreteCategory.hom_ext
-    intro x
-    cases b <;> rfl
-  exact ⟨s, sq.lift, hs, fac false, fac true, sq.fac_right⟩
+  obtain ⟨H, h₀, h₁, hbase⟩ :=
+    exists_coherentHomotopy_over_of_rlp_monomorphisms hp (by rw [Category.assoc, hs, Category.comp_id])
+      (Category.id_comp p)
+  exact ⟨s, H, hs, h₀, h₁, hbase⟩
 
 /-- Right lifting against monomorphisms implies bijectivity on isomorphism classes
 of the homotopy categories. -/
