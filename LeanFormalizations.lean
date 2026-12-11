@@ -45,6 +45,7 @@ import LeanFormalizations.Quasicategories.CoherentZeroTriangles
 import LeanFormalizations.Quasicategories.SimplicialNerve.Quasicategory
 import LeanFormalizations.Quasicategories.FinalVertices
 import LeanFormalizations.CompleteSegalSpaces.Basic
+import LeanFormalizations.CompleteSegalSpaces.Finality
 import LeanFormalizations.CompleteSegalSpaces.Reedy
 import LeanFormalizations.CompleteSegalSpaces.RowZeroAdjunction
 import LeanFormalizations.CompleteSegalSpaces.CoherentNerve
