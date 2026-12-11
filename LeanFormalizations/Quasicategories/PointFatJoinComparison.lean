@@ -199,12 +199,16 @@ def pointFatJoinMap {T U : SSet.{u}} (f : T ⟶ U) : pointFatJoin T ⟶ pointFat
   rw [hpush, ← Category.assoc]
   exact congrArg (· ≫ pointFatJoinPoint U) (SSet.stdSimplex.isTerminalObj₀.hom_ext _ _)
 
-private theorem pointFatJoinMap_onCylinder {T U : SSet.{u}} (f : T ⟶ U) :
+/-- On the cylinder, the actual fat point join map is induced by the base map whiskered by the interval. -/
+@[reassoc]
+theorem pointFatJoinMap_onCylinder {T U : SSet.{u}} (f : T ⟶ U) :
     pointFatJoinCylinder T ≫ pointFatJoinMap f = ((Δ[1] : SSet.{u}) ◁ f) ≫ pointFatJoinCylinder U := by
   unfold pointFatJoinCylinder pointFatJoinMap
   exact pushout.inl_desc (f := leftCylinderEndpoint 0 T) (g := SSet.stdSimplex.isTerminalObj₀.from T) _ _ _
 
-private theorem pointFatJoinMap_onPoint {T U : SSet.{u}} (f : T ⟶ U) :
+/-- On the point, the actual fat point join map is induced by the identity on the distinguished point. -/
+@[reassoc]
+theorem pointFatJoinMap_onPoint {T U : SSet.{u}} (f : T ⟶ U) :
     pointFatJoinPoint T ≫ pointFatJoinMap f = pointFatJoinPoint U := by
   unfold pointFatJoinPoint pointFatJoinMap
   exact pushout.inr_desc (f := leftCylinderEndpoint 0 T) (g := SSet.stdSimplex.isTerminalObj₀.from T) _ _ _
