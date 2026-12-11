@@ -25,7 +25,11 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.MorphismProperty Opposi
 
 universe u v
 
-private theorem towerProjection_lifting {C : Type u} [Category.{v} C]
+namespace LeanFormalizations.InfinityCosmos
+
+/-- A fixed left map lifts against the limit projection to stage zero
+if it lifts against every successor map in a countable inverse tower. -/
+theorem towerProjection_hasLiftingProperty {C : Type u} [Category.{v} C]
     {X Y : C} {i : X ⟶ Y} {F : ℕᵒᵖ ⥤ C} {c : Cone F} (hc : IsLimit c)
     (h : ∀ n, HasLiftingProperty i (F.map (homOfLE (Nat.le_succ n)).op)) :
     HasLiftingProperty i (c.π.app (op 0)) := by
@@ -34,7 +38,11 @@ private theorem towerProjection_lifting {C : Type u} [Category.{v} C]
       (hc := isColimitCoconeRightOpOfCone F hc) (fun n _ ↦ (h n).op)
   exact liftOp.unop
 
+end LeanFormalizations.InfinityCosmos
+
 namespace SSet
+
+open LeanFormalizations.InfinityCosmos
 
 /-- The limiting projection to stage zero retains both coherent-isofibration
 lifting properties from the successive transition maps. -/
@@ -45,9 +53,9 @@ theorem quasicategoryIsofibrations_towerProjection {F : ℕᵒᵖ ⥤ SSet.{u}} 
   refine (quasicategoryIsofibrations_iff _).2 ⟨?_, ?_⟩
   · rw [innerFibration_iff]
     intro X Y i hi
-    exact towerProjection_lifting hc
+    exact towerProjection_hasLiftingProperty hc
       (fun n ↦ (innerFibration_iff _).1 (lifts n).1 i hi)
-  · exact towerProjection_lifting hc (fun n ↦ (lifts n).2)
+  · exact towerProjection_hasLiftingProperty hc (fun n ↦ (lifts n).2)
 
 /-- A limit of a tower of coherent isofibrations over a quasicategory
 is a quasicategory. -/
