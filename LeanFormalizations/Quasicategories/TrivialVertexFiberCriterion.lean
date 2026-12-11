@@ -4,6 +4,7 @@ public import LeanFormalizations.Quasicategories.FirstOuterHornPrism
 public import LeanFormalizations.Quasicategories.InitialPrismFiberLift
 public import LeanFormalizations.Quasicategories.HomotopyGroupoidCriterion
 
+import LeanFormalizations.Quasicategories.FibrationDuality
 import LeanFormalizations.Quasicategories.OppositeCoconeFibers
 import LeanFormalizations.Quasicategories.EquivalenceCoreUniversalProperty
 import Mathlib.AlgebraicTopology.Quasicategory.Nerve
@@ -205,22 +206,6 @@ theorem rlp_monomorphisms_of_rightFibrations_of_trivial_vertexFibers
   | succ n =>
     refine ⟨fun {a g} sq ↦ hasLift_positiveBoundary_of_trivial_initialFiber p hp n sq ?_⟩
     exact hv _
-
-private theorem rlp_monomorphisms_op_iff {X Y : SSet.{u}} (p : X ⟶ Y) :
-    (monomorphisms SSet.{u}).rlp (opFunctor.map p) ↔ (monomorphisms SSet.{u}).rlp p := by
-  let : opFunctor.{u}.IsEquivalence := opEquivalence.isEquivalence_functor
-  constructor
-  · intro h A B i hi
-    let : Mono i := hi
-    exact (opFunctor.hasLiftingProperty_iff_of_isEquivalence i p).1
-      (h (opFunctor.map i) inferInstance)
-  · intro h A B i hi
-    let : Mono i := hi
-    have hh : HasLiftingProperty (opFunctor.map (opFunctor.map i)) (opFunctor.map p) :=
-      (opFunctor.hasLiftingProperty_iff_of_isEquivalence (opFunctor.map i) p).2
-        (h (opFunctor.map i) inferInstance)
-    exact (HasLiftingProperty.iff_of_arrow_iso_left
-      (Arrow.isoOfNatIso opFunctorCompOpFunctorIso (Arrow.mk i)) _).1 hh
 
 /-- HTT Lemma 2.1.3.4: a left fibration with trivial Kan vertex fibers is a trivial Kan fibration. -/
 theorem rlp_monomorphisms_of_leftFibrations_of_trivial_vertexFibers
