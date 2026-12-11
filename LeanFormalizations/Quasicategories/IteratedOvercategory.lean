@@ -1,6 +1,6 @@
 module
 
-public import LeanFormalizations.Quasicategories.OvercategoryRestriction
+public import LeanFormalizations.Quasicategories.OvercategoryRelativeComparison
 public import LeanFormalizations.Quasicategories.SimplicialJoinAssociativity
 
 /-!
@@ -278,6 +278,109 @@ theorem iteratedOvercategoryIso_hom_comp_restrict (p : K ⟶ X)
     ((congrArg (fun k ↦ k ≫ leftJoinExtensionsProjection q) (equiv.apply_symm_apply (𝟙 T))).trans
       (Category.id_comp _))
 
+/-- Postcomposition acts on the underlying join map of the cone. -/
+theorem overcategoryConeDiagram_postcomp {Y : SSet.{u}}
+    (p : K ⟶ X) (q : X ⟶ Y) (c : (leftJoinExtensions p) _⦋0⦌) :
+    overcategoryConeDiagram p c ≫ q =
+      overcategoryConeDiagram (p ≫ q) ((leftJoinExtensionsPostcomp p q).app (op ⦋0⦌) c) := by
+  rw [overcategoryConeDiagram_eq_right, overcategoryConeDiagram_eq_right]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem overConeUnderEquiv_postcomp {T Y : SSet.{u}}
+    (p : K ⟶ X) (q : X ⟶ Y) (c : (leftJoinExtensions p) _⦋0⦌)
+    (f : (simplicialJoinUnderRight (Δ[0] : SSet.{u})).obj T ⟶ Under.mk (SSet.const c)) :
+    let h := leftJoinExtensionsPostcomp p q
+    let c' := h.app (op ⦋0⦌) c
+    let f' : (simplicialJoinUnderRight (Δ[0] : SSet.{u})).obj T ⟶ Under.mk (SSet.const c') :=
+      Under.homMk (f.right ≫ h) (by
+        rw [← Category.assoc, Under.w f]
+        exact SSet.const_comp c h)
+    (overConeUnderEquiv T (p ≫ q) c' f').right = (overConeUnderEquiv T p c f).right ≫ q := by
+  dsimp only
+  let P := (Δ[0] : SSet.{u})
+  let h := leftJoinExtensionsPostcomp p q
+  let adj := simplicialJoinUnderRightAdjunction K
+  let e := adj.homEquiv (simplicialJoin T P) (Under.mk p)
+  let e' := adj.homEquiv (simplicialJoin T P) (Under.mk (p ≫ q))
+  let a := Under.homMk (U := Under.mk p) (V := Under.mk (p ≫ q)) q rfl
+  let r := e.symm f.right
+  have he : e' (r ≫ a) = f.right ≫ h := by
+    rw [← leftJoinExtensionsPostcomp_homEquiv, e.apply_symm_apply]
+  have hea : e'.symm (f.right ≫ h) = r ≫ a := e'.injective ((e'.apply_symm_apply _).trans he.symm)
+  change (simplicialJoinAssociator T P K).inv ≫ (e'.symm (f.right ≫ h)).right =
+    ((simplicialJoinAssociator T P K).inv ≫ r.right) ≫ q
+  rw [hea, Category.assoc]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem overConeHomEquiv_postcomp {T Y : SSet.{u}}
+    (p : K ⟶ X) (q : X ⟶ Y) (c : (leftJoinExtensions p) _⦋0⦌)
+    (f : T ⟶ leftJoinExtensions (SSet.const c : (Δ[0] : SSet.{u}) ⟶ leftJoinExtensions p)) :
+    let h := leftJoinExtensionsPostcomp p q
+    let c' := h.app (op ⦋0⦌) c
+    let v : (Δ[0] : SSet.{u}) ⟶ leftJoinExtensions p := SSet.const c
+    overConeHomEquiv T (p ≫ q) c'
+      (f ≫ leftJoinExtensionsPostcomp v h ≫ eqToHom (congrArg leftJoinExtensions (SSet.const_comp c h))) =
+      overConeHomEquiv T p c f ≫ leftJoinExtensionsPostcomp (overcategoryConeDiagram p c) q ≫
+        eqToHom (congrArg leftJoinExtensions (overcategoryConeDiagram_postcomp p q c)) := by
+  dsimp only
+  let P := (Δ[0] : SSet.{u})
+  let A := simplicialJoin P K
+  let h := leftJoinExtensionsPostcomp p q
+  let c' := h.app (op ⦋0⦌) c
+  let v : P ⟶ leftJoinExtensions p := SSet.const c
+  let v' : P ⟶ leftJoinExtensions (p ≫ q) := SSet.const c'
+  let E := (simplicialJoinUnderRightAdjunction P).homEquiv T (Under.mk v)
+  let E' := (simplicialJoinUnderRightAdjunction P).homEquiv T (Under.mk v')
+  let D' := (simplicialJoinUnderRightAdjunction A).homEquiv T (Under.mk (overcategoryConeDiagram (p ≫ q) c'))
+  let a := E.symm f
+  have ha : E a = f := E.apply_symm_apply f
+  have fv : f ≫ leftJoinExtensionsPostcomp v h ≫ eqToHom (congrArg leftJoinExtensions (SSet.const_comp c h)) =
+      E' (Under.homMk (a.right ≫ h) (by
+        rw [← Category.assoc, Under.w a]
+        exact SSet.const_comp c h)) := by
+    calc
+      _ = (E a ≫ leftJoinExtensionsPostcomp v h) ≫ eqToHom
+          (congrArg leftJoinExtensions (SSet.const_comp c h)) := by rw [ha, Category.assoc]
+      _ = _ := by
+        rw [leftJoinExtensionsPostcomp_homEquiv, leftJoinExtensions_homEquiv_transport (SSet.const_comp c h)]
+        apply congrArg E'
+        apply Under.UnderMorphism.ext
+        rfl
+  change D' (overConeUnderEquiv T (p ≫ q) c' (E'.symm _)) = _
+  rw [fv, E'.symm_apply_apply]
+  conv_rhs =>
+    rw [← Category.assoc, show overConeHomEquiv T p c f =
+      (simplicialJoinUnderRightAdjunction A).homEquiv T (Under.mk (overcategoryConeDiagram p c))
+        (overConeUnderEquiv T p c a) from rfl,
+      leftJoinExtensionsPostcomp_homEquiv, leftJoinExtensions_homEquiv_transport]
+  apply congrArg D'
+  apply Under.UnderMorphism.ext
+  exact overConeUnderEquiv_postcomp p q c (E.symm f)
+
+/-- The iterated overcategory isomorphism commutes with postcomposition of
+both the original diagram and its cone vertex. -/
+theorem iteratedOvercategoryIso_hom_postcomp {Y : SSet.{u}}
+    (p : K ⟶ X) (q : X ⟶ Y) (c : (leftJoinExtensions p) _⦋0⦌) :
+    let h := leftJoinExtensionsPostcomp p q
+    let c' := h.app (op ⦋0⦌) c
+    let v : (Δ[0] : SSet.{u}) ⟶ leftJoinExtensions p := SSet.const c
+    leftJoinExtensionsPostcomp v h ≫ eqToHom (congrArg leftJoinExtensions (SSet.const_comp c h)) ≫
+      (iteratedOvercategoryIso (p ≫ q) c').hom =
+    (iteratedOvercategoryIso p c).hom ≫ leftJoinExtensionsPostcomp (overcategoryConeDiagram p c) q ≫
+      eqToHom (congrArg leftJoinExtensions (overcategoryConeDiagram_postcomp p q c)) := by
+  dsimp only
+  let h := leftJoinExtensionsPostcomp p q
+  let c' := h.app (op ⦋0⦌) c
+  let v : (Δ[0] : SSet.{u}) ⟶ leftJoinExtensions p := SSet.const c
+  let a := leftJoinExtensionsPostcomp v h ≫ eqToHom (congrArg leftJoinExtensions (SSet.const_comp c h))
+  have eq := overConeHomEquiv_postcomp p q c (𝟙 (leftJoinExtensions v))
+  dsimp only at eq
+  rw [Category.id_comp] at eq
+  change a ≫ overConeHomEquiv _ (p ≫ q) c' (𝟙 _) = _
+  rw [← overConeHomEquiv_naturality, Category.comp_id]
+  exact eq
 
 end
 
