@@ -12,12 +12,11 @@ import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Inner.PushoutPr
 /-!
 # Reedy fibrancy and completeness for the coherent nerve
 
-The coherent nerve of every quasicategory satisfies the Reedy and Segal
-conditions of Riehl–Verity E.2.1. Each matching map is the singularization
-of a boundary Leibniz cotensor, which is an isofibration.
-
-For a simplicial set whose terminal projection is a categorical fibration,
-the coherent nerve also satisfies the completeness lifting condition.
+The coherent nerve of every quasicategory satisfies the Reedy, Segal and
+Rezk completeness conditions of Riehl–Verity E.2.1. Each matching map is
+the singularization of a boundary Leibniz cotensor, which is an isofibration.
+For completeness, the lifting adjunction transposes the coherent-source
+test to lifting against monomorphisms. Singularization preserves that lift.
 -/
 
 public section
@@ -30,13 +29,16 @@ universe u
 
 namespace LeanFormalizations.CompleteSegalSpaces
 
+private theorem quasicategory_terminal : (⊤_ SSet.{u}).Quasicategory := by
+  let : IsIso (terminal.from (⊤_ SSet.{u})) :=
+    isIso_of_isTerminal terminalIsTerminal terminalIsTerminal _
+  exact (quasicategory_iff_innerFibration _).2
+    ((innerFibration_iff _).2 (innerFibrations.of_isIso _))
+
 /-- The ordinal-groupoid coherent nerve of any quasicategory is Reedy fibrant. -/
 theorem coherentNerve_isReedyFibrant_of_quasicategory (A : SSet.{u}) [Quasicategory A] :
     IsReedyFibrant (coherentNerve.obj A) := by
-  let : IsIso (terminal.from (⊤_ SSet.{u})) :=
-    isIso_of_isTerminal terminalIsTerminal terminalIsTerminal _
-  let : (⊤_ SSet.{u}).Quasicategory := (quasicategory_iff_innerFibration _).2
-    ((innerFibration_iff _).2 (innerFibrations.of_isIso _))
+  let : (⊤_ SSet.{u}).Quasicategory := quasicategory_terminal
   apply (coherentNerve_isReedyFibrant_iff A).2
   intro n
   let restriction := (pre (boundary.{u} n).ι).app A
@@ -51,9 +53,57 @@ theorem coherentNerve_isSegalSpace_of_quasicategory (A : SSet.{u}) [Quasicategor
     IsSegalSpace (coherentNerve.obj A) :=
   (coherentNerve_isSegalSpace_iff_isReedyFibrant A).2 (coherentNerve_isReedyFibrant_of_quasicategory A)
 
+private theorem rlp_monomorphisms_pre_coherentSource (A : SSet.{u}) [Quasicategory A] :
+    (monomorphisms SSet).rlp ((pre coherentIso.sourceInclusion.{u}).app A) := by
+  let : (⊤_ SSet.{u}).Quasicategory := quasicategory_terminal
+  let p := terminal.from A
+  let s := coherentIso.sourceInclusion.{u}
+  let sourceCotensor := Functor.PullbackObjObj.ofIsTerminal internalHom s p terminalIsTerminal
+  intro X Y j hj
+  let : Mono j := hj
+  let product := Functor.PushoutObjObj.ofHasPushout (curriedTensor SSet) s j
+  change HasLiftingProperty j sourceCotensor.π
+  rw [← internalHomAdjunction₂.hasLiftingProperty_iff product sourceCotensor]
+  rw [HasLiftingProperty.iff_of_arrow_iso_left
+    (show Arrow.mk product.ι ≅ Arrow.mk product.flipTensor.ι from
+      Arrow.isoMk (Iso.refl _) (β_ _ _))]
+  let cotensor := Functor.PullbackObjObj.ofHasPullback internalHom j p
+  have hIso : quasicategoryIsofibrations cotensor.π :=
+    Quasicategories.quasicategoryIsofibrations_leibnizCotensor
+      (quasicategoryIsofibrations_terminal_from A) cotensor
+  exact (internalHomAdjunction₂.hasLiftingProperty_iff product.flipTensor cotensor).2
+    ((quasicategoryIsofibrations_iff _).1 hIso).2
+
+/-- Rezk completeness of the coherent nerve of any quasicategory, expressed as
+vertical trivial fibration lifting for its actual coherent-source restriction. -/
+theorem coherentNerve_coherentSourceRestriction_rlp_monomorphisms_of_quasicategory
+    (A : SSet.{u}) [Quasicategory A] :
+    (monomorphisms SSet).rlp
+      (horizontalRestriction (coherentNerve.obj A) coherentIso.sourceInclusion.{u}) := by
+  let e : Arrow.mk (horizontalRestriction (coherentNerve.obj A) coherentIso.sourceInclusion.{u}) ≅
+      Arrow.mk (ordinalGroupoidSingular.map ((pre coherentIso.sourceInclusion.{u}).app A)) :=
+    Arrow.isoMk (coherentNerveWeightedLimitIso coherentIso A)
+      (coherentNerveWeightedLimitIso Δ[0] A)
+      (coherentNerveWeightedLimitIso_natural_weight coherentIso.sourceInclusion.{u} A).symm
+  exact ((monomorphisms SSet).rlp.arrow_mk_iso_iff e).2
+    (ordinalGroupoidSingular_rlp_monomorphisms (rlp_monomorphisms_pre_coherentSource A))
+
+/-- The coherent nerve of a quasicategory satisfies the geometric complete Segal-space conditions. -/
+theorem coherentNerve_completeSegal_conditions_of_quasicategory (A : SSet.{u}) [Quasicategory A] :
+    IsSegalSpace (coherentNerve.obj A) ∧ SSet.modelCategoryQuillen.I.rlp
+      (horizontalRestriction (coherentNerve.obj A) coherentIso.sourceInclusion.{u}) :=
+  ⟨coherentNerve_isSegalSpace_of_quasicategory A,
+    SSet.rlp_monomorphisms ▸ coherentNerve_coherentSourceRestriction_rlp_monomorphisms_of_quasicategory A⟩
+
 -- The directed walking arrow has a Kan degree-one matching map.
 example : Fibration (matchingMap (coherentNerve.obj (nerve (Fin 2))) 1) :=
   coherentNerve_isReedyFibrant_of_quasicategory _ 1
+
+-- The coherent-source restriction of the directed walking arrow lifts against a vertical boundary.
+example : HasLiftingProperty (boundary.{0} 1).ι
+    (horizontalRestriction (coherentNerve.obj (nerve (Fin 2))) coherentIso.sourceInclusion.{0}) :=
+  (coherentNerve_completeSegal_conditions_of_quasicategory _).2 _
+    (SSet.modelCategoryQuillen.boundary_ι_mem_I 1)
 
 /-- A simplicial set with the right lifting property against categorical
 anodyne maps has a Reedy-fibrant coherent nerve. -/
