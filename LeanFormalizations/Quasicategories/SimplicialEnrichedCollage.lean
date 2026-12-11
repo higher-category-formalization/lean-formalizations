@@ -138,6 +138,78 @@ theorem mixedEdge_precomp (c : C) (d : D) :
         𝟙 (F.obj c ⟶[SSet.{u}] d) :=
   e_id_comp SSet.{u} (F.obj c) d
 
+/-- The source enrichment includes as the source block of the collage. -/
+@[expose] noncomputable def sourceInclusion :
+    EnrichedFunctor SSet.{u} C (SimplicialEnrichedCollage F) where
+  obj := source F
+  map _ _ := 𝟙 _
+  map_id c := by
+    change eId SSet.{u} c ≫ 𝟙 _ = eId SSet.{u} c
+    rw [Category.comp_id]
+  map_comp a b c := by
+    change eComp SSet.{u} a b c ≫ 𝟙 _ = (𝟙 _ ⊗ₘ 𝟙 _) ≫ eComp SSet.{u} a b c
+    simp
+
+/-- The target enrichment includes as the target block of the collage. -/
+@[expose] noncomputable def targetInclusion :
+    EnrichedFunctor SSet.{u} D (SimplicialEnrichedCollage F) where
+  obj := target F
+  map _ _ := 𝟙 _
+  map_id d := by
+    change eId SSet.{u} d ≫ 𝟙 _ = eId SSet.{u} d
+    rw [Category.comp_id]
+  map_comp a b c := by
+    change eComp SSet.{u} a b c ≫ 𝟙 _ = (𝟙 _ ⊗ₘ 𝟙 _) ≫ eComp SSet.{u} a b c
+    simp
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The identity collage maps to the collage of `F` by keeping the source block and applying
+`F` to the target block and the forward mixed homs. -/
+@[expose] noncomputable def identityCollageMap :
+    EnrichedFunctor SSet.{u} (SimplicialEnrichedCollage (EnrichedFunctor.id SSet.{u} C))
+      (SimplicialEnrichedCollage F) where
+  obj
+    | .inl c => source F c
+    | .inr c => target F (F.obj c)
+  map
+    | .inl _, .inl _ => 𝟙 _
+    | .inl c, .inr c' => F.map c c'
+    | .inr _, .inl _ => 𝟙 _
+    | .inr c, .inr c' => F.map c c'
+  map_id := by
+    rintro (c | c)
+    · change eId SSet.{u} c ≫ 𝟙 _ = eId SSet.{u} c
+      rw [Category.comp_id]
+    · exact F.map_id c
+  map_comp := by
+    rintro (a | a) (b | b) (c | c)
+    all_goals
+      apply NatTrans.ext
+      funext n
+      apply ConcreteCategory.hom_ext
+      rintro ⟨f, g⟩
+    all_goals try first
+      | exact (empty_obj_elim f).elim
+      | exact (empty_obj_elim g).elim
+    · rfl
+    · exact map_composition_at F a b c n f g
+    · exact map_composition_at F a b c n f g
+    · exact map_composition_at F a b c n f g
+
+/-- The actual target endpoint square of the identity collage map commutes. -/
+theorem targetInclusion_comp_identityCollageMap :
+    (targetInclusion (EnrichedFunctor.id SSet.{u} C)).comp SSet.{u} (identityCollageMap F) =
+      F.comp SSet.{u} (targetInclusion F) := by
+  refine EnrichedFunctor.ext SSet.{u} (fun _ ↦ rfl) fun a b ↦ ?_
+  change (𝟙 _ ≫ F.map a b) ≫ eqToHom _ = F.map a b ≫ 𝟙 _
+  simp
+
+/-- The actual identity-collage comparison sends the distinguished edge to the mixed edge. -/
+theorem mixedEdge_identityCollageMap (c : C) :
+    let I := EnrichedFunctor.id SSet.{u} C
+    mixedEdge I c ≫ (identityCollageMap F).map (source I c) (target I c) = mixedEdge F c :=
+  F.map_id c
+
 end SimplicialEnrichedCollage
 
 end LeanFormalizations.Quasicategories
