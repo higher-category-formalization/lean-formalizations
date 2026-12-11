@@ -64,6 +64,51 @@ theorem verticallyDiscreteRealizationIso_hom_mate_comp (A : SSet.{u}) :
   rw [Adjunction.comp_homEquiv] at h
   exact h
 
+private noncomputable abbrev recoveryAdjunct (A : SSet.{u}) :
+    verticallyDiscrete.obj A ⟶ coherentNerve.obj A :=
+  coherentNerveAdjunction.homEquiv _ _ (verticallyDiscreteRealizationIso.hom.app A)
+
+/-- Inverse vertically discrete recovery followed by realization of its
+adjunct gives a natural map into the realization of the coherent nerve. -/
+noncomputable def coherentNerveCounitSection :
+    𝟭 SSet.{u} ⟶ coherentNerve.{u} ⋙ coherentNerveRealization.{u} where
+  app A := verticallyDiscreteRealizationIso.inv.app A ≫
+    coherentNerveRealization.map (recoveryAdjunct A)
+  naturality {A B} f := by
+    let R := coherentNerveRealization.{u}
+    let a := coherentNerveAdjunction.{u}
+    let e := verticallyDiscreteRealizationIso.{u}
+    have hWeight : verticallyDiscrete.map f ≫ recoveryAdjunct B =
+        recoveryAdjunct A ≫ coherentNerve.map f := by
+      change verticallyDiscrete.map f ≫ a.homEquiv _ _ (e.hom.app B) =
+        a.homEquiv _ _ (e.hom.app A) ≫ coherentNerve.map f
+      rw [← a.homEquiv_naturality_left, ← a.homEquiv_naturality_right]
+      exact congrArg (a.homEquiv _ _) (e.hom.naturality f)
+    have hRecovery : f ≫ e.inv.app B = e.inv.app A ≫ R.map (verticallyDiscrete.map f) :=
+      e.inv.naturality f
+    change f ≫ e.inv.app B ≫ R.map (recoveryAdjunct B) =
+      (e.inv.app A ≫ R.map (recoveryAdjunct A)) ≫ R.map (coherentNerve.map f)
+    calc
+      _ = e.inv.app A ≫ R.map (verticallyDiscrete.map f ≫ recoveryAdjunct B) := by
+        rw [← Category.assoc, hRecovery, Category.assoc, R.map_comp]
+      _ = _ := by rw [hWeight, R.map_comp, Category.assoc]
+
+/-- The natural section splits the counit of the existing coherent
+realization–nerve adjunction. -/
+theorem coherentNerveCounitSection_comp_counit :
+    coherentNerveCounitSection.{u} ≫ coherentNerveAdjunction.counit = 𝟙 (𝟭 SSet.{u}) := by
+  apply NatTrans.ext
+  funext A
+  let a := coherentNerveAdjunction.{u}
+  let e := verticallyDiscreteRealizationIso.{u}
+  have h : coherentNerveRealization.map (recoveryAdjunct A) ≫ a.counit.app A =
+      e.hom.app A := by
+    change (a.homEquiv _ _).symm (a.homEquiv _ _ (e.hom.app A)) = e.hom.app A
+    exact Equiv.symm_apply_apply _ _
+  change (e.inv.app A ≫ coherentNerveRealization.map (recoveryAdjunct A)) ≫ a.counit.app A = 𝟙 A
+  rw [Category.assoc, h, Iso.inv_hom_id_app]
+  rfl
+
 -- Realization recovers the inclusions of both vertices in the walking arrow.
 example (v : Fin 2) :
     let i : (Δ[0] : SSet.{0}) ⟶ Δ[1] := SSet.stdSimplex.map (SimplexCategory.const _ _ v)
@@ -72,5 +117,27 @@ example (v : Fin 2) :
       verticallyDiscreteRealizationIso.hom.app Δ[0] ≫ i := by
   intro i
   exact verticallyDiscreteRealizationIso.hom.naturality i
+
+-- The two actual endpoint maps survive in the realized coherent nerve and
+-- the original counit returns each endpoint individually.
+example :
+    let v (i : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1] :=
+      SSet.stdSimplex.map (SimplexCategory.const _ _ i)
+    (∀ i, v i ≫ coherentNerveCounitSection.app Δ[1] ≫
+      coherentNerveAdjunction.counit.app Δ[1] = v i) ∧
+    v 0 ≫ coherentNerveCounitSection.app Δ[1] ≠ v 1 ≫ coherentNerveCounitSection.app Δ[1] := by
+  intro v
+  have hSection : coherentNerveCounitSection.app Δ[1] ≫
+      coherentNerveAdjunction.counit.app Δ[1] = 𝟙 (Δ[1] : SSet.{u}) :=
+    congrArg (fun t => t.app Δ[1]) coherentNerveCounitSection_comp_counit
+  have hVertex (i : Fin 2) : v i ≫ coherentNerveCounitSection.app Δ[1] ≫
+      coherentNerveAdjunction.counit.app Δ[1] = v i := by rw [hSection, Category.comp_id]
+  refine ⟨hVertex, ?_⟩
+  intro h
+  have h' := congrArg (· ≫ coherentNerveAdjunction.counit.app Δ[1]) h
+  simp only [Category.assoc, hVertex] at h'
+  have hs := SSet.stdSimplex.map_injective h'
+  have hCoordinate := congrArg (fun f : ⦋0⦌ ⟶ ⦋1⦌ => f.toOrderHom (0 : Fin 1)) hs
+  exact (by decide : (0 : Fin 2) ≠ 1) hCoordinate
 
 end LeanFormalizations.CompleteSegalSpaces
