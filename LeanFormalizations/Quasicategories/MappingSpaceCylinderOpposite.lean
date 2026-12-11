@@ -540,7 +540,8 @@ private theorem actual_right_comparison_ambientMap {X Y : SSet.{u}} (m : X ⟶ Y
   rw [cylinderMappingFiberMap_homEquiv, rightMappingSpaceToCylinderFiber_computation,
     rightMappingSpaceToCylinderFiber_computation, rightMappingSpaceMap_homEquiv, Category.assoc]
 
-private theorem hasSimplicialHomotopyInverse_of_iso_square
+/-- Simplicial homotopy equivalence is invariant under isomorphism of Kan-complex arrows. -/
+theorem hasSimplicialHomotopyInverse_of_iso_square
     {A B C D : SSet.{u}} [A.KanComplex] [B.KanComplex] [C.KanComplex] [D.KanComplex]
     (f : A ⟶ B) (g : C ⟶ D) (a : A ⟶ C) (b : B ⟶ D) [IsIso a] [IsIso b]
     (w : f ≫ b = a ≫ g) (hf : HasSimplicialHomotopyInverse f) :

@@ -48,7 +48,8 @@ def pointFatJoinUnderLeft : SSet.{u} ⥤ Under (Δ[0] : SSet.{u}) where
           pointFatJoinPoint T ≫ pointFatJoinMap f ≫ pointFatJoinMap g
       rw [pointFatJoinMap_onPoint, pointFatJoinMap_onPoint_assoc, pointFatJoinMap_onPoint]
 
-private theorem pointHom_eq_const (X : Under (Δ[0] : SSet.{u})) :
+/-- The pointing map is constant at the vertex it represents. -/
+theorem pointHom_eq_const (X : Under (Δ[0] : SSet.{u})) :
     X.hom = SSet.const (SSet.yonedaEquiv X.hom) := by
   rw [← SSet.yonedaEquiv_symm_zero, Equiv.symm_apply_apply]
 
