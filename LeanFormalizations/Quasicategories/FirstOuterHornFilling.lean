@@ -1,6 +1,7 @@
 module
 
 public import LeanFormalizations.Quasicategories.StandardBoundaryHornJoin
+public import LeanFormalizations.Quasicategories.UndercategoryRelativeLifting
 public import Mathlib.AlgebraicTopology.Quasicategory.InnerFibration
 public import Mathlib.AlgebraicTopology.SimplicialSet.CompStruct
 
@@ -367,6 +368,57 @@ private theorem firstOuterHornToJoin_right (n : ℕ) :
       simplicialJoinBifunctor.map (𝟙 (Δ[1] : SSet.{u}) ×ₘ (boundary n).ι) := by
   rw [firstOuterHornToJoin, ← Category.assoc, joinedBoundaryToFirstOuterHorn_ι,
     Category.assoc, Iso.hom_inv_id, Category.comp_id]
+
+/-- Relative lifting across the initial endpoint of every edge fills each
+first outer horn of dimension at least two. -/
+theorem hasLiftingProperty_firstOuterHorn_of_relativeComparisons {X Y : SSet.{u}}
+    (p : X ⟶ Y) (n : ℕ)
+    (h : ∀ e : (Δ[1] : SSet.{u}) ⟶ X, HasLiftingProperty (boundary n).ι
+      (joinExtensionsRelativeComparison (stdSimplex.δ (1 : Fin 2)) e p)) :
+    HasLiftingProperty (horn (0 + n + 2) 0).ι p := by
+  let j := (boundary n).ι
+  let k := stdSimplex.δ.{u} (1 : Fin 2)
+  let b := hornOneZeroIso.{u}
+  let leftIso := simplicialJoinBifunctor.mapIso (b.prod (Iso.refl (∂Δ[n] : SSet.{u})))
+  let rightIso := simplicialJoinBifunctor.mapIso (b.prod (Iso.refl (Δ[n] : SSet.{u})))
+  let t := rightIso.hom ≫ joinedOuterOneHornToFirstOuterHorn n
+  have po : IsPushout (simplicialJoinBifunctor.map (k ×ₘ 𝟙 (∂Δ[n] : SSet.{u})))
+      (simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ j))
+      (joinedBoundaryToFirstOuterHorn n) t := by
+    refine (firstOuterJoin_isPushout.{u} n).flip.of_iso leftIso.symm (Iso.refl _)
+      rightIso.symm (Iso.refl _) ?_ ?_ (by simp) ?_
+    · dsimp only [leftIso, Iso.symm_hom, Iso.refl_hom, Functor.mapIso_inv, Iso.prod_inv]
+      rw [Category.comp_id, ← Functor.map_comp]
+      have hb : (horn 1 (0 : Fin 2)).ι = b.inv ≫ k := by
+        change _ = b.inv ≫ stdSimplex.δ (1 : Fin 2)
+        rw [← hornOneZeroIso_hom_ι]
+        exact (b.inv_hom_id_assoc _).symm
+      exact congrArg simplicialJoinBifunctor.map (Prod.ext hb (by simp))
+    · dsimp only [leftIso, rightIso, Iso.symm_hom, Functor.mapIso_inv, Iso.prod_inv]
+      rw [← Functor.map_comp, ← Functor.map_comp]
+      exact congrArg simplicialJoinBifunctor.map (Prod.ext (by simp) (by simp [j]))
+    · simp only [t, Iso.refl_hom, Category.comp_id, Iso.symm_hom, Iso.inv_hom_id_assoc]
+  have ht : t ≫ firstOuterHornToJoin n = simplicialJoinBifunctor.map (k ×ₘ 𝟙 (Δ[n] : SSet.{u})) := by
+    dsimp only [t]
+    rw [Category.assoc, firstOuterHornToJoin_left]
+    change simplicialJoinBifunctor.map (b.hom ×ₘ 𝟙 (Δ[n] : SSet.{u})) ≫
+      simplicialJoinBifunctor.map ((horn 1 (0 : Fin 2)).ι ×ₘ 𝟙 (Δ[n] : SSet.{u})) = _
+    rw [← Functor.map_comp, prod_comp]
+    exact congrArg simplicialJoinBifunctor.map
+      (Prod.ext hornOneZeroIso_hom_ι (Category.id_comp _))
+  have hLift := hasLiftingProperty_of_joinExtensionsRelativeComparison j k p po
+    (firstOuterHornToJoin_right n) ht h
+  exact (HasLiftingProperty.iff_of_arrow_iso_left
+    (Arrow.isoMk' (firstOuterHornToJoin n) (horn (0 + n + 2) 0).ι (Iso.refl _)
+      (firstOuterJoinIso n) (by simp [firstOuterHornToJoin])) p).1 hLift
+
+/-- Lifting the left one-horn is equivalent to lifting the source inclusion. -/
+theorem hasLiftingProperty_leftOneHorn_iff_initialEndpoint {X Y : SSet.{u}} (p : X ⟶ Y) :
+    HasLiftingProperty (horn 1 (0 : Fin 2)).ι p ↔
+      HasLiftingProperty (stdSimplex.δ (1 : Fin 2)) p :=
+  (HasLiftingProperty.iff_of_arrow_iso_left
+    (Arrow.isoMk' (stdSimplex.δ (1 : Fin 2)) (horn 1 (0 : Fin 2)).ι hornOneZeroIso
+      (Iso.refl _) (by simpa only [Iso.refl_hom, Category.comp_id] using hornOneZeroIso_hom_ι)) p).symm
 
 private theorem firstOuterJoin_inverseEdge {X : SSet.{u}} (n : ℕ)
     (f : (Λ[0 + n + 2, 0] : SSet.{u}) ⟶ X)
