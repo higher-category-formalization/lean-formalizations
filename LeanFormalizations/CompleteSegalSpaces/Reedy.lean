@@ -82,6 +82,15 @@ def horizontalWeightedLimitStdSimplex (n : ℕ) :
     exact SSet.yonedaEquiv_comp a
       (whiskerLeft X ((evaluation SimplexCategoryᵒᵖ (Type u)).map α)))
 
+/-- Evaluation at the identity simplex commutes with a map of simplicial spaces. -/
+theorem horizontalWeightedLimitStdSimplex_natural {X Y : SimplicialObject SSet.{u}}
+    (f : X ⟶ Y) (n : ℕ) :
+    horizontalWeightedLimitMap f Δ[n] ≫ (horizontalWeightedLimitStdSimplex Y n).hom =
+      (horizontalWeightedLimitStdSimplex X n).hom ≫ f.app (op ⦋n⦌) := by
+  ext d a
+  exact SSet.yonedaEquiv_comp a
+    (whiskerRight f ((evaluation SimplexCategoryᵒᵖ (Type u)).obj d))
+
 /-- The Reedy matching object in horizontal degree `n`. -/
 abbrev matchingObject (n : ℕ) : SSet.{u} :=
   horizontalWeightedLimit X ∂Δ[n]
@@ -89,6 +98,29 @@ abbrev matchingObject (n : ℕ) : SSet.{u} :=
 /-- The matching map restricts from the horizontal simplex to its boundary. -/
 def matchingMap (n : ℕ) : X.obj (op ⦋n⦌) ⟶ matchingObject X n :=
   (horizontalWeightedLimitStdSimplex X n).inv ≫ horizontalRestriction X ∂Δ[n].ι
+
+/-- Restricting a horizontal simplex to its boundary commutes with a map of simplicial spaces. -/
+theorem matchingMap_natural {X Y : SimplicialObject SSet.{u}} (f : X ⟶ Y) (n : ℕ) :
+    matchingMap X n ≫ horizontalWeightedLimitMap f ∂Δ[n] =
+      f.app (op ⦋n⦌) ≫ matchingMap Y n := by
+  have h : horizontalRestriction X ∂Δ[n].ι ≫ horizontalWeightedLimitMap f ∂Δ[n] =
+      horizontalWeightedLimitMap f Δ[n] ≫ horizontalRestriction Y ∂Δ[n].ι := by
+    ext d a
+    exact Category.assoc _ _ _
+  have he := horizontalWeightedLimitStdSimplex_natural f n
+  rw [← cancel_epi (horizontalWeightedLimitStdSimplex X n).hom]
+  simp only [matchingMap, Category.assoc, h, ← reassoc_of% he, Iso.hom_inv_id_assoc]
+
+/-- The relative Reedy matching object consists of a boundary in the source and a simplex
+in the target whose restrictions agree in the target. -/
+noncomputable abbrev relativeMatchingObject {X Y : SimplicialObject SSet.{u}}
+    (f : X ⟶ Y) (n : ℕ) : SSet.{u} :=
+  pullback (horizontalWeightedLimitMap f ∂Δ[n]) (matchingMap Y n)
+
+/-- The relative Reedy matching map takes the boundary of a simplex and its image under `f`. -/
+noncomputable def relativeMatchingMap {X Y : SimplicialObject SSet.{u}} (f : X ⟶ Y) (n : ℕ) :
+    X.obj (op ⦋n⦌) ⟶ relativeMatchingObject f n :=
+  pullback.lift (matchingMap X n) (f.app (op ⦋n⦌)) (matchingMap_natural f n)
 
 /-- Reedy fibrancy means that each matching map is a Kan fibration of simplicial sets. -/
 def IsReedyFibrant : Prop :=
