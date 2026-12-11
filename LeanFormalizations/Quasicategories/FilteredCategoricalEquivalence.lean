@@ -79,7 +79,8 @@ theorem exists_extension_of_functionSpaceIsoClass_eq {K L X : SSet.{u}} [X.Quasi
   rw [← functionSpaceVertexEquiv_pre, Equiv.apply_symm_apply]
   exact congrArg (fun f => f.app (op ⦋0⦌) coherentIso.x₁) sq.fac_right |>.trans hb₁
 
-private theorem mono_rightConeInclusion (K : SSet.{u}) :
+/-- The base inclusion of a simplicial right cone is a monomorphism. -/
+theorem mono_rightConeInclusion (K : SSet.{u}) :
     Mono (simplicialJoinInl K (Δ[0] : SSet.{u})) := by
   let i := initial.to (Δ[0] : SSet.{u})
   let : IsIso (simplicialJoinInl K (⊥_ SSet.{u})) := isIso_simplicialJoinInl_initial K
