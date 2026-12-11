@@ -30,7 +30,9 @@ noncomputable def rightMappingSpaceMapTo {X Y : SSet.{u}} (f : X ⟶ Y)
     rightMappingSpace x y ⟶ rightMappingSpace x' y' :=
   rightMappingSpaceMap f x y ≫ eqToHom (congrArg₂ rightMappingSpace hx hy)
 
-private theorem rightMappingSpaceMapTo_homEquiv {X Y T : SSet.{u}} (f : X ⟶ Y)
+/-- Under the join correspondence, endpoint transport leaves the
+postcomposition formula unchanged. -/
+theorem rightMappingSpaceMapTo_homEquiv {X Y T : SSet.{u}} (f : X ⟶ Y)
     (x y : X _⦋0⦌) {x' y' : Y _⦋0⦌}
     (hx : f.app (op ⦋0⦌) x = x') (hy : f.app (op ⦋0⦌) y = y')
     (g : T ⟶ rightMappingSpace x y) :
