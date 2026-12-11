@@ -1,34 +1,46 @@
-/-!
-# Analytic Complete Segal Space (CSS) Track
+module
 
-Foundation for bisimplicial sets / Reedy-fibrant Complete Segal Spaces in
-`lean-formalizations`. Serves both as an analytic model of `(∞,1)`-categories
-and as the direct landing pad for synthetic Rzk proofs transported via
-`higher-category-formalization/rzk-lean-core`.
+public import LeanFormalizations.CompleteSegalSpaces.Segal
+public import LeanFormalizations.Quasicategories.Isofibrations
+
+/-!
+# Complete Segal spaces
+
+We use Riehl–Verity, *Elements of ∞-Category Theory* (2022), Definition E.2.1.
+The Segal predicate uses the inner-horn formulation. Completeness is the
+trivial Kan fibration condition on restriction from the coherent isomorphism
+to its source vertex. The target weighted limit is the object space by
+simplicial Yoneda.
+
+For the comparison with the spine formulation, see Joyal–Tierney,
+*Quasi-categories vs Segal spaces*, 3.4.
 -/
 
-namespace LeanFormalizations.CompleteSegalSpaces
+@[expose] public section
+
+open CategoryTheory
 
 universe u
 
-/-- Finite non-empty ordinals `[n] = {0, ..., n}` indexing the simplex category `Δ`. -/
-abbrev SimplexObj := Nat
+namespace LeanFormalizations.CompleteSegalSpaces
 
-/-- Monotone maps `[m] → [n]` in `Δ`. -/
-structure SimplexHom (m n : SimplexObj) where
-  toFun : Fin (m + 1) → Fin (n + 1)
-  monotone : ∀ {i j : Fin (m + 1)}, i ≤ j → toFun i ≤ toFun j
+/-- A bisimplicial set, regarded as a simplicial object in simplicial sets.
+The outer simplicial direction is horizontal. -/
+abbrev BisimplicialSet := SimplicialObject SSet.{u}
 
-/-- Bisimplicial set `X : Δᵒᵖ × Δᵒᵖ → Type u` (simplicial space). -/
-structure BisimplicialSet where
-  obj : SimplexObj → SimplexObj → Type u
-  map : ∀ {p₁ p₂ q₁ q₂}, SimplexHom p₂ p₁ → SimplexHom q₂ q₁ → obj p₁ q₁ → obj p₂ q₂
+/-- The Segal condition on a Reedy-fibrant simplicial space, formulated with inner horns. -/
+abbrev IsSegalSpaceSpec := IsSegalSpace.{u}
 
-/-- Placeholder specification for Segal spaces (to be refined using Mathlib Reedy fibrations). -/
-def IsSegalSpaceSpec (_X : BisimplicialSet.{u}) : Prop := True
+/-- Rezk completeness asks that restriction from the coherent isomorphism to its
+source define a trivial Kan fibration of vertical simplicial sets. -/
+def IsRezkComplete (X : BisimplicialSet.{u}) : Prop :=
+  SSet.modelCategoryQuillen.I.rlp (horizontalRestriction X SSet.coherentIso.sourceInclusion)
 
-/-- Placeholder specification for Complete Segal (Rezk) spaces. -/
+/-- A complete Segal space satisfies the Segal and Rezk completeness conditions. -/
 def IsCompleteSegalSpaceSpec (X : BisimplicialSet.{u}) : Prop :=
-  IsSegalSpaceSpec X
+  IsSegalSpaceSpec X ∧ IsRezkComplete X
+
+/-- The full subcategory of complete Segal spaces among simplicial spaces. -/
+abbrev CompleteSegalSpace := ObjectProperty.FullSubcategory IsCompleteSegalSpaceSpec.{u}
 
 end LeanFormalizations.CompleteSegalSpaces
