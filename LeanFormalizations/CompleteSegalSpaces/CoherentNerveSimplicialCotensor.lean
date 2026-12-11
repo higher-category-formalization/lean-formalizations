@@ -37,7 +37,9 @@ private theorem sSet_sHomComp_eq_comp (X Y Z : SSet.{u}) :
   rcases x with ⟨a, f, g⟩
   rfl
 
-private theorem isIso_cartesianCotensorComparison (K X A : SSet.{u}) :
+/-- The cotensor comparison formed with the cartesian closed enriched
+composition is an isomorphism. -/
+theorem isIso_cartesianCotensorComparison (K X A : SSet.{u}) :
     IsIso (curry ((β_ K ((ihom X).obj ((ihom K).obj A))).hom ≫
       (ihom X).obj ((ihom K).obj A) ◁ exponentialCotensorEval K A ≫
         MonoidalClosed.comp X ((ihom K).obj A) A)) := by
