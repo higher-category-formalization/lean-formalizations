@@ -12,16 +12,17 @@ import Mathlib.AlgebraicTopology.SimplicialSet.CoherentIso
 Ordinal reversal takes the last outer horn to the first and sends its final
 edge to the initial edge. It reverses the backward edge and exchanges the
 two inverse triangles. First outer horn filling therefore gives the other
-half of Riehl–Verity Proposition D.4.6 in dimensions at least two.
+half of Riehl–Verity Proposition D.4.6 in dimensions at least two. The same
+reversal lifts the horn over a prescribed base simplex along an inner fibration.
 
-The inverse-triangle reversal follows Brendan Murphy's
+The inverse-triangle reversal and relative lifting argument follow Brendan Murphy's
 [Apache-2.0 atoms-formal development](https://github.com/Shamrock-Frost/atoms-formal/blob/e37fd87c8cbf74b8447e5bdc11080afe75447019/Atoms/ForMathlib/AlgebraicTopology/Quasicategory/Op.lean)
 at commit `e37fd87c8cbf74b8447e5bdc11080afe75447019`.
 -/
 
 public section
 
-open CategoryTheory Opposite
+open CategoryTheory CategoryTheory.Limits Opposite
 open scoped Simplicial
 
 universe u
@@ -104,19 +105,16 @@ private theorem opHornIso_at_reversedIndex (n : ℕ) (i j : Fin (n + 1)) (h : i.
   subst j
   exact ⟨opHornIso n i, opHornIso_inv_right n i⟩
 
-/-- A last outer horn of dimension at least two extends if its final edge has an inverse
-with both inverse triangles (Riehl–Verity, Proposition D.4.6, last outer horn case). -/
-theorem exists_lastOuterHornExtension_of_invStruct
-    {X : SSet.{u}} [X.Quasicategory] (n : ℕ)
+private theorem initialEdge_invStruct_of_op {X : SSet.{u}} (n : ℕ)
+    (e : Arrow.mk (SSet.opFunctor.map (horn.{u} (0 + n + 2) (Fin.last (0 + n + 2))).ι) ≅
+      Arrow.mk (horn.{u} (0 + n + 2) 0).ι)
+    (he : e.inv.right = (stdSimplex.opIso ⦋0 + n + 2⦌).inv)
     (f : (Λ[0 + n + 2, Fin.last (0 + n + 2)] : SSet.{u}) ⟶ X)
     (hf : Nonempty (Edge.mk' (SSet.yonedaEquiv (lastOuterHornFinalEdge n ≫ f))).InvStruct) :
-    ∃ g : (Δ[0 + n + 2] : SSet.{u}) ⟶ X, (horn (0 + n + 2) (Fin.last (0 + n + 2))).ι ≫ g = f := by
+    Nonempty (Edge.mk' (SSet.yonedaEquiv
+      (firstOuterHornInitialEdge n ≫ (e.inv.left ≫ SSet.opFunctor.map f)))).InvStruct := by
   let j := (horn.{u} (0 + n + 2) (Fin.last (0 + n + 2))).ι
   let k := (horn.{u} (0 + n + 2) 0).ι
-  have hIso : ∃ e : Arrow.mk (SSet.opFunctor.map j) ≅ Arrow.mk k,
-      e.inv.right = (stdSimplex.opIso ⦋0 + n + 2⦌).inv :=
-    opHornIso_at_reversedIndex _ _ _ (Fin.rev_last _)
-  obtain ⟨e, he⟩ := hIso
   have : Mono j := by
     dsimp only [j]
     infer_instance
@@ -135,15 +133,26 @@ theorem exists_lastOuterHornExtension_of_invStruct
         dsimp only [j, k]
         rw [he, firstOuterHornInitialEdge_ι, reverse_initialStandardEdge, Category.assoc,
           ← Functor.map_comp, lastOuterHornFinalEdge_comp_inclusion]
-  let f' : (Λ[0 + n + 2, 0] : SSet.{u}) ⟶ X.op := e.inv.left ≫ SSet.opFunctor.map f
-  have hImage : SSet.yonedaEquiv (firstOuterHornInitialEdge n ≫ f') =
+  have hImage : SSet.yonedaEquiv
+      (firstOuterHornInitialEdge n ≫ (e.inv.left ≫ SSet.opFunctor.map f)) =
       SSet.opObjEquiv.symm (SSet.yonedaEquiv (lastOuterHornFinalEdge n ≫ f)) := by
-    dsimp only [f']
     rw [← Category.assoc, hEdge, Category.assoc, ← Functor.map_comp, yonedaEquiv_opEdgeMap]
-  have hInv : Nonempty (Edge.mk' (SSet.yonedaEquiv (firstOuterHornInitialEdge n ≫ f'))).InvStruct :=
-    hImage ▸ nonempty_invStruct_op _ hf
+  exact hImage ▸ nonempty_invStruct_op _ hf
+
+/-- A last outer horn of dimension at least two extends if its final edge has an inverse
+with both inverse triangles (Riehl–Verity, Proposition D.4.6, last outer horn case). -/
+theorem exists_lastOuterHornExtension_of_invStruct
+    {X : SSet.{u}} [X.Quasicategory] (n : ℕ)
+    (f : (Λ[0 + n + 2, Fin.last (0 + n + 2)] : SSet.{u}) ⟶ X)
+    (hf : Nonempty (Edge.mk' (SSet.yonedaEquiv (lastOuterHornFinalEdge n ≫ f))).InvStruct) :
+    ∃ g : (Δ[0 + n + 2] : SSet.{u}) ⟶ X, (horn (0 + n + 2) (Fin.last (0 + n + 2))).ι ≫ g = f := by
+  let j := (horn.{u} (0 + n + 2) (Fin.last (0 + n + 2))).ι
+  let k := (horn.{u} (0 + n + 2) 0).ι
+  obtain ⟨e, he⟩ := opHornIso_at_reversedIndex (0 + n + 2) _ _ (Fin.rev_last _)
+  let f' : (Λ[0 + n + 2, 0] : SSet.{u}) ⟶ X.op := e.inv.left ≫ SSet.opFunctor.map f
   let : X.op.Quasicategory := quasicategory_op
-  obtain ⟨g, hg⟩ := exists_firstOuterHornExtension_of_invStruct n f' hInv
+  obtain ⟨g, hg⟩ := exists_firstOuterHornExtension_of_invStruct n f'
+    (initialEdge_invStruct_of_op n e he f hf)
   let full : SSet.opFunctor.{u}.FullyFaithful := SSet.opEquivalence.fullyFaithfulFunctor
   refine ⟨full.preimage (e.hom.right ≫ g), full.map_injective ?_⟩
   change SSet.opFunctor.map (j ≫ full.preimage (e.hom.right ≫ g)) = SSet.opFunctor.map f
@@ -153,21 +162,86 @@ theorem exists_lastOuterHornExtension_of_invStruct
     Category.assoc, hg']
   exact Arrow.hom_inv_id_left_assoc e _
 
+/-- A last outer horn with an invertible final edge lifts over any prescribed simplex
+along an inner fibration with quasicategory base. -/
+theorem hasLift_lastOuterHorn_of_invStruct
+    {X Y : SSet.{u}} [Y.Quasicategory] (q : X ⟶ Y) [InnerFibration q] (n : ℕ)
+    {f : (Λ[0 + n + 2, Fin.last (0 + n + 2)] : SSet.{u}) ⟶ X}
+    {g : (Δ[0 + n + 2] : SSet.{u}) ⟶ Y}
+    (sq : CommSq f (horn (0 + n + 2) (Fin.last (0 + n + 2))).ι q g)
+    (hf : Nonempty (Edge.mk' (SSet.yonedaEquiv (lastOuterHornFinalEdge n ≫ f))).InvStruct) :
+    sq.HasLift := by
+  let j := (horn.{u} (0 + n + 2) (Fin.last (0 + n + 2))).ι
+  let k := (horn.{u} (0 + n + 2) 0).ι
+  obtain ⟨e, he⟩ := opHornIso_at_reversedIndex (0 + n + 2) _ _ (Fin.rev_last _)
+  let f' : (Λ[0 + n + 2, 0] : SSet.{u}) ⟶ X.op := e.inv.left ≫ SSet.opFunctor.map f
+  let g' : (Δ[0 + n + 2] : SSet.{u}) ⟶ Y.op := e.inv.right ≫ SSet.opFunctor.map g
+  let : Y.op.Quasicategory := quasicategory_op
+  let : InnerFibration (SSet.opFunctor.map q) := (innerFibration_iff _).2
+    ((innerFibrations_iff_op_innerFibrations q).1 (mem_innerFibrations q))
+  have hInvSquare : e.inv.left ≫ SSet.opFunctor.map j = k ≫ e.inv.right := Arrow.w e.inv
+  have hSq : f ≫ q = j ≫ g := sq.w
+  have sq' : CommSq f' k (SSet.opFunctor.map q) g' := ⟨by
+    dsimp only [f', g']
+    rw [Category.assoc, ← Functor.map_comp, hSq, Functor.map_comp, ← Category.assoc,
+      hInvSquare, Category.assoc]⟩
+  obtain ⟨lift⟩ := (hasLift_firstOuterHorn_of_invStruct (SSet.opFunctor.map q) n sq'
+    (initialEdge_invStruct_of_op n e he f hf)).exists_lift
+  let full : SSet.opFunctor.{u}.FullyFaithful := SSet.opEquivalence.fullyFaithfulFunctor
+  refine ⟨⟨⟨full.preimage (e.hom.right ≫ lift.l), full.map_injective ?_,
+    full.map_injective ?_⟩⟩⟩
+  · change SSet.opFunctor.map (j ≫ full.preimage (e.hom.right ≫ lift.l)) = SSet.opFunctor.map f
+    have hSquare : SSet.opFunctor.map j ≫ e.hom.right = e.hom.left ≫ k := (Arrow.w e.hom).symm
+    rw [Functor.map_comp, Functor.FullyFaithful.map_preimage, ← Category.assoc, hSquare,
+      Category.assoc, lift.fac_left]
+    exact Arrow.hom_inv_id_left_assoc e _
+  · rw [Functor.map_comp, Functor.FullyFaithful.map_preimage, Category.assoc, lift.fac_right]
+    exact Arrow.hom_inv_id_right_assoc e _
+
+private theorem finalEdge_coherentIso_invHomId :
+    SSet.yonedaEquiv ((lastOuterHornFinalEdge.{u} 0 ≫ (horn 2 (Fin.last 2)).ι) ≫
+      SSet.yonedaEquiv.symm coherentIso.invHomId.simplex) = coherentIso.hom.edge := by
+  have hδ : SimplexCategory.mkOfLe (Fin.last 1).castSucc (Fin.last 2) (Fin.le_last _) =
+      SimplexCategory.δ (0 : Fin 3) := by
+    ext i : 3
+    fin_cases i <;> rfl
+  rw [lastOuterHornFinalEdge_comp_inclusion, hδ, SSet.yonedaEquiv_symm_naturality_left,
+    Equiv.apply_symm_apply]
+  exact coherentIso.invHomId.d₀
+
 -- The final edge is the nonidentity arrow in the walking isomorphism.
 example : ∃ f : (Λ[2, Fin.last 2] : SSet.{u}) ⟶ coherentIso.{u},
     SSet.yonedaEquiv (lastOuterHornFinalEdge 0 ≫ f) = coherentIso.hom.edge ∧
       ∃ g : (Δ[2] : SSet.{u}) ⟶ coherentIso.{u}, (horn 2 (Fin.last 2)).ι ≫ g = f := by
   let f := (horn.{u} 2 (Fin.last 2)).ι ≫ SSet.yonedaEquiv.symm coherentIso.invHomId.simplex
-  have hδ : SimplexCategory.mkOfLe (Fin.last 1).castSucc (Fin.last 2) (Fin.le_last _) =
-      SimplexCategory.δ (0 : Fin 3) := by
-    ext i : 3
-    fin_cases i <;> rfl
   have hedge : SSet.yonedaEquiv (lastOuterHornFinalEdge 0 ≫ f) = coherentIso.hom.edge := by
     dsimp only [f]
-    rw [← Category.assoc, lastOuterHornFinalEdge_comp_inclusion, hδ,
-      SSet.yonedaEquiv_symm_naturality_left, Equiv.apply_symm_apply]
-    exact coherentIso.invHomId.d₀
+    rw [← Category.assoc, finalEdge_coherentIso_invHomId]
   exact ⟨f, hedge, exists_lastOuterHornExtension_of_invStruct 0 f
     ⟨coherentIso.invStructHom.ofEq hedge.symm⟩⟩
+
+-- The last horn of an invertible triangle lifts over a nonconstant simplex of the walking isomorphism.
+example :
+    let g : (Δ[2] : SSet.{u}) ⟶ coherentIso.{u} := SSet.yonedaEquiv.symm coherentIso.invHomId.simplex
+    let f := (horn 2 (Fin.last 2)).ι ≫ g ≫ prod.lift (𝟙 coherentIso.{u}) (𝟙 coherentIso.{u})
+    ∃ l : (Δ[2] : SSet.{u}) ⟶ coherentIso.{u} ⨯ coherentIso.{u},
+      (horn 2 (Fin.last 2)).ι ≫ l = f ∧ l ≫ prod.fst = g := by
+  let X := coherentIso.{u} ⨯ coherentIso.{u}
+  let d : coherentIso.{u} ⟶ X := prod.lift (𝟙 _) (𝟙 _)
+  let q : X ⟶ coherentIso.{u} := prod.fst
+  let g : (Δ[2] : SSet.{u}) ⟶ coherentIso.{u} := SSet.yonedaEquiv.symm coherentIso.invHomId.simplex
+  let f := (horn 2 (Fin.last 2)).ι ≫ g ≫ d
+  change ∃ l : (Δ[2] : SSet.{u}) ⟶ X, (horn 2 (Fin.last 2)).ι ≫ l = f ∧ l ≫ q = g
+  let : InnerFibration q := (innerFibration_iff q).2
+    (innerFibrations.of_isPullback (IsPullback.of_hasBinaryProduct' coherentIso.{u} coherentIso.{u}).flip
+      ((innerFibration_iff (terminal.from coherentIso.{u})).1 inferInstance))
+  let sq : CommSq f (horn 2 (Fin.last 2)).ι q g := ⟨by simp [f, d, q]⟩
+  have hEdge : (coherentIso.hom.map d).edge = SSet.yonedaEquiv (lastOuterHornFinalEdge 0 ≫ f) := by
+    change d.app _ coherentIso.hom.edge = _
+    dsimp only [f, g]
+    rw [← Category.assoc, ← Category.assoc, SSet.yonedaEquiv_comp, finalEdge_coherentIso_invHomId]
+  obtain ⟨l⟩ := (hasLift_lastOuterHorn_of_invStruct q 0 sq
+    ⟨(coherentIso.invStructHom.map d).ofEq hEdge⟩).exists_lift
+  exact ⟨l.l, l.fac_left, l.fac_right⟩
 
 end LeanFormalizations.Quasicategories
