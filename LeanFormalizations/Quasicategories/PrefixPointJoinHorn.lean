@@ -87,6 +87,19 @@ theorem prefixPointJoinStdIso_base (n : ℕ) :
   rw [prefixPointOrdinalIso_value, inr'_eval]
   simp [SimplexCategory.δ, Nat.add_comm]
 
+/-- The prefixed point goes to vertex zero under the standard join comparison. -/
+theorem prefixPointJoinStdIso_point (n : ℕ) :
+    simplicialJoinInl (Δ[0] : SSet.{u}) Δ[n] ≫ (prefixPointJoinStdIso n).hom =
+      SSet.stdSimplex.map (SimplexCategory.const ⦋0⦌ ⦋n + 1⦌ 0) := by
+  simp only [prefixPointJoinStdIso, Iso.trans_hom, Functor.mapIso_hom, ← Category.assoc,
+    simplicialJoinStdIso_inl, ← Functor.map_comp]
+  apply congrArg SSet.stdSimplex.map
+  apply SimplexCategory.Hom.ext_zero_left
+  apply Fin.ext
+  change ((prefixPointOrdinalIso n).hom.toOrderHom ((inl' ⦋0⦌ ⦋n⦌).toOrderHom 0)).val = 0
+  rw [prefixPointOrdinalIso_value, inl'_eval]
+  rfl
+
 private theorem prefixPointJoinStdIso_map_delta {n : ℕ} (j : Fin (n + 2)) :
     simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.stdSimplex.δ j) ≫
         (prefixPointJoinStdIso (n + 1)).hom =
