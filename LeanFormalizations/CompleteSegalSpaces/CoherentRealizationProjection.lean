@@ -604,6 +604,115 @@ noncomputable def coherentNerveCotensorIso (K : SSet.{u}) :
     (coherentNerveRealizationProjectionIso K)).rightAdjointUniq
       (coherentNerveAdjunction.comp (ihom.adjunction K))
 
+private noncomputable def coherentNerveProductIso (K H : SSet.{u}) :
+    coherentNerve.obj (K ⊗ H) ≅ coherentNerve.obj K ⊗ coherentNerve.obj H := by
+  letI := coherentNerveAdjunction.{u}.rightAdjoint_preservesLimits
+  exact CartesianMonoidalCategory.prodComparisonIso coherentNerve K H
+
+/-- Evaluation on the coherent nerve of a simplicial cotensor, using the
+vertically discrete weight and the actual product comparison of the nerve. -/
+noncomputable def coherentNerveCotensorEvaluation (K B : SSet.{u}) :
+    verticallyDiscrete.obj K ⊗ coherentNerve.obj ((ihom K).obj B) ⟶ coherentNerve.obj B :=
+  let H := (ihom K).obj B
+  lift (fst (verticallyDiscrete.obj K) (coherentNerve.obj H) ≫
+      coherentNerveAdjunction.homEquiv _ _ (verticallyDiscreteRealizationIso.hom.app K))
+    (snd (verticallyDiscrete.obj K) (coherentNerve.obj H)) ≫
+    (coherentNerveProductIso K H).inv ≫ coherentNerve.map ((ihom.ev K).app B)
+
+private theorem rightAdjointUniq_inv_ofNatIsoLeft_counit
+    {C D : Type*} [Category* C] [Category* D] {L L' : C ⥤ D} {F F' : D ⥤ C}
+    (a : L ⊣ F) (b : L' ⊣ F') (e : L ≅ L') (Y : D) :
+    L.map (((a.ofNatIsoLeft e).rightAdjointUniq b).inv.app Y) ≫ a.counit.app Y =
+      e.hom.app (F'.obj Y) ≫ b.counit.app Y := by
+  let i := ((a.ofNatIsoLeft e).rightAdjointUniq b).inv.app Y
+  have h := Adjunction.rightAdjointUniq_hom_app_counit b (a.ofNatIsoLeft e) Y
+  change L'.map i ≫ e.inv.app (F.obj Y) ≫ a.counit.app Y = b.counit.app Y at h
+  rw [e.inv.naturality_assoc i] at h
+  rw [← cancel_epi (e.inv.app (F'.obj Y)), Iso.inv_hom_id_app_assoc]
+  exact h
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem coherentNerveCotensorProductMate (K H : SSet.{u}) :
+    coherentNerveAdjunction.homEquiv (verticallyDiscrete.obj K ⊗ coherentNerve.obj H) (K ⊗ H)
+        ((coherentNerveRealizationProjectionIso K).hom.app (coherentNerve.obj H) ≫
+          K ◁ coherentNerveAdjunction.counit.app H) =
+      lift (fst (verticallyDiscrete.obj K) (coherentNerve.obj H) ≫
+          coherentNerveAdjunction.homEquiv _ _ (verticallyDiscreteRealizationIso.hom.app K))
+        (snd (verticallyDiscrete.obj K) (coherentNerve.obj H)) ≫ (coherentNerveProductIso K H).inv := by
+  let R := coherentNerveRealization.{u}
+  let N := coherentNerve.{u}
+  let dK := verticallyDiscrete.obj K
+  let a := coherentNerveAdjunction.{u}
+  let e := coherentNerveProductIso K H
+  let p := (coherentNerveRealizationProjectionIso K).hom.app (N.obj H)
+  let z := lift (fst dK (N.obj H) ≫ a.homEquiv _ _ (verticallyDiscreteRealizationIso.hom.app K))
+    (snd dK (N.obj H))
+  have h₁ : (p ≫ K ◁ a.counit.app H) ≫ fst K H =
+      R.map (fst dK (N.obj H)) ≫ verticallyDiscreteRealizationIso.hom.app K := by
+    have hπ : K ◁ a.counit.app H ≫ fst K H = fst K (R.obj (N.obj H)) :=
+      CartesianMonoidalCategory.whiskerLeft_fst K (a.counit.app H)
+    exact (Category.assoc _ _ _).trans
+      ((congrArg (p ≫ ·) hπ).trans (coherentNerveRealizationProjectionIso_hom_app_fst K (N.obj H)))
+  have h₂ : (p ≫ K ◁ a.counit.app H) ≫ snd K H =
+      R.map (snd dK (N.obj H)) ≫ a.counit.app H := by
+    rw [Category.assoc, CartesianMonoidalCategory.whiskerLeft_snd, ← Category.assoc]
+    exact congrArg (· ≫ a.counit.app H) (coherentNerveRealizationProjectionIso_hom_app_snd K (N.obj H))
+  change a.homEquiv _ _ (p ≫ K ◁ a.counit.app H) = z ≫ e.inv
+  apply (cancel_mono e.hom).1
+  rw [Category.assoc, e.inv_hom_id]
+  refine Eq.trans ?_ (Category.comp_id z).symm
+  apply CartesianMonoidalCategory.hom_ext
+  · rw [Category.assoc]
+    change a.homEquiv _ _ (p ≫ K ◁ a.counit.app H) ≫
+        (e.hom ≫ fst (N.obj K) (N.obj H)) = z ≫ fst (N.obj K) (N.obj H)
+    have he : e.hom ≫ fst (N.obj K) (N.obj H) = N.map (fst K H) :=
+      CartesianMonoidalCategory.prodComparison_fst N K H
+    rw [he, ← a.homEquiv_naturality_right, h₁,
+      a.homEquiv_naturality_left]
+    exact (CartesianMonoidalCategory.lift_fst _ _).symm
+  · rw [Category.assoc]
+    change a.homEquiv _ _ (p ≫ K ◁ a.counit.app H) ≫
+        (e.hom ≫ snd (N.obj K) (N.obj H)) = z ≫ snd (N.obj K) (N.obj H)
+    have he : e.hom ≫ snd (N.obj K) (N.obj H) = N.map (snd K H) :=
+      CartesianMonoidalCategory.prodComparison_snd N K H
+    rw [he, ← a.homEquiv_naturality_right, h₂,
+      a.homEquiv_naturality_left]
+    have hId : a.homEquiv (N.obj H) H (a.counit.app H) = 𝟙 (N.obj H) := by
+      apply (a.homEquiv _ _).symm.injective
+      rw [Equiv.symm_apply_apply, Adjunction.homEquiv_symm_apply]
+      change a.counit.app H = R.map (𝟙 (N.obj H)) ≫ a.counit.app H
+      rw [R.map_id, Category.id_comp]
+    rw [hId, Category.comp_id]
+    exact (CartesianMonoidalCategory.lift_snd _ _).symm
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The inverse of the coherent nerve cotensor comparison uncurries to the
+canonical evaluation through the nerve's Cartesian product comparison. -/
+theorem coherentNerveCotensorIso_inv_app_uncurry (K B : SSet.{u}) :
+    uncurry ((coherentNerveCotensorIso K).inv.app B) = coherentNerveCotensorEvaluation K B := by
+  let a := coherentNerveAdjunction.{u}
+  let H := (ihom K).obj B
+  let dK := verticallyDiscrete.obj K
+  let p := (coherentNerveRealizationProjectionIso K).hom.app (coherentNerve.obj H)
+  have h := rightAdjointUniq_inv_ofNatIsoLeft_counit ((ihom.adjunction dK).comp a)
+    (a.comp (ihom.adjunction K)) (coherentNerveRealizationProjectionIso K) B
+  simp only [Adjunction.comp_counit_app] at h
+  change coherentNerveRealization.map (dK ◁ (coherentNerveCotensorIso K).inv.app B) ≫
+      coherentNerveRealization.map ((ihom.ev dK).app (coherentNerve.obj B)) ≫ a.counit.app B =
+    p ≫ K ◁ a.counit.app H ≫ (ihom.ev K).app B at h
+  rw [← coherentNerveRealization.map_comp_assoc, ← uncurry_eq] at h
+  calc
+    _ = a.homEquiv _ _ (coherentNerveRealization.map
+        (uncurry ((coherentNerveCotensorIso K).inv.app B)) ≫ a.counit.app B) :=
+      ((a.homEquiv (dK ⊗ coherentNerve.obj H) B).apply_symm_apply
+        (uncurry ((coherentNerveCotensorIso K).inv.app B))).symm
+    _ = a.homEquiv _ _ ((p ≫ K ◁ a.counit.app H) ≫ (ihom.ev K).app B) :=
+      congrArg _ (h.trans (Category.assoc _ _ _).symm)
+    _ = _ := by
+      rw [a.homEquiv_naturality_right]
+      exact (congrArg (· ≫ coherentNerve.map ((ihom.ev K).app B))
+        (coherentNerveCotensorProductMate K H)).trans (Category.assoc _ _ _)
+
 set_option backward.isDefEq.respectTransparency false in
 private noncomputable def realizationTensorLeftIso (X : SimplicialObject SSet.{u}) :
     (verticallyDiscrete ⋙ tensorLeft X) ⋙ coherentNerveRealization ≅
@@ -765,5 +874,16 @@ example :
       coherentNerveRealization.map (snd (verticallyDiscrete.obj K) X)) :=
   ⟨coherentNerveRealizationProjectionIso_hom_app_fst _ _,
     coherentNerveRealizationProjectionIso_hom_app_snd _ _⟩
+
+-- Evaluation commutes with a nonconstant face of the target for a walking-arrow weight.
+example :
+    let K := (Δ[1] : SSet.{u})
+    let f := SSet.stdSimplex.{u}.map (SimplexCategory.δ (0 : Fin 3))
+    verticallyDiscrete.obj K ◁ (ihom K ⋙ coherentNerve).map f ≫ coherentNerveCotensorEvaluation K Δ[2] =
+      coherentNerveCotensorEvaluation K Δ[1] ≫ coherentNerve.map f := by
+  dsimp only
+  rw [← coherentNerveCotensorIso_inv_app_uncurry Δ[1] Δ[2],
+    ← coherentNerveCotensorIso_inv_app_uncurry Δ[1] Δ[1], ← uncurry_natural_left, ← uncurry_natural_right]
+  exact congrArg uncurry ((coherentNerveCotensorIso Δ[1]).inv.naturality _)
 
 end LeanFormalizations.CompleteSegalSpaces
