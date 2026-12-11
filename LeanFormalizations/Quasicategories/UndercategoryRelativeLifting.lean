@@ -6,9 +6,9 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Inner.Ba
 /-!
 # Lifting against the relative undercategory comparison
 
-An inner-anodyne inclusion of the joined pushout gives a lift in the
-relative comparison under an inner fibration, as in the proof of HTT
-Proposition 2.1.2.1.
+Lifting against the joined pushout gives lifting against the relative
+comparison. For an inner-anodyne inclusion and an inner fibration this
+gives the transfer in the proof of HTT Proposition 2.1.2.1.
 -/
 
 public section
@@ -39,18 +39,18 @@ private theorem joinExtensionsAssocIso_homEquiv {K L X Y U : SSet.{u}}
   exact congrArg ((simplicialJoinUnderLeftAdjunction K).homEquiv U (Under.mk (k ≫ p ≫ q)))
     (Under.UnderMorphism.ext (Category.comp_id a.right))
 
-/-- An inner-anodyne map from the joined pushout gives lifting against the
-relative undercategory comparison for an inner fibration. -/
-theorem hasLiftingProperty_joinExtensionsRelativeComparison_of_isPushout
+/-- Lifting against the map from the joined pushout gives lifting against
+the relative undercategory comparison. -/
+theorem hasLiftingProperty_joinExtensionsRelativeComparison_of_isPushout_of_hasLiftingProperty
     {A B K L X Y Q : SSet.{u}} (j : A ⟶ B) (k : K ⟶ L) (p : L ⟶ X)
-    (q : X ⟶ Y) [SSet.InnerFibration q]
+    (q : X ⟶ Y)
     {s : simplicialJoin L A ⟶ Q} {t : simplicialJoin K B ⟶ Q}
     (po : IsPushout (simplicialJoinBifunctor.map (k ×ₘ 𝟙 A))
       (simplicialJoinBifunctor.map (𝟙 K ×ₘ j)) s t)
     {v : Q ⟶ simplicialJoin L B}
     (hs : s ≫ v = simplicialJoinBifunctor.map (𝟙 L ×ₘ j))
     (ht : t ≫ v = simplicialJoinBifunctor.map (k ×ₘ 𝟙 B))
-    (hv : SSet.innerAnodyneExtensions v) :
+    (hLift : HasLiftingProperty v q) :
     HasLiftingProperty j (joinExtensionsRelativeComparison k p q) := by
   refine ⟨fun {f g} sq ↦ ?_⟩
   let adjL := simplicialJoinUnderLeftAdjunction L
@@ -107,7 +107,6 @@ theorem hasLiftingProperty_joinExtensionsRelativeComparison_of_isPushout
     · rw [← Category.assoc, po.inl_desc, ← Category.assoc, hs, ea]
     · rw [← Category.assoc, po.inr_desc, ← Category.assoc, ht, eb]
   let sqX : CommSq d v q c := ⟨hcq⟩
-  have hLift : HasLiftingProperty v q := hv _ ((SSet.innerFibration_iff _).1 inferInstance)
   let : sqX.HasLift := hLift.sq_hasLift sqX
   let l := sqX.lift
   have hl : simplicialJoinBifunctor.map (𝟙 L ×ₘ j) ≫ l = a := by
@@ -138,6 +137,22 @@ theorem hasLiftingProperty_joinExtensionsRelativeComparison_of_isPushout
     · rw [Category.assoc m, joinExtensionsRelativeComparison_snd]
       exact (joinExtensionsPostcomp_homEquiv p q fill).trans
         ((congrArg (adjL.homEquiv B (Under.mk (p ≫ q))) hpost).trans hc)
+
+/-- An inner-anodyne map from the joined pushout gives lifting against the
+relative undercategory comparison for an inner fibration. -/
+theorem hasLiftingProperty_joinExtensionsRelativeComparison_of_isPushout
+    {A B K L X Y Q : SSet.{u}} (j : A ⟶ B) (k : K ⟶ L) (p : L ⟶ X)
+    (q : X ⟶ Y) [SSet.InnerFibration q]
+    {s : simplicialJoin L A ⟶ Q} {t : simplicialJoin K B ⟶ Q}
+    (po : IsPushout (simplicialJoinBifunctor.map (k ×ₘ 𝟙 A))
+      (simplicialJoinBifunctor.map (𝟙 K ×ₘ j)) s t)
+    {v : Q ⟶ simplicialJoin L B}
+    (hs : s ≫ v = simplicialJoinBifunctor.map (𝟙 L ×ₘ j))
+    (ht : t ≫ v = simplicialJoinBifunctor.map (k ×ₘ 𝟙 B))
+    (hv : SSet.innerAnodyneExtensions v) :
+    HasLiftingProperty j (joinExtensionsRelativeComparison k p q) :=
+  hasLiftingProperty_joinExtensionsRelativeComparison_of_isPushout_of_hasLiftingProperty
+    j k p q po hs ht (hv _ ((SSet.innerFibration_iff q).1 inferInstance))
 
 /-- If all relative undercategory comparisons across the fixed diagram map
 lift against the free map, the joined pushout lifts against the ambient map. -/
