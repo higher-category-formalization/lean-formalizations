@@ -26,6 +26,19 @@ namespace LeanFormalizations.Quasicategories
 
 variable {C : Type u} [Category.{v} C]
 
+/-- The comparison to the intermediate pullback is itself a pullback along
+the change of parameter. -/
+theorem isPullback_relativeComparison_parameter
+    {A S T U AP : C} (α : A ⟶ S) (s : T ⟶ S) (f : U ⟶ T) [HasPullback α s]
+    {a : AP ⟶ A} {uA : AP ⟶ U} (hA : IsPullback a uA α (f ≫ s)) :
+    let k := pullback.lift a (uA ≫ f) (by rw [Category.assoc, hA.w])
+    IsPullback k uA (pullback.snd α s) f := by
+  dsimp only
+  let k := pullback.lift a (uA ≫ f) (by rw [Category.assoc, hA.w])
+  have hk₁ : k ≫ pullback.fst α s = a := pullback.lift_fst _ _ _
+  have hk₂ : k ≫ pullback.snd α s = uA ≫ f := pullback.lift_snd _ _ _
+  exact IsPullback.of_right (hk₁.symm ▸ hA) hk₂ (IsPullback.of_hasPullback α s)
+
 /-- The map between two pullbacks over a common base is the base change of
 the corresponding comparison into the intermediate pullback. -/
 theorem isPullback_relativeComparison_baseChange
@@ -47,7 +60,7 @@ theorem isPullback_relativeComparison_baseChange
   have hj₁ : j ≫ a = b ≫ r := hA.lift_fst _ _ _
   have hj₂ : j ≫ uA = uB := hA.lift_snd _ _ _
   have lower : IsPullback k uA (pullback.snd α s) f :=
-    IsPullback.of_right (hk₁.symm ▸ hA) hk₂ (IsPullback.of_hasPullback α s)
+    isPullback_relativeComparison_parameter α s f hA
   have hg₁ : g ≫ pullback.fst α s = r := pullback.lift_fst _ _ _
   have hg₂ : g ≫ pullback.snd α s = β := pullback.lift_snd _ _ _
   have comm : b ≫ g = j ≫ k := by
