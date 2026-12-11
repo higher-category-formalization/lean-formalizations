@@ -105,6 +105,58 @@ private theorem opHornIso_at_reversedIndex (n : ℕ) (i j : Fin (n + 1)) (h : i.
   subst j
   exact ⟨opHornIso n i, opHornIso_inv_right n i⟩
 
+/-- Opposite horn reversal exchanges the actual initial and final edges. -/
+theorem firstOuterHornInitialEdge_opHornIso_inv_left (n : ℕ)
+    (i : Arrow.mk (SSet.opFunctor.map (horn.{u} (0 + n + 2) (Fin.last (0 + n + 2))).ι) ≅
+      Arrow.mk (horn.{u} (0 + n + 2) 0).ι)
+    (hi : i.inv.right = (stdSimplex.opIso ⦋0 + n + 2⦌).inv) :
+    firstOuterHornInitialEdge n ≫ i.inv.left =
+      (stdSimplex.opIso ⦋1⦌).inv ≫ SSet.opFunctor.map (lastOuterHornFinalEdge n) := by
+  let j := (horn.{u} (0 + n + 2) (Fin.last (0 + n + 2))).ι
+  let k := (horn.{u} (0 + n + 2) 0).ι
+  have : Mono j := by
+    dsimp only [j]
+    infer_instance
+  have : Mono (SSet.opFunctor.map j) :=
+    inferInstanceAs (Mono (SSet.opEquivalence.functor.map j))
+  apply (cancel_mono (SSet.opFunctor.map j)).1
+  have hSquare : k ≫ i.inv.right = i.inv.left ≫ SSet.opFunctor.map j := (Arrow.w i.inv).symm
+  calc
+    _ = (firstOuterHornInitialEdge n ≫ k) ≫ i.inv.right := by
+      exact (Category.assoc _ _ _).trans
+        ((congrArg (firstOuterHornInitialEdge n ≫ ·) hSquare.symm).trans
+          (Category.assoc _ _ _).symm)
+    _ = _ := by
+      dsimp only [j, k]
+      rw [hi, firstOuterHornInitialEdge_ι, reverse_initialStandardEdge, Category.assoc,
+        ← Functor.map_comp, lastOuterHornFinalEdge_comp_inclusion]
+
+private theorem hasLift_of_reindexed_op_iff {A B C D X Y : SSet.{u}}
+    {j : A ⟶ B} {k : C ⟶ D} {p : X ⟶ Y} {d : A ⟶ X} {c : B ⟶ Y}
+    (i : Arrow.mk (SSet.opFunctor.map j) ≅ Arrow.mk k)
+    (sq : CommSq d j p c)
+    (sq' : CommSq (i.inv.left ≫ SSet.opFunctor.map d) k (SSet.opFunctor.map p)
+      (i.inv.right ≫ SSet.opFunctor.map c)) : sq'.HasLift ↔ sq.HasLift := by
+  have hMapSq : i.inv.left ≫ SSet.opFunctor.map j = k ≫ i.inv.right := Arrow.w i.inv
+  have hSq : SSet.opFunctor.map j ≫ i.hom.right = i.hom.left ≫ k := (Arrow.w i.hom).symm
+  let ff : SSet.opFunctor.{u}.FullyFaithful := SSet.opEquivalence.fullyFaithfulFunctor
+  constructor
+  · intro h
+    obtain ⟨lift⟩ := h.exists_lift
+    refine CommSq.HasLift.mk' ⟨ff.preimage (i.hom.right ≫ lift.l),
+      ff.map_injective ?_, ff.map_injective ?_⟩
+    · rw [Functor.map_comp, Functor.FullyFaithful.map_preimage, ← Category.assoc, hSq,
+        Category.assoc, lift.fac_left]
+      exact Arrow.hom_inv_id_left_assoc i _
+    · rw [Functor.map_comp, Functor.FullyFaithful.map_preimage, Category.assoc, lift.fac_right]
+      exact Arrow.hom_inv_id_right_assoc i _
+  · intro h
+    obtain ⟨lift⟩ := h.exists_lift
+    refine CommSq.HasLift.mk' ⟨i.inv.right ≫ SSet.opFunctor.map lift.l, ?_, ?_⟩
+    · rw [← Category.assoc, ← hMapSq, Category.assoc, ← Functor.map_comp, lift.fac_left]
+    · rw [Category.assoc, ← Functor.map_comp, lift.fac_right]
+
+
 private theorem initialEdge_invStruct_of_op {X : SSet.{u}} (n : ℕ)
     (e : Arrow.mk (SSet.opFunctor.map (horn.{u} (0 + n + 2) (Fin.last (0 + n + 2))).ι) ≅
       Arrow.mk (horn.{u} (0 + n + 2) 0).ι)
@@ -113,26 +165,7 @@ private theorem initialEdge_invStruct_of_op {X : SSet.{u}} (n : ℕ)
     (hf : Nonempty (Edge.mk' (SSet.yonedaEquiv (lastOuterHornFinalEdge n ≫ f))).InvStruct) :
     Nonempty (Edge.mk' (SSet.yonedaEquiv
       (firstOuterHornInitialEdge n ≫ (e.inv.left ≫ SSet.opFunctor.map f)))).InvStruct := by
-  let j := (horn.{u} (0 + n + 2) (Fin.last (0 + n + 2))).ι
-  let k := (horn.{u} (0 + n + 2) 0).ι
-  have : Mono j := by
-    dsimp only [j]
-    infer_instance
-  have : Mono (SSet.opFunctor.map j) :=
-    inferInstanceAs (Mono (SSet.opEquivalence.functor.map j))
-  have hEdge : firstOuterHornInitialEdge n ≫ e.inv.left =
-      (stdSimplex.opIso ⦋1⦌).inv ≫ SSet.opFunctor.map (lastOuterHornFinalEdge n) := by
-    apply (cancel_mono (SSet.opFunctor.map j)).1
-    have hSquare : k ≫ e.inv.right = e.inv.left ≫ SSet.opFunctor.map j := (Arrow.w e.inv).symm
-    calc
-      _ = (firstOuterHornInitialEdge n ≫ k) ≫ e.inv.right := by
-        exact (Category.assoc _ _ _).trans
-          ((congrArg (firstOuterHornInitialEdge n ≫ ·) hSquare.symm).trans
-            (Category.assoc _ _ _).symm)
-      _ = _ := by
-        dsimp only [j, k]
-        rw [he, firstOuterHornInitialEdge_ι, reverse_initialStandardEdge, Category.assoc,
-          ← Functor.map_comp, lastOuterHornFinalEdge_comp_inclusion]
+  have hEdge := firstOuterHornInitialEdge_opHornIso_inv_left n e he
   have hImage : SSet.yonedaEquiv
       (firstOuterHornInitialEdge n ≫ (e.inv.left ≫ SSet.opFunctor.map f)) =
       SSet.opObjEquiv.symm (SSet.yonedaEquiv (lastOuterHornFinalEdge n ≫ f)) := by
@@ -185,18 +218,9 @@ theorem hasLift_lastOuterHorn_of_invStruct
     dsimp only [f', g']
     rw [Category.assoc, ← Functor.map_comp, hSq, Functor.map_comp, ← Category.assoc,
       hInvSquare, Category.assoc]⟩
-  obtain ⟨lift⟩ := (hasLift_firstOuterHorn_of_invStruct (SSet.opFunctor.map q) n sq'
-    (initialEdge_invStruct_of_op n e he f hf)).exists_lift
-  let full : SSet.opFunctor.{u}.FullyFaithful := SSet.opEquivalence.fullyFaithfulFunctor
-  refine ⟨⟨⟨full.preimage (e.hom.right ≫ lift.l), full.map_injective ?_,
-    full.map_injective ?_⟩⟩⟩
-  · change SSet.opFunctor.map (j ≫ full.preimage (e.hom.right ≫ lift.l)) = SSet.opFunctor.map f
-    have hSquare : SSet.opFunctor.map j ≫ e.hom.right = e.hom.left ≫ k := (Arrow.w e.hom).symm
-    rw [Functor.map_comp, Functor.FullyFaithful.map_preimage, ← Category.assoc, hSquare,
-      Category.assoc, lift.fac_left]
-    exact Arrow.hom_inv_id_left_assoc e _
-  · rw [Functor.map_comp, Functor.FullyFaithful.map_preimage, Category.assoc, lift.fac_right]
-    exact Arrow.hom_inv_id_right_assoc e _
+  exact (hasLift_of_reindexed_op_iff e sq sq').1
+    (hasLift_firstOuterHorn_of_invStruct (SSet.opFunctor.map q) n sq'
+      (initialEdge_invStruct_of_op n e he f hf))
 
 private theorem finalEdge_coherentIso_invHomId :
     SSet.yonedaEquiv ((lastOuterHornFinalEdge.{u} 0 ≫ (horn 2 (Fin.last 2)).ι) ≫
@@ -243,5 +267,63 @@ example :
   obtain ⟨l⟩ := (hasLift_lastOuterHorn_of_invStruct q 0 sq
     ⟨(coherentIso.invStructHom.map d).ofEq hEdge⟩).exists_lift
   exact ⟨l.l, l.fac_left, l.fac_right⟩
+
+private theorem opEdgeMap_injective {X : SSet.{u}} :
+    Function.Injective (fun e : (Δ[1] : SSet.{u}) ⟶ X ↦
+      (stdSimplex.opIso ⦋1⦌).inv ≫ SSet.opFunctor.map e) := fun _ _ h ↦
+  SSet.opEquivalence.fullyFaithfulFunctor.map_injective
+    ((cancel_epi (stdSimplex.opIso ⦋1⦌).inv).1 h)
+
+/-- Opposite preserves the prescribed base and marked edge of the outer lifting square. -/
+theorem op_firstOuterHorn_iff_hasLift_lastOuterHorn {X Y : SSet.{u}}
+    (p : X ⟶ Y) (e : (Δ[1] : SSet.{u}) ⟶ X) :
+    (∀ (n : ℕ) {d : (Λ[0 + n + 2, 0] : SSet.{u}) ⟶ X.op} {c : Δ[0 + n + 2] ⟶ Y.op}
+      (sq : CommSq d (horn (0 + n + 2) 0).ι (SSet.opFunctor.map p) c),
+      firstOuterHornInitialEdge n ≫ d = (stdSimplex.opIso ⦋1⦌).inv ≫ SSet.opFunctor.map e →
+      sq.HasLift) ↔
+    (∀ (n : ℕ) {d : (Λ[0 + n + 2, Fin.last (0 + n + 2)] : SSet.{u}) ⟶ X}
+      {c : Δ[0 + n + 2] ⟶ Y} (sq : CommSq d (horn (0 + n + 2) (Fin.last (0 + n + 2))).ι p c),
+      lastOuterHornFinalEdge n ≫ d = e → sq.HasLift) := by
+  let ff : SSet.opFunctor.{u}.FullyFaithful := SSet.opEquivalence.fullyFaithfulFunctor
+  constructor
+  · intro h n d c sq hd
+    obtain ⟨i, hi⟩ := opHornIso_at_reversedIndex (0 + n + 2) _ _ (Fin.rev_last _)
+    let j := (horn.{u} (0 + n + 2) (Fin.last (0 + n + 2))).ι
+    let k := (horn.{u} (0 + n + 2) 0).ι
+    have hw : i.inv.left ≫ SSet.opFunctor.map j = k ≫ i.inv.right := Arrow.w i.inv
+    have sq' : CommSq (i.inv.left ≫ SSet.opFunctor.map d) (horn (0 + n + 2) 0).ι
+        (SSet.opFunctor.map p) (i.inv.right ≫ SSet.opFunctor.map c) := ⟨by
+      rw [Category.assoc, ← Functor.map_comp, sq.w, Functor.map_comp, ← Category.assoc,
+        hw, Category.assoc]⟩
+    apply (hasLift_of_reindexed_op_iff i sq sq').mp
+    apply h n sq'
+    rw [← Category.assoc, firstOuterHornInitialEdge_opHornIso_inv_left n i hi,
+      Category.assoc, ← Functor.map_comp, hd]
+  · intro h n d c sq hd
+    obtain ⟨i, hi⟩ := opHornIso_at_reversedIndex (0 + n + 2) _ _ (Fin.rev_last _)
+    let j := (horn.{u} (0 + n + 2) (Fin.last (0 + n + 2))).ι
+    let k := (horn.{u} (0 + n + 2) 0).ι
+    let d₀ := ff.preimage (i.hom.left ≫ d)
+    let c₀ := ff.preimage (i.hom.right ≫ c)
+    have hd₀ : SSet.opFunctor.map d₀ = i.hom.left ≫ d := ff.map_preimage _
+    have hc₀ : SSet.opFunctor.map c₀ = i.hom.right ≫ c := ff.map_preimage _
+    have hd' : i.inv.left ≫ SSet.opFunctor.map d₀ = d := by
+      rw [hd₀, Arrow.inv_hom_id_left_assoc]
+    have hc' : i.inv.right ≫ SSet.opFunctor.map c₀ = c := by
+      rw [hc₀, Arrow.inv_hom_id_right_assoc]
+    have hw : i.hom.left ≫ k = SSet.opFunctor.map j ≫ i.hom.right := Arrow.w i.hom
+    have sq₀ : CommSq d₀ (horn (0 + n + 2) (Fin.last (0 + n + 2))).ι p c₀ := ⟨by
+      apply ff.map_injective
+      rw [Functor.map_comp, Functor.map_comp, hd₀, hc₀, Category.assoc, sq.w,
+        ← Category.assoc, hw, Category.assoc]⟩
+    have sq' : CommSq (i.inv.left ≫ SSet.opFunctor.map d₀) (horn (0 + n + 2) 0).ι
+        (SSet.opFunctor.map p) (i.inv.right ≫ SSet.opFunctor.map c₀) := hd' ▸ hc' ▸ sq
+    have hm : lastOuterHornFinalEdge n ≫ d₀ = e := by
+      apply opEdgeMap_injective
+      dsimp only
+      rw [Functor.map_comp, ← Category.assoc, ← firstOuterHornInitialEdge_opHornIso_inv_left n i hi,
+        Category.assoc, hd', hd]
+    have hl := (hasLift_of_reindexed_op_iff i sq₀ sq').mpr (h n sq₀ hm)
+    simpa only [hd', hc'] using hl
 
 end LeanFormalizations.Quasicategories
