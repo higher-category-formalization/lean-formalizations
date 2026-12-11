@@ -15,6 +15,8 @@ import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Inner.PushoutPr
 The coherent nerve of every quasicategory satisfies the Reedy, Segal and
 Rezk completeness conditions of Riehl–Verity E.2.1. Each matching map is
 the singularization of a boundary Leibniz cotensor, which is an isofibration.
+The same argument for relative matching maps shows that the coherent nerve
+sends isofibrations between quasicategories to Reedy fibrations.
 For completeness, the lifting adjunction transposes the coherent-source
 test to lifting against monomorphisms. Singularization preserves that lift.
 -/
@@ -47,6 +49,26 @@ theorem coherentNerve_isReedyFibrant_of_quasicategory (A : SSet.{u}) [Quasicateg
       (Functor.PullbackObjObj.ofIsTerminal internalHom (boundary.{u} n).ι
         (terminal.from A) terminalIsTerminal)
   exact ordinalGroupoidSingular_fibration_of_quasicategoryIsofibrations restriction hRestriction
+
+/-- The coherent nerve sends an isofibration with quasicategory target to a Reedy
+fibration, as defined by the relative matching maps in Riehl–Verity C.5.5. -/
+theorem coherentNerve_isReedyFibration_of_quasicategoryIsofibrations
+    {A B : SSet.{u}} [Quasicategory B] {p : A ⟶ B} (hp : quasicategoryIsofibrations p) :
+    IsReedyFibration (coherentNerve.map p) := by
+  intro n
+  let cotensor := Functor.PullbackObjObj.ofHasPullback internalHom (boundary n).ι p
+  let : InnerFibration p := ((quasicategoryIsofibrations_iff p).1 hp).1
+  let : InnerFibration cotensor.snd :=
+    ⟨innerFibrations.of_isPullback cotensor.isPullback
+      (mem_innerFibrations ((ihom (∂Δ[n] : SSet.{u})).map p))⟩
+  let : Quasicategory ((internalHom.obj (Opposite.op (Δ[n] : SSet.{u}))).obj B) := by
+    change Quasicategory ((ihom Δ[n]).obj B)
+    infer_instance
+  let : Quasicategory cotensor.pt := quasicategory_of_innerFibration cotensor.snd
+  have hCotensor := Quasicategories.quasicategoryIsofibrations_leibnizCotensor hp cotensor
+  have hSingular := ordinalGroupoidSingular_fibration_of_quasicategoryIsofibrations cotensor.π hCotensor
+  exact (fibration_iff _).2 (((fibrations SSet).arrow_mk_iso_iff
+    (coherentNerveRelativeMatchingArrowIso p n)).2 ((fibration_iff _).1 hSingular))
 
 /-- The ordinal-groupoid coherent nerve of any quasicategory satisfies the inner-horn Segal condition. -/
 theorem coherentNerve_isSegalSpace_of_quasicategory (A : SSet.{u}) [Quasicategory A] :
@@ -160,6 +182,17 @@ theorem coherentNerve_coherentSourceRestriction_rlp_monomorphisms
         coherentIso.sourceInclusion.{u} (terminal.from A) terminalIsTerminal)
   exact ((monomorphisms SSet).rlp.arrow_mk_iso_iff e).2
     (ordinalGroupoidSingular_rlp_monomorphisms h)
+
+-- Relative matching in horizontal degree one over the walking arrow.
+example :
+    let B := nerve (Fin 2)
+    let p : coherentIso.{0} ⨯ B ⟶ B := Limits.prod.snd
+    Fibration (relativeMatchingMap (coherentNerve.map p) 1) := by
+  dsimp only
+  have hp : quasicategoryIsofibrations (Limits.prod.snd : coherentIso.{0} ⨯ nerve (Fin 2) ⟶ _) :=
+    quasicategoryIsofibrations.of_isPullback (IsPullback.of_hasBinaryProduct' _ _)
+      (quasicategoryIsofibrations_terminal_from coherentIso)
+  exact coherentNerve_isReedyFibration_of_quasicategoryIsofibrations hp 1
 
 -- The walking coherent isomorphism satisfies the Segal and completeness conditions.
 example :

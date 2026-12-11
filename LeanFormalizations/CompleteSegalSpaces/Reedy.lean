@@ -122,6 +122,10 @@ noncomputable def relativeMatchingMap {X Y : SimplicialObject SSet.{u}} (f : X �
     X.obj (op ⦋n⦌) ⟶ relativeMatchingObject f n :=
   pullback.lift (matchingMap X n) (f.app (op ⦋n⦌)) (matchingMap_natural f n)
 
+/-- A Reedy fibration of simplicial spaces has Kan fibrations as its relative matching maps. -/
+def IsReedyFibration {X Y : SimplicialObject SSet.{u}} (f : X ⟶ Y) : Prop :=
+  ∀ n, Fibration (relativeMatchingMap f n)
+
 /-- Reedy fibrancy means that each matching map is a Kan fibration of simplicial sets. -/
 def IsReedyFibrant : Prop :=
   ∀ n, Fibration (matchingMap X n)
