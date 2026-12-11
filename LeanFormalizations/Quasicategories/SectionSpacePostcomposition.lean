@@ -47,6 +47,14 @@ theorem vertexFiberMap_comp {X X' X'' Y : SSet.{u}}
       vertexFiberMap p r (f ≫ g) (by rw [Category.assoc, hg, hf]) v := by
   apply pullback.hom_ext <;> simp [vertexFiberMap, Category.assoc]
 
+/-- The map of strict vertex fibers commutes with changing an equal point. -/
+theorem vertexFiberMap_rebase {X X' Y : SSet.{u}} (p : X ⟶ Y) (q : X' ⟶ Y)
+    (f : X ⟶ X') (hf : f ≫ q = p) {v w : (Δ[0] : SSet.{u}) ⟶ Y} (h : v = w) :
+    vertexFiberMap p q f hf v ≫ eqToHom (congrArg (fun a : Δ[0] ⟶ Y ↦ pullback q a) h) =
+      eqToHom (congrArg (fun a : Δ[0] ⟶ Y ↦ pullback p a) h) ≫ vertexFiberMap p q f hf w := by
+  subst w
+  simp
+
 /-- A map over the base induces postcomposition on sections over a fixed diagram. -/
 @[expose]
 noncomputable def sectionSpacePostcompose {B X X' Y : SSet.{u}} (p : X ⟶ Y) (q : X' ⟶ Y)
@@ -70,24 +78,33 @@ theorem sectionSpaceHomEquiv_comp_postcompose {B X X' Y K : SSet.{u}}
     pullback.lift_fst _ _ _
   rw [Category.assoc, hh, ← Category.assoc, uncurry_natural_right]
 
-/-- Edge evaluation commutes with the maps of sections and vertex fibers induced by
+/-- Point evaluation commutes with the maps of sections and vertex fibers induced by
 a given map over the common base. -/
-theorem sectionSpacePostcompose_edgeSectionEvaluation {X X' Y : SSet.{u}}
-    (p : X ⟶ Y) (q : X' ⟶ Y) (f : X ⟶ X') (hf : f ≫ q = p) (g : Δ[1] ⟶ Y) (i : Fin 2) :
-    sectionSpacePostcompose p q f hf g ≫ edgeSectionEvaluation q g i =
-      edgeSectionEvaluation p g i ≫ vertexFiberMap p q f hf (stdSimplex.δ i ≫ g) := by
+theorem sectionSpacePostcompose_pointSectionEvaluation {B X X' Y : SSet.{u}}
+    (p : X ⟶ Y) (q : X' ⟶ Y) (f : X ⟶ X') (hf : f ≫ q = p) (g : B ⟶ Y)
+    (i : (Δ[0] : SSet.{u}) ⟶ B) :
+    sectionSpacePostcompose p q f hf g ≫ pointSectionEvaluation q g i =
+      pointSectionEvaluation p g i ≫ vertexFiberMap p q f hf (i ≫ g) := by
   apply pullback.hom_ext
-  · rw [Category.assoc, edgeSectionEvaluation_fst_eq_family]
-    have h : vertexFiberMap p q f hf (stdSimplex.δ i ≫ g) ≫
-        pullback.fst q (stdSimplex.δ i ≫ g) = pullback.fst p (stdSimplex.δ i ≫ g) ≫ f :=
+  · rw [Category.assoc, pointSectionEvaluation_fst_eq_family]
+    have h : vertexFiberMap p q f hf (i ≫ g) ≫
+        pullback.fst q (i ≫ g) = pullback.fst p (i ≫ g) ≫ f :=
       pullback.lift_fst _ _ _
-    rw [Category.assoc, h, ← Category.assoc (edgeSectionEvaluation p g i)]
-    have hi := edgeSectionEvaluation_fst_eq_family p g i (𝟙 (sectionSpace p g))
+    rw [Category.assoc, h, ← Category.assoc (pointSectionEvaluation p g i)]
+    have hi := pointSectionEvaluation_fst_eq_family p g i (𝟙 (sectionSpace p g))
     rw [Category.id_comp] at hi
     have hpost := sectionSpaceHomEquiv_comp_postcompose p q f hf g (𝟙 (sectionSpace p g))
     rw [Category.id_comp] at hpost
     rw [hi, hpost]
     simp only [Category.assoc]
   · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+
+/-- Edge evaluation commutes with the maps of sections and vertex fibers induced by
+a given map over the common base. -/
+theorem sectionSpacePostcompose_edgeSectionEvaluation {X X' Y : SSet.{u}}
+    (p : X ⟶ Y) (q : X' ⟶ Y) (f : X ⟶ X') (hf : f ≫ q = p) (g : Δ[1] ⟶ Y) (i : Fin 2) :
+    sectionSpacePostcompose p q f hf g ≫ edgeSectionEvaluation q g i =
+      edgeSectionEvaluation p g i ≫ vertexFiberMap p q f hf (stdSimplex.δ i ≫ g) :=
+  sectionSpacePostcompose_pointSectionEvaluation p q f hf g (stdSimplex.δ i)
 
 end LeanFormalizations.Quasicategories
