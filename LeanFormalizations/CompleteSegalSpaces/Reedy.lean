@@ -46,6 +46,23 @@ def horizontalWeightedLimit (K : SSet.{u}) : SSet.{u} where
         whiskerLeft X ((evaluation SimplexCategoryᵒᵖ (Type u)).map β)
     simp
 
+/-- A map of simplicial spaces acts on a horizontal weighted limit by postcomposition. -/
+def horizontalWeightedLimitMap {X Y : SimplicialObject SSet.{u}} (f : X ⟶ Y) (K : SSet.{u}) :
+    horizontalWeightedLimit X K ⟶ horizontalWeightedLimit Y K where
+  app d := ↾fun a ↦ a ≫ whiskerRight f ((evaluation SimplexCategoryᵒᵖ (Type u)).obj d)
+  naturality d e α := by
+    apply ConcreteCategory.hom_ext
+    intro a
+    let E := evaluation SimplexCategoryᵒᵖ (Type u)
+    have h : whiskerLeft X (E.map α) ≫ whiskerRight f (E.obj e) =
+        whiskerRight f (E.obj d) ≫ whiskerLeft Y (E.map α) := by
+      apply NatTrans.ext
+      funext k
+      exact ((E.map α).naturality (f.app k)).symm
+    change (a ≫ whiskerLeft X (E.map α)) ≫ whiskerRight f (E.obj e) =
+      (a ≫ whiskerRight f (E.obj d)) ≫ whiskerLeft Y (E.map α)
+    exact (Category.assoc _ _ _).trans ((congrArg (a ≫ ·) h).trans (Category.assoc _ _ _).symm)
+
 /-- A map of horizontal weights induces restriction on the weighted limits. -/
 def horizontalRestriction {K L : SSet.{u}} (i : K ⟶ L) :
     horizontalWeightedLimit X L ⟶ horizontalWeightedLimit X K where

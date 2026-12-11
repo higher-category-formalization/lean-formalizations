@@ -8,9 +8,9 @@ public import LeanFormalizations.CompleteSegalSpaces.OrdinalGroupoidHornRealizat
 
 A horizontal weighted limit into the coherent nerve can be computed by
 first forming the simplicial exponential by the weight and then taking
-the ordinal-groupoid singular functor. The comparison transports the
-actual Reedy matching maps, combining Riehl–Verity E.2.1(i) with the
-bidegree formula in E.2.2(ii).
+the ordinal-groupoid singular functor. The comparison is natural in both the
+weight and the target. It transports the actual Reedy matching maps, combining
+Riehl–Verity E.2.1(i) with the bidegree formula in E.2.2(ii).
 -/
 
 public section
@@ -73,6 +73,24 @@ theorem coherentNerveWeightedLimitIso_natural_weight {K L : SSet.{u}} (i : K ⟶
     Category.assoc, curry_pre_app]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
+/-- Postcomposition into the coherent nerve agrees with singularizing the map of
+simplicial exponentials induced by the same target map. -/
+theorem coherentNerveWeightedLimitIso_natural_target (K : SSet.{u}) {A B : SSet.{u}} (f : A ⟶ B) :
+    horizontalWeightedLimitMap (coherentNerve.map f) K ≫ (coherentNerveWeightedLimitIso K B).hom =
+      (coherentNerveWeightedLimitIso K A).hom ≫ ordinalGroupoidSingular.map ((ihom K).map f) := by
+  ext n g
+  let post := whiskerRight (coherentNerve.map f) ((evaluation SimplexCategoryᵒᵖ (Type u)).obj n)
+  change K ⟶ horizontalColumn (coherentNerve.obj A) n at g
+  change weightedSimplexEquiv K B n (g ≫ post) =
+    weightedSimplexEquiv K A n g ≫ (ihom K).map f
+  have h : post ≫ (coherentNerveHorizontalColumnsIso.hom.app n).app B =
+      (coherentNerveHorizontalColumnsIso.hom.app n).app A ≫
+        (ihom (ordinalGroupoidNerve.obj n.unop)).map f :=
+    (coherentNerveHorizontalColumnsIso.hom.app n).naturality f
+  rw [weightedSimplexEquiv_apply, weightedSimplexEquiv_apply, Category.assoc, h,
+    ← Category.assoc g, uncurry_natural_right, ← Category.assoc, curry_natural_right]
+
 private def coherentNerveLevelIso (A : SSet.{u}) (n : ℕ) :
     (coherentNerve.obj A).obj (op ⦋n⦌) ≅ ordinalGroupoidSingular.obj ((ihom Δ[n]).obj A) :=
   (horizontalWeightedLimitStdSimplex (coherentNerve.obj A) n).symm ≪≫ coherentNerveWeightedLimitIso Δ[n] A
@@ -113,5 +131,13 @@ example :
     Arrow.mk (matchingMap (coherentNerve.obj (Δ[1] : SSet.{0})) 1) ≅
       Arrow.mk (ordinalGroupoidSingular.map ((pre (SSet.boundary 1).ι).app Δ[1])) :=
   coherentNerveMatchingArrowIso Δ[1] 1
+
+-- Postcompose into the walking isomorphism along its forward edge, using weight Δ[2].
+example :
+    let f : (Δ[1] : SSet.{u}) ⟶ SSet.coherentIso.{u} := SSet.yonedaEquiv.symm SSet.coherentIso.hom.edge
+    horizontalWeightedLimitMap (coherentNerve.map f) Δ[2] ≫
+        (coherentNerveWeightedLimitIso Δ[2] SSet.coherentIso).hom =
+      (coherentNerveWeightedLimitIso Δ[2] Δ[1]).hom ≫ ordinalGroupoidSingular.map ((ihom Δ[2]).map f) :=
+  coherentNerveWeightedLimitIso_natural_target Δ[2] _
 
 end LeanFormalizations.CompleteSegalSpaces
