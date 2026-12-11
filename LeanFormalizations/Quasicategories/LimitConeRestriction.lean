@@ -32,6 +32,7 @@ noncomputable section
 variable {K X : SSet.{u}}
 
 /-- Restrict an extension of the whole cone to the original diagram. -/
+@[expose]
 def limitConeRestriction (p : K ⟶ X) (c : (leftJoinExtensions p) _⦋0⦌) :
     leftJoinExtensions (overcategoryConeDiagram p c) ⟶ leftJoinExtensions p :=
   leftJoinExtensionsRestrict (simplicialJoinInr (Δ[0] : SSet.{u}) K)
