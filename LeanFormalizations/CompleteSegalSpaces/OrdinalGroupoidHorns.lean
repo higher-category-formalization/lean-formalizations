@@ -132,6 +132,28 @@ theorem categoricalAnodyneExtensions_ordinalGroupoidHorn {n : ℕ} (i : Fin (n +
   rw [h]
   exact pointProjectionHorn i
 
+/-- The initial vertex of the standard interval is the first one-horn inclusion. -/
+theorem anodyneExtensions_initialVertexStdSimplexOne :
+    anodyneExtensions (stdSimplex.δ.{u} (1 : Fin 2)) := by
+  have hhorn : horn.{u} 1 (0 : Fin 2) = stdSimplex.face {(1 : Fin 2)}ᶜ := by
+    apply le_antisymm _ (face_le_horn 1 0 (by decide))
+    rw [horn_eq_iSup]
+    apply iSup_le
+    intro k
+    obtain ⟨k, hk⟩ := k
+    fin_cases k
+    · exact (hk rfl).elim
+    · exact le_rfl
+  let e : (stdSimplex.face.{u} {(1 : Fin 2)}ᶜ : SSet.{u}) ≅ (horn 1 (0 : Fin 2) : SSet.{u}) :=
+    ⟨Subcomplex.homOfLE hhorn.ge, Subcomplex.homOfLE hhorn.le, rfl, rfl⟩
+  apply (anodyneExtensions.arrow_mk_iso_iff
+    (Arrow.isoMk ((stdSimplex.faceSingletonComplIso 1) ≪≫ e) (Iso.refl _) ?_)).2
+  · exact anodyneExtensions.horn_ι 0
+  · change ((stdSimplex.faceSingletonComplIso 1).hom ≫
+      Subcomplex.homOfLE hhorn.ge) ≫ (horn 1 (0 : Fin 2)).ι =
+        stdSimplex.δ (1 : Fin 2) ≫ 𝟙 _
+    rw [Category.assoc, Subcomplex.homOfLE_ι, stdSimplex.faceSingletonComplIso_hom_ι, Category.comp_id]
+
 /-- Compatible homotopies make the monomorphism a retract of its pushout-product with
 the initial endpoint of the standard interval, hence an ordinary anodyne extension. -/
 theorem anodyneExtensions_of_compatible_deformation
@@ -143,27 +165,7 @@ theorem anodyneExtensions_of_compatible_deformation
     (g₁ : ι₁ (X := A) ≫ G = 𝟙 A)
     (comm : (f ▷ (Δ[1] : SSet.{u})) ≫ H = G ≫ f) :
     anodyneExtensions f := by
-  have hj : anodyneExtensions (stdSimplex.δ.{u} (1 : Fin 2)) := by
-    have hhorn : horn.{u} 1 (0 : Fin 2) = stdSimplex.face {(1 : Fin 2)}ᶜ := by
-      apply le_antisymm _ (face_le_horn 1 0 (by decide))
-      rw [horn_eq_iSup]
-      apply iSup_le
-      intro k
-      obtain ⟨k, hk⟩ := k
-      fin_cases k
-      · exact (hk rfl).elim
-      · exact le_rfl
-    let e : (stdSimplex.face.{u} {(1 : Fin 2)}ᶜ : SSet.{u}) ≅
-        (horn 1 (0 : Fin 2) : SSet.{u}) :=
-      ⟨Subcomplex.homOfLE hhorn.ge, Subcomplex.homOfLE hhorn.le, rfl, rfl⟩
-    apply (anodyneExtensions.arrow_mk_iso_iff
-      (Arrow.isoMk ((stdSimplex.faceSingletonComplIso 1) ≪≫ e) (Iso.refl _) ?_)).2
-    · exact anodyneExtensions.horn_ι 0
-    · change ((stdSimplex.faceSingletonComplIso 1).hom ≫
-        Subcomplex.homOfLE hhorn.ge) ≫ (horn 1 (0 : Fin 2)).ι =
-          stdSimplex.δ (1 : Fin 2) ≫ 𝟙 _
-      rw [Category.assoc, Subcomplex.homOfLE_ι, stdSimplex.faceSingletonComplIso_hom_ι,
-        Category.comp_id]
+  have hj := anodyneExtensions_initialVertexStdSimplexOne.{u}
   let j := stdSimplex.δ.{u} (1 : Fin 2)
   let sq := Functor.PushoutObjObj.ofHasPushout (curriedTensor SSet.{u}) f j
   have first_eq (Y : SSet.{u}) :
