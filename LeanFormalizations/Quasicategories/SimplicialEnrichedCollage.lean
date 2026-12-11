@@ -266,6 +266,93 @@ theorem mixedEdge_postcomp_map (a b : C) :
 
 end
 
+section Descent
+
+variable {E : Type*} [EnrichedCategory SSet.{u} E]
+variable (S : EnrichedFunctor SSet.{u} C E) (T : EnrichedFunctor SSet.{u} D E)
+variable (α : GradedNatTrans (𝟙_ (Center SSet.{u})) S (F.comp SSet.{u} T))
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem naturality_at (a b : C) (n : SimplexCategoryᵒᵖ) (f : (a ⟶[SSet.{u}] b).obj n) :
+    (eComp SSet.{u} (S.obj a) (S.obj b) (T.obj (F.obj b))).app n
+      ((S.map a b).app n f, (α.app b).app n PUnit.unit) =
+    (eComp SSet.{u} (S.obj a) (T.obj (F.obj a)) (T.obj (F.obj b))).app n
+      ((α.app a).app n PUnit.unit, (T.map _ _).app n ((F.map a b).app n f)) :=
+  congrArg (fun k : ((𝟙_ SSet.{u}) ⊗ (a ⟶[SSet.{u}] b)) ⟶
+    S.obj a ⟶[SSet.{u}] T.obj (F.obj b) ↦ k.app n (PUnit.unit, f)) (α.naturality a b)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Extend two enriched functors along the inclusions using a transformation natural on
+the full simplicial homs. Forward mixed maps compose the given component with the target map. -/
+@[expose] noncomputable def desc : EnrichedFunctor SSet.{u} (SimplicialEnrichedCollage F) E where
+  obj
+    | .inl a => S.obj a
+    | .inr d => T.obj d
+  map
+    | .inl a, .inl b => S.map a b
+    | .inl a, .inr d => (λ_ (F.obj a ⟶[SSet.{u}] d)).inv ≫ (α.app a ⊗ₘ T.map _ _) ≫
+        eComp SSet.{u} (S.obj a) (T.obj (F.obj a)) (T.obj d)
+    | .inr _, .inl _ => emptyIsInitial.to _
+    | .inr d, .inr e => T.map d e
+  map_id := by
+    rintro (a | d)
+    · exact S.map_id a
+    · exact T.map_id d
+  map_comp := by
+    rintro (a | a) (b | b) (c | c)
+    all_goals
+      apply NatTrans.ext
+      funext n
+      apply ConcreteCategory.hom_ext
+      rintro ⟨f, g⟩
+    all_goals try first
+      | exact (empty_obj_elim f).elim
+      | exact (empty_obj_elim g).elim
+    · exact map_composition_at S a b c n f g
+    · change (eComp SSet.{u} (S.obj a) (T.obj (F.obj a)) (T.obj c)).app n
+        ((α.app a).app n PUnit.unit, (T.map (F.obj a) c).app n
+          ((eComp SSet.{u} (F.obj a) (F.obj b) c).app n ((F.map a b).app n f, g))) = _
+      rw [map_composition_at, ← composition_assoc_at, ← naturality_at]
+      exact composition_assoc_at _ _ _ _ n _ _ _
+    · change (eComp SSet.{u} (S.obj a) (T.obj (F.obj a)) (T.obj c)).app n
+        ((α.app a).app n PUnit.unit, (T.map (F.obj a) c).app n
+          ((eComp SSet.{u} (F.obj a) b c).app n (f, g))) = _
+      rw [map_composition_at, ← composition_assoc_at]
+      rfl
+    · exact map_composition_at T a b c n f g
+
+/-- The descent functor restricts to the given source functor. -/
+theorem sourceInclusion_comp_desc :
+    (sourceInclusion F).comp SSet.{u} (desc F S T α) = S := by
+  refine EnrichedFunctor.ext SSet.{u} (fun _ ↦ rfl) fun a b ↦ ?_
+  change (𝟙 _ ≫ S.map a b) ≫ eqToHom _ = S.map a b
+  simp
+
+/-- The descent functor restricts to the given target functor. -/
+theorem targetInclusion_comp_desc :
+    (targetInclusion F).comp SSet.{u} (desc F S T α) = T := by
+  refine EnrichedFunctor.ext SSet.{u} (fun _ ↦ rfl) fun a b ↦ ?_
+  change (𝟙 _ ≫ T.map a b) ≫ eqToHom _ = T.map a b
+  simp
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The descent functor sends the distinguished mixed edge to the prescribed component. -/
+theorem mixedEdge_desc (a : C) :
+    mixedEdge F a ≫ (desc F S T α).map (source F a) (target F (F.obj a)) = α.app a := by
+  apply NatTrans.ext
+  funext n
+  apply ConcreteCategory.hom_ext
+  rintro ⟨⟩
+  change (eComp SSet.{u} (S.obj a) (T.obj (F.obj a)) (T.obj (F.obj a))).app n
+    ((α.app a).app n PUnit.unit,
+      (eId SSet.{u} (F.obj a) ≫ T.map _ _).app n PUnit.unit) = _
+  rw [T.map_id]
+  exact congrArg (fun k : (S.obj a ⟶[SSet.{u}] T.obj (F.obj a)) ⟶
+    S.obj a ⟶[SSet.{u}] T.obj (F.obj a) ↦ k.app n ((α.app a).app n PUnit.unit))
+    (e_comp_id SSet.{u} (S.obj a) (T.obj (F.obj a)))
+
+end Descent
+
 end SimplicialEnrichedCollage
 
 end LeanFormalizations.Quasicategories
