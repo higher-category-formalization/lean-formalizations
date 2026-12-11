@@ -2,6 +2,17 @@ name = "lean-formalizations"
 version = "0.1.0"
 defaultTargets = ["LeanFormalizations"]
 
+# The choice covers original contributions. See LICENSE for upstream terms.
+license = "MIT OR Apache-2.0"
+licenseFiles = [
+  "LICENSE",
+  "LICENSE-MIT",
+  "LICENSE-APACHE",
+  "LICENSES/Atoms-Apache-2.0.txt",
+  "LICENSES/Mathlib-Apache-2.0.txt",
+  "LICENSES/SerrePositivity-Apache-2.0.txt",
+]
+
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
