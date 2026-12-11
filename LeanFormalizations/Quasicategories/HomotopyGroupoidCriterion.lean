@@ -72,7 +72,9 @@ theorem leftFibrations_terminal_iff_kanComplex (X : SSet.{u}) :
     exact isFibrant_of_fibration doubleOp.inv
   · exact fun h ↦ (terminal_oneSidedFibrations_of_kanComplex h).1
 
-private noncomputable def toEdgeHomotopyCategory (X : SSet.{u}) [X.Quasicategory] :
+/-- The comparison from the homotopy category to the category of edge homotopy classes. -/
+@[expose]
+noncomputable def toEdgeHomotopyCategory (X : SSet.{u}) [X.Quasicategory] :
     X.HomotopyCategory ⥤ ((truncation 2).obj X).HomotopyCategory₂ :=
   Truncated.HomotopyCategory.lift Truncated.HomotopyCategory₂.mk
     (fun e ↦ Truncated.HomotopyCategory₂.homMk e)
