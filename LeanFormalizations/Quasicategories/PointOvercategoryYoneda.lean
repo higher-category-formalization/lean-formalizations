@@ -54,13 +54,6 @@ theorem rlp_monomorphisms_pointOvercategorySectionEvaluation {X C : SSet.{u}} [C
     (MorphismProperty.rlp_of_isIso _ (eqToHom (congrArg
       (fun v : (Δ[0] : SSet.{u}) ⟶ C ↦ pullback p v) (pointOvercategoryIdentity_comp_projection y))))
 
-private theorem pullback_fst_after_point_cast {X Y : SSet.{u}} (p : X ⟶ Y)
-    {v w : (Δ[0] : SSet.{u}) ⟶ Y} (e : v = w) :
-    eqToHom (congrArg (fun i : (Δ[0] : SSet.{u}) ⟶ Y ↦ pullback p i) e) ≫
-      pullback.fst p w = pullback.fst p v := by
-  subst w
-  simp
-
 /-- The first projection of Yoneda evaluation is restriction of the actual
 section family to the identity of the representable. -/
 theorem pointOvercategorySectionEvaluation_fst_eq_family {X C K : SSet.{u}} (p : X ⟶ C)

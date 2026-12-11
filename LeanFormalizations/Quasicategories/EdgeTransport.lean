@@ -37,6 +37,14 @@ private theorem comp_pointCotensorNatIso_hom_app {K X : SSet.{u}}
       CartesianMonoidalCategory.lift_snd, Category.comp_id]
     rw [← Category.assoc, CartesianMonoidalCategory.lift_snd, Category.id_comp]
 
+/-- Changing the label of an equal point preserves the first strict pullback projection. -/
+theorem pullback_fst_after_point_cast {X Y : SSet.{u}} (p : X ⟶ Y)
+    {v w : (Δ[0] : SSet.{u}) ⟶ Y} (e : v = w) :
+    eqToHom (congrArg (fun i : (Δ[0] : SSet.{u}) ⟶ Y ↦ pullback p i) e) ≫
+      pullback.fst p w = pullback.fst p v := by
+  subst w
+  simp
+
 /-- On a family of lifts, point evaluation restricts the family to that point. -/
 theorem pointSectionEvaluation_fst_eq_family {B X Y K : SSet.{u}} (p : X ⟶ Y)
     (g : B ⟶ Y) (i : (Δ[0] : SSet.{u}) ⟶ B) (h : K ⟶ sectionSpace p g) :
