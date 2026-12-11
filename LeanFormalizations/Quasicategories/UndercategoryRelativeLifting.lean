@@ -139,4 +139,112 @@ theorem hasLiftingProperty_joinExtensionsRelativeComparison_of_isPushout
       exact (joinExtensionsPostcomp_homEquiv p q fill).trans
         ((congrArg (adjL.homEquiv B (Under.mk (p ≫ q))) hpost).trans hc)
 
+/-- If all relative undercategory comparisons across the fixed diagram map
+lift against the free map, the joined pushout lifts against the ambient map. -/
+theorem hasLiftingProperty_of_joinExtensionsRelativeComparison
+    {A B K L X Y Q : SSet.{u}} (j : A ⟶ B) (k : K ⟶ L) (q : X ⟶ Y)
+    {s : simplicialJoin L A ⟶ Q} {t : simplicialJoin K B ⟶ Q}
+    (po : IsPushout (simplicialJoinBifunctor.map (k ×ₘ 𝟙 A))
+      (simplicialJoinBifunctor.map (𝟙 K ×ₘ j)) s t)
+    {v : Q ⟶ simplicialJoin L B}
+    (hs : s ≫ v = simplicialJoinBifunctor.map (𝟙 L ×ₘ j))
+    (ht : t ≫ v = simplicialJoinBifunctor.map (k ×ₘ 𝟙 B))
+    (h : ∀ p : L ⟶ X, HasLiftingProperty j (joinExtensionsRelativeComparison k p q)) :
+    HasLiftingProperty v q := by
+  refine ⟨fun {d c} sq ↦ ?_⟩
+  let a := s ≫ d
+  let b := t ≫ d
+  have hab : simplicialJoinBifunctor.map (k ×ₘ 𝟙 A) ≫ a =
+      simplicialJoinBifunctor.map (𝟙 K ×ₘ j) ≫ b := by
+    dsimp only [a, b]
+    rw [← Category.assoc, ← Category.assoc, po.w]
+  have haq : simplicialJoinBifunctor.map (𝟙 L ×ₘ j) ≫ c = a ≫ q := by
+    rw [← hs, Category.assoc, ← sq.w, ← Category.assoc]
+  have hbq : simplicialJoinBifunctor.map (k ×ₘ 𝟙 B) ≫ c = b ≫ q := by
+    rw [← ht, Category.assoc, ← sq.w, ← Category.assoc]
+  let p := simplicialJoinInl L A ≫ a
+  have hpK : simplicialJoinInl K B ≫ b = k ≫ p := by
+    calc
+      simplicialJoinInl K B ≫ b =
+          simplicialJoinInl K A ≫ simplicialJoinBifunctor.map (𝟙 K ×ₘ j) ≫ b := by
+        rw [← Category.assoc (simplicialJoinInl K A), simplicialJoinInl_naturality, Category.id_comp]
+      _ = simplicialJoinInl K A ≫ simplicialJoinBifunctor.map (k ×ₘ 𝟙 A) ≫ a := by
+        rw [hab]
+      _ = k ≫ p := by
+        rw [← Category.assoc, simplicialJoinInl_naturality, Category.assoc]
+  have hpY : simplicialJoinInl L B ≫ c = p ≫ q := by
+    calc
+      simplicialJoinInl L B ≫ c =
+          simplicialJoinInl L A ≫ simplicialJoinBifunctor.map (𝟙 L ×ₘ j) ≫ c := by
+        rw [← Category.assoc, simplicialJoinInl_naturality, Category.id_comp]
+      _ = p ≫ q := by rw [haq, ← Category.assoc]
+  let adjL := simplicialJoinUnderLeftAdjunction L
+  let adjK := simplicialJoinUnderLeftAdjunction K
+  let af : (simplicialJoinUnderLeft L).obj A ⟶ Under.mk p := Under.homMk a rfl
+  let bf : (simplicialJoinUnderLeft K).obj B ⟶ Under.mk (k ≫ p) := Under.homMk b hpK
+  let cf : (simplicialJoinUnderLeft L).obj B ⟶ Under.mk (p ≫ q) := Under.homMk c hpY
+  let fa : A ⟶ joinExtensions p := adjL.homEquiv A (Under.mk p) af
+  let gb : B ⟶ joinExtensions (k ≫ p) := adjK.homEquiv B (Under.mk (k ≫ p)) bf
+  let gc : B ⟶ joinExtensions (p ≫ q) := adjL.homEquiv B (Under.mk (p ≫ q)) cf
+  have condition : gb ≫ joinExtensionsPostcomp (k ≫ p) q ≫ (joinExtensionsAssocIso k p q).hom =
+      gc ≫ joinExtensionsRestrict k (p ≫ q) := by
+    rw [← Category.assoc gb]
+    let bfq := bf ≫ joinExtensionsPostcompUnder (k ≫ p) q
+    have hm : (Under.homMk bfq.right ((Under.w bfq).trans (Category.assoc k p q)) :
+        (simplicialJoinUnderLeft K).obj B ⟶ Under.mk (k ≫ p ≫ q)) =
+        restrictJoinUnderLeft k (p ≫ q) cf :=
+      Under.UnderMorphism.ext hbq.symm
+    exact (congrArg (fun f : B ⟶ joinExtensions ((k ≫ p) ≫ q) ↦
+        f ≫ (joinExtensionsAssocIso k p q).hom)
+      (joinExtensionsPostcomp_homEquiv (k ≫ p) q bf)).trans
+      ((joinExtensionsAssocIso_homEquiv k p q bfq).trans
+        ((congrArg (adjK.homEquiv B (Under.mk (k ≫ p ≫ q))) hm).trans
+          (joinExtensionsRestrict_homEquiv k (p ≫ q) cf).symm))
+  let g := pullback.lift gb gc condition
+  have hfst : g ≫ pullback.fst _ _ = gb := pullback.lift_fst _ _ _
+  have hsnd : g ≫ pullback.snd _ _ = gc := pullback.lift_snd _ _ _
+  let r := joinExtensionsRelativeComparison k p q
+  have comm : fa ≫ r = j ≫ g := by
+    apply pullback.hom_ext
+    · rw [Category.assoc fa, joinExtensionsRelativeComparison_fst, Category.assoc j, hfst]
+      exact (joinExtensionsRestrict_homEquiv k p af).trans
+        ((congrArg (adjK.homEquiv A (Under.mk (k ≫ p)))
+          (Under.UnderMorphism.ext hab)).trans (adjK.homEquiv_naturality_left j bf))
+    · rw [Category.assoc fa, joinExtensionsRelativeComparison_snd, Category.assoc j, hsnd]
+      exact (joinExtensionsPostcomp_homEquiv p q af).trans
+        ((congrArg (adjL.homEquiv A (Under.mk (p ≫ q)))
+          (Under.UnderMorphism.ext haq.symm)).trans (adjL.homEquiv_naturality_left j cf))
+  let rsq : CommSq fa j r g := ⟨comm⟩
+  let : rsq.HasLift := (h p).sq_hasLift rsq
+  let m := (adjL.homEquiv B (Under.mk p)).symm rsq.lift
+  have hm : adjL.homEquiv B (Under.mk p) m = rsq.lift :=
+    (adjL.homEquiv B (Under.mk p)).apply_symm_apply _
+  have hA : (simplicialJoinUnderLeft L).map j ≫ m = af := by
+    apply (adjL.homEquiv A (Under.mk p)).injective
+    rw [adjL.homEquiv_naturality_left, hm]
+    exact rsq.fac_left
+  have hB : restrictJoinUnderLeft k p m = bf := by
+    apply (adjK.homEquiv B (Under.mk (k ≫ p))).injective
+    rw [← joinExtensionsRestrict_homEquiv, hm]
+    change rsq.lift ≫ joinExtensionsRestrict k p = gb
+    rw [← joinExtensionsRelativeComparison_fst (q := q)]
+    change rsq.lift ≫ r ≫ pullback.fst _ _ = gb
+    rw [← Category.assoc rsq.lift, rsq.fac_right]
+    exact hfst
+  have hC : m ≫ joinExtensionsPostcompUnder p q = cf := by
+    apply (adjL.homEquiv B (Under.mk (p ≫ q))).injective
+    rw [← joinExtensionsPostcomp_homEquiv, hm]
+    change rsq.lift ≫ joinExtensionsPostcomp p q = gc
+    rw [← joinExtensionsRelativeComparison_snd (k := k)]
+    change rsq.lift ≫ r ≫ pullback.snd _ _ = gc
+    rw [← Category.assoc rsq.lift, rsq.fac_right]
+    exact hsnd
+  let ell : simplicialJoin L B ⟶ X := m.right
+  refine CommSq.HasLift.mk' ⟨ell, ?_, congrArg Under.Hom.right hC⟩
+  apply po.hom_ext
+  · rw [← Category.assoc s, hs]
+    exact congrArg Under.Hom.right hA
+  · rw [← Category.assoc t, ht]
+    exact congrArg Under.Hom.right hB
+
 end LeanFormalizations.Quasicategories
