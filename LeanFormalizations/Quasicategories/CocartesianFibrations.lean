@@ -1,6 +1,7 @@
 module
 
 public import LeanFormalizations.Quasicategories.EdgeSectionEvaluation
+public import LeanFormalizations.Quasicategories.FirstOuterHornFilling
 public import LeanFormalizations.Quasicategories.UndercategoryRelativeTrivialFibration
 
 import LeanFormalizations.CompleteSegalSpaces.OrdinalGroupoidHorns
@@ -61,5 +62,30 @@ theorem cocartesianFibrations_of_leftFibrations {X Y : SSet.{u}} (p : X ⟶ Y)
   let sq : CommSq x (stdSimplex.δ (1 : Fin 2)) p g := ⟨h⟩
   obtain ⟨fill⟩ := ((leftAnodyneExtensions_initialEndpoint p hp).sq_hasLift sq).exists_lift
   exact ⟨fill.l, fill.fac_left, fill.fac_right, isCocartesianEdge_of_leftFibrations p hp fill.l⟩
+
+/-- A simplicial map is a left fibration exactly when it is a cocartesian
+fibration and every edge is cocartesian. -/
+theorem leftFibrations_iff_cocartesianFibrations_and_all_edges {X Y : SSet.{u}} (p : X ⟶ Y) :
+    leftFibrations p ↔ cocartesianFibrations p ∧
+      ∀ e : (Δ[1] : SSet.{u}) ⟶ X, IsCocartesianEdge p e := by
+  constructor
+  · intro hp
+    exact ⟨cocartesianFibrations_of_leftFibrations p hp, isCocartesianEdge_of_leftFibrations p hp⟩
+  · rintro ⟨⟨hInner, hLift⟩, hEdges⟩
+    rintro _ _ _ @⟨n, i, hi⟩
+    by_cases h0 : i = 0
+    · subst i
+      cases n with
+      | zero =>
+        apply (hasLiftingProperty_leftOneHorn_iff_initialEndpoint p).2
+        refine ⟨fun {x g} sq ↦ ?_⟩
+        obtain ⟨e, hSource, hBase, _⟩ := hLift x g sq.w
+        exact CommSq.HasLift.mk' ⟨e, hSource, hBase⟩
+      | succ n =>
+        have hn : 0 + n + 2 = n + 1 + 1 := by omega
+        have hFirst := hasLiftingProperty_firstOuterHorn_of_relativeComparisons p n
+          (fun e ↦ hEdges e _ (monomorphisms.infer_property _))
+        exact Eq.mp (congrArg (fun d ↦ HasLiftingProperty (horn d 0).ι p) hn) hFirst
+    · exact hInner _ (horn_ι_mem_innerHornInclusions (Fin.pos_iff_ne_zero.2 h0) hi)
 
 end LeanFormalizations.Quasicategories
