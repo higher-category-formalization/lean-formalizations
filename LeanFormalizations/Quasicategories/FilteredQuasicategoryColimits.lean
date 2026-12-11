@@ -25,12 +25,10 @@ universe u v w
 
 namespace LeanFormalizations.Quasicategories
 
-variable {J : Type v} [Category.{w} J] [EssentiallySmall.{u} J]
-  {F : J ⥤ SSet.{u}} {c : Cocone F}
-
 section AlephZero
 
-variable [CategoryTheory.IsFiltered J]
+variable {J : Type v} [Category.{w} J] [CategoryTheory.IsFiltered J] [EssentiallySmall.{u} J]
+  {F : J ⥤ SSet.{u}} {c : Cocone F}
 
 private theorem exists_factor_of_finite (hc : IsColimit c) {K : SSet.{u}} [K.Finite]
     (d : K ⟶ c.pt) : ∃ (j : J) (f : K ⟶ F.obj j), f ≫ c.ι.app j = d := by
@@ -61,6 +59,9 @@ theorem isFiltered_of_filtered_isColimit (hc : IsColimit c)
   exact ⟨g ≫ c.ι.app j, by rw [← Category.assoc, hg, hd']⟩
 
 end AlephZero
+
+variable {J : Type v} [Category.{w} J] [EssentiallySmall.{u} J]
+  {F : J ⥤ SSet.{u}} {c : Cocone F}
 
 /-- An ordinary `κ`-filtered colimit of `κ`-filtered quasicategories,
 computed in simplicial sets, is a `κ`-filtered quasicategory. -/
