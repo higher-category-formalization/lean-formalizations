@@ -868,6 +868,48 @@ private theorem coherentNerveMappingSpaceIso_hom_eq_mate (X : SimplicialObject S
   rfl
 
 set_option backward.isDefEq.respectTransparency false in
+/-- Uncurrying the coherent nerve mapping-space comparison on a family
+realizes its adjunct and applies the counit. The inverse realization tensor
+comparison places the parameter on the right of the realized source. -/
+theorem coherentNerveMappingSpaceIso_hom_app_uncurry
+    (X : SimplicialObject SSet.{u}) {K B : SSet.{u}}
+    (w : K ⟶ rowZero.obj ((ihom X).obj (coherentNerve.obj B))) :
+    uncurry (w ≫ (coherentNerveMappingSpaceIso X).hom.app B) =
+      (β_ K (coherentNerveRealization.obj X)).inv ≫
+        (coherentNerveRealizationProjectionIso K).inv.app X ≫
+        coherentNerveRealization.map ((β_ X (verticallyDiscrete.obj K)).inv) ≫
+        coherentNerveRealization.map
+          (uncurry ((verticallyDiscreteAdjRowZero.homEquiv K _).symm w)) ≫
+        coherentNerveAdjunction.counit.app B := by
+  let a := mappingSourceAdj X
+  let b := mappingTargetAdj X
+  let e := realizationTensorLeftIso X
+  have hMate : (b.homEquiv K B).symm (w ≫ (coherentNerveMappingSpaceIso X).hom.app B) =
+      e.inv.app K ≫ (a.homEquiv K B).symm w := by
+    rw [coherentNerveMappingSpaceIso_hom_eq_mate, b.homEquiv_naturality_left_symm]
+    rw [Adjunction.homEquiv_symm_apply, conjugateEquiv_counit]
+    change (tensorLeft (coherentNerveRealization.obj X)).map w ≫ e.inv.app _ ≫ a.counit.app B = _
+    rw [e.inv.naturality_assoc]
+    rfl
+  have hSource : (a.homEquiv K B).symm w =
+      coherentNerveRealization.map
+        (uncurry ((verticallyDiscreteAdjRowZero.homEquiv K _).symm w)) ≫
+      coherentNerveAdjunction.counit.app B := by
+    change (((verticallyDiscreteAdjRowZero.comp (ihom.adjunction X)).comp
+      coherentNerveAdjunction).homEquiv K B).symm w = _
+    rw [Adjunction.comp_homEquiv]
+    change (coherentNerveAdjunction.homEquiv _ B).symm
+      (((verticallyDiscreteAdjRowZero.comp (ihom.adjunction X)).homEquiv K
+        (coherentNerve.obj B)).symm w) = _
+    rw [Adjunction.homEquiv_symm_apply, Adjunction.comp_homEquiv]
+    rfl
+  change (b.homEquiv K B).symm (w ≫ (coherentNerveMappingSpaceIso X).hom.app B) = _
+  rw [hMate, hSource]
+  simp only [e, realizationTensorLeftIso, NatIso.ofComponents_inv_app, Iso.trans_inv,
+    coherentNerveRealization.mapIso_inv, Category.assoc]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
 /-- The coherent nerve mapping-space comparison commutes with precomposition
 by a map of simplicial spaces and by its realization. -/
 theorem coherentNerveMappingSpaceIso_natural_source {X Y : SimplicialObject SSet.{u}}
@@ -962,5 +1004,36 @@ example :
       (coherentNerveCotensorIso Δ[2]).inv.app Δ[2] ≫
         (pre (verticallyDiscrete.map k)).app (coherentNerve.obj Δ[2]) :=
   coherentNerveCotensorIso_inv_app_natural_weight _ _
+
+-- A walking-arrow parameter selects a nonconstant face, independently of the source.
+example (X : SimplicialObject SSet.{u}) :
+    let K := (Δ[1] : SSet.{u})
+    let k := SSet.stdSimplex.{u}.map (SimplexCategory.δ (0 : Fin 3))
+    let j : verticallyDiscrete.obj K ⟶ coherentNerve.obj K :=
+      coherentNerveAdjunction.homEquiv _ _ (verticallyDiscreteRealizationIso.hom.app K)
+    let p := snd X (verticallyDiscrete.obj K) ≫ j ≫ coherentNerve.map k
+    let w := verticallyDiscreteAdjRowZero.homEquiv K _ (curry p)
+    uncurry (w ≫ (coherentNerveMappingSpaceIso X).hom.app Δ[2]) =
+      snd (coherentNerveRealization.obj X) K ≫ k := by
+  intro K k j p w
+  let R := coherentNerveRealization.{u}
+  let a := coherentNerveAdjunction.{u}
+  let P := coherentNerveRealizationProjectionIso K
+  have hCounit : R.map j ≫ a.counit.app K = verticallyDiscreteRealizationIso.hom.app K := by
+    exact (a.homEquiv _ _).symm_apply_apply _
+  have hNatural : R.map (coherentNerve.map k) ≫ a.counit.app Δ[2] = a.counit.app K ≫ k :=
+    a.counit.naturality k
+  have hParameter : R.map ((β_ X (verticallyDiscrete.obj K)).inv) ≫ R.map p ≫
+      a.counit.app Δ[2] = P.hom.app X ≫ fst K (R.obj X) ≫ k := by
+    rw [← R.map_comp_assoc]
+    dsimp only [p]
+    rw [← Category.assoc, CartesianMonoidalCategory.braiding_inv_snd]
+    simp only [R.map_comp, Category.assoc]
+    rw [hNatural, reassoc_of% hCounit, ← reassoc_of% (coherentNerveRealizationProjectionIso_hom_app_fst K X)]
+  dsimp only [w]
+  rw [coherentNerveMappingSpaceIso_hom_app_uncurry, Equiv.symm_apply_apply, uncurry_curry]
+  change (β_ K (R.obj X)).inv ≫ P.inv.app X ≫
+    R.map ((β_ X (verticallyDiscrete.obj K)).inv) ≫ R.map p ≫ a.counit.app Δ[2] = _
+  rw [hParameter, Iso.inv_hom_id_app_assoc, CartesianMonoidalCategory.braiding_inv_fst_assoc]
 
 end LeanFormalizations.CompleteSegalSpaces
