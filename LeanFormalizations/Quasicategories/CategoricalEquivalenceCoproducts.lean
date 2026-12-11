@@ -1,6 +1,7 @@
 module
 
 public import LeanFormalizations.Quasicategories.CategoricalEquivalences
+public import LeanFormalizations.Quasicategories.CategoricalInverses
 import LeanFormalizations.Quasicategories.EquivalenceCoreCategoricalEquivalence
 import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 
@@ -26,7 +27,8 @@ namespace LeanFormalizations.Quasicategories
 
 open SSet
 
-private theorem functionSpaceIsoClass_eq_of_coherentCylinder {A Q : SSet.{u}} [Q.Quasicategory]
+/-- A coherent cylinder identifies its endpoints in the function-space isomorphism classes. -/
+theorem functionSpaceIsoClass_eq_of_coherentCylinder {A Q : SSet.{u}} [Q.Quasicategory]
     {f g : A ⟶ Q} (H : A ⊗ coherentIso.{u} ⟶ Q)
     (h₀ : lift (𝟙 A) (SSet.const coherentIso.x₀) ≫ H = f)
     (h₁ : lift (𝟙 A) (SSet.const coherentIso.x₁) ≫ H = g) :
