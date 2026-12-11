@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: The Tau Ceti contributors
 
 Source: https://github.com/TauCetiProject/TauCeti/blob/38562b7210f11a7569af0bf99309755482b1108c/TauCeti/AlgebraicTopology/SimplicialNerve/HornThickening/Basic.lean
-Changes: relocated the imports to this library.
+Changes: relocated the imports and generalized the extension construction to
+provide lifts over a prescribed bottom simplicial functor.
 -/
 module
 
@@ -31,7 +32,8 @@ and its face `x_c = 0` removed, so its inclusion is anodyne. Consequently a simp
 `F : C[Λ^J_c] ⥤ C` extends along `C[Λ^J_c] ⥤ C[Δ^J]` as soon as the mapping simplicial set from
 `F ⊥` to `F ⊤` is a Kan complex, for instance when all mapping simplicial sets of `C` are Kan
 complexes. This is the extension property in the proof that the simplicial nerve of such a category
-is a quasicategory.
+is a quasicategory. The relative extension uses Kan fibrations on mapping
+simplicial sets and gives the lift used in HTT Remark 1.1.5.11.
 
 ## Main declarations
 
@@ -456,10 +458,11 @@ def ι : EnrichedFunctor SSet (HornThickening J c) (SimplicialThickening J) wher
   map_comp := eComp_ι
 
 variable (h₁ : ⊥ < c) (h₂ : c < ⊤) {D : Type*} [EnrichedCategory SSet.{u} D]
-  (F : EnrichedFunctor SSet (HornThickening J c) D) [SSet.KanComplex (F.obj ⟨⊥⟩ ⟶[SSet] F.obj ⟨⊤⟩)]
+  (F : EnrichedFunctor SSet (HornThickening J c) D)
 
 open SSet.modelCategoryQuillen in
 include h₁ h₂ in
+variable [SSet.KanComplex (F.obj ⟨⊥⟩ ⟶[SSet] F.obj ⟨⊤⟩)] in
 private lemma exists_extMap (x y : J) :
     ∃ g : (SimplicialThickening.mk x ⟶[SSet] .mk y) ⟶ (F.obj ⟨x⟩ ⟶[SSet] F.obj ⟨y⟩),
       (hornHom c x y).ι ≫ g = F.map ⟨x⟩ ⟨y⟩ := by
@@ -475,22 +478,22 @@ private lemma exists_extMap (x y : J) :
     have := isIso_hornHom_ι c h
     exact ⟨inv (hornHom c x y).ι ≫ F.map ⟨x⟩ ⟨y⟩, IsIso.hom_inv_id_assoc _ _⟩
 
-/-- A chosen extension of the action of `F` on the mapping simplicial set from `x` to `y`. -/
-private noncomputable def extMap (x y : J) :
-    (SimplicialThickening.mk x ⟶[SSet] .mk y) ⟶ (F.obj ⟨x⟩ ⟶[SSet] F.obj ⟨y⟩) :=
-  (exists_extMap h₁ h₂ F x y).choose
+section Extension
 
-private lemma ι_extMap (x y : J) : (hornHom c x y).ι ≫ extMap h₁ h₂ F x y = F.map ⟨x⟩ ⟨y⟩ :=
-  (exists_extMap h₁ h₂ F x y).choose_spec
+variable (g : ∀ x y : J,
+    (SimplicialThickening.mk x ⟶[SSet] .mk y) ⟶ (F.obj ⟨x⟩ ⟶[SSet] F.obj ⟨y⟩))
+  (hg : ∀ x y : J, (hornHom c x y).ι ≫ g x y = F.map ⟨x⟩ ⟨y⟩)
 
+include hg in
 private lemma eId_extMap (x : J) :
-    eId SSet (SimplicialThickening.mk x) ≫ extMap h₁ h₂ F x x = eId SSet (F.obj ⟨x⟩) := by
-  rw [← eId_ι_assoc, ι_extMap]
+    eId SSet (SimplicialThickening.mk x) ≫ g x x = eId SSet (F.obj ⟨x⟩) := by
+  rw [← eId_ι_assoc, hg]
   exact F.map_id ⟨x⟩
 
+include hg in
 private lemma eComp_extMap (x y z : J) :
-    eComp SSet (SimplicialThickening.mk x) (.mk y) (.mk z) ≫ extMap h₁ h₂ F x z =
-      (extMap h₁ h₂ F x y ⊗ₘ extMap h₁ h₂ F y z) ≫ eComp SSet _ _ _ := by
+    eComp SSet (SimplicialThickening.mk x) (.mk y) (.mk z) ≫ g x z =
+      (g x y ⊗ₘ g y z) ≫ eComp SSet _ _ _ := by
   rcases lt_trichotomy x y with hxy | rfl | hxy
   · rcases lt_trichotomy y z with hyz | rfl | hyz
     · -- For `x < y < z` both factors are entire mapping simplicial sets of `C[Λ^J_c]`, and the
@@ -498,24 +501,40 @@ private lemma eComp_extMap (x y z : J) :
       have := isIso_hornHom_ι c (x := x) (y := y) fun h ↦ (h.2 ▸ hyz).not_ge le_top
       have := isIso_hornHom_ι c (x := y) (y := z) fun h ↦ (h.1 ▸ hxy).not_ge bot_le
       rw [← cancel_epi ((hornHom c x y).ι ⊗ₘ (hornHom c y z).ι),
-        ← eComp_ι_assoc (x := ⟨x⟩) (y := ⟨y⟩) (z := ⟨z⟩), ι_extMap]
-      simp [tensorHom_comp_tensorHom_assoc, ι_extMap]
+        ← eComp_ι_assoc (x := ⟨x⟩) (y := ⟨y⟩) (z := ⟨z⟩), hg]
+      simp [tensorHom_comp_tensorHom_assoc, hg]
     · -- Composing with the identity of `y`, which is the only path from `y` to `y`.
       rw [← cancel_epi ((ρ_ _).inv ≫ _ ◁ eId SSet (SimplicialThickening.mk y))]
       simp [reassoc_of% (e_comp_id SSet (SimplicialThickening.mk x) (.mk y)),
-        whiskerLeft_comp_tensorHom_assoc, eId_extMap, rightUnitor_inv_comp_tensorHom_assoc]
+        whiskerLeft_comp_tensorHom_assoc, eId_extMap F g hg, rightUnitor_inv_comp_tensorHom_assoc]
     · -- There are no paths from `y` to `z < y`.
       ext n ⟨s, t⟩
       exact absurd (Path.le (t.obj 0 : Path y z)) (not_le.2 hyz)
   · -- Composing with the identity of `x`, which is the only path from `x` to `x`.
     rw [← cancel_epi ((λ_ _).inv ≫ eId SSet (SimplicialThickening.mk x) ▷ _)]
     simp [reassoc_of% (e_id_comp SSet (SimplicialThickening.mk x) (.mk z)),
-      whiskerRight_comp_tensorHom_assoc, eId_extMap, leftUnitor_inv_comp_tensorHom_assoc]
+      whiskerRight_comp_tensorHom_assoc, eId_extMap F g hg, leftUnitor_inv_comp_tensorHom_assoc]
   · -- There are no paths from `x` to `y < x`.
     ext n ⟨s, t⟩
     exact absurd (Path.le (s.obj 0 : Path x y)) (not_le.2 hxy)
 
+
+include hg in
+private def extension : EnrichedFunctor SSet (SimplicialThickening J) D where
+  obj x := F.obj ⟨x.as⟩
+  map x y := g x.as y.as
+  map_id x := eId_extMap F g hg x.as
+  map_comp x y z := eComp_extMap F g hg x.as y.as z.as
+
+include hg in
+private theorem extension_ι : (ι J c).comp SSet (extension F g hg) = F := by
+  refine EnrichedFunctor.ext _ (fun x ↦ by rfl) fun x y ↦ ?_
+  exact (Category.comp_id _).trans (hg x.as y.as)
+
+end Extension
+
 include h₁ h₂ in
+variable [SSet.KanComplex (F.obj ⟨⊥⟩ ⟶[SSet] F.obj ⟨⊤⟩)] in
 /-- A simplicial functor `F` from `C[Λ^J_c]` to a simplicial category extends along the inclusion
 `C[Λ^J_c] ⥤ C[Δ^J]` as soon as the mapping simplicial set from `F ⊥` to `F ⊤` is a Kan complex, for
 instance when all mapping simplicial sets of the target are Kan complexes. This is the extension
@@ -523,13 +542,48 @@ property behind the fact that the simplicial nerve of such a simplicial category
 quasicategory. -/
 theorem exists_extension :
     ∃ G : EnrichedFunctor SSet (SimplicialThickening J) D, (ι J c).comp SSet G = F := by
-  refine ⟨{ obj x := F.obj ⟨x.as⟩
-            map x y := extMap h₁ h₂ F x.as y.as
-            map_id x := eId_extMap h₁ h₂ F x.as
-            map_comp x y z := eComp_extMap h₁ h₂ F x.as y.as z.as }, ?_⟩
-  -- The objects agree definitionally, so `eqToHom` is the identity.
-  refine EnrichedFunctor.ext _ (fun x ↦ by rfl) fun x y ↦ ?_
-  exact (Category.comp_id _).trans (ι_extMap h₁ h₂ F x.as y.as)
+  choose g hg using exists_extMap h₁ h₂ F
+  exact ⟨extension F g hg, extension_ι F g hg⟩
+
+variable {E : Type*} [EnrichedCategory SSet.{u} E]
+
+private theorem map_eq_of_eq {A : Type*} [EnrichedCategory SSet.{u} A]
+    {P Q : EnrichedFunctor SSet A E} (e : P = Q) (x y : A) :
+    P.map x y ≫ eqToHom (by rw [e]) = Q.map x y := by
+  subst Q
+  simp
+
+open SSet.modelCategoryQuillen in
+include h₁ h₂ in
+/-- An enriched square with the inclusion of an inner horn thickening on the
+left lifts when the right enriched functor induces Kan fibrations on all
+mapping simplicial sets. The lift has both specified enriched restrictions. -/
+theorem exists_extension_over (P : EnrichedFunctor SSet D E)
+    (G : EnrichedFunctor SSet (SimplicialThickening J) E)
+    (square : (ι J c).comp SSet G = F.comp SSet P)
+    [∀ x y, HomotopicalAlgebra.Fibration (P.map x y)] :
+    ∃ L : EnrichedFunctor SSet (SimplicialThickening J) D,
+      (ι J c).comp SSet L = F ∧ L.comp SSet P = G := by
+  -- The square fixes the object function of any lift because the inclusion
+  -- is the identity on the underlying ordinal.
+  have hObj (x : J) : G.obj ⟨x⟩ = P.obj (F.obj ⟨x⟩) :=
+    congrArg (fun K : EnrichedFunctor SSet (HornThickening J c) E ↦ K.obj ⟨x⟩) square
+  have sq (x y : J) :
+      CommSq (F.map ⟨x⟩ ⟨y⟩) (hornHom c x y).ι (P.map (F.obj ⟨x⟩) (F.obj ⟨y⟩))
+        (G.map ⟨x⟩ ⟨y⟩ ≫ eqToHom (by rw [hObj x, hObj y])) := by
+    constructor
+    exact ((Category.assoc _ _ _).symm.trans (map_eq_of_eq square ⟨x⟩ ⟨y⟩)).symm
+  have liftHom (x y : J) : HasLiftingProperty (hornHom c x y).ι (P.map (F.obj ⟨x⟩) (F.obj ⟨y⟩)) :=
+    anodyneExtensions_hornHom_ι h₁ h₂ x y _
+      (HomotopicalAlgebra.mem_fibrations _)
+  let g (x y : J) := (sq x y).lift
+  have hg (x y : J) : (hornHom c x y).ι ≫ g x y = F.map ⟨x⟩ ⟨y⟩ := (sq x y).fac_left
+  refine ⟨extension F g hg, extension_ι F g hg, EnrichedFunctor.ext _ (fun x ↦ (hObj x.as).symm) ?_⟩
+  intro x y
+  change (g x.as y.as ≫ P.map (F.obj ⟨x.as⟩) (F.obj ⟨y.as⟩)) ≫
+    eqToHom (by rw [hObj x.as, hObj y.as]) = G.map x y
+  rw [(sq x.as y.as).fac_right]
+  simp
 
 /-! ### The faces of `C[Λ^{n+2}_i]` -/
 
