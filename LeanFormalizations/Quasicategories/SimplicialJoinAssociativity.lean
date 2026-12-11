@@ -183,6 +183,108 @@ theorem simplicialJoinInl_comp_associator (X Y Z : SSet.{u}) :
   exact congrArg (fun f ↦ restriction.map (augmentedJoinBifunctor.map
     (f ×ₘ terminalAugmentation.map (simplicialJoinInl Y Z)))) (terminalAugmentation.map_id X).symm
 
+private theorem restrict_augmentedJoinInr (X Y : SSet.{u}) :
+    restriction.map
+      (augmentedJoinInr (terminalAugmentation.obj X) (terminalAugmentation.obj Y) PUnit.unit) =
+    simplicialJoinInr X Y := by
+  ext d y
+  obtain ⟨d⟩ := d
+  let X' := terminalAugmentation.obj X
+  let Y' := terminalAugmentation.obj Y
+  let J := augmentedJoinBifunctor.obj (X', Y')
+  let a : AugmentedSimplexCategoryᵒᵖ := op (.of d)
+  let η := augmentedOrdinalSum.lanUnit.app (X' ⊠ Y')
+  change J.map (λ_ a).hom (η.app (𝟙_ AugmentedSimplexCategoryᵒᵖ, a) (PUnit.unit, y)) =
+    η.app (𝟙_ AugmentedSimplexCategoryᵒᵖ, a) (PUnit.unit, y)
+  have hLeftUnit : (λ_ a).hom = 𝟙 a := rfl
+  exact types_congr_hom ((congrArg J.map hLeftUnit).trans (J.map_id a)) _
+
+private theorem terminalAugmentation_map_inr (X Y : SSet.{u}) :
+    terminalAugmentation.map (simplicialJoinInr X Y) ≫ (terminalAugmentationJoinIso X Y).hom =
+      augmentedJoinInr (terminalAugmentation.obj X) (terminalAugmentation.obj Y) PUnit.unit := by
+  apply NatTrans.ext
+  funext d
+  obtain ⟨d⟩ := d
+  cases d with
+  | star =>
+    apply ConcreteCategory.hom_ext
+    intro x
+    let e := augmentedJoinEmptyValueIso (terminalAugmentation.obj X) (terminalAugmentation.obj Y)
+    exact e.toEquiv.injective (@Subsingleton.elim (PUnit.{u + 1} × PUnit.{u + 1}) inferInstance _ _)
+  | of d =>
+    rw [NatTrans.comp_app, terminalAugmentationJoinIso_hom_app_of]
+    change (simplicialJoinInr X Y).app (op d) ≫ 𝟙 _ = _
+    rw [Category.comp_id]
+    exact (NatTrans.congr_app (restrict_augmentedJoinInr X Y) (op d)).symm
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Reassociation carries the join of the right inclusion in the first
+pair with the last factor to the right inclusion of the last pair. -/
+theorem simplicialJoinMapInr_comp_associator (X Y Z : SSet.{u}) :
+    simplicialJoinBifunctor.map (simplicialJoinInr X Y ×ₘ 𝟙 Z) ≫
+        (simplicialJoinAssociator X Y Z).hom =
+      simplicialJoinInr X (simplicialJoin Y Z) := by
+  let X' := terminalAugmentation.obj X
+  let Y' := terminalAugmentation.obj Y
+  let Z' := terminalAugmentation.obj Z
+  let W := augmentedJoinBifunctor.obj (Y', Z')
+  let q := terminalAugmentationJoinIso Y Z
+  have hleft : augmentedJoinBifunctor.map
+      (terminalAugmentation.map (simplicialJoinInr X Y) ×ₘ 𝟙 Z') ≫
+        (augmentedJoinLeftComparison X Y Z).hom =
+      augmentedJoinBifunctor.map (augmentedJoinInr X' Y' PUnit.unit ×ₘ 𝟙 Z') := by
+    change _ ≫ augmentedJoinBifunctor.map ((terminalAugmentationJoinIso X Y).hom ×ₘ 𝟙 Z') = _
+    rw [← Functor.map_comp, prod_comp, Category.id_comp, terminalAugmentation_map_inr]
+  have hright : augmentedJoinInr X' W PUnit.unit ≫ (augmentedJoinRightComparison X Y Z).inv =
+      q.inv ≫ augmentedJoinInr X' (terminalAugmentation.obj (simplicialJoin Y Z)) PUnit.unit := by
+    change augmentedJoinInr X' W PUnit.unit ≫ augmentedJoinBifunctor.map (𝟙 X' ×ₘ q.inv) = _
+    exact augmentedJoinInr_naturality_right q.inv (X := X') PUnit.unit
+  have hinv : restriction.map q.inv = 𝟙 _ := by
+    have heq := (restriction.mapIso q).inv_hom_id
+    change restriction.map q.inv ≫ restriction.map q.hom = 𝟙 _ at heq
+    rw [restrict_terminalAugmentationJoinIso_hom] at heq
+    exact (Category.comp_id _).symm.trans heq
+  rw [← restrict_augmentedJoinInr X (simplicialJoin Y Z)]
+  change restriction.map (augmentedJoinBifunctor.map
+      (terminalAugmentation.map (simplicialJoinInr X Y) ×ₘ terminalAugmentation.map (𝟙 Z))) ≫
+    restriction.map ((augmentedJoinLeftComparison X Y Z).hom ≫
+      (augmentedJoinAssociator X' Y' Z').hom ≫ (augmentedJoinRightComparison X Y Z).inv) = _
+  rw [terminalAugmentation.map_id, ← restriction.map_comp, ← Category.assoc, hleft,
+    ← Category.assoc, augmentedJoinMapInr_comp_associator X' Y' Z', hright, restriction.map_comp,
+    hinv, Category.id_comp]
+
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Reassociation preserves the inclusion of the first and last blocks. -/
+theorem simplicialJoinMapInl_comp_associator (X Y Z : SSet.{u}) :
+    simplicialJoinBifunctor.map (simplicialJoinInl X Y ×ₘ 𝟙 Z) ≫
+        (simplicialJoinAssociator X Y Z).hom =
+      simplicialJoinBifunctor.map (𝟙 X ×ₘ simplicialJoinInr Y Z) := by
+  let X' := terminalAugmentation.obj X
+  let Y' := terminalAugmentation.obj Y
+  let Z' := terminalAugmentation.obj Z
+  have hleft : augmentedJoinBifunctor.map
+      (terminalAugmentation.map (simplicialJoinInl X Y) ×ₘ 𝟙 Z') ≫
+        (augmentedJoinLeftComparison X Y Z).hom =
+      augmentedJoinBifunctor.map (augmentedJoinInl X' Y' PUnit.unit ×ₘ 𝟙 Z') := by
+    change _ ≫ augmentedJoinBifunctor.map ((terminalAugmentationJoinIso X Y).hom ×ₘ 𝟙 Z') = _
+    rw [← Functor.map_comp, prod_comp, Category.id_comp, terminalAugmentation_map_inl]
+  have hright : augmentedJoinBifunctor.map (𝟙 X' ×ₘ augmentedJoinInr Y' Z' PUnit.unit) ≫
+      (augmentedJoinRightComparison X Y Z).inv =
+      augmentedJoinBifunctor.map (𝟙 X' ×ₘ terminalAugmentation.map (simplicialJoinInr Y Z)) := by
+    change _ ≫ augmentedJoinBifunctor.map (𝟙 X' ×ₘ (terminalAugmentationJoinIso Y Z).inv) = _
+    rw [← Functor.map_comp, prod_comp, Category.id_comp, ← terminalAugmentation_map_inr,
+      Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  change restriction.map (augmentedJoinBifunctor.map
+      (terminalAugmentation.map (simplicialJoinInl X Y) ×ₘ terminalAugmentation.map (𝟙 Z))) ≫
+    restriction.map ((augmentedJoinLeftComparison X Y Z).hom ≫
+      (augmentedJoinAssociator X' Y' Z').hom ≫ (augmentedJoinRightComparison X Y Z).inv) =
+    restriction.map (augmentedJoinBifunctor.map
+      (terminalAugmentation.map (𝟙 X) ×ₘ terminalAugmentation.map (simplicialJoinInr Y Z)))
+  rw [terminalAugmentation.map_id, terminalAugmentation.map_id, ← restriction.map_comp,
+    ← Category.assoc, hleft, ← Category.assoc, augmentedJoinMapInl_comp_associator X' Y' Z', hright]
+
+
 end
 
 end LeanFormalizations.Quasicategories
