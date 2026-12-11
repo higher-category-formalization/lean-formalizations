@@ -3,13 +3,17 @@ module
 public import LeanFormalizations.Quasicategories.SectionSpaceRestriction
 public import LeanFormalizations.Quasicategories.LeftAnodyneCartesianProduct
 public import LeanFormalizations.Quasicategories.OneSidedFibrationKanFibers
+public import LeanFormalizations.Quasicategories.RightAnodyneCylinderEndpoint
+public import LeanFormalizations.Quasicategories.TrivialFibrationIsoClasses
 
 /-!
 # Endpoint evaluation of sections over an edge
 
 A section over a point identifies with the actual vertex fiber. For a
 left fibration, evaluation at the source of a fixed base edge is a trivial
-Kan fibration and evaluation at its target is a Kan fibration.
+Kan fibration and evaluation at its target is a Kan fibration. For a
+right fibration, the two endpoint properties are exchanged. In particular,
+transport along an edge of a Kan fibration has a coherent homotopy inverse.
 
 [HTT Proposition 2.1.3.1](https://github.com/mjdonovan/HTT/blob/38bec533b6c3f80180a4d33425dd329e21602a67/chap2sec1-leftfib.tex#L427-L500)
 -/
@@ -160,20 +164,115 @@ theorem leftFibrations_edgeSectionEvaluation_target {X Y : SSet.{u}} (p : X ⟶ 
   have hR := leftFibrations.of_isPullback h (leftFibrations_internalHomComparison hp q)
   exact leftFibrations.comp_mem _ _ hR (rlp_of_isIso _ _)
 
+private theorem kanComplex_standardPoint : KanComplex (Δ[0] : SSet.{u}) := by
+  have h : (fibrations SSet.{u}) (terminal.from (Δ[0] : SSet.{u})) := by
+    let e := stdSimplex.isTerminalObj₀.{u}.uniqueUpToIso
+      (terminalIsTerminal : IsTerminal (⊤_ SSet.{u}))
+    rw [terminalIsTerminal.hom_ext (terminal.from (Δ[0] : SSet.{u})) e.hom]
+    exact (fibrations SSet.{u}).of_isIso _
+  exact (isFibrant_iff _).2 ((HomotopicalAlgebra.fibration_iff _).2 h)
+
 /-- The target evaluation is Kan because its target is the Kan vertex fiber. -/
 theorem fibration_edgeSectionEvaluation_target {X Y : SSet.{u}} (p : X ⟶ Y)
     (hp : leftFibrations p) (g : Δ[1] ⟶ Y) :
     Fibration (edgeSectionEvaluation p g 0) := by
-  let : KanComplex (Δ[0] : SSet.{u}) := by
-    have h : (fibrations SSet.{u}) (terminal.from (Δ[0] : SSet.{u})) := by
-      let e := stdSimplex.isTerminalObj₀.{u}.uniqueUpToIso
-        (terminalIsTerminal : IsTerminal (⊤_ SSet.{u}))
-      rw [terminalIsTerminal.hom_ext (terminal.from (Δ[0] : SSet.{u})) e.hom]
-      exact (fibrations SSet.{u}).of_isIso _
-    exact (isFibrant_iff _).2 ((HomotopicalAlgebra.fibration_iff _).2 h)
+  let : KanComplex (Δ[0] : SSet.{u}) := kanComplex_standardPoint
   let : KanComplex (pullback p (stdSimplex.δ (0 : Fin 2) ≫ g)) :=
     kanComplex_pullback_of_leftFibrations p hp _
   exact fibration_of_leftFibrations_of_kanComplex _
     (leftFibrations_edgeSectionEvaluation_target p hp g)
+
+
+private theorem rightAnodyneExtensions_terminalEndpoint :
+    rightAnodyneExtensions (stdSimplex.δ (0 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) := by
+  let e := pointTensorNatIso.{u}.app (Δ[1] : SSet.{u})
+  have h : SSet.ι₁ ≫ e.hom = stdSimplex.δ (0 : Fin 2) := by
+    change SSet.ι₁ ≫ snd (Δ[0] : SSet.{u}) (Δ[1] : SSet.{u}) = _
+    rw [SSet.ι₁_snd, stdSimplex.δ_zero_eq_const]
+  rw [← h]
+  change rightFibrations.llp _
+  exact rightFibrations.llp.comp_mem _ _
+    (rightAnodyneExtensions_terminalCylinderEndpoint (Δ[0] : SSet.{u})) (llp_of_isIso _ _)
+
+/-- For a right fibration, target evaluation of sections over an edge is a trivial Kan fibration. -/
+theorem rlp_monomorphisms_edgeSectionEvaluation_target_of_rightFibrations {X Y : SSet.{u}}
+    (p : X ⟶ Y) (hp : rightFibrations p) (g : Δ[1] ⟶ Y) :
+    (monomorphisms SSet.{u}).rlp (edgeSectionEvaluation p g 0) := by
+  let i := stdSimplex.δ.{u} (0 : Fin 2)
+  let q := Functor.PullbackObjObj.ofHasPullback internalHom i p
+  obtain ⟨k, _, _, h⟩ := isPullback_sectionSpaceRestriction i p g q
+  have hπ := rlp_monomorphisms_internalHomComparison_of_rightAnodyne
+    rightAnodyneExtensions_terminalEndpoint hp q
+  have hR := ((monomorphisms SSet.{u}).rlp).of_isPullback h hπ
+  exact ((monomorphisms SSet.{u}).rlp).comp_mem _ _ hR (rlp_of_isIso _ _)
+
+/-- For a right fibration, source evaluation of sections over an edge is a Kan fibration. -/
+theorem fibration_edgeSectionEvaluation_source_of_rightFibrations {X Y : SSet.{u}}
+    (p : X ⟶ Y) (hp : rightFibrations p) (g : Δ[1] ⟶ Y) :
+    Fibration (edgeSectionEvaluation p g 1) := by
+  let i := stdSimplex.δ.{u} (1 : Fin 2)
+  let q := Functor.PullbackObjObj.ofHasPullback internalHom i p
+  obtain ⟨k, _, _, h⟩ := isPullback_sectionSpaceRestriction i p g q
+  have hR := rightFibrations.of_isPullback h (rightFibrations_internalHomComparison hp q)
+  have he : rightFibrations (edgeSectionEvaluation p g 1) :=
+    rightFibrations.comp_mem _ _ hR (rlp_of_isIso _ _)
+  let : KanComplex (Δ[0] : SSet.{u}) := kanComplex_standardPoint
+  let : KanComplex (pullback p (i ≫ g)) := kanComplex_pullback_of_rightFibrations p hp _
+  exact fibration_of_rightFibrations_of_kanComplex _ he
+
+private theorem coherentEndpoint_comp_whiskerRight {A B : SSet.{u}} (f : A ⟶ B)
+    (x : coherentIso.{u} _⦋0⦌) :
+    lift (𝟙 A) (SSet.const x) ≫ f ▷ coherentIso =
+      f ≫ lift (𝟙 B) (SSet.const x) := by
+  apply CartesianMonoidalCategory.hom_ext
+  · simp
+  · simp [SSet.comp_const]
+
+private theorem exists_coherentTransportInverse_of_trivial_projections
+    {E A B : SSet.{u}} (q : E ⟶ A) (r : E ⟶ B)
+    (hq : (monomorphisms SSet.{u}).rlp q) (hr : (monomorphisms SSet.{u}).rlp r)
+    (s : A ⟶ E) (hs : s ≫ q = 𝟙 A) :
+    ∃ (t : B ⟶ E) (HA : A ⊗ coherentIso.{u} ⟶ A) (HB : B ⊗ coherentIso.{u} ⟶ B),
+      t ≫ r = 𝟙 B ∧
+      lift (𝟙 A) (SSet.const coherentIso.x₀) ≫ HA = (s ≫ r) ≫ (t ≫ q) ∧
+      lift (𝟙 A) (SSet.const coherentIso.x₁) ≫ HA = 𝟙 A ∧
+      lift (𝟙 B) (SSet.const coherentIso.x₀) ≫ HB = (t ≫ q) ≫ (s ≫ r) ∧
+      lift (𝟙 B) (SSet.const coherentIso.x₁) ≫ HB = 𝟙 B := by
+  obtain ⟨t, Hr, ht, hr₀, hr₁, _⟩ := exists_coherentSection_of_rlp_monomorphisms hr
+  obtain ⟨Hq, hq₀, hq₁, _⟩ := exists_coherentHomotopy_over_of_rlp_monomorphisms hq
+    (by rw [Category.assoc, hs, Category.comp_id]) (Category.id_comp q)
+  refine ⟨t, s ▷ coherentIso ≫ Hr ≫ q, t ▷ coherentIso ≫ Hq ≫ r, ht, ?_, ?_, ?_, ?_⟩
+  · rw [← Category.assoc (lift _ _) (s ▷ coherentIso), coherentEndpoint_comp_whiskerRight,
+      Category.assoc s, ← Category.assoc (lift _ _), hr₀]
+    simp only [Category.assoc]
+  · rw [← Category.assoc (lift _ _) (s ▷ coherentIso), coherentEndpoint_comp_whiskerRight,
+      Category.assoc s, ← Category.assoc (lift _ _), hr₁, Category.id_comp, hs]
+  · rw [← Category.assoc (lift _ _) (t ▷ coherentIso), coherentEndpoint_comp_whiskerRight,
+      Category.assoc t, ← Category.assoc (lift _ _), hq₀]
+    simp only [Category.assoc]
+  · rw [← Category.assoc (lift _ _) (t ▷ coherentIso), coherentEndpoint_comp_whiskerRight,
+      Category.assoc t, ← Category.assoc (lift _ _), hq₁, Category.id_comp, ht]
+
+/-- Any choice of transport along an edge of a Kan fibration admits a
+coherent homotopy inverse, obtained from target evaluation. -/
+theorem exists_edgeTransport_coherentInverse_of_fibration {X Y : SSet.{u}}
+    (p : X ⟶ Y) [Fibration p] (g : Δ[1] ⟶ Y)
+    (s : pullback p (stdSimplex.δ (1 : Fin 2) ≫ g) ⟶ sectionSpace p g)
+    (hs : s ≫ edgeSectionEvaluation p g 1 = 𝟙 _) :
+    let A := pullback p (stdSimplex.δ (1 : Fin 2) ≫ g)
+    let B := pullback p (stdSimplex.δ (0 : Fin 2) ≫ g)
+    let q := edgeSectionEvaluation p g 1
+    let r := edgeSectionEvaluation p g 0
+    ∃ (t : B ⟶ sectionSpace p g) (HA : A ⊗ coherentIso.{u} ⟶ A) (HB : B ⊗ coherentIso.{u} ⟶ B),
+      t ≫ r = 𝟙 B ∧
+      lift (𝟙 A) (SSet.const coherentIso.x₀) ≫ HA = (s ≫ r) ≫ (t ≫ q) ∧
+      lift (𝟙 A) (SSet.const coherentIso.x₁) ≫ HA = 𝟙 A ∧
+      lift (𝟙 B) (SSet.const coherentIso.x₀) ≫ HB = (t ≫ q) ≫ (s ≫ r) ∧
+      lift (𝟙 B) (SSet.const coherentIso.x₁) ≫ HB = 𝟙 B := by
+  have hp := (HomotopicalAlgebra.fibration_iff p).1 inferInstance
+  rw [kanFibrations_eq_left_inf_right] at hp
+  exact exists_coherentTransportInverse_of_trivial_projections _ _
+    (rlp_monomorphisms_edgeSectionEvaluation_source p hp.1 g)
+    (rlp_monomorphisms_edgeSectionEvaluation_target_of_rightFibrations p hp.2 g) s hs
 
 end LeanFormalizations.Quasicategories
