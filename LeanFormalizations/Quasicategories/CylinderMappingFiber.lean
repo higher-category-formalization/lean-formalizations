@@ -27,6 +27,7 @@ noncomputable section
 open CartesianMonoidalCategory
 
 /-- Include a simplicial set at a specified vertex of the cylinder's left factor. -/
+@[expose]
 def leftCylinderEndpoint (i : Fin 2) (T : SSet.{u}) : T ⟶ (Δ[1] : SSet.{u}) ⊗ T :=
   CartesianMonoidalCategory.lift (SSet.const (SSet.stdSimplex.obj₀Equiv.symm i)) (𝟙 T)
 
