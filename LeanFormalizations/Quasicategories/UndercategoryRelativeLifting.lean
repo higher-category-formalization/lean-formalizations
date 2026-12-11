@@ -39,9 +39,9 @@ private theorem joinExtensionsAssocIso_homEquiv {K L X Y U : SSet.{u}}
   exact congrArg ((simplicialJoinUnderLeftAdjunction K).homEquiv U (Under.mk (k ≫ p ≫ q)))
     (Under.UnderMorphism.ext (Category.comp_id a.right))
 
-/-- Lifting against the map from the joined pushout gives lifting against
-the relative undercategory comparison. -/
-theorem hasLiftingProperty_joinExtensionsRelativeComparison_of_isPushout_of_hasLiftingProperty
+/-- To lift against the relative undercategory comparison over a fixed
+diagram, it suffices to fill the ambient squares with that diagram. -/
+theorem hasLiftingProperty_joinExtensionsRelativeComparison_of_isPushout_of_hasLift
     {A B K L X Y Q : SSet.{u}} (j : A ⟶ B) (k : K ⟶ L) (p : L ⟶ X)
     (q : X ⟶ Y)
     {s : simplicialJoin L A ⟶ Q} {t : simplicialJoin K B ⟶ Q}
@@ -50,7 +50,8 @@ theorem hasLiftingProperty_joinExtensionsRelativeComparison_of_isPushout_of_hasL
     {v : Q ⟶ simplicialJoin L B}
     (hs : s ≫ v = simplicialJoinBifunctor.map (𝟙 L ×ₘ j))
     (ht : t ≫ v = simplicialJoinBifunctor.map (k ×ₘ 𝟙 B))
-    (hLift : HasLiftingProperty v q) :
+    (hLift : ∀ {d c} (sq : CommSq d v q c),
+      simplicialJoinInl L A ≫ s ≫ d = p → sq.HasLift) :
     HasLiftingProperty j (joinExtensionsRelativeComparison k p q) := by
   refine ⟨fun {f g} sq ↦ ?_⟩
   let adjL := simplicialJoinUnderLeftAdjunction L
@@ -107,7 +108,10 @@ theorem hasLiftingProperty_joinExtensionsRelativeComparison_of_isPushout_of_hasL
     · rw [← Category.assoc, po.inl_desc, ← Category.assoc, hs, ea]
     · rw [← Category.assoc, po.inr_desc, ← Category.assoc, ht, eb]
   let sqX : CommSq d v q c := ⟨hcq⟩
-  let : sqX.HasLift := hLift.sq_hasLift sqX
+  have hDiagram : simplicialJoinInl L A ≫ s ≫ d = p := by
+    rw [po.inl_desc a b agree]
+    exact Under.w af
+  let : sqX.HasLift := hLift sqX hDiagram
   let l := sqX.lift
   have hl : simplicialJoinBifunctor.map (𝟙 L ×ₘ j) ≫ l = a := by
     rw [← hs, Category.assoc, sqX.fac_left]
@@ -138,6 +142,22 @@ theorem hasLiftingProperty_joinExtensionsRelativeComparison_of_isPushout_of_hasL
       exact (joinExtensionsPostcomp_homEquiv p q fill).trans
         ((congrArg (adjL.homEquiv B (Under.mk (p ≫ q))) hpost).trans hc)
 
+/-- Lifting against the map from the joined pushout gives lifting against
+the relative undercategory comparison. -/
+theorem hasLiftingProperty_joinExtensionsRelativeComparison_of_isPushout_of_hasLiftingProperty
+    {A B K L X Y Q : SSet.{u}} (j : A ⟶ B) (k : K ⟶ L) (p : L ⟶ X)
+    (q : X ⟶ Y)
+    {s : simplicialJoin L A ⟶ Q} {t : simplicialJoin K B ⟶ Q}
+    (po : IsPushout (simplicialJoinBifunctor.map (k ×ₘ 𝟙 A))
+      (simplicialJoinBifunctor.map (𝟙 K ×ₘ j)) s t)
+    {v : Q ⟶ simplicialJoin L B}
+    (hs : s ≫ v = simplicialJoinBifunctor.map (𝟙 L ×ₘ j))
+    (ht : t ≫ v = simplicialJoinBifunctor.map (k ×ₘ 𝟙 B))
+    (hLift : HasLiftingProperty v q) :
+    HasLiftingProperty j (joinExtensionsRelativeComparison k p q) :=
+  hasLiftingProperty_joinExtensionsRelativeComparison_of_isPushout_of_hasLift
+    j k p q po hs ht (fun sq _ ↦ hLift.sq_hasLift sq)
+
 /-- An inner-anodyne map from the joined pushout gives lifting against the
 relative undercategory comparison for an inner fibration. -/
 theorem hasLiftingProperty_joinExtensionsRelativeComparison_of_isPushout
@@ -154,9 +174,9 @@ theorem hasLiftingProperty_joinExtensionsRelativeComparison_of_isPushout
   hasLiftingProperty_joinExtensionsRelativeComparison_of_isPushout_of_hasLiftingProperty
     j k p q po hs ht (hv _ ((SSet.innerFibration_iff q).1 inferInstance))
 
-/-- If all relative undercategory comparisons across the fixed diagram map
-lift against the free map, the joined pushout lifts against the ambient map. -/
-theorem hasLiftingProperty_of_joinExtensionsRelativeComparison
+/-- A lift against the relative undercategory comparison at the diagram
+carried by an ambient square gives a lift of that square. -/
+theorem hasLift_of_joinExtensionsRelativeComparison
     {A B K L X Y Q : SSet.{u}} (j : A ⟶ B) (k : K ⟶ L) (q : X ⟶ Y)
     {s : simplicialJoin L A ⟶ Q} {t : simplicialJoin K B ⟶ Q}
     (po : IsPushout (simplicialJoinBifunctor.map (k ×ₘ 𝟙 A))
@@ -164,9 +184,10 @@ theorem hasLiftingProperty_of_joinExtensionsRelativeComparison
     {v : Q ⟶ simplicialJoin L B}
     (hs : s ≫ v = simplicialJoinBifunctor.map (𝟙 L ×ₘ j))
     (ht : t ≫ v = simplicialJoinBifunctor.map (k ×ₘ 𝟙 B))
-    (h : ∀ p : L ⟶ X, HasLiftingProperty j (joinExtensionsRelativeComparison k p q)) :
-    HasLiftingProperty v q := by
-  refine ⟨fun {d c} sq ↦ ?_⟩
+    {d : Q ⟶ X} {c : simplicialJoin L B ⟶ Y} (sq : CommSq d v q c)
+    (h : HasLiftingProperty j
+      (joinExtensionsRelativeComparison k (simplicialJoinInl L A ≫ s ≫ d) q)) :
+    sq.HasLift := by
   let a := s ≫ d
   let b := t ≫ d
   have hab : simplicialJoinBifunctor.map (k ×ₘ 𝟙 A) ≫ a =
@@ -230,7 +251,7 @@ theorem hasLiftingProperty_of_joinExtensionsRelativeComparison
         ((congrArg (adjL.homEquiv A (Under.mk (p ≫ q)))
           (Under.UnderMorphism.ext haq.symm)).trans (adjL.homEquiv_naturality_left j cf))
   let rsq : CommSq fa j r g := ⟨comm⟩
-  let : rsq.HasLift := (h p).sq_hasLift rsq
+  let : rsq.HasLift := h.sq_hasLift rsq
   let m := (adjL.homEquiv B (Under.mk p)).symm rsq.lift
   have hm : adjL.homEquiv B (Under.mk p) m = rsq.lift :=
     (adjL.homEquiv B (Under.mk p)).apply_symm_apply _
@@ -261,5 +282,19 @@ theorem hasLiftingProperty_of_joinExtensionsRelativeComparison
     exact congrArg Under.Hom.right hA
   · rw [← Category.assoc t, ht]
     exact congrArg Under.Hom.right hB
+
+/-- If all relative undercategory comparisons across the fixed diagram map
+lift against the free map, the joined pushout lifts against the ambient map. -/
+theorem hasLiftingProperty_of_joinExtensionsRelativeComparison
+    {A B K L X Y Q : SSet.{u}} (j : A ⟶ B) (k : K ⟶ L) (q : X ⟶ Y)
+    {s : simplicialJoin L A ⟶ Q} {t : simplicialJoin K B ⟶ Q}
+    (po : IsPushout (simplicialJoinBifunctor.map (k ×ₘ 𝟙 A))
+      (simplicialJoinBifunctor.map (𝟙 K ×ₘ j)) s t)
+    {v : Q ⟶ simplicialJoin L B}
+    (hs : s ≫ v = simplicialJoinBifunctor.map (𝟙 L ×ₘ j))
+    (ht : t ≫ v = simplicialJoinBifunctor.map (k ×ₘ 𝟙 B))
+    (h : ∀ p : L ⟶ X, HasLiftingProperty j (joinExtensionsRelativeComparison k p q)) :
+    HasLiftingProperty v q :=
+  ⟨fun sq ↦ hasLift_of_joinExtensionsRelativeComparison j k q po hs ht sq (h _)⟩
 
 end LeanFormalizations.Quasicategories
