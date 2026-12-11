@@ -14,7 +14,7 @@ relative overcategory comparison for the reversed diagrams. The arrow
 isomorphism uses the canonical maps into both pullbacks, so trivial lifting
 transfers in both directions.
 
-[HTT Proposition 2.1.2.1](https://github.com/mjdonovan/HTT/blob/38bec533b6c3f80180a4d33425dd329e21602a67/chap2sec1-leftfib.tex#L8-L24)
+[HTT Proposition 2.1.2.1](https://github.com/mjdonovan/HTT/blob/38bec533b6c3f80180a4d33425dd329e21602a67/chap2sec1-leftfib.tex#L194-L204)
 -/
 
 open CategoryTheory Limits MorphismProperty Opposite
