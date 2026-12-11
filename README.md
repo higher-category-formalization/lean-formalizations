@@ -26,3 +26,14 @@ Analytic $(\infty,1)$-category theory, **Higher Topos Theory (HTT)**, and **High
 ```sh
 lake build
 ```
+
+## License
+
+The original contributions to this project are available under the
+[MIT License](LICENSE-MIT) or the [Apache License, Version 2.0](LICENSE-APACHE),
+at your choice (`MIT OR Apache-2.0`). Contributors offer their original work
+under both options so that each recipient can choose either one.
+
+Third-party material, including adapted portions of Lean files, retains
+its upstream terms. See the [license notice](LICENSE), [upstream license
+texts](LICENSES/) and attributions in the source files.

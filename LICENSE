@@ -1,0 +1,18 @@
+lean-formalizations
+
+Copyright (c) 2026 The lean-formalizations contributors
+
+SPDX-License-Identifier: MIT OR Apache-2.0
+
+You may use the original contributions to this project under either the
+MIT License (LICENSE-MIT) or the Apache License, Version 2.0
+(LICENSE-APACHE), at your choice. This grant covers the original work in
+this distribution, including contributions made before this notice was
+added.
+
+Third-party material retains its own license terms. This includes portions
+adapted from other projects within files that also contain original work.
+The choice above applies only to the original portions. Preserve the
+applicable upstream license texts, copyright notices and attributions.
+See the source notices and LICENSES/ for the terms covering material from
+Mathlib, atoms-formal and SerrePositivity.
