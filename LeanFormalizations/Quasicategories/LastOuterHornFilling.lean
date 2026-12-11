@@ -1,6 +1,7 @@
 module
 
 public import LeanFormalizations.Quasicategories.FirstOuterHornFilling
+public import Mathlib.AlgebraicTopology.SimplicialSet.HornColimits
 
 import LeanFormalizations.Quasicategories.FibrationDuality
 import Mathlib.AlgebraicTopology.Quasicategory.Nerve
@@ -73,6 +74,15 @@ theorem lastOuterHornFinalEdge_comp_inclusion (n : ℕ) :
   apply stdSimplex.ext
   intro i
   fin_cases i <;> rfl
+
+/-- In dimension two, the marked final edge is the retained face opposite vertex zero. -/
+theorem lastOuterHornFinalEdge_zero_eq : lastOuterHornFinalEdge.{u} 0 = horn₂₂.ι₁₂ := by
+  apply (cancel_mono (horn 2 (2 : Fin 3)).ι).1
+  refine (lastOuterHornFinalEdge_comp_inclusion 0).trans ?_
+  rw [horn.ι_ι]
+  apply congrArg stdSimplex.map
+  ext i : 3
+  fin_cases i <;> decide
 
 private theorem yonedaEquiv_opEdgeMap {X : SSet.{u}} (f : (Δ[1] : SSet.{u}) ⟶ X) :
     SSet.yonedaEquiv ((stdSimplex.opIso ⦋1⦌).inv ≫ SSet.opFunctor.map f) =

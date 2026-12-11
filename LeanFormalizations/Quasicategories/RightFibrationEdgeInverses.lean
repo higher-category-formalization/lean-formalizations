@@ -4,7 +4,7 @@ public import LeanFormalizations.Quasicategories.LeftRightFibrations
 
 import LeanFormalizations.Quasicategories.Isofibrations
 import Mathlib.AlgebraicTopology.Quasicategory.TwoTruncatedQuasicategory
-import Mathlib.AlgebraicTopology.SimplicialSet.HornColimits
+public import Mathlib.AlgebraicTopology.SimplicialSet.HornColimits
 
 /-!
 # Right fibrations and inverse edges
@@ -31,10 +31,14 @@ namespace LeanFormalizations.Quasicategories
 
 open SSet
 
-private theorem rightHorn₂₂_lift_leftInverse {X Y : SSet.{u}} (p : X ⟶ Y)
-    (hp : HasLiftingProperty Λ[2, (2 : Fin 3)].ι p)
-    {x y : X _⦋0⦌} (e : Edge x y) (τ : Y _⦋2⦌)
-    (h₀ : Y.δ 0 τ = p.app _ e.edge)
+/-- Filling the last outer two-horn with prescribed final edge produces a
+backward edge over the third face of the prescribed base triangle. -/
+theorem exists_backwardEdge_of_lift_markedHorn₂₂ {X Y : SSet.{u}} (p : X ⟶ Y)
+    {x y : X _⦋0⦌} (e : Edge x y)
+    (lift : ∀ {a : (Λ[2, (2 : Fin 3)] : SSet.{u}) ⟶ X} {b : (Δ[2] : SSet.{u}) ⟶ Y}
+      (sq : CommSq a Λ[2, (2 : Fin 3)].ι p b),
+        horn₂₂.ι₁₂ ≫ a = yonedaEquiv.symm e.edge → sq.HasLift)
+    (τ : Y _⦋2⦌) (h₀ : Y.δ 0 τ = p.app _ e.edge)
     (h₁ : Y.δ 1 τ = p.app _ (Edge.id y).edge) :
     ∃ inv : Edge y x, Nonempty (Edge.CompStruct inv e (Edge.id y)) ∧
       p.app _ inv.edge = Y.δ 2 τ := by
@@ -49,7 +53,7 @@ private theorem rightHorn₂₂_lift_leftInverse {X Y : SSet.{u}} (p : X ⟶ Y)
         stdSimplex.δ_comp_yonedaEquiv_symm, h₁, yonedaEquiv_symm_comp]
     · rw [← Category.assoc, ha₀, ← Category.assoc, horn.ι_ι,
         stdSimplex.δ_comp_yonedaEquiv_symm, h₀, yonedaEquiv_symm_comp]⟩
-  obtain ⟨l⟩ := (hp.sq_hasLift sq).exists_lift
+  obtain ⟨l⟩ := (lift sq ha₀).exists_lift
   let s := yonedaEquiv l.l
   have hs₀ : X.δ 0 s = e.edge := by
     rw [← stdSimplex.yonedaEquiv_δ_comp,
@@ -67,6 +71,15 @@ private theorem rightHorn₂₂_lift_leftInverse {X Y : SSet.{u}} (p : X ⟶ Y)
       ((congrArg _ hs₀).trans (Edge.src_eq e)))
   exact ⟨g, ⟨Edge.CompStruct.mk s rfl hs₀ hs₁⟩,
       (δ_naturality_apply p 2 s).trans (congrArg (Y.δ 2) hps)⟩
+
+private theorem rightHorn₂₂_lift_leftInverse {X Y : SSet.{u}} (p : X ⟶ Y)
+    (hp : HasLiftingProperty Λ[2, (2 : Fin 3)].ι p)
+    {x y : X _⦋0⦌} (e : Edge x y) (τ : Y _⦋2⦌)
+    (h₀ : Y.δ 0 τ = p.app _ e.edge)
+    (h₁ : Y.δ 1 τ = p.app _ (Edge.id y).edge) :
+    ∃ inv : Edge y x, Nonempty (Edge.CompStruct inv e (Edge.id y)) ∧
+      p.app _ inv.edge = Y.δ 2 τ :=
+  exists_backwardEdge_of_lift_markedHorn₂₂ p e (fun sq _ ↦ hp.sq_hasLift sq) τ h₀ h₁
 
 open Truncated.HomotopyCategory₂ in
 /-- A right fibration with quasicategory source reflects the existence of
