@@ -42,7 +42,8 @@ private theorem rlp_terminal_leftMappingSpace_of_op {X : SSet.{u}} (x y : X _⦋
   exact (F.hasLiftingProperty_iff_of_isEquivalence i f).1
     ((HasLiftingProperty.iff_of_arrow_iso_right (F.map i) e).2 (h _ hm))
 
-private theorem isInitial_op_of_isFinal {X : SSet.{u}} {y : X _⦋0⦌} (hy : IsFinal X y) :
+/-- A final vertex becomes initial after taking the opposite. -/
+theorem isInitial_op_of_isFinal {X : SSet.{u}} {y : X _⦋0⦌} (hy : IsFinal X y) :
     IsInitial X.op (SSet.opObjEquiv.symm y) := by
   let e : X ≅ X.op.op := (SSet.opFunctorCompOpFunctorIso.app X).symm
   exact IsFinal.map_iso hy e

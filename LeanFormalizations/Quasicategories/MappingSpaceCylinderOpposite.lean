@@ -28,12 +28,14 @@ namespace LeanFormalizations.Quasicategories
 open SSet KanHomotopyCategory
 noncomputable section
 
-private def cylinderReverse (T : SSet.{u}) :
+/-- Opposite of the cylinder with the interval reversed and the parameter taken opposite. -/
+def cylinderReverse (T : SSet.{u}) :
     (Δ[1] : SSet.{u}) ⊗ T.op ≅ ((Δ[1] : SSet.{u}) ⊗ T).op :=
   ((SSet.stdSimplex.opIso ⦋1⦌).symm ⊗ᵢ Iso.refl T.op) ≪≫
     Functor.Monoidal.μIso SSet.opFunctor _ _
 
-private theorem cylinderReverse_hom_natural {T U : SSet.{u}} (f : T ⟶ U) :
+/-- Reversal is natural in the parameter of the cylinder. -/
+theorem cylinderReverse_hom_natural {T U : SSet.{u}} (f : T ⟶ U) :
     ((Δ[1] : SSet.{u}) ◁ SSet.opFunctor.map f) ≫ (cylinderReverse U).hom =
       (cylinderReverse T).hom ≫ SSet.opFunctor.map ((Δ[1] : SSet.{u}) ◁ f) := by
   apply SSet.hom_ext
@@ -42,7 +44,8 @@ private theorem cylinderReverse_hom_natural {T U : SSet.{u}} (f : T ⟶ U) :
   intro a
   rfl
 
-private theorem cylinderReverse_hom_endpoint (i : Fin 2) (T : SSet.{u}) :
+/-- Reversal sends each cylinder endpoint to the opposite of the reversed endpoint. -/
+theorem cylinderReverse_hom_endpoint (i : Fin 2) (T : SSet.{u}) :
     leftCylinderEndpoint i T.op ≫ (cylinderReverse T).hom =
       SSet.opFunctor.map (leftCylinderEndpoint i.rev T) := by
   apply SSet.hom_ext
@@ -60,7 +63,8 @@ private theorem cylinderReverse_hom_endpoint (i : Fin 2) (T : SSet.{u}) :
     rfl
   · rfl
 
-private theorem op_const {T X : SSet.{u}} (x : X _⦋0⦌) :
+/-- Taking opposites of a constant simplicial map takes the opposite vertex. -/
+theorem op_const {T X : SSet.{u}} (x : X _⦋0⦌) :
     SSet.opFunctor.map (SSet.const x : T ⟶ X) = SSet.const (SSet.opObjEquiv.symm x) := by
   rw [show (SSet.const x : T ⟶ X) =
     SSet.stdSimplex.isTerminalObj₀.from T ≫ (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X) by rfl]
