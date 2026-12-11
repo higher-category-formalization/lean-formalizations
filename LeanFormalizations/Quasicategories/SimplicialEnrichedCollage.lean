@@ -210,6 +210,62 @@ theorem mixedEdge_identityCollageMap (c : C) :
     mixedEdge I c ≫ (identityCollageMap F).map (source I c) (target I c) = mixedEdge F c :=
   F.map_id c
 
+set_option backward.isDefEq.respectTransparency false in
+/-- Postcomposition with the mixed edge on a source hom gives the actual hom map of the functor. -/
+theorem mixedEdge_postcomp (a b : C) :
+    (ρ_ (a ⟶[SSet.{u}] b)).inv ≫ (a ⟶[SSet.{u}] b) ◁ mixedEdge F b ≫
+      eComp SSet.{u} (source F a) (source F b) (target F (F.obj b)) =
+        F.map a b := by
+  apply NatTrans.ext
+  funext n
+  apply ConcreteCategory.hom_ext
+  intro f
+  change (eComp SSet.{u} (F.obj a) (F.obj b) (F.obj b)).app n
+    ((F.map a b).app n f, (eId SSet.{u} (F.obj b)).app n PUnit.unit) = _
+  exact congrArg (fun g : (F.obj a ⟶[SSet.{u}] F.obj b) ⟶ F.obj a ⟶[SSet.{u}] F.obj b ↦
+    g.app n ((F.map a b).app n f)) (e_comp_id SSet.{u} (F.obj a) (F.obj b))
+
+section
+
+variable {E : Type*} [EnrichedCategory SSet.{u} E]
+variable (G : EnrichedFunctor SSet.{u} (SimplicialEnrichedCollage F) E)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- In an enriched functor out of the collage, a mixed hom map is the target hom map
+precomposed with the image of the distinguished edge. -/
+theorem mixedEdge_precomp_map (a : C) (d : D) :
+    (λ_ (F.obj a ⟶[SSet.{u}] d)).inv ≫
+      ((mixedEdge F a ≫ G.map (source F a) (target F (F.obj a))) ⊗ₘ
+        G.map (target F (F.obj a)) (target F d)) ≫
+      eComp SSet.{u} (G.obj (source F a)) (G.obj (target F (F.obj a))) (G.obj (target F d)) =
+        G.map (source F a) (target F d) := by
+  calc
+    _ = ((λ_ (F.obj a ⟶[SSet.{u}] d)).inv ≫ mixedEdge F a ▷ _ ≫
+        eComp SSet.{u} (source F a) (target F (F.obj a)) (target F d)) ≫
+        G.map (source F a) (target F d) := by
+      simp only [Category.assoc, G.map_comp, ← tensorHom_id, tensorHom_comp_tensorHom_assoc,
+        Category.id_comp]
+    _ = _ := by simp only [mixedEdge_precomp, Category.id_comp]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- In an enriched functor out of the collage, postcomposition by a bridge image on a source
+hom agrees with the image of the corresponding mixed hom after the original functor map. -/
+theorem mixedEdge_postcomp_map (a b : C) :
+    (ρ_ (a ⟶[SSet.{u}] b)).inv ≫
+      (G.map (source F a) (source F b) ⊗ₘ
+        (mixedEdge F b ≫ G.map (source F b) (target F (F.obj b)))) ≫
+      eComp SSet.{u} (G.obj (source F a)) (G.obj (source F b)) (G.obj (target F (F.obj b))) =
+        F.map a b ≫ G.map (source F a) (target F (F.obj b)) := by
+  calc
+    _ = ((ρ_ (a ⟶[SSet.{u}] b)).inv ≫ (a ⟶[SSet.{u}] b) ◁ mixedEdge F b ≫
+        eComp SSet.{u} (source F a) (source F b) (target F (F.obj b))) ≫
+        G.map (source F a) (target F (F.obj b)) := by
+      simp only [Category.assoc, G.map_comp, ← id_tensorHom, tensorHom_comp_tensorHom_assoc,
+        Category.id_comp]
+    _ = _ := by simp only [mixedEdge_postcomp]
+
+end
+
 end SimplicialEnrichedCollage
 
 end LeanFormalizations.Quasicategories
