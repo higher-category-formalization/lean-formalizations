@@ -2,6 +2,9 @@ module
 
 public import LeanFormalizations.Quasicategories.SimplicialJoinOpposite
 public import LeanFormalizations.Quasicategories.JoinExtensions
+public import LeanFormalizations.Quasicategories.OvercategoryRestriction
+public import LeanFormalizations.Quasicategories.UndercategoryRestriction
+public import Mathlib.CategoryTheory.MorphismProperty.LiftingProperty
 
 /-!
 # Opposite duality for simplicial slices
@@ -13,7 +16,7 @@ comparisons intertwine the actual projections.
 
 public section
 
-open CategoryTheory Opposite
+open CategoryTheory MorphismProperty Opposite
 open scoped CategoryTheory.Prod Simplicial
 
 universe u
@@ -290,6 +293,81 @@ theorem joinExtensionsOpIso_projection {K X : SSet.{u}} (p : K ⟶ X) :
     SSet.opObjEquiv.symm (SSet.yonedaEquiv (simplicialJoinInr K ((SSet.stdSimplex.{u}).obj d.unop) ≫ a))
   rw [← Category.assoc, oppositeUnderJoinSimplexIso_inv_free, Category.assoc, ← Functor.map_comp]
   exact yonedaEquiv_map_op _
+
+private theorem oppositeUnderJoinSimplexIso_inv_diagram_naturality {K L : SSet.{u}} (k : K ⟶ L)
+    (d : SimplexCategory) :
+    simplicialJoinBifunctor.map (𝟙 ((SSet.stdSimplex.{u}).obj d) ×ₘ (O).map k) ≫
+        (oppositeUnderJoinSimplexIso L d).inv =
+      (oppositeUnderJoinSimplexIso K d).inv ≫
+        (O).map (simplicialJoinBifunctor.map (k ×ₘ 𝟙 ((SSet.stdSimplex.{u}).obj d))) := by
+  let T := (SSet.stdSimplex.{u}).obj d
+  let a := simplicialJoinOpIso K T
+  let b := simplicialJoinOpIso L T
+  let m := (O).map (simplicialJoinBifunctor.map (k ×ₘ 𝟙 T))
+  let n := simplicialJoinBifunctor.map (𝟙 T.op ×ₘ (O).map k)
+  have hn : m ≫ b.hom = a.hom ≫ n := by
+    have h := simplicialJoinOpIso_naturality k (𝟙 T)
+    rw [(O).map_id] at h
+    exact h
+  have h : n ≫ b.inv = a.inv ≫ m := by
+    apply (cancel_mono b.hom).1
+    rw [Category.assoc, Iso.inv_hom_id, Category.comp_id, Category.assoc, hn,
+      ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
+  let i := (SSet.stdSimplex.opIso d).inv
+  have hi : simplicialJoinBifunctor.map (𝟙 T ×ₘ (O).map k) ≫
+      simplicialJoinBifunctor.map (i ×ₘ 𝟙 L.op) =
+      simplicialJoinBifunctor.map (i ×ₘ 𝟙 K.op) ≫ n := by
+    change _ = simplicialJoinBifunctor.map (i ×ₘ 𝟙 K.op) ≫
+      simplicialJoinBifunctor.map (𝟙 T.op ×ₘ (O).map k)
+    rw [← Functor.map_comp, ← Functor.map_comp]
+    exact congrArg simplicialJoinBifunctor.map
+      (Prod.ext ((Category.id_comp _).trans (Category.comp_id _).symm)
+        ((Category.comp_id _).trans (Category.id_comp _).symm))
+  change simplicialJoinBifunctor.map (𝟙 T ×ₘ (O).map k) ≫
+      (simplicialJoinBifunctor.map (i ×ₘ 𝟙 L.op) ≫ b.inv) =
+    (simplicialJoinBifunctor.map (i ×ₘ 𝟙 K.op) ≫ a.inv) ≫ m
+  rw [← Category.assoc, hi, Category.assoc, h, Category.assoc]
+
+/-- Opposite slice duality intertwines restriction along the actual diagram map.
+See HTT Proposition 1.2.9.2 and Remark 1.2.9.5. -/
+theorem joinExtensionsOpIso_restrict {K L X : SSet.{u}} (k : K ⟶ L) (p : L ⟶ X) :
+    (O).map (joinExtensionsRestrict k p) ≫ (joinExtensionsOpIso (k ≫ p)).hom =
+      (joinExtensionsOpIso p).hom ≫ leftJoinExtensionsRestrict ((O).map k) ((O).map p) ≫
+        eqToHom (congrArg leftJoinExtensions ((O).map_comp k p).symm) := by
+  apply SSet.hom_ext
+  intro d
+  apply ConcreteCategory.hom_ext
+  intro s
+  apply Under.UnderMorphism.ext
+  simp only [NatTrans.comp_app, ConcreteCategory.comp_apply]
+  let t : simplicialJoin L ((SSet.stdSimplex.{u}).obj d.unop) ⟶ X := (SSet.opObjEquiv s).right
+  change (oppositeUnderJoinSimplexIso K d.unop).inv ≫
+      (O).map (simplicialJoinBifunctor.map (k ×ₘ 𝟙 _) ≫ t) =
+    simplicialJoinBifunctor.map (𝟙 _ ×ₘ (O).map k) ≫
+      ((oppositeUnderJoinSimplexIso L d.unop).inv ≫ (O).map t)
+  rw [(O).map_comp, ← Category.assoc, ← Category.assoc, oppositeUnderJoinSimplexIso_inv_diagram_naturality]
+
+/-- Lifts against all monomorphisms in the opposite overcategory give the
+corresponding lifts for restriction in the actual undercategory. -/
+theorem rlp_monomorphisms_joinExtensionsRestrict_of_op {K L X : SSet.{u}}
+    (k : K ⟶ L) (p : L ⟶ X)
+    (h : (monomorphisms SSet.{u}).rlp (leftJoinExtensionsRestrict ((O).map k) ((O).map p))) :
+    (monomorphisms SSet.{u}).rlp (joinExtensionsRestrict k p) := by
+  let e : Arrow.mk ((O).map (joinExtensionsRestrict k p)) ≅
+      Arrow.mk (leftJoinExtensionsRestrict ((O).map k) ((O).map p)) :=
+    Arrow.isoMk (joinExtensionsOpIso p)
+      ((joinExtensionsOpIso (k ≫ p)) ≪≫ eqToIso (congrArg leftJoinExtensions ((O).map_comp k p))) (by
+        change (joinExtensionsOpIso p).hom ≫ leftJoinExtensionsRestrict ((O).map k) ((O).map p) =
+          (O).map (joinExtensionsRestrict k p) ≫ ((joinExtensionsOpIso (k ≫ p)).hom ≫
+            eqToHom (congrArg leftJoinExtensions ((O).map_comp k p)))
+        rw [← Category.assoc, joinExtensionsOpIso_restrict]
+        simp)
+  intro A B i hi
+  let : Mono i := hi
+  let : SSet.opFunctor.{u}.IsEquivalence := SSet.opEquivalence.isEquivalence_functor
+  have hi' : Mono ((O).map i) := inferInstance
+  exact (SSet.opEquivalence.functor.hasLiftingProperty_iff_of_isEquivalence i _).1
+    ((HasLiftingProperty.iff_of_arrow_iso_right ((O).map i) e).2 (h _ hi'))
 
 end
 
