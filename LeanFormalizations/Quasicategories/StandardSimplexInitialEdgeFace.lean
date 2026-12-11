@@ -60,9 +60,13 @@ private theorem initialEdge_initial_vertex (n : ℕ) :
   rw [← Functor.map_comp]
   exact congrArg stdSimplex.map (SimplexCategory.Hom.ext_zero_left _ _ rfl)
 
-private theorem joinedInitialVertex_eq_initialEdge (n : ℕ) :
-    simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ initialVertex n) ≫
-      (prefixPointJoinStdIso n).hom = (prefixPointJoinStdIso 0).hom ≫ initialEdge n := by
+/-- Joining the initial vertex map with a prepended point gives the initial edge. -/
+theorem prefixPointJoinStdIso_map_initialVertex (n : ℕ) :
+    simplicialJoinBifunctor.map
+        (𝟙 (Δ[0] : SSet.{u}) ×ₘ stdSimplex.map (SimplexCategory.const ⦋0⦌ ⦋n⦌ 0)) ≫
+      (prefixPointJoinStdIso n).hom =
+        (prefixPointJoinStdIso 0).hom ≫
+          stdSimplex.map (SimplexCategory.mkOfLe (0 : Fin (n + 2)) 1 (Fin.zero_le _)) := by
   apply simplicialJoinStd_hom_ext
   · calc
       _ = initialVertex (n + 1) := by
@@ -123,7 +127,7 @@ theorem innerAnodyneExtensions_initialEdgeFaceComparison (n : ℕ) :
     initialEdgeFaceComparison_inr n
   have hs : s ≫ v = simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ j) := by
     apply (cancel_mono d.hom).1
-    simpa [s, v, d, e, hinl, Category.assoc] using (joinedInitialVertex_eq_initialEdge.{u} n).symm
+    simpa [s, v, d, e, hinl, Category.assoc] using (prefixPointJoinStdIso_map_initialVertex.{u} n).symm
   have ht : t ≫ v = simplicialJoinBifunctor.map (k ×ₘ 𝟙 (Δ[n] : SSet.{u})) := by
     apply (cancel_epi b).1
     apply (cancel_mono d.hom).1
