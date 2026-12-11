@@ -1,10 +1,12 @@
 module
 
 public import LeanFormalizations.Quasicategories.CylinderEndpointInnerFibration
+public import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Basic
 
 import LeanFormalizations.Quasicategories.FirstOuterHornPrism
 import LeanFormalizations.Quasicategories.HomotopyGroupoidCriterion
 import Mathlib.AlgebraicTopology.SimplicialSet.PushoutProduct
+import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.PushoutProduct
 
 /-!
 # The fixed-endpoint cylinder fiber is Kan
@@ -76,6 +78,85 @@ private theorem boundaryOneFamily_app_endpoint {T X : SSet.{u}} (f g : T ⟶ X)
     (boundaryOneFamily f g).app d (a, boundaryEndpointSimplex i) =
       (if i = 0 then f else g).app d a := by
   fin_cases i <;> rfl
+
+section AnodyneCylinder
+
+open HomotopicalAlgebra
+open scoped SSet.modelCategoryQuillen
+
+/-- A cylinder on the source of an anodyne map extends into a Kan complex with
+the two prescribed endpoint maps on the whole target. -/
+theorem exists_cylinderExtension_of_anodyne {A B Q : SSet.{u}} [Q.KanComplex]
+    (i : A ⟶ B) (hi : anodyneExtensions i) (f g : B ⟶ Q)
+    (H : A ⊗ (Δ[1] : SSet.{u}) ⟶ Q)
+    (hf : SSet.ι₀ ≫ H = i ≫ f) (hg : SSet.ι₁ ≫ H = i ≫ g) :
+    ∃ K : B ⊗ (Δ[1] : SSet.{u}) ⟶ Q,
+      (i ▷ (Δ[1] : SSet.{u})) ≫ K = H ∧ SSet.ι₀ ≫ K = f ∧ SSet.ι₁ ≫ K = g := by
+  let j : (∂Δ[1] : SSet.{u}) ⟶ Δ[1] := (boundary 1).ι
+  let pp := Functor.PushoutObjObj.ofHasPushout (curriedTensor SSet.{u}) i j
+  let bnd := boundaryOneFamily f g
+  have compat : (i ▷ (∂Δ[1] : SSet.{u})) ≫ bnd = (A ◁ j) ≫ H := by
+    apply SSet.hom_ext
+    intro d
+    apply ConcreteCategory.hom_ext
+    rintro ⟨a, s⟩
+    let v : Fin 2 := (stdSimplex.asOrderHom s.1) 0
+    have hs : s = boundaryEndpointSimplex v := boundaryOne_is_endpoint s
+    change (boundaryOneFamily f g).app d (i.app d a, s) = H.app d (a, s.1)
+    rw [hs, boundaryOneFamily_app_endpoint]
+    by_cases h₀ : v = 0
+    · rw [h₀]
+      exact (ConcreteCategory.congr_hom (NatTrans.congr_app hf d) a).symm
+    · have h₁ : v = 1 := by omega
+      rw [h₁]
+      exact (ConcreteCategory.congr_hom (NatTrans.congr_app hg d) a).symm
+  let b := pp.isPushout.desc bnd H compat
+  have hb : CommSq b pp.ι (terminal.from Q) (terminal.from _) :=
+    ⟨terminalIsTerminal.hom_ext _ _⟩
+  have lifting := anodyneExtensions_pushoutObjObjι' pp hi (terminal.from Q) (mem_fibrations _)
+  obtain ⟨fill⟩ := (lifting.sq_hasLift hb).exists_lift
+  let K := fill.l
+  have hbnd : (B ◁ j) ≫ K = bnd := by
+    change ((curriedTensor SSet.{u}).obj B).map j ≫ K = bnd
+    rw [← pp.inl_ι, Category.assoc, fill.fac_left, pp.isPushout.inl_desc]
+  have hrel : (i ▷ (Δ[1] : SSet.{u})) ≫ K = H := by
+    change ((curriedTensor SSet.{u}).map i).app (Δ[1] : SSet.{u}) ≫ K = H
+    rw [← pp.inr_ι, Category.assoc, fill.fac_left, pp.isPushout.inr_desc]
+  have endpoint (v : Fin 2) :
+      lift (𝟙 B) (SSet.const (stdSimplex.obj₀Equiv.symm v)) ≫ K = if v = 0 then f else g := by
+    apply SSet.hom_ext
+    intro d
+    apply ConcreteCategory.hom_ext
+    intro a
+    let bv : (∂Δ[1] : SSet.{u}).obj d := boundaryEndpointSimplex v
+    let pair : (B ⊗ (∂Δ[1] : SSet.{u})).obj d := (a, bv)
+    have he := ConcreteCategory.congr_hom (NatTrans.congr_app hbnd d) pair
+    change K.app d (a, bv.1) = (boundaryOneFamily f g).app d (a, bv) at he
+    change K.app d (a, bv.1) = _
+    exact he.trans (boundaryOneFamily_app_endpoint f g v a)
+  exact ⟨K, hrel, endpoint 0, endpoint 1⟩
+
+/-- An anodyne map between Kan complexes admits a strict retraction and a
+simplicial homotopy of its section composite to the identity fixing the source. -/
+theorem exists_relativeDeformationRetraction_of_anodyne {A B : SSet.{u}}
+    [A.KanComplex] [B.KanComplex] (i : A ⟶ B) (hi : anodyneExtensions i) :
+    ∃ r : B ⟶ A, i ≫ r = 𝟙 A ∧
+      ∃ K : B ⊗ (Δ[1] : SSet.{u}) ⟶ B,
+        SSet.ι₀ ≫ K = r ≫ i ∧ SSet.ι₁ ≫ K = 𝟙 B ∧
+          (i ▷ (Δ[1] : SSet.{u})) ≫ K = fst A (Δ[1] : SSet.{u}) ≫ i := by
+  have sq : CommSq (𝟙 A) i (terminal.from A) (terminal.from B) :=
+    ⟨terminalIsTerminal.hom_ext _ _⟩
+  obtain ⟨fill⟩ := ((hi (terminal.from A) (mem_fibrations _)).sq_hasLift sq).exists_lift
+  let r := fill.l
+  have hr : i ≫ r = 𝟙 A := fill.fac_left
+  obtain ⟨K, hrel, h₀, h₁⟩ :=
+    exists_cylinderExtension_of_anodyne i hi (r ≫ i) (𝟙 B)
+      (fst A (Δ[1] : SSet.{u}) ≫ i)
+      (by rw [SSet.ι₀_fst_assoc, ← Category.assoc, hr, Category.id_comp])
+      (by rw [SSet.ι₁_fst_assoc, Category.comp_id])
+  exact ⟨r, hr, K, h₀, h₁, hrel⟩
+
+end AnodyneCylinder
 
 /-- A first outer horn of cylinders with constant source extends over the simplex
 with the prescribed variable target, while keeping the source fixed. -/
