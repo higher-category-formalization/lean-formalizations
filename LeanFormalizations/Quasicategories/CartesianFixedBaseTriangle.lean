@@ -123,14 +123,6 @@ theorem exists_edgeInOvercategory_of_fixedBaseTriangle {X Y : SSet.{u}}
           (postcomp_app_right p q (op ⦋0⦌) x).symm)
       _ = _ := (map_right (p ≫ q) (SimplexCategory.σ (0 : Fin 1)) (h.app (op ⦋0⦌) x)).symm
 
-private theorem lastOuterHornFinalEdge_zero_eq : lastOuterHornFinalEdge.{u} 0 = horn₂₂.ι₁₂ := by
-  apply (cancel_mono (horn 2 (2 : Fin 3)).ι).1
-  refine (lastOuterHornFinalEdge_comp_inclusion 0).trans ?_
-  rw [horn.ι_ι]
-  apply congrArg stdSimplex.map
-  ext i : 3
-  fin_cases i <;> decide
-
 private theorem δ₀_comp_σ₀ :
     stdSimplex.δ.{u} (0 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) = 𝟙 (Δ[1] : SSet.{u}) := by
   change (stdSimplex.{u}).map (SimplexCategory.δ (0 : Fin 3)) ≫
