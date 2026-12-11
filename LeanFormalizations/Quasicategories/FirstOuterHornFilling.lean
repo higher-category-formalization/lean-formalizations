@@ -1,11 +1,13 @@
 module
 
 public import LeanFormalizations.Quasicategories.StandardBoundaryHornJoin
-public import Mathlib.AlgebraicTopology.Quasicategory.Basic
+public import Mathlib.AlgebraicTopology.Quasicategory.InnerFibration
 public import Mathlib.AlgebraicTopology.SimplicialSet.CompStruct
 
 import LeanFormalizations.Quasicategories.OvercategoryBoundaryRestriction
 import LeanFormalizations.Quasicategories.OvercategoryRightFibration
+import LeanFormalizations.Quasicategories.LeftHornRelativeOvercategoryLifting
+import LeanFormalizations.Quasicategories.OvercategoryRelativeRightFibration
 import LeanFormalizations.Quasicategories.RightFibrationEdgeInverses
 import LeanFormalizations.Quasicategories.SimplicialJoinSubcomplexPushout
 import LeanFormalizations.Quasicategories.SuffixPointJoinHorn
@@ -21,7 +23,8 @@ The first outer horn in dimension `n + 2` is the pushout of
 The join adjunction converts an extension problem into a right fibration
 between overcategories. The inverse of the marked initial edge gives the
 lift at the prescribed source, proving the first half of Riehl–Verity
-Proposition D.4.6.
+Proposition D.4.6. The relative right fibration also retains the prescribed
+base simplex over an inner fibration.
 
 The inverse-edge slice argument follows Brendan Murphy's
 [Apache-2.0 atoms-formal development](https://github.com/Shamrock-Frost/atoms-formal/blob/e37fd87c8cbf74b8447e5bdc11080afe75447019/Atoms/ForMathlib/AlgebraicTopology/SimplicialSet/AnodyneExtensions/Right.lean)
@@ -241,6 +244,25 @@ private theorem firstOuterJoin_edge_equation (n : ℕ) :
   simp only [firstOuterJoinIso, Iso.trans_hom, Functor.mapIso_hom, ← Category.assoc,
     simplicialJoinStdIso_inl, Functor.map_comp]
 
+private theorem joined_boundary_diagram {K L X P : SSet.{u}} (j : K ⟶ L)
+    {s : simplicialJoin (Λ[1, 0] : SSet.{u}) L ⟶ P} {t : simplicialJoin Δ[1] K ⟶ P}
+    (po : IsPushout (simplicialJoinBifunctor.map (𝟙 _ ×ₘ j))
+      (simplicialJoinBifunctor.map ((horn 1 (0 : Fin 2)).ι ×ₘ 𝟙 _)) s t)
+    (u : P ⟶ X) :
+    simplicialJoinInr Δ[1] K ≫ t ≫ u =
+      j ≫ simplicialJoinInr (Λ[1, 0] : SSet.{u}) L ≫ s ≫ u := by
+  let H : SSet.{u} := Λ[1, 0]
+  let a := (horn 1 (0 : Fin 2)).ι
+  have hn₁ := simplicialJoinInr_naturality (𝟙 H) j
+  have hn₂ : simplicialJoinInr H K ≫ simplicialJoinBifunctor.map (a ×ₘ 𝟙 K) =
+      𝟙 K ≫ simplicialJoinInr Δ[1] K := simplicialJoinInr_naturality a (𝟙 K)
+  calc
+    _ = simplicialJoinInr H K ≫ simplicialJoinBifunctor.map (a ×ₘ 𝟙 K) ≫ t ≫ u := by
+      rw [reassoc_of% hn₂]
+    _ = simplicialJoinInr H K ≫ simplicialJoinBifunctor.map (𝟙 H ×ₘ j) ≫ s ≫ u :=
+      congrArg (simplicialJoinInr H K ≫ ·) (po.w_assoc u).symm
+    _ = j ≫ simplicialJoinInr H L ≫ s ≫ u := by rw [← Category.assoc, hn₁]; exact Category.assoc _ _ _
+
 private theorem extend_join_boundary_on_inverse_edge
     {K L X P : SSet.{u}} [X.Quasicategory] (j : K ⟶ L)
     (hR : ∀ p : L ⟶ X, rightFibrations (leftJoinExtensionsRestrict j p))
@@ -260,16 +282,8 @@ private theorem extend_join_boundary_on_inverse_edge
   let p : L ⟶ X := simplicialJoinInr H L ≫ s ≫ u
   let adjL := simplicialJoinUnderRightAdjunction L
   let adjK := simplicialJoinUnderRightAdjunction K
-  have hbat : simplicialJoinInr Δ[1] K ≫ t ≫ u = j ≫ p := by
-    have hn₁ := simplicialJoinInr_naturality (𝟙 H) j
-    have hn₂ : simplicialJoinInr H K ≫ simplicialJoinBifunctor.map (a ×ₘ 𝟙 K) =
-        𝟙 K ≫ simplicialJoinInr Δ[1] K := simplicialJoinInr_naturality a (𝟙 K)
-    calc
-      _ = simplicialJoinInr H K ≫ simplicialJoinBifunctor.map (a ×ₘ 𝟙 K) ≫ t ≫ u := by
-        rw [reassoc_of% hn₂]
-      _ = simplicialJoinInr H K ≫ simplicialJoinBifunctor.map (𝟙 H ×ₘ j) ≫ s ≫ u :=
-        congrArg (simplicialJoinInr H K ≫ ·) (po.w_assoc u).symm
-      _ = j ≫ p := by rw [← Category.assoc, hn₁]; exact Category.assoc _ _ _
+  have hbat : simplicialJoinInr Δ[1] K ≫ t ≫ u = j ≫ p :=
+    joined_boundary_diagram j po u
   let aJoin : (simplicialJoinUnderRight L).obj H ⟶ Under.mk p :=
     Under.homMk (s ≫ u) rfl
   let bJoin : (simplicialJoinUnderRight K).obj (Δ[1] : SSet.{u}) ⟶ Under.mk (j ≫ p) :=
@@ -338,33 +352,207 @@ theorem firstOuterHornInitialEdge_ι (n : ℕ) :
   rw [joinLeftCofaceOrdinalIso_val, inl'_eval]
   fin_cases k <;> rfl
 
+private noncomputable def firstOuterHornToJoin (n : ℕ) :
+    (Λ[0 + n + 2, 0] : SSet.{u}) ⟶ simplicialJoin Δ[1] Δ[n] :=
+  (horn (0 + n + 2) 0).ι ≫ (firstOuterJoinIso n).inv
+
+private theorem firstOuterHornToJoin_left (n : ℕ) :
+    joinedOuterOneHornToFirstOuterHorn.{u} n ≫ firstOuterHornToJoin n =
+      simplicialJoinBifunctor.map ((horn 1 (0 : Fin 2)).ι ×ₘ 𝟙 (Δ[n] : SSet.{u})) := by
+  rw [firstOuterHornToJoin, ← Category.assoc, joinedOuterOneHornToFirstOuterHorn_ι,
+    Category.assoc, Iso.hom_inv_id, Category.comp_id]
+
+private theorem firstOuterHornToJoin_right (n : ℕ) :
+    joinedBoundaryToFirstOuterHorn.{u} n ≫ firstOuterHornToJoin n =
+      simplicialJoinBifunctor.map (𝟙 (Δ[1] : SSet.{u}) ×ₘ (boundary n).ι) := by
+  rw [firstOuterHornToJoin, ← Category.assoc, joinedBoundaryToFirstOuterHorn_ι,
+    Category.assoc, Iso.hom_inv_id, Category.comp_id]
+
+private theorem firstOuterJoin_inverseEdge {X : SSet.{u}} (n : ℕ)
+    (f : (Λ[0 + n + 2, 0] : SSet.{u}) ⟶ X)
+    (hf : Nonempty (Edge.mk' (SSet.yonedaEquiv (firstOuterHornInitialEdge n ≫ f))).InvStruct) :
+    Nonempty (Edge.mk' (SSet.yonedaEquiv
+      (simplicialJoinInl Δ[1] (∂Δ[n] : SSet.{u}) ≫ joinedBoundaryToFirstOuterHorn n ≫ f))).InvStruct := by
+  have hcomp : firstOuterHornInitialEdge n ≫ f =
+      simplicialJoinInl Δ[1] (∂Δ[n] : SSet.{u}) ≫ joinedBoundaryToFirstOuterHorn n ≫ f :=
+    Category.assoc _ _ _
+  exact ⟨hf.some.ofEq (congrArg SSet.yonedaEquiv hcomp)⟩
+
 /-- A first outer horn of dimension at least two extends if its initial edge has an inverse
 with both inverse triangles (Riehl–Verity, Proposition D.4.6, first outer horn case). -/
 theorem exists_firstOuterHornExtension_of_invStruct
     {X : SSet.{u}} [X.Quasicategory] (n : ℕ) (f : (Λ[0 + n + 2, 0] : SSet.{u}) ⟶ X)
     (hf : Nonempty (Edge.mk' (SSet.yonedaEquiv (firstOuterHornInitialEdge n ≫ f))).InvStruct) :
     ∃ g : (Δ[0 + n + 2] : SSet.{u}) ⟶ X, (horn (0 + n + 2) 0).ι ≫ g = f := by
-  let q := (horn (0 + n + 2) 0).ι ≫ (firstOuterJoinIso n).inv
-  have h₁ : joinedOuterOneHornToFirstOuterHorn n ≫ q =
-      simplicialJoinBifunctor.map ((horn 1 (0 : Fin 2)).ι ×ₘ 𝟙 (Δ[n] : SSet.{u})) := by
-    dsimp only [q]
-    rw [← Category.assoc, joinedOuterOneHornToFirstOuterHorn_ι, Category.assoc,
-      Iso.hom_inv_id, Category.comp_id]
-  have h₂ : joinedBoundaryToFirstOuterHorn n ≫ q =
-      simplicialJoinBifunctor.map (𝟙 (Δ[1] : SSet.{u}) ×ₘ (boundary n).ι) := by
-    dsimp only [q]
-    rw [← Category.assoc, joinedBoundaryToFirstOuterHorn_ι, Category.assoc,
-      Iso.hom_inv_id, Category.comp_id]
-  have hinv : Nonempty (Edge.mk' (SSet.yonedaEquiv
-      (simplicialJoinInl Δ[1] (∂Δ[n] : SSet.{u}) ≫ joinedBoundaryToFirstOuterHorn n ≫ f))).InvStruct := by
-    have hcomp : firstOuterHornInitialEdge n ≫ f =
-        simplicialJoinInl Δ[1] (∂Δ[n] : SSet.{u}) ≫ joinedBoundaryToFirstOuterHorn n ≫ f :=
-      Category.assoc _ _ _
-    exact ⟨hf.some.ofEq (congrArg SSet.yonedaEquiv hcomp)⟩
   obtain ⟨g, hg⟩ := extend_join_boundary_on_inverse_edge (boundary n).ι
     (rightFibrations_leftJoinExtensionsRestrict_boundary n) (firstOuterJoin_isPushout n)
-    h₁ h₂ f hinv
+    (firstOuterHornToJoin_left n) (firstOuterHornToJoin_right n) f (firstOuterJoin_inverseEdge n f hf)
   exact ⟨(firstOuterJoinIso n).inv ≫ g, (Category.assoc _ _ _).symm.trans hg⟩
+
+private theorem lift_join_boundary_on_inverse_edge
+    {K L X Y P : SSet.{u}} [Y.Quasicategory] (j : K ⟶ L) [Mono j]
+    (q : X ⟶ Y) [InnerFibration q]
+    (hR : ∀ p : L ⟶ Y, rightFibrations (leftJoinExtensionsRestrict j p))
+    {s : simplicialJoin (Λ[1, 0] : SSet.{u}) L ⟶ P} {t : simplicialJoin Δ[1] K ⟶ P}
+    (po : IsPushout (simplicialJoinBifunctor.map (𝟙 _ ×ₘ j))
+      (simplicialJoinBifunctor.map ((horn 1 (0 : Fin 2)).ι ×ₘ 𝟙 _)) s t)
+    {w : P ⟶ simplicialJoin Δ[1] L}
+    (hs : s ≫ w = simplicialJoinBifunctor.map ((horn 1 (0 : Fin 2)).ι ×ₘ 𝟙 L))
+    (ht : t ≫ w = simplicialJoinBifunctor.map (𝟙 Δ[1] ×ₘ j))
+    {u : P ⟶ X} {v : simplicialJoin Δ[1] L ⟶ Y} (sq : CommSq u w q v)
+    (hu : Nonempty (Edge.mk' (SSet.yonedaEquiv
+      (simplicialJoinInl Δ[1] K ≫ t ≫ u))).InvStruct) : sq.HasLift := by
+  let : X.Quasicategory := quasicategory_of_innerFibration q
+  let H : SSet.{u} := Λ[1, 0]
+  let a := (horn 1 (0 : Fin 2)).ι
+  let p : L ⟶ X := simplicialJoinInr H L ≫ s ≫ u
+  let adjL := simplicialJoinUnderRightAdjunction L
+  let adjK := simplicialJoinUnderRightAdjunction K
+  have hbat : simplicialJoinInr Δ[1] K ≫ t ≫ u = j ≫ p :=
+    joined_boundary_diagram j po u
+  have hOver : simplicialJoinInr Δ[1] L ≫ v = p ≫ q := by
+    have hMap : (simplicialJoinInr H L ≫ s) ≫ w = simplicialJoinInr Δ[1] L := by
+      rw [Category.assoc, hs, simplicialJoinInr_naturality, Category.id_comp]
+    calc
+      _ = ((simplicialJoinInr H L ≫ s) ≫ w) ≫ v := by rw [hMap]
+      _ = p ≫ q := by simp only [p, Category.assoc, sq.w]
+  let aJoin : (simplicialJoinUnderRight L).obj H ⟶ Under.mk p :=
+    Under.homMk (s ≫ u) rfl
+  let bJoin : (simplicialJoinUnderRight K).obj (Δ[1] : SSet.{u}) ⟶ Under.mk (j ≫ p) :=
+    Under.homMk (t ≫ u) hbat
+  let cJoin : (simplicialJoinUnderRight L).obj (Δ[1] : SSet.{u}) ⟶ Under.mk (p ≫ q) :=
+    Under.homMk v hOver
+  let α : H ⟶ leftJoinExtensions p := adjL.homEquiv H (Under.mk p) aJoin
+  let βK : (Δ[1] : SSet.{u}) ⟶ leftJoinExtensions (j ≫ p) :=
+    adjK.homEquiv Δ[1] (Under.mk (j ≫ p)) bJoin
+  let βL : (Δ[1] : SSet.{u}) ⟶ leftJoinExtensions (p ≫ q) :=
+    adjL.homEquiv Δ[1] (Under.mk (p ≫ q)) cJoin
+  let rK := leftJoinExtensionsPostcomp (j ≫ p) q ≫ (leftJoinExtensionsAssocIso j p q).hom
+  let rL := leftJoinExtensionsRestrict j (p ≫ q)
+  have htY : (t ≫ u) ≫ q = simplicialJoinBifunctor.map (𝟙 Δ[1] ×ₘ j) ≫ v := by
+    rw [Category.assoc, sq.w, ← Category.assoc, ht]
+  have hCompat : βK ≫ rK = βL ≫ rL := by
+    let bPost := bJoin ≫ Under.homMk (V := Under.mk ((j ≫ p) ≫ q)) q rfl
+    let bAssoc : (simplicialJoinUnderRight K).obj (Δ[1] : SSet.{u}) ⟶ Under.mk (j ≫ p ≫ q) :=
+      Under.homMk bPost.right ((Under.w bPost).trans (Category.assoc j p q))
+    let βPost : (Δ[1] : SSet.{u}) ⟶ leftJoinExtensions ((j ≫ p) ≫ q) :=
+      adjK.homEquiv Δ[1] (Under.mk ((j ≫ p) ≫ q)) bPost
+    let βAssoc : (Δ[1] : SSet.{u}) ⟶ leftJoinExtensions (j ≫ p ≫ q) :=
+      adjK.homEquiv Δ[1] (Under.mk (j ≫ p ≫ q)) bAssoc
+    have hPost : βK ≫ leftJoinExtensionsPostcomp (j ≫ p) q = βPost :=
+      leftJoinExtensionsPostcomp_homEquiv (j ≫ p) q bJoin
+    have hAssoc : βPost ≫ (leftJoinExtensionsAssocIso j p q).hom = βAssoc :=
+      leftJoinExtensionsAssocIso_homEquiv j p q bPost
+    have hRest : βL ≫ rL =
+        adjK.homEquiv Δ[1] (Under.mk (j ≫ p ≫ q)) (restrictJoinUnderRight j (p ≫ q) cJoin) :=
+      leftJoinExtensionsRestrict_homEquiv j (p ≫ q) cJoin
+    have hSame : bAssoc = restrictJoinUnderRight j (p ≫ q) cJoin :=
+      Under.UnderMorphism.ext htY
+    have hMap : βAssoc = βL ≫ rL :=
+      (congrArg (adjK.homEquiv Δ[1] (Under.mk (j ≫ p ≫ q))) hSame).trans hRest.symm
+    exact (Category.assoc _ _ _).symm.trans
+      ((congrArg (· ≫ (leftJoinExtensionsAssocIso j p q).hom) hPost).trans (hAssoc.trans hMap))
+  let β : (Δ[1] : SSet.{u}) ⟶ pullback rK rL := pullback.lift βK βL hCompat
+  let ρ : leftJoinExtensions p ⟶ pullback rK rL := leftJoinExtensionsRelativeComparison j p q
+  have hρK : ρ ≫ pullback.fst rK rL = leftJoinExtensionsRestrict j p :=
+    leftJoinExtensionsRelativeComparison_fst j p q
+  have hρL : ρ ≫ pullback.snd rK rL = leftJoinExtensionsPostcomp p q :=
+    leftJoinExtensionsRelativeComparison_snd j p q
+  have hβK : β ≫ pullback.fst rK rL = βK := pullback.lift_fst _ _ _
+  have hβL : β ≫ pullback.snd rK rL = βL := pullback.lift_snd _ _ _
+  have comm : CommSq α a ρ β := ⟨by
+    apply pullback.hom_ext
+    · change (α ≫ ρ) ≫ pullback.fst rK rL = (a ≫ β) ≫ pullback.fst rK rL
+      simp only [Category.assoc, hρK, hβK]
+      have h₁ : α ≫ leftJoinExtensionsRestrict j p =
+          adjK.homEquiv H (Under.mk (j ≫ p)) (restrictJoinUnderRight j p aJoin) :=
+        leftJoinExtensionsRestrict_homEquiv j p aJoin
+      have h₂ : adjK.homEquiv H (Under.mk (j ≫ p)) ((simplicialJoinUnderRight K).map a ≫ bJoin) =
+          a ≫ βK := adjK.homEquiv_naturality_left a bJoin
+      exact h₁.trans ((congrArg (adjK.homEquiv H (Under.mk (j ≫ p)))
+        (Under.UnderMorphism.ext (po.w_assoc u))).trans h₂)
+    · change (α ≫ ρ) ≫ pullback.snd rK rL = (a ≫ β) ≫ pullback.snd rK rL
+      simp only [Category.assoc, hρL, hβL]
+      have h₁ : α ≫ leftJoinExtensionsPostcomp p q =
+          adjL.homEquiv H (Under.mk (p ≫ q))
+            (aJoin ≫ Under.homMk (V := Under.mk (p ≫ q)) q rfl) :=
+        leftJoinExtensionsPostcomp_homEquiv p q aJoin
+      have h₂ : adjL.homEquiv H (Under.mk (p ≫ q)) ((simplicialJoinUnderRight L).map a ≫ cJoin) =
+          a ≫ βL := adjL.homEquiv_naturality_left a cJoin
+      have hsY : (s ≫ u) ≫ q = simplicialJoinBifunctor.map (a ×ₘ 𝟙 L) ≫ v := by
+        rw [Category.assoc, sq.w, ← Category.assoc, hs]
+      exact h₁.trans ((congrArg (adjL.homEquiv H (Under.mk (p ≫ q)))
+        (Under.UnderMorphism.ext hsY)).trans h₂)⟩
+  let π := pullback.fst rK rL ≫ leftJoinExtensionsProjection (j ≫ p)
+  have hπ : rightFibrations π := rightFibrations.comp_mem _ _
+    (rightFibrations.pullback_fst rK rL (hR (p ≫ q))) (rightFibrations_leftJoinExtensionsProjection _)
+  let : InnerFibration π := (innerFibration_iff π).2 (rightFibrations_le_innerFibrations _ hπ)
+  let : Quasicategory (pullback rK rL) := quasicategory_of_innerFibration π
+  have hproj : β ≫ π = simplicialJoinInl Δ[1] K ≫ t ≫ u := by
+    change β ≫ pullback.fst rK rL ≫ leftJoinExtensionsProjection (j ≫ p) = _
+    rw [← Category.assoc, hβK]
+    exact simplicialJoinUnderRight_homEquiv_projection bJoin
+  let e := Edge.mk' (SSet.yonedaEquiv β)
+  have eπ : (e.map π).edge = SSet.yonedaEquiv (simplicialJoinInl Δ[1] K ≫ t ≫ u) :=
+    (SSet.yonedaEquiv_comp β π).symm.trans (congrArg SSet.yonedaEquiv hproj)
+  have hβ : Nonempty e.InvStruct :=
+    rightFibrations_reflect_edgeInvStruct hπ e ⟨hu.some.ofEq eπ.symm⟩
+  obtain ⟨lift⟩ := (rightFibrations_hasLift_hornOneZero_of_edgeInvStruct
+    (rightFibrations_leftJoinExtensionsRelativeComparison j p q) comm hβ).exists_lift
+  let small : (simplicialJoinUnderRight L).obj (Δ[1] : SSet.{u}) ⟶ Under.mk p :=
+    (adjL.homEquiv Δ[1] (Under.mk p)).symm lift.l
+  have heq : adjL.homEquiv Δ[1] (Under.mk p) small = lift.l :=
+    (adjL.homEquiv Δ[1] (Under.mk p)).apply_symm_apply lift.l
+  have hFirst : lift.l ≫ leftJoinExtensionsRestrict j p = βK := by
+    calc
+      _ = (lift.l ≫ ρ) ≫ pullback.fst rK rL :=
+        (congrArg (lift.l ≫ ·) hρK.symm).trans (Category.assoc _ _ _).symm
+      _ = β ≫ pullback.fst rK rL := congrArg (· ≫ pullback.fst rK rL) lift.fac_right
+      _ = _ := hβK
+  have hSecond : lift.l ≫ leftJoinExtensionsPostcomp p q = βL := by
+    calc
+      _ = (lift.l ≫ ρ) ≫ pullback.snd rK rL :=
+        (congrArg (lift.l ≫ ·) hρL.symm).trans (Category.assoc _ _ _).symm
+      _ = β ≫ pullback.snd rK rL := congrArg (· ≫ pullback.snd rK rL) lift.fac_right
+      _ = _ := hβL
+  let l : simplicialJoin Δ[1] L ⟶ X := small.right
+  refine ⟨⟨⟨l, po.hom_ext ?_ ?_, ?_⟩⟩⟩
+  · have h : adjL.homEquiv H (Under.mk p) ((simplicialJoinUnderRight L).map a ≫ small) = α :=
+      (adjL.homEquiv_naturality_left a small).trans ((congrArg (a ≫ ·) heq).trans lift.fac_left)
+    rw [← Category.assoc, hs]
+    exact congrArg Under.Hom.right ((adjL.homEquiv H (Under.mk p)).injective h)
+  · have h : adjK.homEquiv Δ[1] (Under.mk (j ≫ p)) (restrictJoinUnderRight j p small) = βK :=
+      (leftJoinExtensionsRestrict_homEquiv j p small).symm.trans
+        ((congrArg (· ≫ leftJoinExtensionsRestrict j p) heq).trans hFirst)
+    rw [← Category.assoc, ht]
+    exact congrArg Under.Hom.right ((adjK.homEquiv Δ[1] (Under.mk (j ≫ p))).injective h)
+  · have h : adjL.homEquiv Δ[1] (Under.mk (p ≫ q))
+        (small ≫ Under.homMk (V := Under.mk (p ≫ q)) q rfl) = βL :=
+      (leftJoinExtensionsPostcomp_homEquiv p q small).symm.trans
+        ((congrArg (· ≫ leftJoinExtensionsPostcomp p q) heq).trans hSecond)
+    exact congrArg Under.Hom.right ((adjL.homEquiv Δ[1] (Under.mk (p ≫ q))).injective h)
+
+/-- A first outer horn with an invertible initial edge lifts over any prescribed simplex
+along an inner fibration with quasicategory base. -/
+theorem hasLift_firstOuterHorn_of_invStruct
+    {X Y : SSet.{u}} [Y.Quasicategory] (q : X ⟶ Y) [InnerFibration q] (n : ℕ)
+    {f : (Λ[0 + n + 2, 0] : SSet.{u}) ⟶ X} {g : (Δ[0 + n + 2] : SSet.{u}) ⟶ Y}
+    (sq : CommSq f (horn (0 + n + 2) 0).ι q g)
+    (hf : Nonempty (Edge.mk' (SSet.yonedaEquiv (firstOuterHornInitialEdge n ≫ f))).InvStruct) :
+    sq.HasLift := by
+  let e := firstOuterJoinIso n
+  let w := firstOuterHornToJoin n
+  have hrel : CommSq f w q (e.hom ≫ g) := ⟨by
+    change f ≫ q = ((horn (0 + n + 2) 0).ι ≫ e.inv) ≫ e.hom ≫ g
+    rw [Category.assoc, Iso.inv_hom_id_assoc, sq.w]⟩
+  obtain ⟨lift⟩ := (lift_join_boundary_on_inverse_edge (boundary n).ι q
+    (rightFibrations_leftJoinExtensionsRestrict_boundary n) (firstOuterJoin_isPushout n)
+    (firstOuterHornToJoin_left n) (firstOuterHornToJoin_right n) hrel
+    (firstOuterJoin_inverseEdge n f hf)).exists_lift
+  refine ⟨⟨⟨e.inv ≫ lift.l, ?_, ?_⟩⟩⟩
+  · rw [← Category.assoc]
+    exact lift.fac_left
+  · rw [Category.assoc, lift.fac_right, Iso.inv_hom_id_assoc]
 
 -- The initial edge is the nonidentity arrow in the walking isomorphism.
 example : ∃ f : (Λ[2, 0] : SSet.{u}) ⟶ coherentIso.{u},
@@ -382,5 +570,38 @@ example : ∃ f : (Λ[2, 0] : SSet.{u}) ⟶ coherentIso.{u},
     exact coherentIso.homInvId.d₂
   exact ⟨f, hedge, exists_firstOuterHornExtension_of_invStruct 0 f
     ⟨coherentIso.invStructHom.ofEq hedge.symm⟩⟩
+
+-- The first horn of an invertible triangle lifts over the projection of a product.
+example :
+    let X := coherentIso.{u} ⨯ coherentIso.{u}
+    let g : (Δ[2] : SSet.{u}) ⟶ coherentIso.{u} := SSet.yonedaEquiv.symm coherentIso.homInvId.simplex
+    let f := (horn 2 0).ι ≫ g ≫ prod.lift (𝟙 coherentIso.{u}) (𝟙 coherentIso.{u})
+    ∃ l : (Δ[2] : SSet.{u}) ⟶ X, (horn 2 0).ι ≫ l = f ∧ l ≫ prod.fst = g := by
+  let X := coherentIso.{u} ⨯ coherentIso.{u}
+  let d : coherentIso.{u} ⟶ X := prod.lift (𝟙 _) (𝟙 _)
+  let q : X ⟶ coherentIso.{u} := prod.fst
+  let g : (Δ[2] : SSet.{u}) ⟶ coherentIso.{u} := SSet.yonedaEquiv.symm coherentIso.homInvId.simplex
+  let f := (horn 2 0).ι ≫ g ≫ d
+  change ∃ l : (Δ[2] : SSet.{u}) ⟶ X, (horn 2 0).ι ≫ l = f ∧ l ≫ q = g
+  let : InnerFibration q := (innerFibration_iff q).2
+    (innerFibrations.of_isPullback (IsPullback.of_hasBinaryProduct' coherentIso.{u} coherentIso.{u}).flip
+      ((innerFibration_iff (terminal.from coherentIso.{u})).1 inferInstance))
+  let sq : CommSq f (horn 2 0).ι q g := ⟨by simp [f, d, q]⟩
+  have hδ : SimplexCategory.mkOfLe (0 : Fin 3) 1 (Fin.zero_le _) =
+      SimplexCategory.δ (2 : Fin 3) := by
+    ext i : 3
+    fin_cases i <;> rfl
+  have hBase : SSet.yonedaEquiv ((firstOuterHornInitialEdge 0 ≫ (horn 2 0).ι) ≫ g) =
+      coherentIso.hom.edge := by
+    dsimp only [g]
+    rw [firstOuterHornInitialEdge_ι, hδ, SSet.yonedaEquiv_symm_naturality_left, Equiv.apply_symm_apply]
+    exact coherentIso.homInvId.d₂
+  have hEdge : (coherentIso.hom.map d).edge = SSet.yonedaEquiv (firstOuterHornInitialEdge 0 ≫ f) := by
+    change d.app _ coherentIso.hom.edge = _
+    dsimp only [f]
+    rw [← Category.assoc, ← Category.assoc, SSet.yonedaEquiv_comp, hBase]
+  obtain ⟨l⟩ := (hasLift_firstOuterHorn_of_invStruct q 0 sq
+    ⟨(coherentIso.invStructHom.map d).ofEq hEdge⟩).exists_lift
+  exact ⟨l.l, l.fac_left, l.fac_right⟩
 
 end LeanFormalizations.Quasicategories

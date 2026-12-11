@@ -23,7 +23,9 @@ universe u
 
 namespace LeanFormalizations.Quasicategories
 
-private theorem leftJoinExtensionsAssocIso_homEquiv {K L X Y U : SSet.{u}}
+/-- Reassociating the fixed diagram changes the join extension only by transporting
+its compatibility proof along associativity. -/
+theorem leftJoinExtensionsAssocIso_homEquiv {K L X Y U : SSet.{u}}
     (k : K ⟶ L) (p : L ⟶ X) (q : X ⟶ Y)
     (a : (simplicialJoinUnderRight K).obj U ⟶ Under.mk ((k ≫ p) ≫ q)) :
     (simplicialJoinUnderRightAdjunction K).homEquiv U (Under.mk ((k ≫ p) ≫ q)) a ≫
