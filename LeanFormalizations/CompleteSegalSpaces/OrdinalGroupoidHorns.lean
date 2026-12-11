@@ -132,9 +132,9 @@ theorem categoricalAnodyneExtensions_ordinalGroupoidHorn {n : ℕ} (i : Fin (n +
   rw [h]
   exact pointProjectionHorn i
 
--- The two homotopies make the original inclusion a retract of its
--- pushout-product with the initial endpoint of the standard interval.
-private theorem anodyneExtensions_of_compatible_deformation
+/-- Compatible homotopies make the monomorphism a retract of its pushout-product with
+the initial endpoint of the standard interval, hence an ordinary anodyne extension. -/
+theorem anodyneExtensions_of_compatible_deformation
     {A X : SSet.{u}} {f : A ⟶ X} [Mono f] (r : X ⟶ A)
     (H : X ⊗ Δ[1] ⟶ X) (G : A ⊗ Δ[1] ⟶ A)
     (h₀ : ι₀ (X := X) ≫ H = r ≫ f)
