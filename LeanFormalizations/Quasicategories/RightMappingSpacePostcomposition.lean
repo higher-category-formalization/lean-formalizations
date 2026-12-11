@@ -376,6 +376,64 @@ def rightMappingSpaceOverEdgeTriangle {X : SSet.{u}}
     exact (restrictOverVertex_vertex x z 0
       (e.δ_zero_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero z)) s).symm
 
+
+/-- A specified composition triangle gives a vertex of the actual edge cone fiber
+whose last-vertex restriction is the specified composite. -/
+theorem exists_rightMappingSpaceOverEdge_vertex_of_triangle {X : SSet.{u}}
+    {x y z : X _⦋0⦌} {u : SSet.Edge x y} {v : SSet.Edge y z} {e : SSet.Edge x z}
+    (τ : SSet.Edge.CompStruct u v e) :
+    ∃ s : (rightMappingSpaceOverEdge x v) _⦋0⦌,
+      rightMappingSpaceVertexEquiv x z ((rightMappingSpaceOverEdgeToTarget x v).app _ s) = e := by
+  let p : (Δ[1] : SSet.{u}) ⟶ X := SSet.yonedaEquiv.symm v.edge
+  let T : SSet.{u} := Δ[0]
+  let j := simplicialJoinStdIso.{u} 0 1
+  let d := SSet.yonedaEquiv.symm τ.simplex
+  let r := j.hom ≫ d
+  have h₀ : simplicialJoinInr (Δ[0] : SSet.{u}) Δ[1] ≫ r = p := by
+    rw [show r = j.hom ≫ d from rfl, ← Category.assoc, pointJoinEdge_opposite]
+    apply SSet.yonedaEquiv.injective
+    rw [SSet.stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply]
+    exact τ.d₀.trans (Equiv.apply_symm_apply _ _).symm
+  let a := (leftJoinExtensionsSimplexEquiv p ⦋0⦌).symm ⟨r, h₀⟩
+  have ha : (leftJoinExtensionsProjection p).app (op ⦋0⦌) a = x := by
+    change SSet.yonedaEquiv (simplicialJoinInl Δ[0] Δ[1] ≫ r) = x
+    have h₁ : simplicialJoinInl (Δ[0] : SSet.{u}) Δ[1] ≫ j.hom =
+        SSet.stdSimplex.δ (1 : Fin 2) ≫ SSet.stdSimplex.δ (2 : Fin 3) := by
+      dsimp [j]
+      rw [simplicialJoinStdIso_inl, CosimplicialObject.δ, CosimplicialObject.δ, ← Functor.map_comp]
+      apply congrArg SSet.stdSimplex.{u}.map
+      decide
+    rw [show r = j.hom ≫ d from rfl, ← Category.assoc, h₁, Category.assoc,
+      SSet.stdSimplex.yonedaEquiv_δ_comp, SSet.stdSimplex.yonedaEquiv_δ_comp,
+      Equiv.apply_symm_apply, τ.d₂]
+    exact u.src_eq
+  let f := SSet.yonedaEquiv.symm a
+  have hc : f ≫ leftJoinExtensionsProjection p = 𝟙 T ≫ SSet.const x := by
+    apply SSet.yonedaEquiv.injective
+    rw [Category.id_comp, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply,
+      SSet.yonedaEquiv_const, ha]
+  let l : T ⟶ rightMappingSpaceOverEdge x v := pullback.lift f (𝟙 T) hc
+  let s := SSet.yonedaEquiv l
+  have hp : (pullback.fst (leftJoinExtensionsProjection p) (SSet.const x : T ⟶ X)).app (op ⦋0⦌) s = a := by
+    change (pullback.fst (leftJoinExtensionsProjection p) (SSet.const x : T ⟶ X)).app
+      (op ⦋0⦌) (SSet.yonedaEquiv l) = a
+    rw [← SSet.yonedaEquiv_comp]
+    change SSet.yonedaEquiv (l ≫ pullback.fst (leftJoinExtensionsProjection p)
+      (SSet.const x : T ⟶ X)) = a
+    exact (congrArg SSet.yonedaEquiv (pullback.lift_fst _ _ hc)).trans (Equiv.apply_symm_apply _ _)
+  refine ⟨s, SSet.Edge.ext ?_⟩
+  change (rightMappingSpaceVertexEquiv x z ((restrictOverVertex x z (0 : Fin 2)
+    (v.δ_zero_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero z))).app _ s)).edge = e.edge
+  rw [restrictOverVertex_vertex (p := p) x z 0
+    (v.δ_zero_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero z)) s, hp]
+  change SSet.yonedaEquiv ((simplicialJoinStdIso.{u} 0 0).inv ≫
+    simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ SSet.stdSimplex.δ (0 : Fin 2)) ≫
+    j.hom ≫ d) = _
+  rw [← Category.assoc _ j.hom d, pointJoinEdge_delta]
+  simp only [Category.assoc, Iso.inv_hom_id_assoc]
+  rw [SSet.stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply]
+  exact τ.d₁
+
 /-- At vertices the postcomposition map returns the long edge of the
 chosen composition triangle. -/
 def rightMappingSpacePostcompose_triangle {X : SSet.{u}} [X.Quasicategory]

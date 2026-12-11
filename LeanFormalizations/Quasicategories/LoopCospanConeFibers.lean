@@ -41,6 +41,7 @@ private theorem edgeDiagram_target {z y : X _⦋0⦌} (e : SSet.Edge z y) :
   e.δ_zero_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero y)
 
 /-- The actual loop cospan cone fiber at a fixed source. -/
+@[expose]
 def loopCospanConeFiber (x : X _⦋0⦌) {z y : X _⦋0⦌} (e : SSet.Edge z y) : SSet.{u} :=
   pullback (leftJoinExtensionsProjection (loopCospan e.edge))
     (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X)

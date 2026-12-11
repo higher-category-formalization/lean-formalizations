@@ -147,6 +147,56 @@ noncomputable def cylinderToPrefixPointJoin (n : ℕ) :
     ((Δ[1] : SSet.{u}) ⊗ Δ[n]) ⟶ simplicialJoin Δ[0] Δ[n] :=
   cylinderToJoinBlocks (SimplexCategory.const ⦋n⦌ ⦋0⦌ 0) (𝟙 ⦋n⦌)
 
+/-- With a point parameter, the suffix collapse is the first projection
+under the standard simplex join isomorphism. -/
+theorem cylinderToSuffixPointJoin_zero_comp_std :
+    cylinderToSuffixPointJoin.{u} 0 ≫ (simplicialJoinStdIso.{u} 0 0).hom =
+      CartesianMonoidalCategory.fst (Δ[1] : SSet.{u}) Δ[0] := by
+  simp only [cylinderToSuffixPointJoin, cylinderToJoinBlocks, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  apply SSet.hom_ext
+  rintro ⟨⟨d⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro a
+  apply SSet.stdSimplex.ext
+  intro i
+  change cylinderOrdinalBlocks (𝟙 ⦋0⦌) (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0)
+    (a.1 i, a.2 i) = a.1 i
+  have h : a.2 i = 0 := by
+    apply Fin.ext
+    have h := (a.2 i).isLt
+    change (a.2 i).val < 1 at h
+    omega
+  rw [h]
+  have hi : a.1 i = 0 ∨ a.1 i = 1 := by
+    generalize a.1 i = k
+    fin_cases k <;> decide
+  rcases hi with hi | hi <;> rw [hi] <;> rfl
+
+/-- With a point parameter, the prefix collapse is the first projection
+under the standard simplex join isomorphism. -/
+theorem cylinderToPrefixPointJoin_zero_comp_std :
+    cylinderToPrefixPointJoin.{u} 0 ≫ (simplicialJoinStdIso.{u} 0 0).hom =
+      CartesianMonoidalCategory.fst (Δ[1] : SSet.{u}) Δ[0] := by
+  simp only [cylinderToPrefixPointJoin, cylinderToJoinBlocks, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  apply SSet.hom_ext
+  rintro ⟨⟨d⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro a
+  apply SSet.stdSimplex.ext
+  intro i
+  change cylinderOrdinalBlocks (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0) (𝟙 ⦋0⦌)
+    (a.1 i, a.2 i) = a.1 i
+  have h : a.2 i = 0 := by
+    apply Fin.ext
+    have h := (a.2 i).isLt
+    change (a.2 i).val < 1 at h
+    omega
+  rw [h]
+  have hi : a.1 i = 0 ∨ a.1 i = 1 := by
+    generalize a.1 i = k
+    fin_cases k <;> decide
+  rcases hi with hi | hi <;> rw [hi] <;> rfl
+
 /-- The two endpoints of the actual collapse to the suffixed join. -/
 theorem cylinderToSuffixPointJoin_endpoints (n : ℕ) :
     (leftCylinderEndpoint 0 (Δ[n] : SSet.{u}) ≫ cylinderToSuffixPointJoin n =
