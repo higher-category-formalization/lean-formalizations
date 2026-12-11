@@ -2,6 +2,7 @@ module
 
 public import LeanFormalizations.CompleteSegalSpaces.CoherentNerveVerticalNaturality
 public import LeanFormalizations.CompleteSegalSpaces.OrdinalGroupoidHornRealization
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.PullbackObjObj
 
 /-!
 # Weighted limits and Reedy matching maps of the coherent nerve
@@ -9,13 +10,13 @@ public import LeanFormalizations.CompleteSegalSpaces.OrdinalGroupoidHornRealizat
 A horizontal weighted limit into the coherent nerve can be computed by
 first forming the simplicial exponential by the weight and then taking
 the ordinal-groupoid singular functor. The comparison is natural in both the
-weight and the target. It transports the actual Reedy matching maps, combining
-Riehl–Verity E.2.1(i) with the bidegree formula in E.2.2(ii).
+weight and the target. It transports the Reedy and relative Reedy matching maps
+of Riehl–Verity C.4.15 and E.2.1(i) using the bidegree formula in E.2.2(ii).
 -/
 
 public section
 
-open CategoryTheory Functor MonoidalCategory MonoidalClosed Opposite
+open CategoryTheory Functor Limits MonoidalCategory MonoidalClosed Opposite
 open HomotopicalAlgebra
 open scoped Simplicial SSet.modelCategoryQuillen
 
@@ -109,6 +110,58 @@ def coherentNerveMatchingArrowIso (A : SSet.{u}) (n : ℕ) :
   Arrow.isoMk (coherentNerveLevelIso A n) (coherentNerveWeightedLimitIso (SSet.boundary n) A)
     (coherentNerveMatchingIso_square A n)
 
+private theorem coherentNerveLevelIso_natural {A B : SSet.{u}} (p : A ⟶ B) (n : ℕ) :
+    (coherentNerve.map p).app (op ⦋n⦌) ≫ (coherentNerveLevelIso B n).hom =
+      (coherentNerveLevelIso A n).hom ≫ ordinalGroupoidSingular.map ((ihom Δ[n]).map p) := by
+  have h := horizontalWeightedLimitStdSimplex_natural (coherentNerve.map p) n
+  rw [← cancel_epi (horizontalWeightedLimitStdSimplex (coherentNerve.obj A) n).hom]
+  simp only [coherentNerveLevelIso, Iso.trans_hom, Iso.symm_hom, Category.assoc,
+    ← reassoc_of% h, Iso.hom_inv_id_assoc, coherentNerveWeightedLimitIso_natural_target]
+
+private noncomputable abbrev boundaryCotensor {A B : SSet.{u}} (p : A ⟶ B) (n : ℕ) :=
+  Functor.PullbackObjObj.ofHasPullback MonoidalClosed.internalHom (SSet.boundary n).ι p
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem coherentNerveRelativeMatchingPullback {A B : SSet.{u}} (p : A ⟶ B) (n : ℕ) :
+    IsPullback
+      (ordinalGroupoidSingular.map (boundaryCotensor p n).fst ≫
+        (coherentNerveWeightedLimitIso ∂Δ[n] A).inv)
+      (ordinalGroupoidSingular.map (boundaryCotensor p n).snd ≫
+        (coherentNerveLevelIso B n).inv)
+      (horizontalWeightedLimitMap (coherentNerve.map p) ∂Δ[n])
+      (matchingMap (coherentNerve.obj B) n) := by
+  let := ordinalGroupoidAdjunction.rightAdjoint_preservesLimits
+  have h := (boundaryCotensor p n).isPullback.map ordinalGroupoidSingular
+  refine h.of_iso' (Iso.refl _) (coherentNerveWeightedLimitIso ∂Δ[n] A)
+    (coherentNerveLevelIso B n) (coherentNerveWeightedLimitIso ∂Δ[n] B) ?_ ?_ ?_ ?_
+  · rw [Iso.refl_hom, Category.id_comp, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  · rw [Iso.refl_hom, Category.id_comp, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  · exact (coherentNerveWeightedLimitIso_natural_target ∂Δ[n] p).symm
+  · exact coherentNerveMatchingIso_square B n
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The relative Reedy matching arrow of the coherent nerve is the vertical
+singularization of the Leibniz cotensor of the boundary inclusion and the target map. -/
+noncomputable def coherentNerveRelativeMatchingArrowIso {A B : SSet.{u}} (p : A ⟶ B) (n : ℕ) :
+    Arrow.mk (relativeMatchingMap (coherentNerve.map p) n) ≅
+      Arrow.mk (ordinalGroupoidSingular.map
+        (Functor.PullbackObjObj.ofHasPullback MonoidalClosed.internalHom (SSet.boundary n).ι p).π) := by
+  let h := coherentNerveRelativeMatchingPullback p n
+  refine Arrow.isoMk (coherentNerveLevelIso A n) h.isoPullback.symm ?_
+  change (coherentNerveLevelIso A n).hom ≫ ordinalGroupoidSingular.map (boundaryCotensor p n).π =
+    relativeMatchingMap (coherentNerve.map p) n ≫ h.isoPullback.inv
+  apply h.hom_ext
+  · have hf := congrArg ordinalGroupoidSingular.map (boundaryCotensor p n).π_fst
+    rw [Functor.map_comp] at hf
+    simp only [Category.assoc, h.isoPullback_inv_fst, relativeMatchingMap, pullback.lift_fst]
+    rw [reassoc_of% hf, ← Category.assoc, Iso.comp_inv_eq]
+    exact coherentNerveMatchingIso_square A n
+  · have hs := congrArg ordinalGroupoidSingular.map (boundaryCotensor p n).π_snd
+    rw [Functor.map_comp] at hs
+    simp only [Category.assoc, h.isoPullback_inv_snd, relativeMatchingMap, pullback.lift_snd]
+    rw [reassoc_of% hs, ← Category.assoc, Iso.comp_inv_eq]
+    exact (coherentNerveLevelIso_natural p n).symm
+
 /-- Reedy fibrancy of the coherent nerve is the Kan lifting condition for the
 singularizations of the boundary restriction maps of simplicial exponentials. -/
 theorem coherentNerve_isReedyFibrant_iff (A : SSet.{u}) :
@@ -139,5 +192,14 @@ example :
         (coherentNerveWeightedLimitIso Δ[2] SSet.coherentIso).hom =
       (coherentNerveWeightedLimitIso Δ[2] Δ[1]).hom ≫ ordinalGroupoidSingular.map ((ihom Δ[2]).map f) :=
   coherentNerveWeightedLimitIso_natural_target Δ[2] _
+
+-- Compare both relative matching arrows over the forward edge of the walking isomorphism.
+noncomputable example :
+    let p : (Δ[1] : SSet.{u}) ⟶ SSet.coherentIso.{u} :=
+      SSet.yonedaEquiv.symm SSet.coherentIso.hom.edge
+    Arrow.mk (relativeMatchingMap (coherentNerve.map p) 1) ≅
+      Arrow.mk (ordinalGroupoidSingular.map
+        (Functor.PullbackObjObj.ofHasPullback MonoidalClosed.internalHom (SSet.boundary 1).ι p).π) :=
+  coherentNerveRelativeMatchingArrowIso _ 1
 
 end LeanFormalizations.CompleteSegalSpaces
