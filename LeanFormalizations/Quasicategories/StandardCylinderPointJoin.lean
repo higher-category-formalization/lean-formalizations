@@ -276,9 +276,15 @@ theorem isSplitEpi_cylinderToSuffixPointJoin (n : ℕ) :
     (cylinderToOrdinalBlocks left right ≫ (simplicialJoinStdIso n 0).inv) = _
   rw [Category.assoc, reassoc_of% h, Iso.hom_inv_id]
 
-/-- The actual cylinder collapse onto the prefix point join is a split epimorphism. -/
-theorem isSplitEpi_cylinderToPrefixPointJoin (n : ℕ) :
-    IsSplitEpi (cylinderToPrefixPointJoin.{u} n) := by
+/-- Include the prefix point at the lower vertex over zero and every other ordinal
+vertex on the upper side of the actual cylinder. -/
+noncomputable def prefixPointJoinCylinderSection (n : ℕ) :
+    simplicialJoin (Δ[0] : SSet.{u}) Δ[n] ⟶ (Δ[1] : SSet.{u}) ⊗ Δ[n] :=
+  (simplicialJoinStdIso 0 n).hom ≫ cylinderOrdinalSection (prefixSectionFirst n) (prefixSectionSecond n)
+
+/-- The chosen section is a right inverse to the actual prefix cylinder collapse. -/
+theorem prefixPointJoinCylinderSection_comp (n : ℕ) :
+    prefixPointJoinCylinderSection.{u} n ≫ cylinderToPrefixPointJoin n = 𝟙 _ := by
   let sec := cylinderOrdinalSection (prefixSectionFirst n) (prefixSectionSecond n)
   let left : ⦋n⦌ ⟶ ⦋0⦌ := SimplexCategory.const _ _ 0
   let right : ⦋n⦌ ⟶ ⦋n⦌ := 𝟙 _
@@ -300,10 +306,110 @@ theorem isSplitEpi_cylinderToPrefixPointJoin (n : ℕ) :
       apply Fin.ext
       change 1 + (i.val - 1) = i.val
       omega
-  apply IsSplitEpi.mk'
-  refine ⟨(simplicialJoinStdIso 0 n).hom ≫ sec, ?_⟩
   change ((simplicialJoinStdIso 0 n).hom ≫ sec) ≫
     (cylinderToOrdinalBlocks left right ≫ (simplicialJoinStdIso 0 n).inv) = _
   rw [Category.assoc, reassoc_of% h, Iso.hom_inv_id]
+
+/-- The actual cylinder collapse onto the prefix point join is a split epimorphism. -/
+theorem isSplitEpi_cylinderToPrefixPointJoin (n : ℕ) :
+    IsSplitEpi (cylinderToPrefixPointJoin.{u} n) :=
+  IsSplitEpi.mk' ⟨prefixPointJoinCylinderSection n, prefixPointJoinCylinderSection_comp n⟩
+
+private def prefixCylinderDeformationOrdinal (n : ℕ) :
+    ((Fin 2 × Fin (n + 1)) × Fin 2) →o Fin (n + 1) where
+  toFun x := if x.1.1 = 0 ∧ x.2 = 0 then 0 else x.1.2
+  monotone' := by
+    intro x y h
+    by_cases hy : y.1.1 = 0 ∧ y.2 = 0
+    · have hx : x.1.1 = 0 ∧ x.2 = 0 :=
+        ⟨le_antisymm (hy.1 ▸ h.1.1) (Fin.zero_le _),
+          le_antisymm (hy.2 ▸ h.2) (Fin.zero_le _)⟩
+      simp [hx, hy]
+    · by_cases hx : x.1.1 = 0 ∧ x.2 = 0
+      · simp [hx, hy]
+      · simpa only [hx, hy, ite_false] using h.1.2
+
+/-- The simplicial homotopy on the prefix cylinder over a standard simplex,
+for the standard-simplex comparison in HTT Proposition 4.2.1.2. -/
+def prefixCylinderDeformation (n : ℕ) :
+    (((Δ[1] : SSet.{u}) ⊗ Δ[n]) ⊗ Δ[1]) ⟶ (Δ[1] : SSet.{u}) ⊗ Δ[n] where
+  app d := ↾fun z ↦ (z.1.1, SSet.stdSimplex.objMk
+    ((prefixCylinderDeformationOrdinal n).comp
+      (((SSet.stdSimplex.asOrderHom z.1.1).prod (SSet.stdSimplex.asOrderHom z.1.2)).prod
+        (SSet.stdSimplex.asOrderHom z.2))))
+  naturality d e f := by
+    apply ConcreteCategory.hom_ext
+    intro z
+    apply Prod.ext
+    · rfl
+    · apply SSet.stdSimplex.ext
+      intro i
+      rfl
+
+/-- At time zero the cylinder homotopy is the actual collapse followed by its section. -/
+theorem ι₀_prefixCylinderDeformation (n : ℕ) :
+    SSet.ι₀ ≫ prefixCylinderDeformation.{u} n =
+      cylinderToPrefixPointJoin n ≫ prefixPointJoinCylinderSection n := by
+  rw [cylinderToPrefixPointJoin, cylinderToJoinBlocks, prefixPointJoinCylinderSection,
+    ← Category.assoc, Category.assoc (cylinderToOrdinalBlocks _ _), Iso.inv_hom_id,
+    Category.comp_id]
+  classical
+  apply SSet.hom_ext
+  rintro ⟨⟨m⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro z
+  apply Prod.ext <;> apply SSet.stdSimplex.ext <;> intro i
+  · change z.1 i = prefixSectionFirst n
+      (cylinderOrdinalBlocks (SimplexCategory.const _ _ 0) (𝟙 ⦋n⦌) (z.1 i, z.2 i))
+    by_cases h : z.1 i = 0
+    · rw [cylinderOrdinalBlocks_apply_zero _ _ _ _ h, inl'_eval, h]
+      change (0 : Fin 2) = if (0 : ℕ) = 0 then 0 else 1
+      rfl
+    · have h1 : z.1 i = 1 := Fin.ext (Nat.le_antisymm
+        (Nat.le_of_lt_succ (z.1 i).isLt)
+        (Nat.one_le_iff_ne_zero.mpr (fun e ↦ h (Fin.ext e))))
+      rw [cylinderOrdinalBlocks_apply_nonzero _ _ _ _ h, inr'_eval, h1]
+      change (1 : Fin 2) = if 1 + (z.2 i).val = 0 then 0 else 1
+      simp
+  · change (if z.1 i = 0 ∧ (0 : Fin 2) = 0 then 0 else z.2 i) =
+      prefixSectionSecond n
+        (cylinderOrdinalBlocks (SimplexCategory.const _ _ 0) (𝟙 ⦋n⦌) (z.1 i, z.2 i))
+    apply Fin.ext
+    by_cases h : z.1 i = 0
+    · rw [cylinderOrdinalBlocks_apply_zero _ _ _ _ h, inl'_eval, h]
+      change (if (0 : Fin 2) = 0 ∧ (0 : Fin 2) = 0 then 0 else (z.2 i).val) = 0
+      simp
+    · rw [ite_eq_right (fun e ↦ h e.1), cylinderOrdinalBlocks_apply_nonzero _ _ _ _ h, inr'_eval]
+      change (z.2 i).val = 1 + (z.2 i).val - 1
+      omega
+
+/-- At time one the cylinder homotopy is the identity. -/
+theorem ι₁_prefixCylinderDeformation (n : ℕ) :
+    SSet.ι₁ ≫ prefixCylinderDeformation.{u} n = 𝟙 _ := by
+  apply SSet.hom_ext
+  rintro ⟨⟨m⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro z
+  apply Prod.ext
+  · rfl
+  · apply SSet.stdSimplex.ext
+    intro i
+    change (if z.1 i = 0 ∧ (1 : Fin 2) = 0 then 0 else z.2 i) = z.2 i
+    simp
+
+/-- The homotopy fixes the actual upper cylinder face at every time. -/
+theorem upper_prefixCylinderDeformation (n : ℕ) :
+    (leftCylinderEndpoint 1 (Δ[n] : SSet.{u}) ▷ (Δ[1] : SSet.{u})) ≫ prefixCylinderDeformation n =
+      CartesianMonoidalCategory.fst _ _ ≫ leftCylinderEndpoint 1 (Δ[n] : SSet.{u}) := by
+  apply SSet.hom_ext
+  rintro ⟨⟨m⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro z
+  apply Prod.ext
+  · rfl
+  · apply SSet.stdSimplex.ext
+    intro i
+    change (if (1 : Fin 2) = 0 ∧ z.2 i = 0 then 0 else z.1 i) = z.1 i
+    simp
 
 end LeanFormalizations.Quasicategories
