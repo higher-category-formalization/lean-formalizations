@@ -14,8 +14,8 @@ simplex indices. Both sides preserve colimits, so Yoneda density extends the
 comparison to all simplicial spaces, including naturality in maps of the
 horizontal weight.
 
-Taking right adjoints gives the coherent nerve comparison for simplicial
-cotensors. These are the ambient calculations in Riehl–Verity, *Elements of
+Taking right adjoints gives the coherent nerve comparisons for simplicial
+cotensors and mapping spaces. These are the ambient calculations in Riehl–Verity, *Elements of
 ∞-Category Theory*, Proposition E.2.2(ii) and the cotensor criterion of A.4.6.
 -/
 
@@ -297,6 +297,38 @@ noncomputable def coherentNerveCotensorIso (K : SSet.{u}) :
     (coherentNerveRealizationProjectionIso K)).rightAdjointUniq
       (coherentNerveAdjunction.comp (ihom.adjunction K))
 
+set_option backward.isDefEq.respectTransparency false in
+private noncomputable def realizationTensorLeftIso (X : SimplicialObject SSet.{u}) :
+    (verticallyDiscrete ⋙ tensorLeft X) ⋙ coherentNerveRealization ≅
+      tensorLeft (coherentNerveRealization.obj X) :=
+  NatIso.ofComponents (fun K ↦
+    coherentNerveRealization.mapIso (β_ X (verticallyDiscrete.obj K)) ≪≫
+      (coherentNerveRealizationProjectionIso K).app X ≪≫
+      (β_ K (coherentNerveRealization.obj X))) (fun {K L} k ↦ by
+    let R := coherentNerveRealization.{u}
+    have h : R.map (X ◁ verticallyDiscrete.map k) ≫ R.map (β_ X (verticallyDiscrete.obj L)).hom =
+        R.map (β_ X (verticallyDiscrete.obj K)).hom ≫ R.map (verticallyDiscrete.map k ▷ X) := by
+      rw [← R.map_comp, ← R.map_comp, BraidedCategory.braiding_naturality_right]
+    have hProjection := coherentNerveRealizationProjectionIso_natural_weight k X
+    change R.map (X ◁ verticallyDiscrete.map k) ≫
+        (R.map (β_ X (verticallyDiscrete.obj L)).hom ≫
+          (coherentNerveRealizationProjectionIso L).hom.app X ≫ (β_ L (R.obj X)).hom) =
+      (R.map (β_ X (verticallyDiscrete.obj K)).hom ≫
+        (coherentNerveRealizationProjectionIso K).hom.app X ≫ (β_ K (R.obj X)).hom) ≫
+        R.obj X ◁ k
+    simp only [Category.assoc]
+    rw [reassoc_of% h, reassoc_of% hProjection,
+      BraidedCategory.braiding_naturality_left])
+
+/-- For an arbitrary simplicial space, the zero row of its internal hom into the
+coherent nerve of a simplicial set is the internal hom out of its realization.
+The comparison is natural in the simplicial-set target. -/
+noncomputable def coherentNerveMappingSpaceIso (X : SimplicialObject SSet.{u}) :
+    coherentNerve ⋙ ihom X ⋙ rowZero ≅ ihom (coherentNerveRealization.obj X) :=
+  let adj := (verticallyDiscreteAdjRowZero.comp (ihom.adjunction X)).comp coherentNerveAdjunction
+  (adj.ofNatIsoLeft (realizationTensorLeftIso X)).rightAdjointUniq
+    (ihom.adjunction (coherentNerveRealization.obj X))
+
 -- The horizontal boundary of the walking arrow contributes two separate points.
 noncomputable example :
     let X := verticallyDiscrete.obj ((SSet.boundary.{0} 1 : (Δ[1] : SSet.{0}).Subcomplex) : SSet.{0})
@@ -314,5 +346,16 @@ example :
       (coherentNerveRealizationProjectionIso Δ[0]).hom.app X ≫
         k ▷ coherentNerveRealization.obj X :=
   coherentNerveRealizationProjectionIso_natural_weight _ _
+
+-- Test naturality in the target with a vertical boundary in the source.
+example :
+    let X := verticallyDiscrete.obj (Δ[1] : SSet.{u}) ⊗
+      (Functor.const SimplexCategoryᵒᵖ).obj (∂Δ[1] : SSet.{u})
+    let p := SSet.stdSimplex.{u}.map (SimplexCategory.δ (0 : Fin 2))
+    (coherentNerve ⋙ ihom X ⋙ rowZero).map p ≫
+        (coherentNerveMappingSpaceIso X).hom.app Δ[1] =
+      (coherentNerveMappingSpaceIso X).hom.app Δ[0] ≫
+        (ihom (coherentNerveRealization.obj X)).map p :=
+  (coherentNerveMappingSpaceIso _).hom.naturality _
 
 end LeanFormalizations.CompleteSegalSpaces
