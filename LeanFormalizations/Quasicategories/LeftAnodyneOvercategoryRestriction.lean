@@ -4,12 +4,16 @@ public import LeanFormalizations.Quasicategories.JoinedRestrictionLifting
 public import LeanFormalizations.Quasicategories.UndercategoryRelativeLeftFibration
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Iso
 
+import LeanFormalizations.Quasicategories.UndercategoryRelativeTrivialFibration
+
 /-!
-# Restriction along left anodyne maps
+# Restrictions of simplicial slices
 
 For a monomorphic shape map into a quasicategory, undercategory
 restriction is a left fibration. This is the terminal-base case of
 the relative undercategory comparison in HTT Proposition 2.1.2.1.
+Right-anodyne restrictions of undercategories lift all monomorphisms
+by the terminal case of HTT Proposition 2.1.2.5.
 The join lifting transfer then proves that overcategory restriction
 along a left anodyne map lifts all monomorphisms, as used for the
 representable limit comparison in Cnossen Definition 1.7.1.
@@ -51,6 +55,25 @@ theorem leftFibrations_joinExtensionsRestrict_of_mono {A B X : SSet.{u}} [SSet.Q
   have eq : cmp ≫ π = joinExtensionsRestrict j p := joinExtensionsRelativeComparison_fst j p q
   rw [← eq]
   exact leftFibrations.comp_mem cmp π hcmp hπ
+
+/-- Restriction of an undercategory along a right-anodyne map in a
+quasicategory lifts against every simplicial monomorphism. -/
+theorem rlp_monomorphisms_joinExtensionsRestrict_of_rightAnodyne
+    {K L X : SSet.{u}} [SSet.Quasicategory X] (k : K ⟶ L)
+    (hk : rightAnodyneExtensions k) (p : L ⟶ X) :
+    (monomorphisms SSet.{u}).rlp (joinExtensionsRestrict k p) := by
+  let q := terminal.from X
+  let rightMap := joinExtensionsRestrict k (p ≫ q)
+  have : IsIso rightMap :=
+    isIso_of_isTerminal (isTerminal_joinExtensions_of_terminal (p ≫ q))
+      (isTerminal_joinExtensions_of_terminal (k ≫ p ≫ q)) rightMap
+  let cmp := joinExtensionsRelativeComparison k p q
+  let π := pullback.fst
+    (joinExtensionsPostcomp (k ≫ p) q ≫ (joinExtensionsAssocIso k p q).hom) rightMap
+  have hcmp : (monomorphisms SSet.{u}).rlp cmp :=
+    rlp_monomorphisms_joinExtensionsRelativeComparison_of_rightAnodyne k hk p (terminal.from X)
+  rw [← joinExtensionsRelativeComparison_fst k p q]
+  exact (monomorphisms SSet.{u}).rlp.comp_mem cmp π hcmp (rlp_of_isIso _ π)
 
 /-- Restriction of an overcategory along a left anodyne map lifts every
 simplicial monomorphism. -/
