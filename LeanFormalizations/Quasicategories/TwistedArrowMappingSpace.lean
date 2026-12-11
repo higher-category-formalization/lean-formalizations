@@ -382,6 +382,97 @@ private def centeredForgetBlock {X : SSet.{u}} (y : X _⦋0⦌) :
   naturality {_ _} f := ConcreteCategory.hom_ext _ _ (centeredForgetBlock_naturality (y := y) f.unop)
 
 
+open MonoidalCategory in
+private def centeredAssoc (d : SimplexCategory) :
+    centeredTwistedOrdinal.obj d ⟶ tensorObjOf d (prefixPointReversedOrdinal.obj d) :=
+  WithInitial.down ((α_ (WithInitial.of d) (WithInitial.of ⦋0⦌) (WithInitial.of d)).hom)
+
+private def collapseCenteredApp (d : SimplexCategory) :
+    centeredTwistedOrdinal.obj d ⟶ suffixPointOrdinal.obj d :=
+  centeredAssoc d ≫ tensorHomOf (𝟙 d) (collapseToPoint (prefixPointReversedOrdinal.obj d))
+
+private theorem collapseCenteredApp_left (d : SimplexCategory) :
+    inl' d ⦋0⦌ ≫ includeSuffixPointOrdinal.app d ≫ collapseCenteredApp d = inl' d ⦋0⦌ := by
+  have h : inl' d ⦋0⦌ ≫ inl' (suffixPointOrdinal.obj d) d ≫ centeredAssoc d =
+      inl' d (prefixPointReversedOrdinal.obj d) :=
+    inl_comp_inl_comp_associator (.of d) (.of ⦋0⦌) (.of d)
+  change inl' d ⦋0⦌ ≫ inl' (suffixPointOrdinal.obj d) d ≫
+      centeredAssoc d ≫ tensorHomOf (𝟙 d) (collapseToPoint (prefixPointReversedOrdinal.obj d)) = _
+  erw [← Category.assoc (inl' (suffixPointOrdinal.obj d) d), ← Category.assoc, h,
+    inl_comp_tensorHomOf, Category.id_comp]
+
+private theorem collapseCenteredApp_right (d : SimplexCategory) :
+    inr' (suffixPointOrdinal.obj d) d ≫ collapseCenteredApp d =
+      collapseToPoint d ≫ inr' d ⦋0⦌ := by
+  have h : inr' (suffixPointOrdinal.obj d) d ≫ centeredAssoc d =
+      inr' ⦋0⦌ d ≫ inr' d (prefixPointReversedOrdinal.obj d) :=
+    inr_comp_associator (.of d) (.of ⦋0⦌) (.of d)
+  change _ ≫ centeredAssoc d ≫ tensorHomOf (𝟙 d) (collapseToPoint (prefixPointReversedOrdinal.obj d)) = _
+  erw [← Category.assoc, h, Category.assoc, inr_comp_tensorHomOf, ← Category.assoc,
+    comp_collapseToPoint]
+
+private theorem collapseCenteredApp_tip (d : SimplexCategory) :
+    inr' d ⦋0⦌ ≫ includeSuffixPointOrdinal.app d ≫ collapseCenteredApp d = inr' d ⦋0⦌ := by
+  have h : inr' d ⦋0⦌ ≫ inl' (suffixPointOrdinal.obj d) d ≫ centeredAssoc d =
+      inl' ⦋0⦌ d ≫ inr' d (prefixPointReversedOrdinal.obj d) :=
+    inr_comp_inl_comp_associator (.of d) (.of ⦋0⦌) (.of d)
+  have hid : collapseToPoint ⦋0⦌ = 𝟙 ⦋0⦌ := by decide
+  change inr' d ⦋0⦌ ≫ inl' (suffixPointOrdinal.obj d) d ≫
+      centeredAssoc d ≫ tensorHomOf (𝟙 d) (collapseToPoint (prefixPointReversedOrdinal.obj d)) = _
+  erw [← Category.assoc (inl' (suffixPointOrdinal.obj d) d), ← Category.assoc, h,
+    Category.assoc, inr_comp_tensorHomOf, ← Category.assoc, comp_collapseToPoint, hid, Category.id_comp]
+
+private theorem collapseCenteredApp_section (d : SimplexCategory) :
+    includeSuffixPointOrdinal.app d ≫ collapseCenteredApp d = 𝟙 (suffixPointOrdinal.obj d) := by
+  apply tensorObj_hom_ext (x := .of d) (y := .of ⦋0⦌) (z := .of (suffixPointOrdinal.obj d))
+  · exact (collapseCenteredApp_left d).trans (Category.comp_id _).symm
+  · exact (collapseCenteredApp_tip d).trans (Category.comp_id _).symm
+
+
+private def collapseCenteredOrdinal : centeredTwistedOrdinal ⟶ suffixPointOrdinal where
+  app := collapseCenteredApp
+  naturality {a b} f := by
+    apply tensorObj_hom_ext (x := .of (suffixPointOrdinal.obj a)) (y := .of a)
+      (z := .of (suffixPointOrdinal.obj b))
+    · change includeSuffixPointOrdinal.app a ≫ centeredTwistedOrdinal.map f ≫ collapseCenteredApp b =
+        includeSuffixPointOrdinal.app a ≫ collapseCenteredApp a ≫ suffixPointOrdinal.map f
+      erw [← Category.assoc, ← includeSuffixPointOrdinal.naturality, Category.assoc,
+        collapseCenteredApp_section, Category.comp_id, ← Category.assoc, collapseCenteredApp_section,
+        Category.id_comp]
+    · change inr' (suffixPointOrdinal.obj a) a ≫
+          tensorHomOf (suffixPointOrdinal.map f) (SimplexCategory.rev.map f) ≫ collapseCenteredApp b =
+        inr' (suffixPointOrdinal.obj a) a ≫ collapseCenteredApp a ≫ tensorHomOf f (𝟙 ⦋0⦌)
+      erw [← Category.assoc, inr_comp_tensorHomOf, Category.assoc, collapseCenteredApp_right,
+        ← Category.assoc, comp_collapseToPoint, ← Category.assoc, collapseCenteredApp_right,
+        Category.assoc, inr_comp_tensorHomOf, Category.id_comp]
+
+private theorem collapseCenteredOrdinal_forgetTip (d : SimplexCategory) :
+    includeTwistedOrdinal.app d ≫ collapseCenteredOrdinal.app d = collapseTwistedOrdinal.app d := by
+  apply tensorObj_hom_ext (x := .of d) (y := .of d) (z := .of (suffixPointOrdinal.obj d))
+  · change inl' d d ≫ tensorHomOf (inl' d ⦋0⦌) (𝟙 d) ≫ collapseCenteredApp d =
+      inl' d d ≫ tensorHomOf (𝟙 d) (collapseToPoint d)
+    erw [← Category.assoc, inl_comp_tensorHomOf, Category.assoc, collapseCenteredApp_left,
+      inl_comp_tensorHomOf, Category.id_comp]
+  · change inr' d d ≫ tensorHomOf (inl' d ⦋0⦌) (𝟙 d) ≫ collapseCenteredApp d =
+      inr' d d ≫ tensorHomOf (𝟙 d) (collapseToPoint d)
+    erw [← Category.assoc, inr_comp_tensorHomOf, Category.id_comp, collapseCenteredApp_right,
+      inr_comp_tensorHomOf]
+
+private theorem collapseCenteredOrdinal_forgetSuffix (d : SimplexCategory) :
+    includeCenteredTargetOrdinal.app d ≫ collapseCenteredOrdinal.app d =
+      collapseToPoint (prefixPointReversedOrdinal.obj d) ≫ inr' d ⦋0⦌ := by
+  apply tensorObj_hom_ext (x := .of ⦋0⦌) (y := .of d) (z := .of (suffixPointOrdinal.obj d))
+  · change inl' ⦋0⦌ d ≫ tensorHomOf (inr' d ⦋0⦌) (𝟙 d) ≫ collapseCenteredApp d =
+      inl' ⦋0⦌ d ≫ collapseToPoint (prefixPointReversedOrdinal.obj d) ≫ inr' d ⦋0⦌
+    erw [← Category.assoc, inl_comp_tensorHomOf, Category.assoc, collapseCenteredApp_tip,
+      ← Category.assoc, comp_collapseToPoint]
+    have hid : collapseToPoint ⦋0⦌ = 𝟙 ⦋0⦌ := by decide
+    erw [hid, Category.id_comp]
+  · change inr' ⦋0⦌ d ≫ tensorHomOf (inr' d ⦋0⦌) (𝟙 d) ≫ collapseCenteredApp d =
+      inr' ⦋0⦌ d ≫ collapseToPoint (prefixPointReversedOrdinal.obj d) ≫ inr' d ⦋0⦌
+    erw [← Category.assoc, inr_comp_tensorHomOf, Category.id_comp, collapseCenteredApp_right,
+      ← Category.assoc, comp_collapseToPoint]
+
 end
 
 end LeanFormalizations.Quasicategories
