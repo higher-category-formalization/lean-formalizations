@@ -130,7 +130,8 @@ private def initialVertexHornIso : (Δ[0] : SSet.{u}) ≅ (Λ[1, 0] : SSet) := b
     · exact le_rfl
   exact stdSimplex.faceSingletonComplIso 1 ≪≫ Subcomplex.eqToIso hh.symm
 
-private theorem leftAnodyneExtensions_initialEndpoint :
+/-- The source inclusion of the standard edge is left anodyne. -/
+theorem leftAnodyneExtensions_initialEndpoint :
     leftAnodyneExtensions (stdSimplex.δ (1 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) := by
   have h : initialVertexHornIso.{u}.hom ≫ (horn 1 0).ι = stdSimplex.δ (1 : Fin 2) := by
     dsimp only [initialVertexHornIso]
