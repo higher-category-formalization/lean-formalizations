@@ -5,7 +5,13 @@ public import LeanFormalizations.Quasicategories.ZeroEdges
 public import Mathlib.AlgebraicTopology.SimplicialSet.RelativeMorphism
 
 /-!
-# Contractions at zero vertices
+# Contractions at final and zero vertices
+
+A final vertex gives a pointed walking-arrow contraction. The last vertex
+of every missing cylinder simplex lies at the upper endpoint, where the
+boundary map is constant at the final vertex. This is the pointed cylinder
+form of the extension argument for final objects in
+[HTT §1.2.12](https://github.com/mjdonovan/HTT/blob/38bec533b6c3f80180a4d33425dd329e21602a67/chap1sec2-language.tex#L1134-L1163).
 
 Boundary lifting makes the terminal map lift against every monomorphism.
 For the right mapping simplicial set from or toward a zero vertex, this
@@ -101,19 +107,12 @@ private theorem range_ι₁_le_pointedCylinderBoundary {W : SSet.{u}} (v : W _�
   change (1 : Fin 2) = 0 at hk
   exact (by decide : (1 : Fin 2) ≠ 0) hk
 
-/-- If the terminal map lifts against the generating boundary inclusions,
-the identity is simplicially homotopic to the constant map, relative to
-the specified vertex. -/
-theorem exists_pointedContraction_of_terminal_rlp {W : SSet.{u}} (v : W _⦋0⦌)
-    (hW : SSet.modelCategoryQuillen.I.rlp (terminal.from W)) :
+private theorem pointedContraction_of_boundary_extension {W : SSet.{u}} (v : W _⦋0⦌)
+    {h : W ⊗ Δ[1] ⟶ W}
+    (hh : (pointedCylinderBoundary v).ι ≫ h = pointedCylinderBoundaryMap v) :
     Nonempty ((SSet.RelativeMorphism.ofSimplex₀ (𝟙 W) v v rfl).Homotopy
       (SSet.RelativeMorphism.const (y := v))) := by
   let A := pointedCylinderBoundary v
-  have liftMono : (MorphismProperty.monomorphisms SSet.{u}).rlp (terminal.from W) := by
-    rwa [SSet.rlp_monomorphisms]
-  have : HasLiftingProperty A.ι (terminal.from W) := liftMono A.ι inferInstance
-  let sq : CommSq (pointedCylinderBoundaryMap v) A.ι (terminal.from W)
-      (terminal.from (W ⊗ Δ[1])) := ⟨Subsingleton.elim _ _⟩
   let i₀ := A.lift SSet.ι₀ (range_ι₀_le_pointedCylinderBoundary v)
   let i₁ := A.lift SSet.ι₁ (range_ι₁_le_pointedCylinderBoundary v)
   let iₚ := SSet.Subcomplex.unionProd.ι₂ (SSet.Subcomplex.ofSimplex v) (SSet.boundary 1)
@@ -146,16 +145,76 @@ theorem exists_pointedContraction_of_terminal_rlp {W : SSet.{u}} (v : W _⦋0⦌
         (SSet.const (X := W) v).app n s.1.val
     rw [const_app_eq_self_of_mem s.1.property]
     simp
-  refine ⟨{ h := sq.lift, h₀ := ?_, h₁ := ?_, rel := ?_ }⟩
+  refine ⟨{ h := h, h₀ := ?_, h₁ := ?_, rel := ?_ }⟩
   · rw [← SSet.Subcomplex.lift_ι SSet.ι₀ (range_ι₀_le_pointedCylinderBoundary v),
-      Category.assoc, sq.fac_left]
+      Category.assoc, hh]
     exact e₀
   · rw [← SSet.Subcomplex.lift_ι SSet.ι₁ (range_ι₁_le_pointedCylinderBoundary v),
-      Category.assoc, sq.fac_left]
+      Category.assoc, hh]
     exact e₁
   · rw [← SSet.Subcomplex.unionProd.ι₂_ι (SSet.Subcomplex.ofSimplex v) (SSet.boundary 1),
-      Category.assoc, sq.fac_left]
+      Category.assoc, hh]
     exact eₚ
+
+/-- If the terminal map lifts against the generating boundary inclusions,
+the identity is simplicially homotopic to the constant map, relative to
+the specified vertex. -/
+theorem exists_pointedContraction_of_terminal_rlp {W : SSet.{u}} (v : W _⦋0⦌)
+    (hW : SSet.modelCategoryQuillen.I.rlp (terminal.from W)) :
+    Nonempty ((SSet.RelativeMorphism.ofSimplex₀ (𝟙 W) v v rfl).Homotopy
+      (SSet.RelativeMorphism.const (y := v))) := by
+  let A := pointedCylinderBoundary v
+  have liftMono : (MorphismProperty.monomorphisms SSet.{u}).rlp (terminal.from W) := by
+    rwa [SSet.rlp_monomorphisms]
+  have : HasLiftingProperty A.ι (terminal.from W) := liftMono A.ι inferInstance
+  let sq : CommSq (pointedCylinderBoundaryMap v) A.ι (terminal.from W)
+      (terminal.from (W ⊗ Δ[1])) := ⟨Subsingleton.elim _ _⟩
+  exact pointedContraction_of_boundary_extension v sq.fac_left
+
+/-- A final vertex of a simplicial set admits a contraction along the walking arrow
+from the identity to its constant map, relative to the vertex. -/
+theorem IsFinal.exists_pointedContraction {W : SSet.{u}} {v : W _⦋0⦌}
+    (hv : IsFinal W v) :
+    Nonempty ((SSet.RelativeMorphism.ofSimplex₀ (𝟙 W) v v rfl).Homotopy
+      (SSet.RelativeMorphism.const (y := v))) := by
+  let A := pointedCylinderBoundary v
+  have onto : Function.Surjective (A.ι.app (Opposite.op ⦋0⦌)) := by
+    intro a
+    refine ⟨⟨a, (SSet.Subcomplex.mem_unionProd_iff _ _ _).2 (Or.inl ?_)⟩, rfl⟩
+    rw [SSet.boundary_obj_eq_univ 0 1 (by decide)]
+    exact Set.mem_univ _
+  have last : ∀ (d : ℕ) (c : SSet.relativeCellComplexOfMono.Cell A.ι (d + 1)),
+      ∃ x₀ : (A : SSet.{u}) _⦋0⦌, A.ι.app (Opposite.op ⦋0⦌) x₀ =
+        (W ⊗ Δ[1]).map (SimplexCategory.const ⦋0⦌ ⦋d + 1⦌ (Fin.last (d + 1))).op
+          c.simplex ∧ (pointedCylinderBoundaryMap v).app (Opposite.op ⦋0⦌) x₀ = v := by
+    intro d c
+    let e := SimplexCategory.const ⦋0⦌ ⦋d + 1⦌ (Fin.last (d + 1))
+    obtain ⟨x, hx⟩ := onto ((W ⊗ Δ[1]).map e.op c.simplex)
+    refine ⟨x, hx, ?_⟩
+    have ht : Function.Surjective (SSet.stdSimplex.asOrderHom c.simplex.2) := by
+      by_contra hn
+      apply c.notMem
+      exact ⟨⟨c.simplex, (SSet.Subcomplex.mem_unionProd_iff _ _ _).2 (Or.inl hn)⟩, rfl⟩
+    obtain ⟨k, hk⟩ := ht 1
+    have he : SSet.stdSimplex.asOrderHom c.simplex.2 (Fin.last (d + 1)) = 1 := by
+      apply le_antisymm (Fin.le_last _)
+      have mono := (SSet.stdSimplex.asOrderHom c.simplex.2).monotone (Fin.le_last k)
+      rw [hk] at mono
+      exact mono
+    have hx₁ : SSet.stdSimplex.asOrderHom x.val.2 0 = 1 := by
+      change x.val = _ at hx
+      rw [hx]
+      exact he
+    change (if SSet.stdSimplex.asOrderHom x.val.2 0 = 0 then x.val.1
+      else (SSet.const (X := W) v).app (Opposite.op ⦋0⦌) x.val.1) = v
+    rw [hx₁, ite_eq_right (by decide)]
+    have h0 : SimplexCategory.const ⦋0⦌ ⦋0⦌ 0 = 𝟙 ⦋0⦌ :=
+      Subsingleton.elim _ _
+    change W.map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op v = v
+    rw [h0, op_id]
+    exact ConcreteCategory.congr_hom (W.map_id _) _
+  obtain ⟨h, hh⟩ := hv.exists_extension_of_mono A.ι (pointedCylinderBoundaryMap v) onto last
+  exact pointedContraction_of_boundary_extension v hh
 
 /-- The right mapping simplicial set from a zero vertex contracts to the
 chosen edge factoring through that zero vertex and fixes this edge. -/
