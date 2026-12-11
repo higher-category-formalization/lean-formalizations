@@ -2,10 +2,10 @@ module
 
 public import LeanFormalizations.Quasicategories.EquivalenceCore
 public import Mathlib.AlgebraicTopology.Quasicategory.InnerFibration
+public import Mathlib.AlgebraicTopology.Quasicategory.TwoTruncatedQuasicategory
 
 import Mathlib.AlgebraicTopology.SimplicialSet.CoherentIso
 import Mathlib.AlgebraicTopology.Quasicategory.Nerve
-import Mathlib.AlgebraicTopology.Quasicategory.TwoTruncatedQuasicategory
 
 /-!
 # Inner horn lifting in the equivalence core
@@ -34,7 +34,9 @@ universe u
 namespace SSet
 
 open Truncated.HomotopyCategory₂ in
-private theorem edge_invStruct_iff_isIso₂ {X : SSet.{u}} [X.Quasicategory]
+/-- An edge has both inverse triangles exactly when its class in the edge-homotopy
+quotient is an isomorphism. -/
+theorem edge_invStruct_iff_isIso₂ {X : SSet.{u}} [X.Quasicategory]
     {x y : X _⦋0⦌} (e : Edge x y) :
     Nonempty e.InvStruct ↔ IsIso (homMk e.toTruncated) := by
   constructor
