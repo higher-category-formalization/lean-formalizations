@@ -25,7 +25,8 @@ namespace LeanFormalizations.Quasicategories
 
 open SSet
 
-private def terminalHornIso : (Δ[0] : SSet.{u}) ≅ (Λ[1, 1] : SSet.{u}) := by
+/-- The terminal one-horn is the standard vertex. -/
+def terminalHornIso : (Δ[0] : SSet.{u}) ≅ (Λ[1, 1] : SSet.{u}) := by
   have hhorn : horn.{u} 1 (1 : Fin 2) = stdSimplex.face {(0 : Fin 2)}ᶜ := by
     apply le_antisymm _ (face_le_horn 0 1 (by decide))
     rw [horn_eq_iSup]
@@ -36,7 +37,8 @@ private def terminalHornIso : (Δ[0] : SSet.{u}) ≅ (Λ[1, 1] : SSet.{u}) := by
     · exact (hk rfl).elim
   exact stdSimplex.faceSingletonComplIso 0 ≪≫ Subcomplex.eqToIso hhorn.symm
 
-private theorem terminalHornIso_hom_ι :
+/-- Including the terminal one-horn gives the terminal coface of the standard edge. -/
+theorem terminalHornIso_hom_ι :
     terminalHornIso.{u}.hom ≫ Λ[1, 1].ι = stdSimplex.δ (0 : Fin 2) := by
   dsimp only [terminalHornIso]
   rw [Iso.trans_hom, Category.assoc, Subcomplex.eqToIso_hom,

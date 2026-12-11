@@ -24,7 +24,7 @@ namespace LeanFormalizations.Quasicategories
 
 /-- Restriction of relative overcategories along any horn lifts against all
 monomorphisms when the ambient map is a right fibration. -/
-private theorem rlp_monomorphisms_leftJoinExtensionsRelativeComparison_horn_of_rightFibration
+theorem rlp_monomorphisms_leftJoinExtensionsRelativeComparison_horn_of_rightFibration
     {X Y : SSet.{u}} (q : X ⟶ Y) (hq : rightFibrations q) {n : ℕ} (i : Fin (n + 2))
     (p : (Δ[n + 1] : SSet.{u}) ⟶ X) :
     (monomorphisms SSet.{u}).rlp
