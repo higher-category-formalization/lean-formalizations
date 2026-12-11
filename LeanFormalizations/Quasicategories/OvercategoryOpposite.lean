@@ -28,7 +28,8 @@ noncomputable section
 local notation "O" => SSet.opFunctor
 local notation "std" => SSet.stdSimplex
 
-private theorem stdSimplex_opIso_inv_naturality {d e : SimplexCategory} (f : d ⟶ e) :
+/-- The opposite simplex isomorphisms intertwine standard simplex maps with their reversals. -/
+theorem stdSimplex_opIso_inv_naturality {d e : SimplexCategory} (f : d ⟶ e) :
     (SSet.stdSimplex.{u}).map f ≫ (SSet.stdSimplex.opIso e).inv =
       (SSet.stdSimplex.opIso d).inv ≫ (O).map ((SSet.stdSimplex.{u}).map (SimplexCategory.rev.map f)) := by
   obtain ⟨d⟩ := d
