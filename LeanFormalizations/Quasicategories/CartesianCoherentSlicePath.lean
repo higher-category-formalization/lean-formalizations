@@ -67,7 +67,6 @@ theorem leftAnodyneExtensions_coherentTarget :
   rw [← swap_source]
   change leftFibrations.llp (coherentIso.sourceInclusion ≫ e.hom)
   let : IsIso e.hom := e.isIso_hom
-  let : IsIso e.hom := e.isIso_hom
   exact leftFibrations.llp.comp_mem _ e.hom leftAnodyneExtensions_coherentSource
     (leftFibrations.llp.of_isIso e.hom)
 
