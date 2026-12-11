@@ -6,10 +6,11 @@ public import LeanFormalizations.Quasicategories.SuffixPointJoinHornPushout
 /-!
 # The boundary of an appended point join
 
-The previous boundary joined with an appended point and the full base
-glue along the previous boundary to give the next boundary. This is the
-shape for boundary extension in the right mapping simplicial set,
-using the join of Lurie, *Higher Topos Theory*, Definition 1.2.8.1.
+The previous boundary joined with an appended point is the last outer horn.
+It glues with the full base along the previous boundary to give the next
+boundary. These are the shapes for extension in the point overcategory
+and right mapping simplicial set, using the join of Lurie,
+*Higher Topos Theory*, Definition 1.2.8.1.
 -/
 
 public section
@@ -25,6 +26,11 @@ private noncomputable abbrev joinedBoundaryMap (n : ℕ) :
     simplicialJoin (∂Δ[n + 1] : SSet.{u}) Δ[0] ⟶ Δ[n + 2] :=
   simplicialJoinBifunctor.map ((SSet.boundary (n + 1)).ι ×ₘ 𝟙 Δ[0]) ≫
     (simplicialJoinStdIso (n + 1) 0).hom
+
+private theorem joinedBoundaryMap_mono (n : ℕ) : Mono (joinedBoundaryMap.{u} n) := by
+  unfold joinedBoundaryMap
+  have := simplicialJoin_map_mono (SSet.boundary (n + 1)).ι (𝟙 (Δ[0] : SSet.{u}))
+  infer_instance
 
 private theorem range_precomp_iso {A B C : SSet.{u}} (e : A ≅ B) (f : B ⟶ C) :
     SSet.Subcomplex.range (e.hom ≫ f) = SSet.Subcomplex.range f := by
@@ -48,6 +54,38 @@ private theorem joinedBoundaryMap_image (n : ℕ) :
         simplicialJoinBifunctor.map ((SSet.stdSimplex.face {j}ᶜ).ι ×ₘ 𝟙 Δ[0]) = _
     rw [← Functor.map_comp, prod_comp, Category.id_comp, SSet.stdSimplex.faceSingletonComplIso_hom_ι]
   rw [he, suffixPointJoinStdIso_map_delta, range_precomp_iso, SSet.stdSimplex.range_δ]
+
+private theorem joinedBoundaryMap_range (n : ℕ) :
+    SSet.Subcomplex.range (joinedBoundaryMap.{u} n) = SSet.horn (n + 2) (Fin.last (n + 2)) := by
+  rw [joinedBoundaryMap_image]
+  apply le_antisymm
+  · exact iSup_le fun j ↦ SSet.face_le_horn j.castSucc _ (Fin.castSucc_ne_last j)
+  · rw [SSet.horn_eq_iSup]
+    apply iSup_le
+    rintro ⟨j, hj⟩
+    refine Fin.lastCases (motive := fun k ↦ k ≠ Fin.last (n + 2) →
+      SSet.stdSimplex.face.{u} {k}ᶜ ≤ ⨆ i : Fin (n + 2), SSet.stdSimplex.face {i.castSucc}ᶜ)
+      (fun h ↦ (h rfl).elim)
+      (fun i _ ↦ le_iSup (fun k : Fin (n + 2) ↦ SSet.stdSimplex.face.{u} {k.castSucc}ᶜ) i) j hj
+
+/-- A positive-dimensional standard boundary joined with an appended point
+is the last outer horn in the join of the corresponding standard simplices. -/
+noncomputable def suffixPointJoinBoundaryIso (n : ℕ) :
+    simplicialJoin (∂Δ[n + 1] : SSet.{u}) Δ[0] ≅ Λ[n + 2, Fin.last (n + 2)] := by
+  have : Mono (joinedBoundaryMap.{u} n) := joinedBoundaryMap_mono n
+  exact asIso (SSet.Subcomplex.toRange (joinedBoundaryMap n)) ≪≫
+    SSet.Subcomplex.eqToIso (joinedBoundaryMap_range n)
+
+/-- Under the two join comparisons, the boundary-join inclusion is the actual
+last outer horn inclusion. -/
+@[reassoc]
+theorem suffixPointJoinBoundaryIso_hom_ι (n : ℕ) :
+    (suffixPointJoinBoundaryIso.{u} n).hom ≫ (SSet.horn (n + 2) (Fin.last (n + 2))).ι =
+      simplicialJoinBifunctor.map ((SSet.boundary (n + 1)).ι ×ₘ 𝟙 Δ[0]) ≫
+        (simplicialJoinStdIso (n + 1) 0).hom := by
+  dsimp [suffixPointJoinBoundaryIso]
+  rw [Category.assoc, SSet.Subcomplex.eqToIso_hom, SSet.Subcomplex.homOfLE_ι,
+    SSet.Subcomplex.toRange_ι]
 
 private theorem joinedBoundaryMap_sup_base (n : ℕ) :
     SSet.Subcomplex.range (joinedBoundaryMap.{u} n) ⊔
@@ -107,10 +145,7 @@ along the original boundary inclusion. -/
 theorem suffixPointJoinBoundary_isPushout (n : ℕ) :
     IsPushout (simplicialJoinInl (∂Δ[n + 1] : SSet.{u}) Δ[0]) (SSet.boundary (n + 1)).ι
       (suffixPointJoinBoundaryToBoundary n) (suffixPointJoinBaseToBoundary n) := by
-  have : Mono (joinedBoundaryMap.{u} n) := by
-    unfold joinedBoundaryMap
-    let := simplicialJoin_map_mono (SSet.boundary (n + 1)).ι (𝟙 (Δ[0] : SSet.{u}))
-    infer_instance
+  have : Mono (joinedBoundaryMap.{u} n) := joinedBoundaryMap_mono n
   have w : CommSq (simplicialJoinInl (∂Δ[n + 1] : SSet.{u}) Δ[0]) (SSet.boundary (n + 1)).ι
       (joinedBoundaryMap.{u} n) (SSet.stdSimplex.δ (Fin.last (n + 2))) := by
     refine ⟨?_⟩
