@@ -78,6 +78,18 @@ def IsFinal (B : SSet.{u}) (b : B _⦋0⦌) : Prop :=
     f.app (op ⦋0⦌) (boundaryLastVertex n) = b →
     ∃ g : Δ[n + 1] ⟶ B, ∂Δ[n + 1].ι ≫ g = f
 
+/-- A simplicial isomorphism carries a final vertex to a final vertex. -/
+theorem IsFinal.map_iso {X Y : SSet.{u}} {x : X _⦋0⦌} (hx : IsFinal X x) (e : X ≅ Y) :
+    IsFinal Y (e.hom.app (op ⦋0⦌) x) := by
+  intro n f hf
+  have hinv := ConcreteCategory.congr_hom (congr_app e.hom_inv_id (op ⦋0⦌)) x
+  have ht : (f ≫ e.inv).app (op ⦋0⦌) (boundaryLastVertex n) = x := by
+    change e.inv.app (op ⦋0⦌) (f.app (op ⦋0⦌) (boundaryLastVertex n)) = x
+    rw [hf]
+    exact hinv
+  obtain ⟨g, hg⟩ := hx n (f ≫ e.inv) ht
+  exact ⟨g ≫ e.hom, by rw [← Category.assoc, hg, Category.assoc, e.inv_hom_id, Category.comp_id]⟩
+
 private lemma map_const_zero_self {B : SSet.{u}} (b : B _⦋0⦌) :
     B.map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op b = b := by
   have h : SimplexCategory.const ⦋0⦌ ⦋0⦌ 0 = 𝟙 ⦋0⦌ := by

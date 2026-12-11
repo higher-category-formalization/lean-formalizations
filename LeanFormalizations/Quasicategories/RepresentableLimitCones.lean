@@ -20,7 +20,7 @@ Definition 1.7.1.
 
 public section
 
-open CategoryTheory Limits MorphismProperty
+open CategoryTheory Limits MorphismProperty Opposite
 open scoped Simplicial
 
 universe u
@@ -34,6 +34,12 @@ variable {K X : SSet.{u}}
 /-- The apex vertex obtained by restricting the cone along its left inclusion. -/
 def limitConeApex (p : K ⟶ X) (c : (leftJoinExtensions p) _⦋0⦌) : X _⦋0⦌ :=
   SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u}) K ≫ overcategoryConeDiagram p c)
+
+/-- The apex is the image of the cone vertex under its actual source projection. -/
+theorem limitConeApex_eq_projection (p : K ⟶ X) (c : (leftJoinExtensions p) _⦋0⦌) :
+    limitConeApex p c = (leftJoinExtensionsProjection p).app (op ⦋0⦌) c := by
+  rw [limitConeApex, overcategoryConeDiagram_eq_right]
+  rfl
 
 theorem simplicialJoinInl_overcategoryConeDiagram (p : K ⟶ X) (c : (leftJoinExtensions p) _⦋0⦌) :
     simplicialJoinInl (Δ[0] : SSet.{u}) K ≫ overcategoryConeDiagram p c =
