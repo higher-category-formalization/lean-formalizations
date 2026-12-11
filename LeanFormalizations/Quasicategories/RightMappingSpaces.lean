@@ -149,6 +149,18 @@ noncomputable def rightMappingSpaceVertexEquiv (x y : X _⦋0⦌) :
     apply SSet.Edge.ext
     simp
 
+
+/-- The edge of a vertex of the right mapping space is the same map
+as its actual join extension from the join of two points. -/
+theorem rightMappingSpaceHomEquiv_vertex_val (x y : X _⦋0⦌)
+    (a : (rightMappingSpace x y) _⦋0⦌) :
+    (rightMappingSpaceHomEquiv (Δ[0] : SSet.{u}) x y (SSet.yonedaEquiv.symm a)).val =
+      (simplicialJoinStdIso.{u} 0 0).hom ≫ SSet.yonedaEquiv.symm (rightMappingSpaceVertexEquiv x y a).edge := by
+  change _ = (simplicialJoinStdIso.{u} 0 0).hom ≫ SSet.yonedaEquiv.symm
+    (SSet.yonedaEquiv ((simplicialJoinStdIso.{u} 0 0).inv ≫
+      (rightMappingSpaceHomEquiv (Δ[0] : SSet.{u}) x y (SSet.yonedaEquiv.symm a)).val))
+  rw [Equiv.symm_apply_apply, Iso.hom_inv_id_assoc]
+
 /-- A map of simplicial sets acts on right mapping simplicial sets by postcomposition. -/
 noncomputable def rightMappingSpaceMap {Y : SSet.{u}} (f : X ⟶ Y) (x y : X _⦋0⦌) :
     rightMappingSpace x y ⟶ rightMappingSpace (f.app (op ⦋0⦌) x) (f.app (op ⦋0⦌) y) := by

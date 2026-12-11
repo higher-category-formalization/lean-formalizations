@@ -8,6 +8,7 @@ public import LeanFormalizations.Quasicategories.SuspensionLoopSquares
 
 import LeanFormalizations.Quasicategories.LeftAnodyneOvercategoryRestriction
 import LeanFormalizations.Quasicategories.OneSidedFibrationsKanBase
+public import LeanFormalizations.Quasicategories.MappingSpaceCylinderComparison
 
 /-!
 # Fixed-target cocones on a suspension span
@@ -28,7 +29,7 @@ See also Cnossen, *Stable Homotopy Theory and Higher Algebra*, Definition 4.1.6 
 public section
 
 open CategoryTheory HomotopicalAlgebra Limits MorphismProperty
-open scoped Simplicial SSet.modelCategoryQuillen
+open scoped CategoryTheory.Prod Simplicial SSet.modelCategoryQuillen
 
 universe u
 
@@ -66,6 +67,75 @@ private theorem isPullback_coconeFiberRestrictTo
 def leftMappingSpaceOverEdgeToSource {x z : X _⦋0⦌} (e : SSet.Edge x z) (y : X _⦋0⦌) :
     leftMappingSpaceOverEdge e y ⟶ leftMappingSpace x y :=
   coconeFiberRestrictTo (SSet.stdSimplex.δ (1 : Fin 2)) (edgeDiagram_source e) y
+
+/-- A specified composition triangle gives a vertex of the actual edge cocone
+fiber whose source restriction is the given composite as a join map. -/
+theorem exists_leftMappingSpaceOverEdge_vertex_of_triangle
+    {x z y : X _⦋0⦌} {u : SSet.Edge x z} {v : SSet.Edge z y} {e : SSet.Edge x y}
+    (τ : SSet.Edge.CompStruct u v e) :
+    ∃ a : (leftMappingSpaceOverEdge u y) _⦋0⦌,
+      (leftMappingSpaceHomEquiv (Δ[0] : SSet.{u}) x y
+        (SSet.yonedaEquiv.symm ((leftMappingSpaceOverEdgeToSource u y).app _ a))).val =
+      (simplicialJoinStdIso.{u} 0 0).hom ≫ SSet.yonedaEquiv.symm e.edge := by
+  let p : (Δ[1] : SSet.{u}) ⟶ X := SSet.yonedaEquiv.symm u.edge
+  let T : SSet.{u} := Δ[0]
+  let j := simplicialJoinStdIso.{u} 1 0
+  let d := SSet.yonedaEquiv.symm τ.simplex
+  let r := j.hom ≫ d
+  have h₀ : simplicialJoinInl (Δ[1] : SSet.{u}) Δ[0] ≫ r = p := by
+    have h : simplicialJoinInl (Δ[1] : SSet.{u}) Δ[0] ≫ j.hom = SSet.stdSimplex.δ (2 : Fin 3) := by
+      dsimp [j]
+      rw [simplicialJoinStdIso_inl]
+      congr 1
+      ext k : 3
+      fin_cases k <;> decide
+    rw [show r = j.hom ≫ d from rfl, ← Category.assoc, h]
+    apply SSet.yonedaEquiv.injective
+    rw [SSet.stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply]
+    exact τ.d₂.trans (Equiv.apply_symm_apply _ _).symm
+  let a := (joinExtensionsSimplexEquiv p ⦋0⦌).symm ⟨r, h₀⟩
+  have ha : (joinExtensionsProjection p).app (Opposite.op ⦋0⦌) a = y := by
+    change SSet.yonedaEquiv (simplicialJoinInr Δ[1] Δ[0] ≫ r) = y
+    have h₁ : simplicialJoinInr (Δ[1] : SSet.{u}) Δ[0] ≫ j.hom =
+        SSet.stdSimplex.δ (0 : Fin 2) ≫ SSet.stdSimplex.δ (0 : Fin 3) := by
+      dsimp [j]
+      rw [simplicialJoinStdIso_inr, CosimplicialObject.δ, CosimplicialObject.δ, ← Functor.map_comp]
+      apply congrArg SSet.stdSimplex.{u}.map
+      decide
+    rw [show r = j.hom ≫ d from rfl, ← Category.assoc, h₁, Category.assoc,
+      SSet.stdSimplex.yonedaEquiv_δ_comp, SSet.stdSimplex.yonedaEquiv_δ_comp,
+      Equiv.apply_symm_apply, τ.d₀]
+    exact v.tgt_eq
+  let f := SSet.yonedaEquiv.symm a
+  have hc : f ≫ joinExtensionsProjection p = 𝟙 T ≫ SSet.const y := by
+    apply SSet.yonedaEquiv.injective
+    rw [Category.id_comp, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply,
+      SSet.yonedaEquiv_const, ha]
+  let l : T ⟶ pullback (joinExtensionsProjection p) (SSet.const y : T ⟶ X) :=
+    pullback.lift f (𝟙 T) hc
+  let s : (leftMappingSpaceOverEdge u y) _⦋0⦌ := SSet.yonedaEquiv l
+  refine ⟨s, ?_⟩
+  rw [leftMappingSpaceHomEquiv_standard_val, ← SSet.yonedaEquiv_symm_comp]
+  let q := (SSet.stdSimplex.δ (1 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1])
+  have he : l ≫ pullback.fst (joinExtensionsProjection p) (SSet.const y : T ⟶ X) = f :=
+    pullback.lift_fst _ _ hc
+  change (SSet.yonedaEquiv ((SSet.yonedaEquiv.symm (SSet.yonedaEquiv l) ≫
+      coconeFiberRestrictTo q (edgeDiagram_source u) y) ≫
+      pullback.fst (joinExtensionsProjection (SSet.const x : T ⟶ X)) (SSet.const y : T ⟶ X))).right = _
+  rw [Equiv.symm_apply_apply, Category.assoc, coconeFiberRestrictTo_fst, ← Category.assoc, he, SSet.yonedaEquiv_comp,
+    show SSet.yonedaEquiv f = a from Equiv.apply_symm_apply _ _, joinExtensionsRestrictTo_app_right]
+  change simplicialJoinBifunctor.map (q ×ₘ 𝟙 T) ≫ j.hom ≫ d = _
+  have hq : simplicialJoinBifunctor.map (q ×ₘ 𝟙 T) ≫ j.hom =
+      (simplicialJoinStdIso.{u} 0 0).hom ≫ SSet.stdSimplex.δ (1 : Fin 3) := by
+    dsimp [q, j, T]
+    rw [← SSet.stdSimplex.map_id, CosimplicialObject.δ, simplicialJoinStdIso_naturality]
+    exact congrArg (fun h : ⦋1⦌ ⟶ ⦋2⦌ ↦
+      (simplicialJoinStdIso.{u} 0 0).hom ≫ SSet.stdSimplex.map h) (by decide)
+  rw [← Category.assoc, hq, Category.assoc]
+  congr 1
+  apply SSet.yonedaEquiv.injective
+  rw [SSet.stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  exact τ.d₁
 
 /-- The source restriction between the actual fixed-target fibers is a Kan fibration. -/
 theorem fibration_leftMappingSpaceOverEdgeToSource [X.Quasicategory]
@@ -148,6 +218,7 @@ theorem leftMappingSpaceOverEdge_terminal_rlp_of_isInitial [X.Quasicategory]
     (leftMappingSpace_terminal_rlp_of_isInitial z y hz)
 
 /-- The strict cocone fiber of the actual suspension span at a fixed target. -/
+@[expose]
 def suspensionSpanCoconeFiber {x z : X _⦋0⦌} (e : SSet.Edge x z) (y : X _⦋0⦌) : SSet.{u} :=
   pullback (joinExtensionsProjection (suspensionSpan e.edge)) (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X)
 

@@ -216,6 +216,19 @@ private theorem directMap_equivalence
   exact (isIso_classOf_iff_hasSimplicialHomotopyInverse (X := AP) (Y := BP) _).1
     (IsIso.of_isIso_comp_right _ (classOf (Y := BQ) b))
 
+
+/-- A homotopy equivalence over a common Kan base induces a homotopy equivalence
+on the actual pullbacks of two Kan fibrations along a Kan test object. -/
+theorem hasSimplicialHomotopyInverse_pullbackMap_of_kanFibrations
+    {A B S T : SSet.{u}} [A.KanComplex] [B.KanComplex] [S.KanComplex] [T.KanComplex]
+    {p : A ⟶ S} [Fibration p] {q : B ⟶ S} [Fibration q]
+    (f : A ⟶ B) (h : f ≫ q = p) (t : T ⟶ S)
+    (hf : HasSimplicialHomotopyInverse f) :
+    HasSimplicialHomotopyInverse
+      (pullback.lift (f := q) (g := t) (pullback.fst p t ≫ f) (pullback.snd p t)
+        (by rw [Category.assoc, h, pullback.condition])) :=
+  directMap_equivalence f h t hf
+
 private theorem isofibration_of_leftFibration {A S : SSet.{u}} {p : A ⟶ S}
     (hp : leftFibrations p) : quasicategoryIsofibrations p :=
   (quasicategoryIsofibrations_iff _).2

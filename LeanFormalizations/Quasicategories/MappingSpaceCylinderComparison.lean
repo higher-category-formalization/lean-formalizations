@@ -83,6 +83,35 @@ theorem leftMappingSpaceHomEquiv_naturality {T U : SSet.{u}} (x y : X _⦋0⦌)
   rw [Category.assoc]
   exact congrArg Under.Hom.right (adj.homEquiv_naturality_left_symm k (f ≫ proj))
 
+
+/-- On a standard simplex the left mapping model returns the actual join map
+in the undercategory coordinate of its strict vertex fiber. -/
+theorem leftMappingSpaceHomEquiv_standard_val (x y : X _⦋0⦌) (n : ℕ)
+    (f : (Δ[n] : SSet.{u}) ⟶ leftMappingSpace x y) :
+    (leftMappingSpaceHomEquiv Δ[n] x y f).val =
+      (SSet.yonedaEquiv (f ≫ pullback.fst
+        (joinExtensionsProjection (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X))
+        (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X))).right := by
+  let K : SSet.{u} := Δ[0]
+  let p : Under K := Under.mk (SSet.const x)
+  let e := (simplicialJoinUnderLeftAdjunction K).homEquiv (Δ[n] : SSet.{u}) p
+  let g : (Δ[n] : SSet.{u}) ⟶ (joinExtensionsArrow K ⋙ Arrow.leftFunc).obj p :=
+    f ≫ pullback.fst (joinExtensionsProjection p.hom) (SSet.const y : K ⟶ X)
+  let a := e.symm g
+  change a.right = (SSet.yonedaEquiv g).right
+  have he := simplicialJoinUnderLeft_homEquiv_app_right a (op ⦋n⦌)
+    (SSet.yonedaEquiv (𝟙 (Δ[n] : SSet.{u})))
+  rw [show e a = g from e.apply_symm_apply g] at he
+  have hv : g.app (op ⦋n⦌) (SSet.yonedaEquiv (𝟙 (Δ[n] : SSet.{u}))) = SSet.yonedaEquiv g := by
+    have h := SSet.yonedaEquiv_comp (𝟙 (Δ[n] : SSet.{u})) g
+    rw [Category.id_comp] at h
+    exact h.symm
+  rw [hv, Equiv.symm_apply_apply] at he
+  change (SSet.yonedaEquiv g).right =
+    simplicialJoinBifunctor.map (𝟙 (K, (Δ[n] : SSet.{u}))) ≫ a.right at he
+  exact (he.trans ((congrArg (fun h ↦ h ≫ a.right)
+    (simplicialJoinBifunctor.map_id (K, (Δ[n] : SSet.{u})))).trans (Category.id_comp _))).symm
+
 private def comparisonOfSimplexMaps {A B : SSet.{u}}
     (F : ∀ n : ℕ, ((Δ[n] : SSet.{u}) ⟶ A) → ((Δ[n] : SSet.{u}) ⟶ B))
     (hF : ∀ {m n : ℕ} (k : ⦋m⦌ ⟶ ⦋n⦌) (f : (Δ[n] : SSet.{u}) ⟶ A),
@@ -203,6 +232,23 @@ theorem leftMappingSpaceToCylinderFiber_computation (x y : X _⦋0⦌)
   rw [leftMappingSpaceToCylinderFiber, comp_comparisonOfSimplexMaps, leftCylinderFamily,
     Equiv.apply_symm_apply]
   rfl
+
+/-- The left and right comparisons send any two representatives of the
+same edge to the same vertex of the strict cylinder fiber. -/
+theorem left_right_cylinderComparison_vertex_eq (x y : X _⦋0⦌)
+    (a : (leftMappingSpace x y) _⦋0⦌) (b : (rightMappingSpace x y) _⦋0⦌)
+    (h : (leftMappingSpaceHomEquiv (Δ[0] : SSet.{u}) x y (SSet.yonedaEquiv.symm a)).val =
+      (rightMappingSpaceHomEquiv (Δ[0] : SSet.{u}) x y (SSet.yonedaEquiv.symm b)).val) :
+    (leftMappingSpaceToCylinderFiber x y).app (op ⦋0⦌) a =
+      (rightMappingSpaceToCylinderFiber x y).app (op ⦋0⦌) b := by
+  have c : cylinderToPrefixPointJoin.{u} 0 = cylinderToSuffixPointJoin.{u} 0 := by
+    apply (cancel_mono (simplicialJoinStdIso.{u} 0 0).hom).1
+    rw [cylinderToPrefixPointJoin_zero_comp_std, cylinderToSuffixPointJoin_zero_comp_std]
+  apply SSet.yonedaEquiv.symm.injective
+  rw [← SSet.yonedaEquiv_symm_comp, ← SSet.yonedaEquiv_symm_comp]
+  apply (cylinderMappingFiberHomEquiv x y).injective
+  apply Subtype.ext
+  rw [leftMappingSpaceToCylinderFiber_computation, rightMappingSpaceToCylinderFiber_computation, h, c]
 
 /-- The actual right comparison is a simplicial inclusion (HTT Remark 1.2.2.5). -/
 theorem mono_rightMappingSpaceToCylinderFiber (x y : X _⦋0⦌) :
