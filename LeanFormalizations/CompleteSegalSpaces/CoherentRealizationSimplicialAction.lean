@@ -10,7 +10,8 @@ by applying its unit inside the mapping-space comparison. Uncurrying gives
 the realized parameterized family through the realization tensor comparison,
 as in Riehl–Verity, *Elements of ∞-Category Theory*, A.4.6 and E.2.2(ii).
 The unit and counit express both directions of the original comparison
-through the simplicial hom actions.
+through the simplicial hom actions. The comparison is enriched natural in
+both the source and the target.
 -/
 
 public section
@@ -255,6 +256,111 @@ theorem coherentRealizationSimplicialHomMap_curry' {X Y : SimplicialObject SSet.
   rw [coherentRealizationSimplicialHomMap_parameter_iso, hFamily, hUncurry,
     uncurry_curry, R.map_comp, ← reassoc_of% (realizationHomTensorIso_hom_fst X K),
     Iso.inv_hom_id_assoc, CartesianMonoidalCategory.rightUnitor_hom]
+
+private theorem ihomComp_post {C : Type*} [Category* C] [MonoidalCategory C]
+    (X Y : C) [Closed X] [Closed Y] {A B : C} (f : A ⟶ B) :
+    MonoidalClosed.comp X Y A ≫ (ihom X).map f =
+      (ihom X).obj Y ◁ (ihom Y).map f ≫ MonoidalClosed.comp X Y B := by
+  apply uncurry_injective
+  rw [uncurry_natural_right, uncurry_natural_left]
+  simp only [comp_eq, uncurry_curry, compTranspose_eq, Category.assoc]
+  rw [associator_inv_naturality_right_assoc, whisker_exchange_assoc]
+  exact congrArg (fun t => _ ≫ _ ≫ t) ((ihom.ev Y).naturality f).symm
+
+private theorem ihomComp_pre {C : Type*} [Category* C] [MonoidalCategory C]
+    {X X' : C} (f : X' ⟶ X) (Y Z : C) [Closed X] [Closed X'] [Closed Y] :
+    MonoidalClosed.comp X Y Z ≫ (pre f).app Z =
+      (pre f).app Y ▷ (ihom Y).obj Z ≫ MonoidalClosed.comp X' Y Z := by
+  apply uncurry_injective
+  rw [uncurry_pre_app, uncurry_natural_left]
+  simp only [comp_eq, uncurry_curry, compTranspose_eq]
+  rw [associator_inv_naturality_middle_assoc, ← comp_whiskerRight_assoc,
+    id_tensor_pre_app_comp_ev, comp_whiskerRight_assoc,
+    ← associator_inv_naturality_left_assoc]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The forward ambient mapping-space comparison commutes with composition
+by a simplicial family in the source. -/
+theorem coherentNerveMappingSpaceIso_enriched_natural_source
+    (X Y : SimplicialObject SSet.{u}) (B : SSet.{u}) :
+    inv (prodComparison rowZero ((ihom X).obj Y) ((ihom Y).obj (coherentNerve.obj B))) ≫
+        rowZero.map (MonoidalClosed.comp X Y (coherentNerve.obj B)) ≫
+        (coherentNerveMappingSpaceIso X).hom.app B =
+      (coherentRealizationSimplicialHomMap X Y ⊗ₘ (coherentNerveMappingSpaceIso Y).hom.app B) ≫
+        MonoidalClosed.comp (coherentNerveRealization.obj X) (coherentNerveRealization.obj Y) B := by
+  rw [← coherentRealizationSimplicialHomMap_comp_counit X B,
+    ← Category.assoc, ← Category.assoc, Category.assoc
+      (inv (prodComparison rowZero ((ihom X).obj Y) ((ihom Y).obj (coherentNerve.obj B)))),
+    coherentRealizationSimplicialHomMap_comp, Category.assoc, ihomComp_post,
+    ← id_tensorHom, tensorHom_comp_tensorHom_assoc, Category.comp_id,
+    coherentRealizationSimplicialHomMap_comp_counit]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The inverse ambient mapping-space comparison commutes with composition
+by a simplicial family in the target. -/
+theorem coherentNerveMappingSpaceIso_inv_enriched_natural_target
+    (X : SimplicialObject SSet.{u}) (A B : SSet.{u}) :
+    ((coherentNerveMappingSpaceIso X).inv.app A ⊗ₘ coherentNerveSimplicialHomMap A B) ≫
+        inv (prodComparison rowZero ((ihom X).obj (coherentNerve.obj A))
+          ((ihom (coherentNerve.obj A)).obj (coherentNerve.obj B))) ≫
+        rowZero.map (MonoidalClosed.comp X (coherentNerve.obj A) (coherentNerve.obj B)) =
+      MonoidalClosed.comp (coherentNerveRealization.obj X) A B ≫
+        (coherentNerveMappingSpaceIso X).inv.app B := by
+  let N := coherentNerve.{u}
+  let R := coherentNerveRealization.{u}
+  rw [coherentNerveMappingSpaceIso_inv_app_eq_unit X B,
+    ← Category.assoc (MonoidalClosed.comp (R.obj X) A B), coherentNerveSimplicialHomMap_comp]
+  simp only [Category.assoc]
+  rw [← rowZero.map_comp, ihomComp_pre, rowZero.map_comp, ← Category.assoc
+      (inv (prodComparison rowZero ((ihom (N.obj (R.obj X))).obj (N.obj A))
+        ((ihom (N.obj A)).obj (N.obj B)))),
+    CartesianMonoidalCategory.prodComparison_inv_natural_whiskerRight,
+    Category.assoc, ← tensorHom_id, tensorHom_comp_tensorHom_assoc,
+    Category.comp_id, ← coherentNerveMappingSpaceIso_inv_app_eq_unit]
+  rfl
+
+-- The first family selects the common walking-arrow parameter, and the second
+-- records both its input and that same parameter. The transpose preserves the
+-- resulting diagonal, whose two endpoints remain distinct.
+example :
+    let K := (Δ[1] : SSet.{u})
+    let X := verticallyDiscrete.obj (Δ[0] : SSet.{u})
+    let R := coherentNerveRealization.{u}
+    let N := coherentNerve.{u}
+    let B := K ⊗ K
+    let f : K ⟶ (ihom (R.obj X)).obj K := curry (snd (R.obj X) K)
+    let g : K ⟶ (ihom K).obj B := curry (𝟙 B)
+    let e := coherentNerveMappingSpaceIso X
+    let p := inv (prodComparison rowZero ((ihom X).obj (N.obj K)) ((ihom (N.obj K)).obj (N.obj B)))
+    let c := rowZero.map (MonoidalClosed.comp X (N.obj K) (N.obj B))
+    let v (i : Fin 2) : (Δ[0] : SSet.{u}) ⟶ K :=
+      SSet.stdSimplex.map (SimplexCategory.const _ _ i)
+    let endpoint (i : Fin 2) : (Δ[0] : SSet.{u}) ⟶ R.obj X ⊗ K :=
+      lift (verticallyDiscreteRealizationIso.inv.app Δ[0]) (v i)
+    let diagonal := lift (snd (R.obj X) K) (snd (R.obj X) K)
+    uncurry ((lift (f ≫ e.inv.app K) (g ≫ coherentNerveSimplicialHomMap K B) ≫ p ≫ c) ≫
+        e.hom.app B) = diagonal ∧
+      endpoint 0 ≫ diagonal ≠ endpoint 1 ≫ diagonal := by
+  intro K X R N B f g e p c v endpoint diagonal
+  constructor
+  · rw [← CartesianMonoidalCategory.lift_map_assoc]
+    rw [show (e.inv.app K ⊗ₘ coherentNerveSimplicialHomMap K B) ≫ p ≫ c =
+      MonoidalClosed.comp (R.obj X) K B ≫ e.inv.app B from
+        coherentNerveMappingSpaceIso_inv_enriched_natural_target X K B]
+    simp only [Category.assoc, Iso.inv_hom_id_app]
+    change uncurry (lift f g ≫ MonoidalClosed.comp (R.obj X) K B ≫
+      𝟙 ((ihom (R.obj X)).obj B)) = _
+    rw [Category.comp_id, uncurry_lift_comp]
+    simp only [f, g, uncurry_curry]
+    exact Category.comp_id _
+  · intro h
+    have hv := congrArg (· ≫ fst K K) h
+    simp only [endpoint, diagonal, Category.assoc, CartesianMonoidalCategory.lift_fst,
+      CartesianMonoidalCategory.lift_snd] at hv
+    have hs := SSet.stdSimplex.map_injective hv
+    have hCoordinate := congrArg (fun k : ⦋0⦌ ⟶ ⦋1⦌ => k.toOrderHom (0 : Fin 1)) hs
+    exact (by decide : (0 : Fin 2) ≠ 1) hCoordinate
 
 example (X : SimplicialObject SSet.{u}) :
     inv (terminalComparison rowZero) ≫ rowZero.map (MonoidalClosed.id X) ≫
