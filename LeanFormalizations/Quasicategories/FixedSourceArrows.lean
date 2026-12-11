@@ -55,6 +55,13 @@ def fixedSourceArrowsHomEquiv {T X : SSet.{u}} (x : X _⦋0⦌) :
   rw [← curry_arrowEndpoint, curry_uncurry]
   exact g.property
 
+/-- The actual source-fixed cylinder is the uncurrying of the arrow inclusion. -/
+theorem fixedSourceArrowsHomEquiv_uncurry {T X : SSet.{u}} (x : X _⦋0⦌)
+    (a : T ⟶ fixedSourceArrows x) :
+    (fixedSourceArrowsHomEquiv x a).val = uncurry (a ≫ fixedSourceArrowsInclusion x) := by
+  unfold fixedSourceArrowsHomEquiv
+  rfl
+
 /-- Changing the test simplicial set precomposes the actual source-fixed cylinder. -/
 theorem fixedSourceArrowsHomEquiv_naturality {T U X : SSet.{u}} (x : X _⦋0⦌)
     (i : U ⟶ T) (f : T ⟶ fixedSourceArrows x) :
