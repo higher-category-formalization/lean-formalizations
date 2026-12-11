@@ -49,6 +49,7 @@ theorem ι₁_braiding_eq_leftCylinderEndpoint (T : SSet.{u}) :
     simp [leftCylinderEndpoint, Category.assoc]
 
 /-- The endpoint evaluation of the actual internal hom out of the standard edge. -/
+@[expose]
 def arrowEndpoint (X : SSet.{u}) (i : Fin 2) : (ihom (Δ[1] : SSet.{u})).obj X ⟶ X :=
   leftCylinderEndpoint i _ ≫ (ihom.ev (Δ[1] : SSet.{u})).app X
 
@@ -59,10 +60,12 @@ theorem curry_arrowEndpoint {T X : SSet.{u}} (i : Fin 2) (f : (Δ[1] : SSet.{u})
     whiskerLeft_curry_ihom_ev_app]
 
 /-- The simultaneous evaluations at vertices zero and one of the actual arrow simplicial set. -/
+@[expose]
 def arrowEndpoints (X : SSet.{u}) : (ihom (Δ[1] : SSet.{u})).obj X ⟶ X ⊗ X :=
   CartesianMonoidalCategory.lift (arrowEndpoint X 0) (arrowEndpoint X 1)
 
 /-- The strict fiber of the simultaneous endpoint evaluations over the specified vertices. -/
+@[expose]
 def cylinderMappingFiber {X : SSet.{u}} (x y : X _⦋0⦌) : SSet.{u} :=
   pullback (arrowEndpoints X) (SSet.const (Y := X ⊗ X) (x, y) : (Δ[0] : SSet.{u}) ⟶ X ⊗ X)
 
