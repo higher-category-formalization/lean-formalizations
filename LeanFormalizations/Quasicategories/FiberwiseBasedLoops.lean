@@ -2,13 +2,15 @@ module
 
 public import LeanFormalizations.Quasicategories.CylinderEndpointInnerFibration
 public import LeanFormalizations.Quasicategories.LeftAnodyneCartesianProduct
+public import LeanFormalizations.Quasicategories.RightAnodyneCartesianProduct
 
 /-!
-# Fiberwise based loops of pointed left fibrations
+# Fiberwise based loops of pointed fibrations
 
 The relative internal-hom comparison restricts paths to their two ordered
 endpoints and to the base. Pulling it back along a section with constant
-base paths produces the actual left fibration of based loops. The relative
+base paths produces the actual fibration of based loops, with the same
+variance as the original left or right fibration. The relative
 internal-hom comparison is Lurie, *Higher Topos Theory*, Corollary 2.1.2.9,
 using Corollary 2.1.2.7. For the application to pointed mapping spaces, see
 *Higher Algebra*, Remark 1.1.2.8.
@@ -92,6 +94,14 @@ theorem leftFibrations_fiberwiseBasedLoopsProjection {E B : SSet.{u}} {p : E ⟶
     leftFibrations (fiberwiseBasedLoopsProjection s hs) :=
   leftFibrations.of_isPullback (IsPullback.of_hasPullback (loopComparison p).π (basedLoopBoundary s hs))
     (leftFibrations_internalHomComparison hp (loopComparison p))
+
+/-- A right fibration with a specified section gives a right fibration of
+fiberwise based loops over the same base. -/
+theorem rightFibrations_fiberwiseBasedLoopsProjection {E B : SSet.{u}} {p : E ⟶ B}
+    (hp : rightFibrations p) (s : B ⟶ E) (hs : s ≫ p = 𝟙 B) :
+    rightFibrations (fiberwiseBasedLoopsProjection s hs) :=
+  rightFibrations.of_isPullback (IsPullback.of_hasPullback (loopComparison p).π (basedLoopBoundary s hs))
+    (rightFibrations_internalHomComparison hp (loopComparison p))
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem loopComparison_condition_iff {T E B : SSet.{u}} {p : E ⟶ B}
