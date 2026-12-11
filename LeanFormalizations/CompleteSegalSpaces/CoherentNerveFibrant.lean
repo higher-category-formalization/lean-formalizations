@@ -215,6 +215,17 @@ example :
     (monomorphisms SSet).rlp.of_isPullback (IsPullback.of_hasBinaryProduct' _ _) coherentIso.rlp_terminal_from
   exact coherentNerve_isReedyTrivialFibration_of_rlp_monomorphisms hp 1
 
+-- Lift a horizontal 1-simplex boundary in the zero row of a coherent nerve map.
+example :
+    let B := (Δ[1] : SSet.{0})
+    let p : coherentIso.{0} ⨯ B ⟶ B := Limits.prod.snd
+    HasLiftingProperty (boundary 1).ι (rowZero.map (coherentNerve.map p)) := by
+  dsimp only
+  have hp : (monomorphisms SSet).rlp (Limits.prod.snd : coherentIso.{0} ⨯ Δ[1] ⟶ _) :=
+    (monomorphisms SSet).rlp.of_isPullback (IsPullback.of_hasBinaryProduct' _ _) coherentIso.rlp_terminal_from
+  exact rowZero_rlp_monomorphisms_of_isReedyTrivialFibration
+    (coherentNerve_isReedyTrivialFibration_of_rlp_monomorphisms hp) _ inferInstance
+
 -- The walking coherent isomorphism satisfies the Segal and completeness conditions.
 example :
     IsSegalSpace (coherentNerve.obj coherentIso.{0}) ∧

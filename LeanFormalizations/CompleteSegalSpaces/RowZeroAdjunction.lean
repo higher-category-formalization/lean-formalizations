@@ -21,7 +21,7 @@ its vertical vertices. This is the ambient adjunction in Riehl–Verity,
 
 @[expose] public section
 
-open CategoryTheory Functor Limits Opposite
+open CategoryTheory Functor Limits MorphismProperty Opposite
 open scoped Simplicial
 
 universe u
@@ -84,6 +84,47 @@ theorem verticallyDiscreteAdjRowZero_unit_isIso :
   intro X
   change IsIso (𝟙 X)
   infer_instance
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The zero row sends a trivial Reedy fibration to a simplicial trivial
+fibration. A horizontal boundary problem is a vertical vertex of the
+relative matching object. -/
+theorem rowZero_rlp_monomorphisms_of_isReedyTrivialFibration
+    {source target : SimplicialObject SSet.{u}} {f : source ⟶ target} (hf : IsReedyTrivialFibration f) :
+    (monomorphisms SSet).rlp (rowZero.map f) := by
+  rw [SSet.rlp_monomorphisms]
+  intro K L i hi
+  rcases hi with ⟨n⟩
+  refine ⟨fun {a b} sq ↦ ?_⟩
+  let a₀ : (Δ[0] : SSet.{u}) ⟶ matchingObject source n := SSet.yonedaEquiv.symm a
+  let b₀ : (Δ[0] : SSet.{u}) ⟶ target.obj (op ⦋n⦌) :=
+    (SSet.yonedaEquiv (n := ⦋0⦌)).symm (SSet.yonedaEquiv (n := ⦋n⦌) b)
+  have h : a₀ ≫ horizontalWeightedLimitMap f ∂Δ[n] = b₀ ≫ matchingMap target n := by
+    apply SSet.yonedaEquiv.injective
+    simp only [SSet.yonedaEquiv_comp, a₀, b₀, Equiv.apply_symm_apply]
+    change a ≫ rowZero.map f = ∂Δ[n].ι ≫ SSet.yonedaEquiv.symm (SSet.yonedaEquiv b)
+    rw [Equiv.symm_apply_apply]
+    exact sq.w
+  let vertex : (Δ[0] : SSet.{u}) ⟶ relativeMatchingObject f n := pullback.lift a₀ b₀ h
+  let : HasLiftingProperty (SSet.boundary 0).ι (relativeMatchingMap f n) := hf n _ inferInstance
+  have fill : CommSq (initialBoundaryZero.to (source.obj (op ⦋n⦌))) (SSet.boundary 0).ι
+      (relativeMatchingMap f n) vertex := ⟨initialBoundaryZero.hom_ext _ _⟩
+  let d : (Δ[n] : SSet.{u}) ⟶ rowZero.obj source :=
+    (SSet.yonedaEquiv (n := ⦋n⦌)).symm (SSet.yonedaEquiv (n := ⦋0⦌) fill.lift)
+  refine CommSq.HasLift.mk' ⟨d, ?_, ?_⟩
+  · have hp : fill.lift ≫ matchingMap source n = a₀ := by
+      simpa only [Category.assoc, relativeMatchingMap, pullback.lift_fst, vertex] using
+        congrArg (fun k ↦ k ≫ pullback.fst _ _) fill.fac_right
+    have h₁ := congrArg SSet.yonedaEquiv hp
+    simp only [SSet.yonedaEquiv_comp, a₀, Equiv.apply_symm_apply] at h₁
+    exact h₁
+  · have hp : fill.lift ≫ f.app (op ⦋n⦌) = b₀ := by
+      simpa only [Category.assoc, relativeMatchingMap, pullback.lift_snd, vertex] using
+        congrArg (fun k ↦ k ≫ pullback.snd _ _) fill.fac_right
+    apply SSet.yonedaEquiv.injective
+    have h₂ := congrArg SSet.yonedaEquiv hp
+    simp only [SSet.yonedaEquiv_comp, b₀, Equiv.apply_symm_apply, d] at h₂ ⊢
+    exact h₂
 
 example (X : SimplicialObject SSet.{u}) :
     rowZero.obj X = horizontalColumn X (op ⦋0⦌) := rfl
