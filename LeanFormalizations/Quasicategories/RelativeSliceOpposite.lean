@@ -97,7 +97,8 @@ theorem joinExtensionsOpIso_assoc {K L X Y : SSet.{u}}
   rw [leftJoinExtensions_eqToHom_app_right e d a]
   exact (joinExtensionsOpIso_hom_app_right _ _ _).symm
 
-private theorem leftJoinExtensionsPostcomp_eqToHom {K X Y : SSet.{u}}
+/-- Changing the fixed diagram by equality commutes with postcomposition. -/
+theorem leftJoinExtensionsPostcomp_eqToHom {K X Y : SSet.{u}}
     {p p' : K ⟶ X} (h : p = p') (q : X ⟶ Y) :
     eqToHom (congrArg leftJoinExtensions h) ≫ leftJoinExtensionsPostcomp p' q =
       leftJoinExtensionsPostcomp p q ≫
@@ -105,7 +106,8 @@ private theorem leftJoinExtensionsPostcomp_eqToHom {K X Y : SSet.{u}}
   subst p'
   simp
 
-private theorem leftJoinExtensionsRestrict_eqToHom {K L X : SSet.{u}}
+/-- Changing the fixed diagram by equality commutes with restriction. -/
+theorem leftJoinExtensionsRestrict_eqToHom {K L X : SSet.{u}}
     (k : K ⟶ L) {p p' : L ⟶ X} (h : p = p') :
     eqToHom (congrArg leftJoinExtensions h) ≫ leftJoinExtensionsRestrict k p' =
       leftJoinExtensionsRestrict k p ≫
@@ -113,7 +115,8 @@ private theorem leftJoinExtensionsRestrict_eqToHom {K L X : SSet.{u}}
   subst p'
   simp
 
-private theorem leftJoinExtensionsAssocIso_hom_eqToHom {K L X Y : SSet.{u}}
+/-- The overcategory reassociation isomorphism is transport along associativity. -/
+theorem leftJoinExtensionsAssocIso_hom_eqToHom {K L X Y : SSet.{u}}
     (k : K ⟶ L) (p : L ⟶ X) (q : X ⟶ Y) :
     (leftJoinExtensionsAssocIso k p q).hom =
       eqToHom (congrArg leftJoinExtensions (Category.assoc k p q)) := by
