@@ -111,13 +111,19 @@ theorem pointSectionSpaceIso_hom_snd {X Y : SSet.{u}} (p : X ⟶ Y) (v : Δ[0] �
       pullback.snd ((ihom Δ[0]).map p) (functionSpaceDiagramPoint v) :=
   (isPullback_pointSectionSpace p v).isoPullback_hom_snd
 
+/-- Restriction to a point over a diagram, with values in the actual vertex fiber. -/
+@[expose]
+noncomputable def pointSectionEvaluation {B X Y : SSet.{u}} (p : X ⟶ Y) (g : B ⟶ Y)
+    (i : (Δ[0] : SSet.{u}) ⟶ B) : sectionSpace p g ⟶ pullback p (i ≫ g) :=
+  sectionSpaceRestriction i p g ≫ (pointSectionSpaceIso p _).hom
+
 /-- Evaluation on an endpoint of a prescribed base edge takes values in its strict vertex fiber.
 The coface index `1` selects the source and `0` selects the target. -/
 @[expose]
 noncomputable def edgeSectionEvaluation {X Y : SSet.{u}} (p : X ⟶ Y) (g : Δ[1] ⟶ Y)
     (i : Fin 2) :
     sectionSpace p g ⟶ pullback p (stdSimplex.δ i ≫ g) :=
-  sectionSpaceRestriction (stdSimplex.δ i) p g ≫ (pointSectionSpaceIso p _).hom
+  pointSectionEvaluation p g (stdSimplex.δ i)
 
 private def initialVertexHornIso : (Δ[0] : SSet.{u}) ≅ (Λ[1, 0] : SSet) := by
   have hh : horn.{u} 1 (0 : Fin 2) = stdSimplex.face {(1 : Fin 2)}ᶜ := by
@@ -196,17 +202,24 @@ private theorem rightAnodyneExtensions_terminalEndpoint :
   exact rightFibrations.llp.comp_mem _ _
     (rightAnodyneExtensions_terminalCylinderEndpoint (Δ[0] : SSet.{u})) (llp_of_isIso _ _)
 
+/-- In a right fibration, evaluation at a right-anodyne point inclusion is trivial Kan. -/
+theorem rlp_monomorphisms_pointSectionEvaluation_of_rightAnodyne
+    {B X Y : SSet.{u}} (p : X ⟶ Y) (hp : rightFibrations p) (g : B ⟶ Y)
+    (i : (Δ[0] : SSet.{u}) ⟶ B) (hi : rightAnodyneExtensions i) :
+    (MorphismProperty.monomorphisms SSet.{u}).rlp (pointSectionEvaluation p g i) := by
+  let q := Functor.PullbackObjObj.ofHasPullback internalHom i p
+  obtain ⟨k, _, _, h⟩ := isPullback_sectionSpaceRestriction i p g q
+  have hπ := rlp_monomorphisms_internalHomComparison_of_rightAnodyne hi hp q
+  have hR := ((MorphismProperty.monomorphisms SSet.{u}).rlp).of_isPullback h hπ
+  exact ((MorphismProperty.monomorphisms SSet.{u}).rlp).comp_mem _ _ hR
+    (MorphismProperty.rlp_of_isIso _ _)
+
 /-- For a right fibration, target evaluation of sections over an edge is a trivial Kan fibration. -/
 theorem rlp_monomorphisms_edgeSectionEvaluation_target_of_rightFibrations {X Y : SSet.{u}}
     (p : X ⟶ Y) (hp : rightFibrations p) (g : Δ[1] ⟶ Y) :
-    (monomorphisms SSet.{u}).rlp (edgeSectionEvaluation p g 0) := by
-  let i := stdSimplex.δ.{u} (0 : Fin 2)
-  let q := Functor.PullbackObjObj.ofHasPullback internalHom i p
-  obtain ⟨k, _, _, h⟩ := isPullback_sectionSpaceRestriction i p g q
-  have hπ := rlp_monomorphisms_internalHomComparison_of_rightAnodyne
-    rightAnodyneExtensions_terminalEndpoint hp q
-  have hR := ((monomorphisms SSet.{u}).rlp).of_isPullback h hπ
-  exact ((monomorphisms SSet.{u}).rlp).comp_mem _ _ hR (rlp_of_isIso _ _)
+    (monomorphisms SSet.{u}).rlp (edgeSectionEvaluation p g 0) :=
+  rlp_monomorphisms_pointSectionEvaluation_of_rightAnodyne p hp g (stdSimplex.δ 0)
+    rightAnodyneExtensions_terminalEndpoint
 
 /-- For a right fibration, source evaluation of sections over an edge is a Kan fibration. -/
 theorem fibration_edgeSectionEvaluation_source_of_rightFibrations {X Y : SSet.{u}}

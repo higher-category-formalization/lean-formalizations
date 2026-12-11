@@ -37,25 +37,32 @@ private theorem comp_pointCotensorNatIso_hom_app {K X : SSet.{u}}
       CartesianMonoidalCategory.lift_snd, Category.comp_id]
     rw [← Category.assoc, CartesianMonoidalCategory.lift_snd, Category.id_comp]
 
+/-- On a family of lifts, point evaluation restricts the family to that point. -/
+theorem pointSectionEvaluation_fst_eq_family {B X Y K : SSet.{u}} (p : X ⟶ Y)
+    (g : B ⟶ Y) (i : (Δ[0] : SSet.{u}) ⟶ B) (h : K ⟶ sectionSpace p g) :
+    h ≫ pointSectionEvaluation p g i ≫ pullback.fst p (i ≫ g) =
+      lift (SSet.const (SSet.stdSimplex.obj₀Equiv.symm 0)) (𝟙 K) ≫
+        i ▷ K ≫ (sectionSpaceHomEquiv p g K h).val := by
+  let f := h ≫ pullback.fst ((ihom B).map p) (functionSpaceDiagramPoint g)
+  have hr : sectionSpaceRestriction i p g ≫
+      pullback.fst ((ihom (Δ[0] : SSet.{u})).map p) (functionSpaceDiagramPoint (i ≫ g)) =
+    pullback.fst ((ihom B).map p) (functionSpaceDiagramPoint g) ≫ (pre i).app X :=
+    pullback.lift_fst _ _ _
+  have hc : h ≫ pointSectionEvaluation p g i ≫ pullback.fst p (i ≫ g) =
+      (f ≫ (pre i).app X) ≫ pointCotensorNatIso.hom.app X := by
+    simp only [pointSectionEvaluation, Category.assoc, pointSectionSpaceIso_hom_fst, f]
+    rw [← Category.assoc (sectionSpaceRestriction i p g), hr]
+    rfl
+  rw [hc, comp_pointCotensorNatIso_hom_app, uncurry_pre_app]
+  rfl
+
 /-- On a family of lifts, evaluation is restriction of the family to the specified endpoint. -/
 theorem edgeSectionEvaluation_fst_eq_family {X Y K : SSet.{u}} (p : X ⟶ Y)
     (g : Δ[1] ⟶ Y) (i : Fin 2) (h : K ⟶ sectionSpace p g) :
     h ≫ edgeSectionEvaluation p g i ≫ pullback.fst p (stdSimplex.δ i ≫ g) =
       lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 K) ≫
-        stdSimplex.δ i ▷ K ≫ (sectionSpaceHomEquiv p g K h).val := by
-  let e := stdSimplex.δ.{u} i
-  let f := h ≫ pullback.fst ((ihom (Δ[1] : SSet.{u})).map p) (functionSpaceDiagramPoint g)
-  have hr : sectionSpaceRestriction e p g ≫
-      pullback.fst ((ihom (Δ[0] : SSet.{u})).map p) (functionSpaceDiagramPoint (e ≫ g)) =
-    pullback.fst ((ihom (Δ[1] : SSet.{u})).map p) (functionSpaceDiagramPoint g) ≫ (pre e).app X :=
-    pullback.lift_fst _ _ _
-  have hc : h ≫ edgeSectionEvaluation p g i ≫ pullback.fst p (e ≫ g) =
-      (f ≫ (pre e).app X) ≫ pointCotensorNatIso.hom.app X := by
-    simp only [edgeSectionEvaluation, Category.assoc, pointSectionSpaceIso_hom_fst, f, e]
-    rw [← Category.assoc (sectionSpaceRestriction e p g), hr]
-    rfl
-  rw [hc, comp_pointCotensorNatIso_hom_app, uncurry_pre_app]
-  rfl
+        stdSimplex.δ i ▷ K ≫ (sectionSpaceHomEquiv p g K h).val :=
+  pointSectionEvaluation_fst_eq_family p g (stdSimplex.δ i) h
 
 /-- A section of source evaluation chooses a lift of the edge for every
 point of the source vertex fiber. -/
