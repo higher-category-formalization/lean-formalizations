@@ -39,7 +39,8 @@ def boundaryFirstVertex (n : ℕ) : (∂Δ[n + 1] : SSet.{u}) _⦋0⦌ :=
     rw [SSet.boundary_obj_eq_univ 0 (n + 1) (Nat.succ_pos n)]
     trivial⟩
 
-private def opBoundaryIso (n : ℕ) :
+/-- Reversing a standard simplex identifies its opposite boundary with the same boundary. -/
+def opBoundaryIso (n : ℕ) :
     (∂Δ[n] : SSet.{u}).op ≅ (∂Δ[n] : SSet.{u}) := by
   let A := (∂Δ[n] : (Δ[n] : SSet.{u}).Subcomplex).op
   let e := SSet.stdSimplex.opIso.{u} ⦋n⦌
@@ -71,7 +72,8 @@ private theorem opBoundaryIso_inv_ι (n : ℕ) :
     SSet.Subcomplex.eqToIso_inv,
     SSet.Subcomplex.homOfLE_ι]
 
-private theorem opBoundaryIso_hom_ι (n : ℕ) :
+/-- The opposite-boundary comparison commutes with the actual boundary inclusion. -/
+theorem opBoundaryIso_hom_ι (n : ℕ) :
     (opBoundaryIso n).hom ≫ (∂Δ[n]).ι =
       SSet.opFunctor.{u}.map (∂Δ[n]).ι ≫ (SSet.stdSimplex.opIso.{u} ⦋n⦌).hom := by
   symm
