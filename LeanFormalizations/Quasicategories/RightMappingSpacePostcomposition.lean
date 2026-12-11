@@ -1,15 +1,22 @@
 module
 
 public import LeanFormalizations.Quasicategories.LeftHornOvercategoryRestriction
+public import LeanFormalizations.Quasicategories.LeftRightFibrations
+public import LeanFormalizations.Quasicategories.FinalObjects
 public import LeanFormalizations.Quasicategories.RightMappingSpaces
+public import Mathlib.AlgebraicTopology.SimplicialSet.CategoryWithFibrations
+
+import LeanFormalizations.Quasicategories.LeftAnodyneOvercategoryRestriction
+import LeanFormalizations.Quasicategories.RightMappingSpaceFinal
 
 /-!
 # Postcomposition in right mapping simplicial sets
 
 An extension over an edge restricts to a right mapping simplex at each
 endpoint. In a quasicategory, restriction to the first endpoint lifts
-against every monomorphism. A section defines postcomposition by
-reading off the last endpoint. At a vertex, the extension is the
+against every monomorphism, and restriction to the last endpoint is
+a right fibration. A section defines postcomposition by reading off the
+last endpoint. At a vertex, the extension is the
 actual triangle witnessing composition. See Lurie, *Higher Topos
 Theory*, Proposition 1.2.2.3 and §2.1.2.
 -/
@@ -143,6 +150,23 @@ private def restrictOverVertex {X : SSet.{u}} {p : (Δ[1] : SSet.{u}) ⟶ X}
   pullback.lift (pullback.fst _ _ ≫ restrictOverVertexMap w i h)
     (pullback.snd _ _) (by rw [Category.assoc, restrictOverVertexMap_projection w i h, pullback.condition])
 
+private theorem isPullback_restrictOverVertex {X : SSet.{u}} {p : (Δ[1] : SSet.{u}) ⟶ X}
+    (x w : X _⦋0⦌) (i : Fin 2) (h : SSet.stdSimplex.δ i ≫ p = SSet.const w) :
+    IsPullback
+      (pullback.fst (leftJoinExtensionsProjection p) (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X))
+      (restrictOverVertex x w i h) (restrictOverVertexMap w i h)
+      (pullback.fst (leftJoinExtensionsProjection (SSet.const w : (Δ[0] : SSet.{u}) ⟶ X))
+        (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X)) := by
+  refine IsPullback.of_bot ?_ ?_ (IsPullback.of_hasPullback _ _)
+  · have hs : restrictOverVertex x w i h ≫
+      pullback.snd (leftJoinExtensionsProjection (SSet.const w : (Δ[0] : SSet.{u}) ⟶ X))
+        (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X) =
+      pullback.snd (leftJoinExtensionsProjection p) (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X) :=
+      pullback.lift_snd _ _ _
+    rw [hs, restrictOverVertexMap_projection w i h]
+    exact IsPullback.of_hasPullback _ _
+  · exact (pullback.lift_fst _ _ _).symm
+
 /-- Restrict extensions over an edge to its first endpoint. -/
 def rightMappingSpaceOverEdgeToSource {X : SSet.{u}} (x : X _⦋0⦌) {y z : X _⦋0⦌}
     (e : SSet.Edge y z) : rightMappingSpaceOverEdge x e ⟶ rightMappingSpace x y :=
@@ -158,23 +182,42 @@ theorem rlp_rightMappingSpaceOverEdgeToSource {X : SSet.{u}} [X.Quasicategory]
     (x : X _⦋0⦌) {y z : X _⦋0⦌} (e : SSet.Edge y z) :
     (monomorphisms SSet.{u}).rlp (rightMappingSpaceOverEdgeToSource x e) := by
   let p : (Δ[1] : SSet.{u}) ⟶ X := SSet.yonedaEquiv.symm e.edge
-  let s : (Δ[0] : SSet.{u}) ⟶ X := SSet.const x
   let h : SSet.stdSimplex.δ (1 : Fin 2) ≫ p = SSet.const y :=
     e.δ_one_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero y)
-  let q := leftJoinExtensionsProjection (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X)
-  let r := restrictOverVertexMap y 1 h
-  let m := restrictOverVertex x y 1 h
-  have hrlp : (monomorphisms SSet.{u}).rlp r :=
+  have hrlp : (monomorphisms SSet.{u}).rlp (restrictOverVertexMap y 1 h) :=
     (monomorphisms SSet.{u}).rlp.comp_mem _ _ (rlp_leftJoinExtensionsRestrict_firstVertex p)
       (rlp_of_isIso (monomorphisms SSet.{u}) _)
-  have pb : IsPullback (pullback.fst (leftJoinExtensionsProjection p) s) m r (pullback.fst q s) := by
-    refine IsPullback.of_bot ?_ ?_ (IsPullback.of_hasPullback q s)
-    · have hs : m ≫ pullback.snd q s = pullback.snd (leftJoinExtensionsProjection p) s :=
-        pullback.lift_snd _ _ _
-      rw [hs, restrictOverVertexMap_projection y 1 h]
-      exact IsPullback.of_hasPullback _ _
-    · exact (pullback.lift_fst _ _ _).symm
-  exact (monomorphisms SSet.{u}).rlp.of_isPullback pb hrlp
+  exact (monomorphisms SSet.{u}).rlp.of_isPullback (isPullback_restrictOverVertex x y 1 h) hrlp
+
+/-- Restriction from the actual edge cone to its last vertex is a right fibration. -/
+theorem rightFibrations_rightMappingSpaceOverEdgeToTarget {X : SSet.{u}} [X.Quasicategory]
+    (x : X _⦋0⦌) {y z : X _⦋0⦌} (e : SSet.Edge y z) :
+    rightFibrations (rightMappingSpaceOverEdgeToTarget x e) := by
+  let p : (Δ[1] : SSet.{u}) ⟶ X := SSet.yonedaEquiv.symm e.edge
+  let h : SSet.stdSimplex.δ (0 : Fin 2) ≫ p = SSet.const z :=
+    e.δ_zero_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero z)
+  have hr : rightFibrations (restrictOverVertexMap z 0 h) := by
+    change rightFibrations
+      (leftJoinExtensionsRestrict (SSet.stdSimplex.δ (0 : Fin 2)) p ≫
+        eqToHom (congrArg leftJoinExtensions h))
+    exact rightFibrations.comp_mem _ _
+      (rightFibrations_leftJoinExtensionsRestrict_of_mono _ p)
+      (rlp_of_isIso rightHornInclusions _)
+  exact rightFibrations.of_isPullback (isPullback_restrictOverVertex x z 0 h) hr
+
+/-- A fixed-source edge cone with a final first vertex lifts over the terminal
+simplicial set against every simplicial monomorphism. -/
+theorem rightMappingSpaceOverEdge_terminal_rlp_of_isFinal {X : SSet.{u}} [X.Quasicategory]
+    (x : X _⦋0⦌) {y z : X _⦋0⦌} (e : SSet.Edge y z) (hy : IsFinal X y) :
+    (monomorphisms SSet.{u}).rlp (terminal.from (rightMappingSpaceOverEdge x e)) := by
+  have h : terminal.from (rightMappingSpaceOverEdge x e) =
+      rightMappingSpaceOverEdgeToSource x e ≫ terminal.from (rightMappingSpace x y) :=
+    terminalIsTerminal.hom_ext _ _
+  rw [h]
+  have hr : (monomorphisms SSet.{u}).rlp (terminal.from (rightMappingSpace x y)) := by
+    rw [SSet.rlp_monomorphisms]
+    exact rightMappingSpace_terminal_rlp_of_isFinal x y hy
+  exact (monomorphisms SSet.{u}).rlp.comp_mem _ _ (rlp_rightMappingSpaceOverEdgeToSource x e) hr
 
 private theorem rightMappingSpaceOverEdge_sectionExists {X : SSet.{u}} [X.Quasicategory]
     (x : X _⦋0⦌) {y z : X _⦋0⦌} (e : SSet.Edge y z) :
