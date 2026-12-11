@@ -77,7 +77,7 @@ private theorem leftAnodyneExtensions_unionProd_horn_boundary {m : ℕ} (k : Fin
 
 /-- The comparison of actual simplicial function spaces for a monomorphism
 and a left fibration is a left fibration. -/
-theorem leftFibrations_pullbackObjObjπ {A B X Y : SSet.{u}}
+theorem leftFibrations_internalHomComparison {A B X Y : SSet.{u}}
     {i : A ⟶ B} [Mono i] {p : X ⟶ Y} (hp : leftFibrations p)
     (sq₁₃ : MonoidalClosed.internalHom.PullbackObjObj i p) : leftFibrations sq₁₃.π := by
   rintro _ _ _ @⟨m, k, hk⟩
@@ -106,12 +106,12 @@ theorem leftAnodyneExtensions_cartesianPushoutProduct {A B C D : SSet.{u}}
   intro X Y p hp
   let sq₁₃ := Functor.PullbackObjObj.ofHasPullback MonoidalClosed.internalHom i p
   rw [internalHomAdjunction₂.hasLiftingProperty_iff _ sq₁₃]
-  exact hj _ (leftFibrations_pullbackObjObjπ hp sq₁₃)
+  exact hj _ (leftFibrations_internalHomComparison hp sq₁₃)
 
 
 /-- The simplicial function-space comparison for a left-anodyne map and a
 left fibration lifts against every simplicial monomorphism. -/
-theorem rlp_monomorphisms_pullbackObjObjπ_of_leftAnodyne {A B X Y : SSet.{u}}
+theorem rlp_monomorphisms_internalHomComparison_of_leftAnodyne {A B X Y : SSet.{u}}
     {i : A ⟶ B} (hi : leftAnodyneExtensions i) {p : X ⟶ Y} (hp : leftFibrations p)
     (sq₁₃ : MonoidalClosed.internalHom.PullbackObjObj i p) :
     (monomorphisms SSet.{u}).rlp sq₁₃.π := by
