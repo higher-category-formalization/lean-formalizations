@@ -37,6 +37,15 @@ def IsCocartesianEdge {X Y : SSet.{u}} (p : X ⟶ Y)
     (e : (Δ[1] : SSet.{u}) ⟶ X) : Prop :=
   (monomorphisms SSet.{u}).rlp (joinExtensionsRelativeComparison (stdSimplex.δ (1 : Fin 2)) e p)
 
+/-- An edge is cocartesian exactly when every first outer horn with that
+initial edge lifts over its prescribed base simplex. -/
+theorem isCocartesianEdge_iff_hasLift_firstOuterHorn {X Y : SSet.{u}} (p : X ⟶ Y)
+    (e : (Δ[1] : SSet.{u}) ⟶ X) : IsCocartesianEdge p e ↔
+      ∀ (n : ℕ) {d : (Λ[0 + n + 2, 0] : SSet.{u}) ⟶ X} {c : Δ[0 + n + 2] ⟶ Y}
+        (sq : CommSq d (horn (0 + n + 2) 0).ι p c),
+        firstOuterHornInitialEdge n ≫ d = e → sq.HasLift :=
+  rlp_monomorphisms_relativeEndpointComparison_iff_hasLift_firstOuterHorn p e
+
 /-- A cocartesian fibration is an inner fibration with a cocartesian lift
 of every base edge with prescribed source. -/
 @[expose]
