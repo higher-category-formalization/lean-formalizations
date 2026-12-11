@@ -26,10 +26,12 @@ noncomputable section
 
 open CartesianMonoidalCategory
 
-private abbrev endpointPair : SSet.{u} :=
+/-- The discrete simplicial set of the two ordered endpoints of the interval. -/
+abbrev endpointPair : SSet.{u} :=
   (Functor.const _).obj (ULift.{u} Bool)
 
-private def endpointInclusion : endpointPair.{u} ⟶ (Δ[1] : SSet.{u}) where
+/-- The inclusion of both discrete endpoints in the standard interval. -/
+def endpointInclusion : endpointPair.{u} ⟶ (Δ[1] : SSet.{u}) where
   app d := ↾fun b ↦ if b.down then
       (SSet.const (X := endpointPair) (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))).app d b
     else (SSet.const (X := endpointPair) (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))).app d b
@@ -42,7 +44,7 @@ private def endpointInclusion : endpointPair.{u} ⟶ (Δ[1] : SSet.{u}) where
     · exact ConcreteCategory.congr_hom
         ((SSet.const (X := endpointPair) (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))).naturality f) ⟨true⟩
 
-private instance : Mono endpointInclusion.{u} := by
+instance monoEndpointInclusion : Mono endpointInclusion.{u} := by
   apply (NatTrans.mono_iff_mono_app _).2
   rintro ⟨⟨n⟩⟩
   apply (mono_iff_injective _).2
@@ -55,14 +57,21 @@ private instance : Mono endpointInclusion.{u} := by
     exact (by decide : (1 : Fin 2) ≠ 0) h' |>.elim
   · rfl
 
-private def discreteEndpoint (b : Bool) (T : SSet.{u}) : T ⟶ endpointPair.{u} ⊗ T :=
+/-- The cylinder section at one of the discrete endpoints. -/
+def discreteEndpoint (b : Bool) (T : SSet.{u}) : T ⟶ endpointPair.{u} ⊗ T :=
   CartesianMonoidalCategory.lift (SSet.const (ULift.up b)) (𝟙 T)
+
+/-- On each endpoint section, the projection to the cylinder parameter is the identity. -/
+theorem discreteEndpoint_snd (b : Bool) (T : SSet.{u}) :
+    discreteEndpoint b T ≫ CartesianMonoidalCategory.snd endpointPair T = 𝟙 T :=
+  CartesianMonoidalCategory.lift_snd _ _
 
 private theorem discreteEndpoint_naturality {T U : SSet.{u}} (b : Bool) (f : T ⟶ U) :
     discreteEndpoint b T ≫ endpointPair.{u} ◁ f = f ≫ discreteEndpoint b U := by
   apply CartesianMonoidalCategory.hom_ext <;> simp [discreteEndpoint]
 
-private theorem discreteEndpoint_hom_ext {T X : SSet.{u}} {f g : endpointPair.{u} ⊗ T ⟶ X}
+/-- Maps defined on the discrete endpoint cylinder agree if both restrictions agree. -/
+theorem discreteEndpoint_hom_ext {T X : SSet.{u}} {f g : endpointPair.{u} ⊗ T ⟶ X}
     (h₀ : discreteEndpoint false T ≫ f = discreteEndpoint false T ≫ g)
     (h₁ : discreteEndpoint true T ≫ f = discreteEndpoint true T ≫ g) : f = g := by
   apply SSet.hom_ext
@@ -115,7 +124,8 @@ private def discreteEvaluationsIso (X : SSet.{u}) : (ihom endpointPair.{u}).obj 
     · rw [Category.assoc, CartesianMonoidalCategory.lift_snd, ← discreteEndpoint_uncurry,
         MonoidalClosed.uncurry_curry, discreteEndpoint_assemble_true, Category.id_comp]
 
-private theorem discreteEndpoint_whisker_endpointInclusion (b : Bool) (T : SSet.{u}) :
+/-- Each discrete endpoint section becomes the corresponding interval endpoint. -/
+theorem discreteEndpoint_whisker_endpointInclusion (b : Bool) (T : SSet.{u}) :
     discreteEndpoint b T ≫ (endpointInclusion.{u} ▷ T) =
       leftCylinderEndpoint (if b then 1 else 0) T := by
   cases b <;> rfl
