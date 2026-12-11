@@ -48,32 +48,45 @@ theorem isReedyFibration_of_isPullback (h : IsPullback a p f g)
       ((isReedyFibration_iff_relativeHorizontalRestriction_mono f).1 hf i))
 
 set_option backward.isDefEq.respectTransparency false in
+/-- Lifting for the relative restriction and the target's absolute
+restriction gives lifting for the source's absolute restriction. -/
+theorem horizontalRestriction_rlp_of_relative
+    (J : MorphismProperty SSet.{u}) {K L : SSet.{u}} (i : K ⟶ L)
+    (hf : J.rlp (relativeHorizontalRestriction f i)) (hY : J.rlp (horizontalRestriction Y i)) :
+    J.rlp (horizontalRestriction X i) := by
+  have hπ : J.rlp (pullback.fst (horizontalWeightedLimitMap f K) (horizontalRestriction Y i)) :=
+    J.rlp.of_isPullback
+      (IsPullback.of_hasPullback (horizontalWeightedLimitMap f K) (horizontalRestriction Y i)).flip hY
+  have hComp := J.rlp.comp_mem _ _ hf hπ
+  rwa [relativeHorizontalRestriction_fst] at hComp
+
 private theorem horizontalRestriction_rlp_of_isPullback
     (J : MorphismProperty SSet.{u}) (h : IsPullback a p f g)
     {K L : SSet.{u}} (i : K ⟶ L) (hf : J.rlp (relativeHorizontalRestriction f i))
     (hZ : J.rlp (horizontalRestriction Z i)) :
-    J.rlp (horizontalRestriction P i) := by
-  have hp := relativeHorizontalRestriction_rlp_of_isPullback J h i hf
-  have hπ : J.rlp (pullback.fst (horizontalWeightedLimitMap p K) (horizontalRestriction Z i)) :=
-    J.rlp.of_isPullback
-      (IsPullback.of_hasPullback (horizontalWeightedLimitMap p K) (horizontalRestriction Z i)).flip hZ
-  have hComp := J.rlp.comp_mem _ _ hp hπ
-  rwa [relativeHorizontalRestriction_fst] at hComp
+    J.rlp (horizontalRestriction P i) :=
+  horizontalRestriction_rlp_of_relative J i
+    (relativeHorizontalRestriction_rlp_of_isPullback J h i hf) hZ
 
-/-- A Reedy fibration pulled back to a Reedy-fibrant base has a Reedy-fibrant domain. -/
-theorem isReedyFibrant_of_isPullback (h : IsPullback a p f g)
-    (hf : IsReedyFibration f) (hZ : IsReedyFibrant Z) : IsReedyFibrant P := by
+/-- A Reedy fibration over a Reedy-fibrant space has a Reedy-fibrant domain. -/
+theorem isReedyFibrant_of_isReedyFibration
+    (hf : IsReedyFibration f) (hY : IsReedyFibrant Y) : IsReedyFibrant X := by
   intro n
-  have hR := horizontalRestriction_rlp_of_isPullback _ h (SSet.boundary n).ι
+  have hR := horizontalRestriction_rlp_of_relative _ (SSet.boundary n).ι
     ((SSet.modelCategoryQuillen.fibration_iff _).1
       ((isReedyFibration_iff_relativeHorizontalRestriction_mono f).1 hf _))
     ((SSet.modelCategoryQuillen.fibration_iff _).1
-      (horizontalRestriction_fibration_of_isReedyFibrant hZ _))
-  let : Fibration (horizontalRestriction P (SSet.boundary n).ι) :=
+      (horizontalRestriction_fibration_of_isReedyFibrant hY _))
+  let : Fibration (horizontalRestriction X (SSet.boundary n).ι) :=
     (SSet.modelCategoryQuillen.fibration_iff _).2 hR
-  change Fibration ((horizontalWeightedLimitStdSimplex P n).inv ≫
-    horizontalRestriction P (SSet.boundary n).ι)
+  change Fibration ((horizontalWeightedLimitStdSimplex X n).inv ≫
+    horizontalRestriction X (SSet.boundary n).ι)
   infer_instance
+
+/-- A Reedy fibration pulled back to a Reedy-fibrant base has a Reedy-fibrant domain. -/
+theorem isReedyFibrant_of_isPullback (h : IsPullback a p f g)
+    (hf : IsReedyFibration f) (hZ : IsReedyFibrant Z) : IsReedyFibrant P :=
+  isReedyFibrant_of_isReedyFibration (isReedyFibration_of_isPullback h hf) hZ
 
 /-- Pulling a Reedy fibration between Segal spaces back to a Segal
 space gives a Segal space. -/
