@@ -346,6 +346,16 @@ def prefixCylinderDeformation (n : ℕ) :
       intro i
       rfl
 
+/-- The deformation keeps the first cylinder coordinate at every time. -/
+theorem prefixCylinderDeformation_fst (n : ℕ) :
+    prefixCylinderDeformation.{u} n ≫ CartesianMonoidalCategory.fst _ _ =
+      CartesianMonoidalCategory.fst _ _ ≫ CartesianMonoidalCategory.fst _ _ := by
+  apply SSet.hom_ext
+  intro d
+  apply ConcreteCategory.hom_ext
+  intro z
+  rfl
+
 /-- At time zero the cylinder homotopy is the actual collapse followed by its section. -/
 theorem ι₀_prefixCylinderDeformation (n : ℕ) :
     SSet.ι₀ ≫ prefixCylinderDeformation.{u} n =
