@@ -16,7 +16,8 @@ The coherent nerve of every quasicategory satisfies the Reedy, Segal and
 Rezk completeness conditions of Riehl–Verity E.2.1. Each matching map is
 the singularization of a boundary Leibniz cotensor, which is an isofibration.
 The same argument for relative matching maps shows that the coherent nerve
-sends isofibrations between quasicategories to Reedy fibrations.
+sends isofibrations between quasicategories to Reedy fibrations and simplicial
+trivial fibrations to trivial Reedy fibrations.
 For completeness, the lifting adjunction transposes the coherent-source
 test to lifting against monomorphisms. Singularization preserves that lift.
 -/
@@ -69,6 +70,16 @@ theorem coherentNerve_isReedyFibration_of_quasicategoryIsofibrations
   have hSingular := ordinalGroupoidSingular_fibration_of_quasicategoryIsofibrations cotensor.π hCotensor
   exact (fibration_iff _).2 (((fibrations SSet).arrow_mk_iso_iff
     (coherentNerveRelativeMatchingArrowIso p n)).2 ((fibration_iff _).1 hSingular))
+
+/-- A simplicial trivial fibration induces a trivial Reedy fibration of
+coherent nerves, using the relative matching criterion of Riehl–Verity C.5.5. -/
+theorem coherentNerve_isReedyTrivialFibration_of_rlp_monomorphisms
+    {A B : SSet.{u}} {p : A ⟶ B} (hp : (monomorphisms SSet).rlp p) :
+    IsReedyTrivialFibration (coherentNerve.map p) := by
+  intro n
+  let cotensor := Functor.PullbackObjObj.ofHasPullback internalHom (boundary n).ι p
+  exact ((monomorphisms SSet).rlp.arrow_mk_iso_iff (coherentNerveRelativeMatchingArrowIso p n)).2
+    (ordinalGroupoidSingular_rlp_monomorphisms (rlp_monomorphisms_leibnizCotensor hp cotensor))
 
 /-- The ordinal-groupoid coherent nerve of any quasicategory satisfies the inner-horn Segal condition. -/
 theorem coherentNerve_isSegalSpace_of_quasicategory (A : SSet.{u}) [Quasicategory A] :
@@ -193,6 +204,16 @@ example :
     quasicategoryIsofibrations.of_isPullback (IsPullback.of_hasBinaryProduct' _ _)
       (quasicategoryIsofibrations_terminal_from coherentIso)
   exact coherentNerve_isReedyFibration_of_quasicategoryIsofibrations hp 1
+
+-- In degree one the trivial lifting result applies over the inner horn of the 2-simplex.
+example :
+    let B : SSet.{0} := horn 2 (1 : Fin 3)
+    let p : coherentIso.{0} ⨯ B ⟶ B := Limits.prod.snd
+    (monomorphisms SSet).rlp (relativeMatchingMap (coherentNerve.map p) 1) := by
+  dsimp only
+  have hp : (monomorphisms SSet).rlp (Limits.prod.snd : coherentIso.{0} ⨯ (horn 2 (1 : Fin 3) : SSet) ⟶ _) :=
+    (monomorphisms SSet).rlp.of_isPullback (IsPullback.of_hasBinaryProduct' _ _) coherentIso.rlp_terminal_from
+  exact coherentNerve_isReedyTrivialFibration_of_rlp_monomorphisms hp 1
 
 -- The walking coherent isomorphism satisfies the Segal and completeness conditions.
 example :
