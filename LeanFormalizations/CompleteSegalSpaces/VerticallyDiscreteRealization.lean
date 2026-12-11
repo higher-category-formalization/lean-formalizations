@@ -52,6 +52,18 @@ theorem verticallyDiscreteRealizationIso_hom_mate (A : SSet.{u}) :
   simpa only [Category.assoc, Iso.hom_inv_id_app, Category.comp_id, Category.id_comp] using
     congrArg (fun f ↦ f ≫ coherentNerveCompRowZeroIso.inv.app A) h
 
+/-- The mate of the recovery map under the two successive ambient adjunctions. -/
+theorem verticallyDiscreteRealizationIso_hom_mate_comp (A : SSet.{u}) :
+    verticallyDiscreteAdjRowZero.homEquiv A (coherentNerve.obj A)
+        (coherentNerveAdjunction.homEquiv (verticallyDiscrete.obj A) A
+          (verticallyDiscreteRealizationIso.hom.app A)) =
+      coherentNerveCompRowZeroIso.inv.app A := by
+  have h := verticallyDiscreteRealizationIso_hom_mate A
+  change (verticallyDiscreteAdjRowZero.comp coherentNerveAdjunction).homEquiv A A
+    (verticallyDiscreteRealizationIso.hom.app A) = _ at h
+  rw [Adjunction.comp_homEquiv] at h
+  exact h
+
 -- Realization recovers the inclusions of both vertices in the walking arrow.
 example (v : Fin 2) :
     let i : (Δ[0] : SSet.{0}) ⟶ Δ[1] := SSet.stdSimplex.map (SimplexCategory.const _ _ v)

@@ -104,6 +104,33 @@ discreteness. Both right adjoints are the zero-row functor. -/
 def externalStandardSimplexZeroIso : externalStandardSimplex.{u} 0 ≅ verticallyDiscrete.{u} :=
   (verticalSimplexAdjunction 0).leftAdjointUniq verticallyDiscreteAdjRowZero
 
+/-- Transposition through the degree-zero external product isomorphism agrees
+with the vertically discrete adjunction. -/
+theorem externalStandardSimplexZeroIso_homEquiv (B : SSet.{u}) (Y : SimplicialObject SSet.{u})
+    (f : verticallyDiscrete.obj B ⟶ Y) :
+    (verticalSimplexAdjunction 0).homEquiv B Y (externalStandardSimplexZeroIso.hom.app B ≫ f) =
+      verticallyDiscreteAdjRowZero.homEquiv B Y f := by
+  rw [Adjunction.homEquiv_naturality_right, externalStandardSimplexZeroIso,
+    Adjunction.homEquiv_leftAdjointUniq_hom_app, Adjunction.homEquiv_unit]
+
+/-- The degree-zero external product comparison discards the unique vertical simplex. -/
+theorem externalStandardSimplexZeroIso_hom_app_apply (B : SSet.{u}) (m d : SimplexCategoryᵒᵖ)
+    (x : B.obj m) (t : (Δ[0] : SSet.{u}).obj d) :
+    (((externalStandardSimplexZeroIso.hom.app B).app m).app d) (x, t) = x := by
+  have h := Adjunction.leftAdjointUniq_hom_app_counit (verticalSimplexAdjunction 0)
+    verticallyDiscreteAdjRowZero (verticallyDiscrete.obj B)
+  change externalStandardSimplexZeroIso.hom.app B ≫
+    verticallyDiscreteAdjRowZero.counit.app (verticallyDiscrete.obj B) =
+      (verticalSimplexAdjunction 0).counit.app (verticallyDiscrete.obj B) at h
+  have hCounit : verticallyDiscreteAdjRowZero.counit.app (verticallyDiscrete.obj B) =
+      𝟙 (verticallyDiscrete.obj B) := by
+    ext a b
+    rw [verticallyDiscreteAdjRowZero_counit_app]
+    rfl
+  rw [hCounit, Category.comp_id] at h
+  rw [h, verticalSimplexAdjunction_counit_app_apply, SSet.yonedaEquiv_symm_zero]
+  rfl
+
 -- The external product of walking arrows has both factors in bidegree (1,1).
 example : (((externalStandardSimplex.{0} 1).obj Δ[1]).obj (op ⦋1⦌)).obj (op ⦋1⦌) =
     ((Δ[1] : SSet.{0}).obj (op ⦋1⦌) × (Δ[1] : SSet.{0}).obj (op ⦋1⦌)) :=
