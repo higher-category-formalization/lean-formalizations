@@ -329,6 +329,85 @@ noncomputable def coherentNerveMappingSpaceIso (X : SimplicialObject SSet.{u}) :
   (adj.ofNatIsoLeft (realizationTensorLeftIso X)).rightAdjointUniq
     (ihom.adjunction (coherentNerveRealization.obj X))
 
+private noncomputable abbrev mappingSourceAdj (X : SimplicialObject SSet.{u}) :=
+  (verticallyDiscreteAdjRowZero.comp (ihom.adjunction X)).comp coherentNerveAdjunction
+
+private noncomputable abbrev mappingTargetAdj (X : SimplicialObject SSet.{u}) :=
+  ihom.adjunction (coherentNerveRealization.obj X)
+
+private noncomputable abbrev realizationTensorLeftMap {X Y : SimplicialObject SSet.{u}}
+    (f : X ⟶ Y) :=
+  whiskerRight (whiskerLeft verticallyDiscrete ((tensoringLeft _).map f)) coherentNerveRealization
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem realizationTensorLeftIso_natural_source {X Y : SimplicialObject SSet.{u}}
+    (f : X ⟶ Y) :
+    realizationTensorLeftMap f ≫ (realizationTensorLeftIso Y).hom =
+      (realizationTensorLeftIso X).hom ≫ (tensoringLeft SSet).map (coherentNerveRealization.map f) := by
+  apply NatTrans.ext
+  funext K
+  let R := coherentNerveRealization.{u}
+  let dK := verticallyDiscrete.obj K
+  have hBraiding : R.map (f ▷ dK) ≫ R.map (β_ Y dK).hom =
+      R.map (β_ X dK).hom ≫ R.map (dK ◁ f) := by
+    rw [← R.map_comp, ← R.map_comp, BraidedCategory.braiding_naturality_left]
+  have hProjection : R.map (dK ◁ f) ≫ (coherentNerveRealizationProjectionIso K).hom.app Y =
+      (coherentNerveRealizationProjectionIso K).hom.app X ≫ K ◁ R.map f :=
+    (coherentNerveRealizationProjectionIso K).hom.naturality f
+  change R.map (f ▷ dK) ≫
+      (R.map (β_ Y dK).hom ≫ (coherentNerveRealizationProjectionIso K).hom.app Y ≫ (β_ K (R.obj Y)).hom) =
+    (R.map (β_ X dK).hom ≫ (coherentNerveRealizationProjectionIso K).hom.app X ≫ (β_ K (R.obj X)).hom) ≫
+      R.map f ▷ K
+  simp only [Category.assoc]
+  rw [reassoc_of% hBraiding, reassoc_of% hProjection, BraidedCategory.braiding_naturality_right]
+
+private theorem realizationTensorLeftMap_mate {X Y : SimplicialObject SSet.{u}} (f : X ⟶ Y) :
+    conjugateEquiv (mappingSourceAdj Y) (mappingSourceAdj X) (realizationTensorLeftMap f) =
+      whiskerRight (whiskerLeft coherentNerve (pre f)) rowZero := by
+  rw [conjugateEquiv_whiskerRight, conjugateEquiv_whiskerLeft]
+  rfl
+
+private theorem coherentNerveMappingSpaceIso_hom_eq_mate (X : SimplicialObject SSet.{u}) :
+    (coherentNerveMappingSpaceIso X).hom =
+      conjugateEquiv (mappingSourceAdj X) (mappingTargetAdj X) (realizationTensorLeftIso X).inv := by
+  apply NatTrans.ext
+  funext B
+  let a := mappingSourceAdj X
+  let b := mappingTargetAdj X
+  let e := realizationTensorLeftIso X
+  apply (b.homEquiv _ _).symm.injective
+  change (b.homEquiv _ _).symm ((Adjunction.rightAdjointUniq (a.ofNatIsoLeft e) b).hom.app B) =
+    (b.homEquiv _ _).symm ((conjugateEquiv a b e.inv).app B)
+  rw [Adjunction.homEquiv_symm_rightAdjointUniq_hom_app, Adjunction.homEquiv_symm_apply,
+    conjugateEquiv_counit]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The coherent nerve mapping-space comparison commutes with precomposition
+by a map of simplicial spaces and by its realization. -/
+theorem coherentNerveMappingSpaceIso_natural_source {X Y : SimplicialObject SSet.{u}}
+    (f : X ⟶ Y) :
+    whiskerRight (whiskerLeft coherentNerve (pre f)) rowZero ≫ (coherentNerveMappingSpaceIso X).hom =
+      (coherentNerveMappingSpaceIso Y).hom ≫ pre (coherentNerveRealization.map f) := by
+  have h := realizationTensorLeftIso_natural_source f
+  have hInv : (realizationTensorLeftIso X).inv ≫ realizationTensorLeftMap f =
+      (tensoringLeft SSet).map (coherentNerveRealization.map f) ≫ (realizationTensorLeftIso Y).inv := by
+    rw [← cancel_epi (realizationTensorLeftIso X).hom, Iso.hom_inv_id_assoc,
+      ← reassoc_of% h, Iso.hom_inv_id, Category.comp_id]
+  rw [coherentNerveMappingSpaceIso_hom_eq_mate, coherentNerveMappingSpaceIso_hom_eq_mate,
+    ← realizationTensorLeftMap_mate]
+  change _ = _ ≫ conjugateEquiv (mappingTargetAdj Y) (mappingTargetAdj X)
+    ((tensoringLeft SSet).map (coherentNerveRealization.map f))
+  calc
+    _ = conjugateEquiv (mappingSourceAdj Y) (mappingTargetAdj X)
+        ((realizationTensorLeftIso X).inv ≫ realizationTensorLeftMap f) :=
+      conjugateEquiv_comp (mappingSourceAdj Y) (mappingSourceAdj X) (mappingTargetAdj X) _ _
+    _ = conjugateEquiv (mappingSourceAdj Y) (mappingTargetAdj X)
+        ((tensoringLeft SSet).map (coherentNerveRealization.map f) ≫ (realizationTensorLeftIso Y).inv) :=
+      congrArg _ hInv
+    _ = _ :=
+      (conjugateEquiv_comp (mappingSourceAdj Y) (mappingTargetAdj Y) (mappingTargetAdj X) _ _).symm
+
 -- The horizontal boundary of the walking arrow contributes two separate points.
 noncomputable example :
     let X := verticallyDiscrete.obj ((SSet.boundary.{0} 1 : (Δ[1] : SSet.{0}).Subcomplex) : SSet.{0})
@@ -357,5 +436,15 @@ example :
       (coherentNerveMappingSpaceIso X).hom.app Δ[0] ≫
         (ihom (coherentNerveRealization.obj X)).map p :=
   (coherentNerveMappingSpaceIso _).hom.naturality _
+
+-- Test precomposition with a horizontal face while keeping the vertical boundary.
+example :
+    let V := (Functor.const SimplexCategoryᵒᵖ).obj (∂Δ[1] : SSet.{u})
+    let X := verticallyDiscrete.obj (Δ[0] : SSet.{u}) ⊗ V
+    let Y := verticallyDiscrete.obj (Δ[1] : SSet.{u}) ⊗ V
+    let f : X ⟶ Y := verticallyDiscrete.map (SSet.stdSimplex.map (SimplexCategory.δ (0 : Fin 2))) ▷ V
+    rowZero.map ((pre f).app (coherentNerve.obj Δ[1])) ≫ (coherentNerveMappingSpaceIso X).hom.app Δ[1] =
+      (coherentNerveMappingSpaceIso Y).hom.app Δ[1] ≫ (pre (coherentNerveRealization.map f)).app Δ[1] :=
+  NatTrans.congr_app (coherentNerveMappingSpaceIso_natural_source _) Δ[1]
 
 end LeanFormalizations.CompleteSegalSpaces
