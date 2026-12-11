@@ -11,6 +11,7 @@ licenseFiles = [
   "LICENSES/Atoms-Apache-2.0.txt",
   "LICENSES/Mathlib-Apache-2.0.txt",
   "LICENSES/SerrePositivity-Apache-2.0.txt",
+  "LICENSES/TauCeti-Apache-2.0.txt",
 ]
 
 [[require]]
