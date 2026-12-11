@@ -14,7 +14,7 @@ internal homs. Uncurrying turns the compatibility into the actual
 pushout condition after tensoring by the test simplicial set. Restriction
 along a monomorphism is an isofibration for a quasicategory target.
 This is used in the comparison of joins in HTT Proposition 4.2.1.2.
-See also Riehl–Verity, Theorem D.5.2(ii).
+See also Riehl–Verity, Proposition D.5.2(ii).
 -/
 
 public section
