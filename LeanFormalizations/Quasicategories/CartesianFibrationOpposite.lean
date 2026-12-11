@@ -44,7 +44,8 @@ theorem opEdgeMap_endpoint {X : SSet.{u}} (e : (Δ[1] : SSet.{u}) ⟶ X)
     (stdSimplex.opIso ⦋0⦌).inv ≫ (O).map (stdSimplex.δ i.rev) at h
   rw [opEdgeMap, opVertexMap, ← Category.assoc, h, Category.assoc, ← Functor.map_comp]
 
-private theorem opEdgeMap_comp {X Y : SSet.{u}} (e : (Δ[1] : SSet.{u}) ⟶ X) (p : X ⟶ Y) :
+/-- Reversing a represented edge commutes with postcomposition. -/
+theorem opEdgeMap_comp {X Y : SSet.{u}} (e : (Δ[1] : SSet.{u}) ⟶ X) (p : X ⟶ Y) :
     opEdgeMap (e ≫ p) = opEdgeMap e ≫ (O).map p := by
   dsimp only [opEdgeMap]
   rw [Functor.map_comp, Category.assoc]
