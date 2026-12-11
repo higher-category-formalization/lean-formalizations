@@ -26,6 +26,7 @@ namespace LeanFormalizations.Quasicategories
 open AugmentedSimplexCategory
 
 /-- The standard join comparison with the total dimension written as `m+n+3`. -/
+@[expose]
 noncomputable def standardBoundaryHornJoinIso (m n : ℕ) :
     simplicialJoin (Δ[m + 1] : SSet.{u}) Δ[n + 1] ≅ Δ[m + n + 3] :=
   simplicialJoinStdIso (m + 1) (n + 1) ≪≫
@@ -99,7 +100,8 @@ private theorem joinLeftFaceRange {m n : ℕ} (j : Fin (m + 2)) :
       rw [Category.assoc, ← Functor.map_comp, tensorHomOf_delta_id, range_isoHom_comp]
       exact SSet.stdSimplex.range_δ (leftOmittedVertex (n := n) j)
 
-private theorem joinRightFaceRange {m n : ℕ} (j : Fin (n + 2)) :
+/-- A joined right coface omits the vertex shifted by the size of the left simplex. -/
+theorem joinRightFaceRange {m n : ℕ} (j : Fin (n + 2)) :
     SSet.Subcomplex.range
       (simplicialJoinBifunctor.map (𝟙 (Δ[m + 1] : SSet.{u}) ×ₘ (SSet.stdSimplex.face {j}ᶜ).ι) ≫
         (standardBoundaryHornJoinIso m n).hom) =
