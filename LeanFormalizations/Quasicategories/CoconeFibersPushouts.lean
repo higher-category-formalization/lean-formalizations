@@ -32,6 +32,7 @@ noncomputable section
 variable {K L M P X : SSet.{u}}
 
 /-- Restriction with an explicit identification of the restricted diagram. -/
+@[expose]
 def joinExtensionsRestrictTo {q : L ⟶ X} {p : K ⟶ X} (k : K ⟶ L) (h : k ≫ q = p) :
     joinExtensions q ⟶ joinExtensions p :=
   joinExtensionsRestrict k q ≫ eqToHom (congrArg joinExtensions h)
