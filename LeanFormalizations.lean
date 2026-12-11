@@ -44,6 +44,7 @@ import LeanFormalizations.Quasicategories.InitialObjects
 import LeanFormalizations.Quasicategories.ZeroEdges
 import LeanFormalizations.Quasicategories.CoherentZeroTriangles
 import LeanFormalizations.Quasicategories.SimplicialNerve.Quasicategory
+import LeanFormalizations.Quasicategories.SimplicialEnrichedCollage
 import LeanFormalizations.Quasicategories.FinalVertices
 import LeanFormalizations.CompleteSegalSpaces.Basic
 import LeanFormalizations.CompleteSegalSpaces.Finality
