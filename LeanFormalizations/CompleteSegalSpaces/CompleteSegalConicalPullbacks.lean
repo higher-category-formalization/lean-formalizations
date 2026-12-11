@@ -31,7 +31,8 @@ universe u v w
 namespace LeanFormalizations.CompleteSegalSpaces
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem eHomWhiskerLeft_eq_rowZero_map (A : CompleteSegalSpace.{u})
+/-- Postcomposition in the native enrichment is zero row of ambient postcomposition. -/
+theorem eHomWhiskerLeft_eq_rowZero_map (A : CompleteSegalSpace.{u})
     {B C : CompleteSegalSpace.{u}} (f : B ⟶ C) :
     eHomWhiskerLeft SSet.{u} A f = rowZero.map ((ihom A.obj).map f.hom) := by
   let H := (ihom A.obj).obj B.obj
