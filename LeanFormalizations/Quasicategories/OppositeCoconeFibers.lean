@@ -27,7 +27,8 @@ noncomputable section
 
 variable {Q Q' X K : SSet.{u}}
 
-private theorem map_const_vertex (x : X _⦋0⦌) :
+/-- The opposite of a vertex map uses the actual opposite point isomorphism. -/
+theorem opFunctor_map_const_vertex (x : X _⦋0⦌) :
     SSet.opFunctor.map (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X) =
       (SSet.stdSimplex.opIso ⦋0⦌).hom ≫ SSet.const (SSet.opObjEquiv.symm x) := by
   have h : (SSet.stdSimplex.opIso ⦋0⦌).inv ≫
@@ -38,7 +39,9 @@ private theorem map_const_vertex (x : X _⦋0⦌) :
     simp only [← SSet.yonedaEquiv_symm_zero, Equiv.apply_symm_apply]
   rw [← h, Iso.hom_inv_id_assoc]
 
-private theorem isPullback_oppositeVertexFiber (q : Q ⟶ X) (x : X _⦋0⦌)
+/-- The transported strict fiber is a pullback with the opposite projections
+identified by the supplied domain isomorphism and the standard point isomorphism. -/
+theorem isPullback_oppositeVertexFiber (q : Q ⟶ X) (x : X _⦋0⦌)
     (q' : Q' ⟶ X.op) (e : Q.op ≅ Q') (he : e.hom ≫ q' = SSet.opFunctor.map q) :
     IsPullback (SSet.opFunctor.map (pullback.fst q (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X)) ≫ e.hom)
       (SSet.opFunctor.map (pullback.snd q (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X)) ≫
@@ -52,7 +55,7 @@ private theorem isPullback_oppositeVertexFiber (q : Q ⟶ X) (x : X _⦋0⦌)
     (by rw [Iso.symm_hom, PreservesPullback.iso_inv_fst_assoc])
     (by rw [Iso.symm_hom, PreservesPullback.iso_inv_snd_assoc])
     (by simpa only [Iso.refl_hom, Category.comp_id] using he.symm)
-    (by simpa only [Iso.refl_hom, Category.comp_id] using map_const_vertex x)
+    (by simpa only [Iso.refl_hom, Category.comp_id] using opFunctor_map_const_vertex x)
 
 /-- The opposite of the strict fiber over a vertex is the strict fiber over the opposite vertex. -/
 def oppositeVertexFiberIso (q : Q ⟶ X) (x : X _⦋0⦌) :

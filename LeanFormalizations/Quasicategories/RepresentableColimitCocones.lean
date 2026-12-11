@@ -120,6 +120,7 @@ theorem rlp_colimitCoconeApexRestriction [X.Quasicategory]
   exact rlp_monomorphisms_joinExtensionsRestrict_of_op _ _ h'
 
 /-- The left mapping simplicial set from a vertex to a specified target vertex. -/
+@[expose]
 def leftMappingSpace (x y : X _⦋0⦌) : SSet.{u} :=
   pullback (joinExtensionsProjection (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X))
     (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X)
