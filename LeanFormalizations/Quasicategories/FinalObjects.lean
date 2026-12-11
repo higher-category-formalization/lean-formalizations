@@ -99,32 +99,51 @@ private lemma map_const_zero_self {B : SSet.{u}} (b : B _⦋0⦌) :
   rw [h, op_id, B.map_id]
   rfl
 
+/-- The map from a standard one-simplex boundary with prescribed source and target vertices. -/
+def boundaryOneOfVertices {X : SSet.{u}} (x y : X _⦋0⦌) :
+    (∂Δ[1] : SSet.{u}) ⟶ X where
+  app := fun ⟨⟨d⟩⟩ => ↾fun s =>
+    if s.1 0 = 0 then X.map (⦋d⦌.const ⦋0⦌ 0).op x
+    else X.map (⦋d⦌.const ⦋0⦌ 0).op y
+  naturality := fun ⟨⟨d₁⟩⟩ ⟨⟨d₂⟩⟩ α => by
+    ext ⟨s, hs⟩
+    have hconst : ∀ j : Fin (d₁ + 1), s j = s 0 := by
+      intro j
+      rw [SSet.mem_boundary_iff_notMem_range] at hs
+      obtain ⟨k, hk⟩ := hs
+      have hne0 : (s 0).val ≠ k.val := fun h => hk ⟨0, Fin.ext h⟩
+      have hnej : (s j).val ≠ k.val := fun h => hk ⟨j, Fin.ext h⟩
+      apply Fin.ext
+      omega
+    have heq : (Δ[1].map α s) 0 = s 0 := by
+      change s (α.unop.toOrderHom 0) = s 0
+      exact hconst _
+    dsimp
+    rw [heq]
+    split_ifs <;>
+      · rw [← CategoryTheory.comp_apply, ← Functor.map_comp]
+        rfl
+
+/-- Restriction to each boundary face gives its prescribed vertex. -/
+theorem boundaryOneOfVertices_face {X : SSet.{u}}
+    (x₀ x₁ : (Δ[0] : SSet.{u}) ⟶ X) (i : Fin 2) :
+    SSet.boundary.ι i ≫ boundaryOneOfVertices (SSet.yonedaEquiv x₀) (SSet.yonedaEquiv x₁) =
+      if i = 0 then x₁ else x₀ := by
+  apply SSet.yonedaEquiv.injective
+  rw [SSet.yonedaEquiv_comp]
+  fin_cases i
+  · change ConcreteCategory.hom (X.map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op)
+        (SSet.yonedaEquiv x₁) = SSet.yonedaEquiv x₁
+    exact map_const_zero_self _
+  · change ConcreteCategory.hom (X.map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op)
+        (SSet.yonedaEquiv x₀) = SSet.yonedaEquiv x₀
+    exact map_const_zero_self _
+
 /-- A final vertex `b` in `B` admits a `1`-simplex (morphism) `x ⟶ b` from every vertex
 `x : B _⦋0⦌`. -/
 theorem IsFinal.exists_hom {B : SSet.{u}} {b : B _⦋0⦌} (hb : IsFinal B b) (x : B _⦋0⦌) :
     ∃ e : B _⦋1⦌, B.δ 1 e = x ∧ B.δ 0 e = b := by
-  let f : (∂Δ[1] : SSet.{u}) ⟶ B :=
-    { app := fun ⟨⟨d⟩⟩ => ↾fun s =>
-        if s.1 0 = 0 then B.map (⦋d⦌.const ⦋0⦌ 0).op x
-        else B.map (⦋d⦌.const ⦋0⦌ 0).op b
-      naturality := fun ⟨⟨d₁⟩⟩ ⟨⟨d₂⟩⟩ α => by
-        ext ⟨s, hs⟩
-        have hconst : ∀ j : Fin (d₁ + 1), s j = s 0 := by
-          intro j
-          rw [SSet.mem_boundary_iff_notMem_range] at hs
-          obtain ⟨k, hk⟩ := hs
-          have hne0 : (s 0).val ≠ k.val := fun h => hk ⟨0, Fin.ext h⟩
-          have hnej : (s j).val ≠ k.val := fun h => hk ⟨j, Fin.ext h⟩
-          apply Fin.ext
-          omega
-        have heq : (Δ[1].map α s) 0 = s 0 := by
-          change s (α.unop.toOrderHom 0) = s 0
-          exact hconst _
-        dsimp
-        rw [heq]
-        split_ifs <;>
-        · rw [← CategoryTheory.comp_apply, ← Functor.map_comp]
-          rfl }
+  let f := boundaryOneOfVertices x b
   have hf : f.app (op ⦋0⦌) (boundaryLastVertex 0) = b := by
     change B.map (⦋0⦌.const ⦋0⦌ 0).op b = b
     exact map_const_zero_self b
