@@ -26,7 +26,8 @@ noncomputable def functionSpaceIsoClass {A B : SSet.{u}} (f : A ⟶ B) :
     (hoFunctor ⋙ isomorphismClasses).obj ((ihom A).obj B) :=
   Quotient.mk _ (HomotopyCategory.mk (functionSpaceVertexEquiv A B f))
 
-private theorem functionSpaceIsoClass_surjective (A B : SSet.{u}) :
+/-- Every isomorphism class of function-space vertices is represented by a simplicial map. -/
+theorem functionSpaceIsoClass_surjective (A B : SSet.{u}) :
     Function.Surjective (functionSpaceIsoClass (A := A) (B := B)) := by
   intro x
   refine Quotient.inductionOn x ?_
@@ -37,7 +38,8 @@ private theorem functionSpaceIsoClass_surjective (A B : SSet.{u}) :
     simp only [functionSpaceIsoClass, Equiv.apply_symm_apply]
     rfl
 
-private theorem pre_functionSpaceIsoClass {A B C : SSet.{u}} (f : A ⟶ B) (g : B ⟶ C) :
+/-- Restriction of function-space isomorphism classes is induced by precomposition. -/
+theorem pre_functionSpaceIsoClass {A B C : SSet.{u}} (f : A ⟶ B) (g : B ⟶ C) :
     (hoFunctor ⋙ isomorphismClasses).map ((pre f).app C) (functionSpaceIsoClass g) =
       functionSpaceIsoClass (f ≫ g) := by
   change Quotient.mk _ (HomotopyCategory.mk
@@ -45,7 +47,8 @@ private theorem pre_functionSpaceIsoClass {A B C : SSet.{u}} (f : A ⟶ B) (g : 
   rw [functionSpaceVertexEquiv_pre]
   rfl
 
-private theorem post_functionSpaceIsoClass {A B C : SSet.{u}} (f : A ⟶ B) (g : B ⟶ C) :
+/-- Mapping function-space isomorphism classes is induced by postcomposition. -/
+theorem post_functionSpaceIsoClass {A B C : SSet.{u}} (f : A ⟶ B) (g : B ⟶ C) :
     (hoFunctor ⋙ isomorphismClasses).map ((ihom A).map g) (functionSpaceIsoClass f) =
       functionSpaceIsoClass (f ≫ g) := by
   change Quotient.mk _ (HomotopyCategory.mk
