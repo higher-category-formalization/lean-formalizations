@@ -376,6 +376,7 @@ private theorem fixedSourceTargetFiberIso_computation {T X : SSet.{u}} (x y : X 
   rw [Category.assoc, Category.assoc, h]
 
 /-- The comparison over the ambient simplicial set induces a map on strict target fibers. -/
+@[expose]
 def pointUndercategoryToFixedSourceArrowsFiber {X : SSet.{u}} (x y : X _⦋0⦌) :
     leftMappingSpace x y ⟶ pullback (fixedSourceArrowsTarget x) (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X) := by
   let q := joinExtensionsProjection (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X)
