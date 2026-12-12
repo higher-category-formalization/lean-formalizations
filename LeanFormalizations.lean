@@ -155,6 +155,7 @@ import LeanFormalizations.InfinityCosmos.SliceFunctorSpaces
 import LeanFormalizations.InfinityCosmos.SliceComparison
 import LeanFormalizations.InfinityCosmos.SmotheringEquivalences
 import LeanFormalizations.InfinityCosmos.FiberedEquivalence
+import LeanFormalizations.InfinityCosmos.MinimalAdjunction
 import LeanFormalizations.CompleteSegalSpaces.Segal
 import LeanFormalizations.CompleteSegalSpaces.DiscreteFibrations
 import LeanFormalizations.CompleteSegalSpaces.DiscreteExample
