@@ -153,6 +153,7 @@ import LeanFormalizations.InfinityCosmos.StrictSlice
 import LeanFormalizations.InfinityCosmos.StrictSliceAdjunction
 import LeanFormalizations.InfinityCosmos.SliceFunctorSpaces
 import LeanFormalizations.InfinityCosmos.SliceComparison
+import LeanFormalizations.InfinityCosmos.SmotheringEquivalences
 import LeanFormalizations.CompleteSegalSpaces.Segal
 import LeanFormalizations.CompleteSegalSpaces.DiscreteFibrations
 import LeanFormalizations.CompleteSegalSpaces.DiscreteExample
