@@ -60,6 +60,14 @@ theorem existsUnique_zero (n : ℕ) [Mono (f.app (op ⦋n⦌))] (u : A.obj (op �
   let : IsIso (fromSource f n 0) := isIso_fromSource_zero f n
   exact ⟨inv (fromSource f n 0) ≫ u, by simp, fun l hl ↦ by rw [← hl, IsIso.inv_hom_id_assoc]⟩
 
+/-- In degree zero every stage is the source image. Agreement after
+the map to this image detects equality even for a nonmonic source. -/
+theorem hom_ext_zero {k : ℕ} {g h : (relativeLatchingStage f 0 k : SSet) ⟶ T}
+    (hu : fromSource f 0 k ≫ g = fromSource f 0 k ≫ h) : g = h := by
+  let : Epi (fromSource f 0 k) :=
+    inferInstanceAs (Epi (SSet.Subcomplex.toRange (f.app (op ⦋0⦌))))
+  exact (cancel_epi _).1 hu
+
 /-- Agreement on the source and on each attached degeneracy suffices
 for equality of maps out of a stage. -/
 theorem hom_ext {n k : ℕ} {g h : (relativeLatchingStage f (n + 1) k : SSet) ⟶ T}
@@ -117,10 +125,7 @@ private theorem agree (i : Fin (n + 1))
       fromSource f n i.val ≫ (relativeLatchingStage f n i.val).ι ≫ v i (Nat.lt_succ_self _) := by
     rw [reassoc_of% eq, hsrc, fromSource_ι_assoc]
   cases n with
-  | zero =>
-    let : Epi (fromSource f 0 i.val) :=
-      inferInstanceAs (Epi (SSet.Subcomplex.toRange (f.app (op ⦋0⦌))))
-    exact (cancel_epi _).1 hs
+  | zero => exact hom_ext_zero f hs
   | succ n =>
     apply hom_ext f hs
     intro j hj
