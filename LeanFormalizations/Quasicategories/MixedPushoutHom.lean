@@ -42,13 +42,52 @@ private def lineEquiv (M : Type u) :
   left_inv := by rintro ⟨m⟩; rfl
   right_inv _ := rfl
 
-/-- In any pushout collapsing a full block to a point the mixed classes
-parametrize the Hom from the image of the point to the image of the tip. -/
-noncomputable def ofIsPushout [SmallCategory P] [Subsingleton P]
+/-- A category with precisely the two indicated objects, only identity
+endomorphisms and no morphisms back from the second to the first. -/
+structure MarkedShape (x y : C) : Prop where
+  distinct : x ≠ y
+  cover : ∀ z : C, z = x ∨ z = y
+  endo : ∀ z : C, Subsingleton (z ⟶ z)
+  back : IsEmpty (y ⟶ x)
+
+/-- The full description of the pushout, retaining the forward Hom calculation. -/
+structure Description {j : A ⥤ B} {t : B} (β : ∀ i, (j.obj i ⟶ t) → M)
+    (F : B ⥤ C) (x y : C) extends Identification β F x y where
+  shape : MarkedShape x y
+
+private theorem parallel_endo (z : WalkingParallelFamily M) : Subsingleton (z ⟶ z) := by
+  constructor
+  intro a b
+  cases z <;> cases a <;> cases b <;> rfl
+
+private theorem shapeOfIso (e : Cat.of C ≅ Cat.of (WalkingParallelFamily M))
+    (hx : e.hom.toFunctor.obj x = .zero) (hy : e.hom.toFunctor.obj y = .one) :
+    MarkedShape x y where
+  distinct he := by
+    have eq : (WalkingParallelFamily.zero : WalkingParallelFamily M) = .one :=
+      hx.symm.trans ((congrArg e.hom.toFunctor.obj he).trans hy)
+    cases eq
+  cover z := by
+    have inj : Function.Injective e.hom.toFunctor.obj := (Cat.objects.mapIso e).toEquiv.injective
+    cases hz : e.hom.toFunctor.obj z with
+    | zero => exact .inl (inj (hz.trans hx.symm))
+    | one => exact .inr (inj (hz.trans hy.symm))
+  endo z := by
+    have hz := parallel_endo (e.hom.toFunctor.obj z)
+    exact ⟨fun a b ↦ (Cat.equivOfIso e).fullyFaithfulFunctor.homEquiv.injective (hz.elim _ _)⟩
+  back := by
+    constructor
+    intro f
+    have g : (WalkingParallelFamily.one : WalkingParallelFamily M) ⟶ .zero :=
+      eqToHom hy.symm ≫ e.hom.toFunctor.map f ≫ eqToHom hx
+    cases g
+
+/-- Transport the entire two-object description through the strict pushout isomorphism. -/
+noncomputable def describeIsPushout [SmallCategory P] [Subsingleton P]
     [∀ p : P, Subsingleton (p ⟶ p)] [j.Full] (h : Block j t) (q : Presentation β)
     {k : A ⥤ P} {R : P ⥤ C} (p : P)
     (hp : IsPushout j.toCatHom k.toCatHom F.toCatHom R.toCatHom) :
-    Identification β F (R.obj p) (F.obj t) := by
+    Description β F (R.obj p) (F.obj t) := by
   let π := (exists_isPushout h q k p).choose
   have c : Collapses β π := (exists_isPushout h q k p).choose_spec.1
   have hp' := (exists_isPushout h q k p).choose_spec.2
@@ -61,8 +100,8 @@ noncomputable def ofIsPushout [SmallCategory P] [Subsingleton P]
   have hw : j ⋙ F = k ⋙ R := congrArg Cat.Hom.toFunctor hp.w
   have l (i : A) : F.obj (j.obj i) = R.obj p :=
     (Functor.congr_obj hw i).trans (congrArg R.obj (Subsingleton.elim (k.obj i) p))
-  refine ⟨l, rfl, (Cat.equivOfIso e).fullyFaithfulFunctor.homEquiv.trans
-    ((Iso.homCongr (eqToIso ex) (eqToIso ey)).trans (lineEquiv M)), ?_⟩
+  refine ⟨⟨l, rfl, (Cat.equivOfIso e).fullyFaithfulFunctor.homEquiv.trans
+    ((Iso.homCongr (eqToIso ex) (eqToIso ey)).trans (lineEquiv M)), ?_⟩, shapeOfIso e ex ey⟩
   intro i b
   change lineEquiv M (eqToHom ex.symm ≫ G.map (eqToHom (l i).symm ≫ F.map b ≫ 𝟙 _) ≫
     eqToHom ey) = _
@@ -72,6 +111,15 @@ noncomputable def ofIsPushout [SmallCategory P] [Subsingleton P]
   simp only [Category.comp_id, Functor.map_comp, eqToHom_map, hb, Category.assoc,
     eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
   rfl
+
+/-- In any pushout collapsing a full block to a point the mixed classes
+parametrize the Hom from the image of the point to the image of the tip. -/
+noncomputable def ofIsPushout [SmallCategory P] [Subsingleton P]
+    [∀ p : P, Subsingleton (p ⟶ p)] [j.Full] (h : Block j t) (q : Presentation β)
+    {k : A ⥤ P} {R : P ⥤ C} (p : P)
+    (hp : IsPushout j.toCatHom k.toCatHom F.toCatHom R.toCatHom) :
+    Identification β F (R.obj p) (F.obj t) :=
+  (describeIsPushout h q p hp).toIdentification
 
 /-- Every forward morphism is represented by a mixed arrow. -/
 theorem Identification.exists_mixed (e : Identification β F x y) (q : Presentation β)
