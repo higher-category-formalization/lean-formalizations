@@ -1,0 +1,128 @@
+module
+
+public import LeanFormalizations.CompleteSegalSpaces.CoherentRealizationMonomorphisms
+public import LeanFormalizations.Quasicategories.EquivalenceCore
+
+import LeanFormalizations.CompleteSegalSpaces.CoherentNervePoset
+import LeanFormalizations.CompleteSegalSpaces.CoherentRealizationProjection
+import LeanFormalizations.Quasicategories.EquivalenceCoreCategoricalEquivalence
+import LeanFormalizations.Quasicategories.EquivalenceCoreIsoClasses
+import LeanFormalizations.Quasicategories.InternalHomPushout
+
+/-!
+# Boundary lifting on cores of restriction maps
+
+Restriction along a monomorphism induces an isofibration on function
+quasicategories. We detect whether the monomorphism is a categorical
+equivalence by testing the induced maps on cores against all simplex
+boundaries, including the empty boundary.
+See Riehl–Verity, *Elements of ∞-Category Theory*, 1.1.25–27, D.5.2(ii)
+and 12.1.8–9.
+
+For the counit of (E.2.3), the mapping-space comparison transports
+these tests to the zero row of restriction into coherent nerves. This
+gives a lifting criterion for the corresponding part of the local
+condition in Definition 1.3.8(ii) and the proofs of E.1.2 and E.2.2.
+-/
+
+@[expose] public section
+
+open CategoryTheory MonoidalClosed MorphismProperty
+open scoped Simplicial
+
+universe u
+
+namespace SSet
+
+open LeanFormalizations.Quasicategories
+
+/-- A simplicial mono is a categorical equivalence exactly when the
+core of each restriction into a quasicategory lifts every boundary. -/
+theorem categoricalEquivalences_iff_equivalenceCore_boundary_lifting
+    {A B : SSet.{u}} (i : A ⟶ B) [Mono i] :
+    categoricalEquivalences i ↔
+      ∀ (Q : SSet.{u}) [Quasicategory Q] (n : ℕ),
+        HasLiftingProperty (boundary n).ι (equivalenceCoreMap ((pre i).app Q)) := by
+  constructor
+  · intro hi Q hQ n
+    have h := rlp_monomorphisms_equivalenceCoreMap_of_categoricalEquivalences
+      (quasicategoryIsofibrations_pre_of_mono i Q) ((categoricalEquivalences_iff_pre i).1 hi Q)
+    exact h _ inferInstance
+  · intro h Q hQ
+    apply bijective_hoIsoClasses_of_rlp_equivalenceCoreMap (f := (pre i).app Q)
+    rw [rlp_monomorphisms]
+    rintro _ _ _ ⟨n⟩
+    exact h Q n
+
+-- Restriction from a triangle to its composable pair is tested both
+-- at the empty boundary and at the boundary of a triangle.
+example :
+    let i := (horn.{0} 2 1).ι
+    let Q := nerve (Fin 3)
+    let p := equivalenceCoreMap ((pre i).app Q)
+    HasLiftingProperty (boundary 0).ι p ∧ HasLiftingProperty (boundary 2).ι p := by
+  intro i Q p
+  have h := (categoricalEquivalences_iff_equivalenceCore_boundary_lifting i).1
+    (innerAnodyneExtensions.horn_ι (n := 2) (i := 1) (by decide) (by decide)).categoricalEquivalence Q
+  exact ⟨h 0, h 2⟩
+
+end SSet
+
+namespace LeanFormalizations.CompleteSegalSpaces
+
+/-- The source naturality square identifies the two restrictions on
+equivalence cores, for every bisimplicial map and simplicial target. -/
+noncomputable def coherentNerveRestrictionCoreArrowIso
+    {X Y : BisimplicialSet.{u}} (f : X ⟶ Y) (Q : SSet.{u}) :
+    Arrow.mk (SSet.equivalenceCoreMap (rowZero.map ((pre f).app (coherentNerve.obj Q)))) ≅
+      Arrow.mk (SSet.equivalenceCoreMap ((pre (coherentNerveRealization.map f)).app Q)) :=
+  let e : Arrow.mk (rowZero.map ((pre f).app (coherentNerve.obj Q))) ≅
+      Arrow.mk ((pre (coherentNerveRealization.map f)).app Q) :=
+    Arrow.isoMk ((coherentNerveMappingSpaceIso Y).app Q) ((coherentNerveMappingSpaceIso X).app Q)
+      (NatTrans.congr_app (coherentNerveMappingSpaceIso_natural_source f) Q).symm
+  SSet.equivalenceCoreFunctor.mapArrow.mapIso e
+
+/-- The realized vertically discrete counit passes the categorical
+equivalence test iff restriction into each coherent nerve lifts every
+boundary on the cores of the zero-row mapping spaces. -/
+theorem realizedVerticallyDiscreteCounit_categoricalEquivalence_iff_coreBoundaryLifting
+    (X : BisimplicialSet.{u}) :
+    SSet.categoricalEquivalences
+        (coherentNerveRealization.map (verticallyDiscreteAdjRowZero.counit.app X)) ↔
+      ∀ (Q : SSet.{u}) [Q.Quasicategory] (n : ℕ),
+        HasLiftingProperty (SSet.boundary n).ι (SSet.equivalenceCoreMap
+          (rowZero.map ((pre (verticallyDiscreteAdjRowZero.counit.app X)).app (coherentNerve.obj Q)))) := by
+  rw [SSet.categoricalEquivalences_iff_equivalenceCore_boundary_lifting]
+  refine forall_congr' fun Q ↦ forall_congr' fun _ ↦ forall_congr' fun n ↦ ?_
+  exact (HasLiftingProperty.iff_of_arrow_iso_right (SSet.boundary n).ι
+    (coherentNerveRestrictionCoreArrowIso (verticallyDiscreteAdjRowZero.counit.app X) Q)).symm
+
+attribute [local instance high + 1] nativeNerveQCatEnrichedCategory
+
+/-- The local equivalence tests for zero row on native homs into coherent
+nerves reduce to the ambient boundary lifting problems on cores. -/
+theorem rowZeroNative_homs_iff_coreBoundaryLifting
+    (X : CompleteSegalSpace.{u}) :
+    (∀ B : SSet.QCat.{u}, SSet.categoricalEquivalences
+        (rowZeroNativeEnrichedFunctor.map X (coherentNerveNativeEnrichedFunctor.obj B))) ↔
+      ∀ (Q : SSet.{u}) [Q.Quasicategory] (n : ℕ),
+        HasLiftingProperty (SSet.boundary n).ι (SSet.equivalenceCoreMap
+          (rowZero.map ((pre (verticallyDiscreteAdjRowZero.counit.app X.obj)).app (coherentNerve.obj Q)))) :=
+  (realizedVerticallyDiscreteCounit_categoricalEquivalence_iff_native_homs X).symm.trans
+    (realizedVerticallyDiscreteCounit_categoricalEquivalence_iff_coreBoundaryLifting X.obj)
+
+-- All dimensions and quasicategory targets, with the coherent nerve
+-- of the walking arrow as the complete Segal source.
+example :
+    let A : SSet.QCat.{0} := ⟨nerve (Fin 2), inferInstance⟩
+    let X := coherentNerveNativeEnrichedFunctor.obj A
+    ∀ (Q : SSet.{0}) [Q.Quasicategory] (n : ℕ),
+        HasLiftingProperty (SSet.boundary n).ι (SSet.equivalenceCoreMap
+          (rowZero.map ((pre (verticallyDiscreteAdjRowZero.counit.app X.obj)).app (coherentNerve.obj Q)))) := by
+  intro A X
+  apply (rowZeroNative_homs_iff_coreBoundaryLifting X).1
+  intro B
+  exact (coherentNerveNative_hom_categoricalEquivalence_iff_zeroRow A B).1
+    (coherentNerveNative_hom_categoricalEquivalence_of_poset (Fin 2) B)
+
+end LeanFormalizations.CompleteSegalSpaces
