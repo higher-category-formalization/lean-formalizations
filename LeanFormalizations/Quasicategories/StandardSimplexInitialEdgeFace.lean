@@ -31,8 +31,9 @@ private abbrev initialVertex (n : ℕ) : (Δ[0] : SSet.{u}) ⟶ Δ[n] :=
 private abbrev initialEdge (n : ℕ) : (Δ[1] : SSet.{u}) ⟶ Δ[n + 1] :=
   stdSimplex.map (SimplexCategory.mkOfLe (0 : Fin (n + 2)) 1 (Fin.zero_le _))
 
-private theorem leftAnodyneExtensions_initialVertex (n : ℕ) :
-    leftAnodyneExtensions (initialVertex.{u} n) := by
+/-- Including the zeroth vertex into any standard simplex is left anodyne. -/
+theorem leftAnodyneExtensions_initialVertex (n : ℕ) :
+    leftAnodyneExtensions (stdSimplex.{u}.map (SimplexCategory.const ⦋0⦌ ⦋n⦌ 0)) := by
   cases n with
   | zero =>
     let : IsIso (initialVertex.{u} 0) :=
