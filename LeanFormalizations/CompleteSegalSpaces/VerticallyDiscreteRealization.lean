@@ -93,6 +93,14 @@ noncomputable def coherentNerveCounitSection :
         rw [← Category.assoc, hRecovery, Category.assoc, R.map_comp]
       _ = _ := by rw [hWeight, R.map_comp, Category.assoc]
 
+/-- At each simplicial set the section realizes the adjunct of the
+vertical-discrete comparison after applying its inverse. -/
+theorem coherentNerveCounitSection_app (A : SSet.{u}) :
+    coherentNerveCounitSection.app A = verticallyDiscreteRealizationIso.inv.app A ≫
+      coherentNerveRealization.map (coherentNerveAdjunction.homEquiv _ _
+        (verticallyDiscreteRealizationIso.hom.app A)) := by
+  rfl
+
 /-- The natural section splits the counit of the existing coherent
 realization–nerve adjunction. -/
 theorem coherentNerveCounitSection_comp_counit :
