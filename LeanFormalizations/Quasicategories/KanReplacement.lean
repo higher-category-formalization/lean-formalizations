@@ -5,6 +5,7 @@ public import LeanFormalizations.Quasicategories.CylinderMappingFiberKan
 public import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Basic
 public import Mathlib.CategoryTheory.Limits.Constructions.FiniteProductsOfBinaryProducts
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
+public import Mathlib.CategoryTheory.Localization.Predicate
 
 /-!
 # Functorial Kan replacement and homotopy enrichment
@@ -18,9 +19,11 @@ The resulting functor to the simplicial homotopy category of Kan complexes
 preserves finite products. It thus transports a simplicial enrichment
 and acts on actual enriched functors. At a map between Kan complexes,
 invertibility in this model is equivalent to the existence of a simplicial
-homotopy inverse. This supplies a simplicial model for the homotopy
-enrichment used in HTT §1.1.4. The comparison with the localization of
-spaces described there is a separate step.
+homotopy inverse. It is a localization of simplicial sets at the anodyne
+extensions, or at any larger class it inverts. This gives the universal
+property in the Kan model for the homotopy enrichment of
+[HTT §1.1.4](https://github.com/mjdonovan/HTT/blob/38bec533b6c3f80180a4d33425dd329e21602a67/chap1sec1-formalism.tex#L793-L811).
+Comparison with the geometric weak homotopy equivalences is a separate step.
 -/
 
 public section
@@ -91,6 +94,20 @@ def toKanHomotopyCategory : SSet.{u} ⥤ KanHomotopyCategory.{u} where
         (classOf_comp (X := replacementClassObj X) (Y := replacementClassObj Y)
           (Z := replacementClassObj Z) (kanReplacement.map f) (kanReplacement.map g))
 
+private def kanClassUnitIso (X : KanHomotopyCategory.{u}) :
+    X ≅ toKanHomotopyCategory.obj X.obj := by
+  let i := classOf (X := X) (Y := replacementClassObj X.obj) (kanReplacementUnit.app X.obj)
+  have : IsIso i := (isIso_classOf_iff_hasSimplicialHomotopyInverse _).2
+    (hasSimplicialHomotopyInverse_kanReplacementUnit X.obj)
+  exact @asIso _ _ _ _ i this
+
+private theorem kanClassUnitIso_naturality {X Y : KanHomotopyCategory.{u}}
+    (f : X.obj ⟶ Y.obj) :
+    classOf f ≫ (kanClassUnitIso Y).hom =
+      (kanClassUnitIso X).hom ≫ toKanHomotopyCategory.map f :=
+  congrArg (classOf (X := X) (Y := replacementClassObj Y.obj))
+    (kanReplacementUnit.naturality f)
+
 /-- On maps between Kan complexes, invertibility after replacement is equivalent
 to an actual simplicial homotopy inverse of the original map. -/
 theorem isIso_toKanHomotopyCategory_map_iff_of_kan
@@ -98,33 +115,9 @@ theorem isIso_toKanHomotopyCategory_map_iff_of_kan
     IsIso (toKanHomotopyCategory.map f) ↔ HasSimplicialHomotopyInverse f := by
   let A : KanHomotopyCategory.{u} := ⟨X, inferInstance⟩
   let B : KanHomotopyCategory.{u} := ⟨Y, inferInstance⟩
-  let i : X ⟶ kanReplacement.obj X := kanReplacementUnit.app X
-  let j : Y ⟶ kanReplacement.obj Y := kanReplacementUnit.app Y
-  let u := classOf (X := A) (Y := replacementClassObj X) i
-  let v := classOf (X := B) (Y := replacementClassObj Y) j
-  let k : A ⟶ B := classOf f
-  let s : replacementClassObj X ⟶ replacementClassObj Y := toKanHomotopyCategory.map f
-  have hu : IsIso u := (isIso_classOf_iff_hasSimplicialHomotopyInverse _).2
-    (hasSimplicialHomotopyInverse_kanReplacementUnit X)
-  have hv : IsIso v := (isIso_classOf_iff_hasSimplicialHomotopyInverse _).2
-    (hasSimplicialHomotopyInverse_kanReplacementUnit Y)
-  have sq : k ≫ v = u ≫ s := by
-    exact (classOf_comp (X := A) (Y := B) (Z := replacementClassObj Y) f j).symm.trans
-      ((congrArg (classOf (X := A) (Y := replacementClassObj Y))
-        (kanReplacementUnit.naturality f)).trans
-        (classOf_comp (X := A) (Y := replacementClassObj X) (Z := replacementClassObj Y) i (kanReplacement.map f)))
-  rw [← isIso_classOf_iff_hasSimplicialHomotopyInverse (X := A) (Y := B)]
-  change IsIso s ↔ IsIso k
-  constructor
-  · intro hs
-    let : IsIso v := hv
-    let : IsIso (k ≫ v) := sq.symm ▸ IsIso.comp_isIso' hu hs
-    exact IsIso.of_isIso_comp_right _ v
-  · intro hk
-    let : IsIso u := hu
-    let : IsIso (u ≫ s) := sq ▸ IsIso.comp_isIso' hk hv
-    exact IsIso.of_isIso_comp_left u _
-
+  rw [← isIso_classOf_iff_hasSimplicialHomotopyInverse (X := A) (Y := B),
+    ← isIso_comp_left_iff (kanClassUnitIso A).hom,
+    ← kanClassUnitIso_naturality (X := A) (Y := B) f, isIso_comp_right_iff]
 
 private theorem homotopic_of_equal_after_anodyne {A B Q : SSet.{u}} [Q.KanComplex]
     {i : A ⟶ B} (hi : anodyneExtensions i) {f g : B ⟶ Q} (h : i ≫ f = i ≫ g) :
@@ -146,6 +139,95 @@ theorem homotopyInverse_of_anodyne_comparison {A B C : SSet.{u}} [B.KanComplex] 
     homotopic_of_equal_after_anodyne hj ?_⟩
   · rw [← Category.assoc, hq, fill.fac_left, Category.comp_id]
   · rw [← Category.assoc, fill.fac_left, hq, Category.comp_id]
+
+/-! ## Localization at anodyne extensions -/
+
+/-- Kan replacement sends every anodyne extension to an isomorphism of
+homotopy classes, even when neither simplicial set is Kan. -/
+theorem isIso_toKanHomotopyCategory_map_of_anodyneExtensions
+    {A B : SSet.{u}} {i : A ⟶ B} (hi : anodyneExtensions i) :
+    IsIso (toKanHomotopyCategory.map i) := by
+  let : (kanReplacement.obj A).KanComplex := kanComplex_kanReplacement A
+  let : (kanReplacement.obj B).KanComplex := kanComplex_kanReplacement B
+  exact (isIso_classOf_iff_hasSimplicialHomotopyInverse
+    (X := replacementClassObj A) (Y := replacementClassObj B) (kanReplacement.map i)).2
+      (homotopyInverse_of_anodyne_comparison (anodyneExtensions_kanReplacementUnit A)
+        (anodyneExtensions.comp_mem i _ hi (anodyneExtensions_kanReplacementUnit B))
+        (kanReplacement.map i) (kanReplacementUnit.naturality i).symm)
+
+/-- Any functor that inverts anodyne extensions identifies simplicially homotopic maps. -/
+theorem map_eq_of_homotopy_of_inverts_anodyneExtensions {E : Type*} [Category* E]
+    (F : SSet.{u} ⥤ E) (hF : anodyneExtensions.IsInvertedBy F)
+    {A B : SSet.{u}} {f g : A ⟶ B} (H : SSet.Homotopy f g) :
+    F.map f = F.map g := by
+  have : IsIso (F.map (SSet.ι₁ (X := A))) :=
+    hF _ (rightAnodyneExtensions_le_anodyneExtensions _
+      (rightAnodyneExtensions_terminalCylinderEndpoint A))
+  have : IsIso (F.map (SSet.ι₁ (X := A)) ≫ F.map (fst A Δ[1])) := by
+    rw [← F.map_comp, SSet.ι₁_fst, F.map_id]
+    infer_instance
+  have : IsIso (F.map (fst A Δ[1])) := IsIso.of_isIso_comp_left (F.map SSet.ι₁) _
+  have h : F.map (SSet.ι₀ (X := A)) = F.map (SSet.ι₁ (X := A)) := by
+    rw [← cancel_mono (F.map (fst A Δ[1])), ← F.map_comp, ← F.map_comp,
+      SSet.ι₀_fst, SSet.ι₁_fst]
+  refine (congrArg F.map H.h₀).symm.trans (Eq.trans ?_ (congrArg F.map H.h₁))
+  rw [F.map_comp, F.map_comp, h]
+
+private def kanClassLift {E : Type*} [Category* E] (F : SSet.{u} ⥤ E)
+    (hF : anodyneExtensions.IsInvertedBy F) : KanHomotopyCategory.{u} ⥤ E where
+  obj X := F.obj X.obj
+  map {X Y} := Quot.lift (fun f : X.obj ⟶ Y.obj ↦ F.map f)
+    (fun _ _ ⟨H⟩ ↦ map_eq_of_homotopy_of_inverts_anodyneExtensions F hF H)
+  map_id X := F.map_id X.obj
+  map_comp f g := by
+    obtain ⟨f, rfl⟩ := Quot.mk_surjective f
+    obtain ⟨g, rfl⟩ := Quot.mk_surjective g
+    exact F.map_comp f g
+
+private def kanClassLiftIso {E : Type*} [Category* E] (F : SSet.{u} ⥤ E)
+    (hF : anodyneExtensions.IsInvertedBy F) :
+    F ≅ toKanHomotopyCategory ⋙ kanClassLift F hF :=
+  NatIso.ofComponents (fun X ↦
+    @asIso _ _ _ _ (F.map (kanReplacementUnit.app X))
+      (hF _ (anodyneExtensions_kanReplacementUnit X))) (by
+      intro X Y f
+      change F.map f ≫ F.map (kanReplacementUnit.app Y) =
+        F.map (kanReplacementUnit.app X) ≫ F.map (kanReplacement.map f)
+      rw [← F.map_comp, ← F.map_comp]
+      exact congrArg F.map (kanReplacementUnit.naturality f))
+
+/-- For any class containing the anodyne extensions, it suffices for Kan
+replacement to invert the class for it to give the localization. -/
+theorem toKanHomotopyCategory_isLocalization_of_le
+    (W : MorphismProperty SSet.{u}) (hW : anodyneExtensions ≤ W)
+    (h : W.IsInvertedBy toKanHomotopyCategory) :
+    toKanHomotopyCategory.IsLocalization W := by
+  have hQ : anodyneExtensions.IsInvertedBy W.Q := W.Q_inverts.of_le _ _ _ hW
+  -- The formal localization functor descends to homotopy classes of Kan maps.
+  let G := kanClassLift W.Q hQ
+  let L := Localization.Construction.lift toKanHomotopyCategory h
+  refine ⟨h, Functor.IsEquivalence.mk' G ?_ ?_⟩
+  · exact Localization.liftNatIso W.Q W W.Q (toKanHomotopyCategory ⋙ G)
+      (𝟭 W.Localization) (L ⋙ G) (kanClassLiftIso W.Q hQ)
+  · -- On a Kan complex the class of its replacement unit gives the inverse counit.
+    let e : W.Q ⋙ L ≅ toKanHomotopyCategory :=
+      eqToIso (Localization.Construction.fac _ h)
+    refine Iso.symm (NatIso.ofComponents (fun X ↦ kanClassUnitIso X ≪≫ e.symm.app X.obj) ?_)
+    intro X Y f
+    obtain ⟨f, rfl⟩ := Quot.mk_surjective f
+    change classOf f ≫ (kanClassUnitIso Y).hom ≫ e.inv.app Y.obj =
+      ((kanClassUnitIso X).hom ≫ e.inv.app X.obj) ≫ (W.Q ⋙ L).map f
+    rw [← Category.assoc, kanClassUnitIso_naturality, Category.assoc,
+      e.inv.naturality, Category.assoc]
+
+/-- The category of Kan complexes with simplicial homotopy classes of maps
+is the localization of all simplicial sets at the anodyne extensions. -/
+theorem toKanHomotopyCategory_isLocalization :
+    toKanHomotopyCategory.{u}.IsLocalization anodyneExtensions :=
+  toKanHomotopyCategory_isLocalization_of_le _ le_rfl
+    (fun _ _ _ hi ↦ isIso_toKanHomotopyCategory_map_of_anodyneExtensions hi)
+
+/-! ## Preservation of finite products -/
 
 private theorem anodyneExtensions_whiskerRight {X Y : SSet.{u}} {i : X ⟶ Y}
     (hi : anodyneExtensions i) (Z : SSet.{u}) :
