@@ -31,6 +31,7 @@ noncomputable section
 
 variable {X Y W : SSet.{u}} {n p q : ℕ}
 /-- Every pair of simplices has a unique extension across their ordered sum. -/
+@[expose]
 def UniqueMixedSimplices (i : X ⟶ W) (j : Y ⟶ W) : Prop :=
   ∀ ⦃p q : ℕ⦄ (x : Δ[p] ⟶ X) (y : Δ[q] ⟶ Y), ∃! t : Δ[p + q + 1] ⟶ W,
     stdSimplex.map (inl' ⦋p⦌ ⦋q⦌) ≫ t = x ≫ i ∧
