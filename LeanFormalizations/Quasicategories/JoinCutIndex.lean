@@ -60,6 +60,13 @@ def joinCutObject (K : AugmentedSimplexCategory) (c : Fin (vertexCount K + 1)) :
     (Y := (op (ofVertexCount c.val), op (ofVertexCount (vertexCount K - c.val))))
     (eqToHom (cutTensorEq c).symm).op
 
+/-- A cut is a decomposition of the original ordinal. The indexing arrow
+is the identity transported along that decomposition. -/
+theorem joinCutObject_eq_mk (K : AugmentedSimplexCategory) (c : Fin (vertexCount K + 1)) :
+    ∃ (A B : AugmentedSimplexCategory) (e : K = A ⊗ B),
+      joinCutObject K c = CostructuredArrow.mk (Y := (op A, op B)) (eqToHom e).op :=
+  ⟨ofVertexCount c.val, ofVertexCount (vertexCount K - c.val), (cutTensorEq c).symm, rfl⟩
+
 theorem joinCutObject_left (K : AugmentedSimplexCategory) (c : Fin (vertexCount K + 1)) :
     (joinCutObject K c).left =
       (op (ofVertexCount c.val), op (ofVertexCount (vertexCount K - c.val))) := by
