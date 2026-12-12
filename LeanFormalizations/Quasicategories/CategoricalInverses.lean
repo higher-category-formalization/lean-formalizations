@@ -56,6 +56,22 @@ theorem post_functionSpaceIsoClass {A B C : SSet.{u}} (f : A ⟶ B) (g : B ⟶ C
   rw [functionSpaceVertexEquiv_post]
   rfl
 
+/-- For existence of a two-sided inverse up to isomorphism of function-space
+vertices, it suffices to test surjectivity into the source and injectivity
+into the target. No horn-filling assumption is needed for this direction. -/
+theorem exists_inverse_of_pre_surjective_injective {A B : SSet.{u}} (f : A ⟶ B)
+    (hA : Function.Surjective ((hoFunctor ⋙ isomorphismClasses).map ((pre f).app A)))
+    (hB : Function.Injective ((hoFunctor ⋙ isomorphismClasses).map ((pre f).app B))) :
+    ∃ g : B ⟶ A,
+      functionSpaceIsoClass (f ≫ g) = functionSpaceIsoClass (𝟙 A) ∧
+      functionSpaceIsoClass (g ≫ f) = functionSpaceIsoClass (𝟙 B) := by
+  obtain ⟨z, hz⟩ := hA (functionSpaceIsoClass (𝟙 A))
+  obtain ⟨g, rfl⟩ := functionSpaceIsoClass_surjective B A z
+  rw [pre_functionSpaceIsoClass] at hz
+  refine ⟨g, hz, hB ?_⟩
+  rw [pre_functionSpaceIsoClass, pre_functionSpaceIsoClass, Category.comp_id, ← Category.assoc,
+    ← post_functionSpaceIsoClass, hz, post_functionSpaceIsoClass, Category.id_comp]
+
 /-- A categorical equivalence of quasicategories has a two-sided inverse up to isomorphism in
 the homotopy categories of the two function spaces, and conversely. -/
 theorem categoricalEquivalences_iff_exists_inverse {A B : SSet.{u}} [Quasicategory A]
@@ -65,12 +81,7 @@ theorem categoricalEquivalences_iff_exists_inverse {A B : SSet.{u}} [Quasicatego
       functionSpaceIsoClass (g ≫ f) = functionSpaceIsoClass (𝟙 B) := by
   constructor
   · intro hf
-    obtain ⟨z, hz⟩ := (hf A).surjective (functionSpaceIsoClass (𝟙 A))
-    obtain ⟨g, rfl⟩ := functionSpaceIsoClass_surjective B A z
-    rw [pre_functionSpaceIsoClass] at hz
-    refine ⟨g, hz, (hf B).injective ?_⟩
-    rw [pre_functionSpaceIsoClass, pre_functionSpaceIsoClass, Category.comp_id, ← Category.assoc,
-      ← post_functionSpaceIsoClass, hz, post_functionSpaceIsoClass, Category.id_comp]
+    exact exists_inverse_of_pre_surjective_injective f (hf A).surjective (hf B).injective
   · rintro ⟨g, hA, hB⟩ Q _
     let F := hoFunctor ⋙ isomorphismClasses
     have hleft : Function.LeftInverse (F.map ((pre g).app Q)) (F.map ((pre f).app Q)) := by
