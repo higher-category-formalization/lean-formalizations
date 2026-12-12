@@ -5,11 +5,7 @@ import LeanFormalizations.Quasicategories.GeneralFatPointJoinEquivalence
 import LeanFormalizations.Quasicategories.UndercategoryLeftFibration
 import LeanFormalizations.Quasicategories.PointFatJoinMono
 import LeanFormalizations.Quasicategories.BoundaryFactorization
-import LeanFormalizations.Quasicategories.EquivalenceCoreCategoricalEquivalence
-import LeanFormalizations.Quasicategories.EquivalenceCoreUniversalProperty
-import LeanFormalizations.Quasicategories.CategoricalRestrictionEquivalences
-import LeanFormalizations.Quasicategories.InternalHomPushout
-import LeanFormalizations.Quasicategories.EdgeSectionEvaluation
+import LeanFormalizations.Quasicategories.CategoricalAnodyneRestriction
 import LeanFormalizations.Quasicategories.CategoricalInverses
 import LeanFormalizations.Quasicategories.CategoricalGluing
 import LeanFormalizations.Quasicategories.CategoricalEquivalenceCoproducts
@@ -38,30 +34,6 @@ namespace LeanFormalizations.Quasicategories
 open SSet
 
 noncomputable section
-
-private theorem extends_of_mono_categoricalEquivalence {A B Q : SSet.{u}} [Q.Quasicategory]
-    (i : A ⟶ B) [Mono i] (hi : categoricalEquivalences i) (a : A ⟶ Q) :
-    ∃ b : B ⟶ Q, i ≫ b = a := by
-  let p := (pre i).app Q
-  have hp := rlp_monomorphisms_equivalenceCoreMap_of_categoricalEquivalences
-    (quasicategoryIsofibrations_pre_of_mono i Q) ((categoricalEquivalences_iff_pre i).1 hi Q)
-  obtain ⟨sec, _, hs, _, _, _⟩ := exists_coherentSection_of_rlp_monomorphisms hp
-  let T := (Δ[0] : SSet.{u})
-  let : T.KanComplex := kanComplex_standardPoint
-  let E := equivalenceCoreLiftEquiv T ((ihom A).obj Q)
-  let l := E.symm (SSet.yonedaEquiv.symm (functionSpaceVertexEquiv A Q a))
-  let v := l ≫ sec ≫ (equivalenceCore ((ihom B).obj Q)).ι
-  let b := (functionSpaceVertexEquiv B Q).symm (SSet.yonedaEquiv v)
-  refine ⟨b, (functionSpaceVertexEquiv A Q).injective ?_⟩
-  rw [← functionSpaceVertexEquiv_pre, show functionSpaceVertexEquiv B Q b = SSet.yonedaEquiv v
-    from (functionSpaceVertexEquiv B Q).apply_symm_apply _]
-  have h : v ≫ p = SSet.yonedaEquiv.symm (functionSpaceVertexEquiv A Q a) := by
-    simp only [v, Category.assoc, ← equivalenceCoreMap_ι]
-    rw [reassoc_of% hs]
-    exact E.apply_symm_apply _
-  calc
-    _ = SSet.yonedaEquiv (v ≫ p) := (SSet.yonedaEquiv_comp _ _).symm
-    _ = _ := by rw [h, Equiv.apply_symm_apply]
 
 private theorem extends_across_categoricalEquivalence_relative
     {L A B Q : SSet.{u}} [Q.Quasicategory] (f : A ⟶ B) (l : L ⟶ A) [Mono (l ≫ f)]
