@@ -1,8 +1,11 @@
 module
 
 public import LeanFormalizations.CompleteSegalSpaces.CoherentRealizationMonomorphisms
+public import LeanFormalizations.CompleteSegalSpaces.HorizontalRestrictionTranspose
+public import LeanFormalizations.Quasicategories.CategoricalAnodyneRestriction
 public import LeanFormalizations.Quasicategories.EquivalenceCore
 
+import LeanFormalizations.CompleteSegalSpaces.CoherentNerveMatching
 import LeanFormalizations.CompleteSegalSpaces.CoherentNervePoset
 import LeanFormalizations.CompleteSegalSpaces.CoherentRealizationProjection
 import LeanFormalizations.Quasicategories.EquivalenceCoreCategoricalEquivalence
@@ -10,7 +13,7 @@ import LeanFormalizations.Quasicategories.EquivalenceCoreIsoClasses
 import LeanFormalizations.Quasicategories.InternalHomPushout
 
 /-!
-# Boundary lifting on cores of restriction maps
+# Restriction lifting and the coherent nerve
 
 Restriction along a monomorphism induces an isofibration on function
 quasicategories. We detect whether the monomorphism is a categorical
@@ -23,6 +26,10 @@ For the counit of (E.2.3), the mapping-space comparison transports
 these tests to the zero row of restriction into coherent nerves. This
 gives a lifting criterion for the corresponding part of the local
 condition in Definition 1.3.8(ii) and the proofs of E.1.2 and E.2.2.
+
+Lifting on the entire function space also gives the matching test of
+C.5.5 for the vertical transpose of a coherent nerve, using categorical
+fibrations in the horizontal direction.
 -/
 
 @[expose] public section
@@ -124,5 +131,57 @@ example :
   intro B
   exact (coherentNerveNative_hom_categoricalEquivalence_iff_zeroRow A B).1
     (coherentNerveNative_hom_categoricalEquivalence_of_poset (Fin 2) B)
+
+/-- A categorical anodyne horizontal weight induces a trivial fibration
+of weighted limits in the coherent nerve of any quasicategory. -/
+theorem coherentNerve_horizontalRestriction_rlp_monomorphisms
+    {A B Q : SSet.{u}} [Q.Quasicategory] {i : A ⟶ B}
+    (hi : SSet.categoricalAnodyneExtensions i) :
+    (monomorphisms SSet).rlp (horizontalRestriction (coherentNerve.obj Q) i) := by
+  let e : Arrow.mk (horizontalRestriction (coherentNerve.obj Q) i) ≅
+      Arrow.mk (ordinalGroupoidSingular.map ((pre i).app Q)) :=
+    Arrow.isoMk (coherentNerveWeightedLimitIso B Q) (coherentNerveWeightedLimitIso A Q)
+      (coherentNerveWeightedLimitIso_natural_weight i Q).symm
+  exact ((monomorphisms SSet).rlp.arrow_mk_iso_iff e).2
+    (ordinalGroupoidSingular_rlp_monomorphisms hi.rlp_pre)
+
+/-- On the transpose of a coherent nerve, restriction along every
+vertical monomorphism is a categorical fibration. -/
+theorem categoricalFibrations_horizontalRestriction_transpose_coherentNerve
+    (Q : SSet.{u}) [Q.Quasicategory] {K L : SSet.{u}} (j : K ⟶ L) [Mono j] :
+    SSet.categoricalFibrations
+      (horizontalRestriction (transposeSimplicialSpace (coherentNerve.obj Q)) j) := by
+  intro A B i hi
+  apply (horizontalRestriction_hasLiftingProperty_iff_transpose (coherentNerve.obj Q) i j).1
+  exact coherentNerve_horizontalRestriction_rlp_monomorphisms hi j inferInstance
+
+/-- The matching maps in the vertical index of the coherent nerve of a
+quasicategory lift against every categorical anodyne extension. -/
+theorem categoricalFibrations_matchingMap_transpose_coherentNerve
+    (Q : SSet.{u}) [Q.Quasicategory] (n : ℕ) :
+    SSet.categoricalFibrations
+      (matchingMap (transposeSimplicialSpace (coherentNerve.obj Q)) n) := by
+  let X := transposeSimplicialSpace (coherentNerve.obj Q)
+  let e : Arrow.mk (matchingMap X n) ≅ Arrow.mk (horizontalRestriction X (SSet.boundary n).ι) :=
+    Arrow.isoMk (horizontalWeightedLimitStdSimplex X n).symm (Iso.refl _) (Category.comp_id _).symm
+  exact (SSet.categoricalFibrations.arrow_mk_iso_iff e).2
+    (categoricalFibrations_horizontalRestriction_transpose_coherentNerve Q (SSet.boundary n).ι)
+
+-- Test a pushout-product with the walking isomorphism against the
+-- matching maps for the empty boundary and the triangle boundary.
+open MonoidalCategory in
+example :
+    let X := transposeSimplicialSpace (coherentNerve.obj (nerve (Fin 2)))
+    let s := SSet.coherentIso.sourceInclusion.{0}
+    let i := (Functor.PushoutObjObj.ofHasPushout (curriedTensor SSet) (SSet.boundary 1).ι s).ι
+    HasLiftingProperty i (matchingMap X 0) ∧ HasLiftingProperty i (matchingMap X 2) := by
+  intro X s i
+  let : Mono s := SSet.stdSimplex.isTerminalObj₀.mono_from _
+  have hi : SSet.categoricalAnodyneExtensions i :=
+    SSet.categoricalAnodyneExtensions_pushoutObjObjι
+      (Functor.PushoutObjObj.ofHasPushout (curriedTensor SSet) (SSet.boundary 1).ι s)
+      (.inr SSet.coherentIso.categoricalEquivalence_sourceInclusion)
+  exact ⟨categoricalFibrations_matchingMap_transpose_coherentNerve (nerve (Fin 2)) 0 _ hi,
+    categoricalFibrations_matchingMap_transpose_coherentNerve (nerve (Fin 2)) 2 _ hi⟩
 
 end LeanFormalizations.CompleteSegalSpaces
