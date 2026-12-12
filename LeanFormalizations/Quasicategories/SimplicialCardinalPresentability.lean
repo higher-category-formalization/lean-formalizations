@@ -4,6 +4,7 @@ public import LeanFormalizations.Quasicategories.CardinalSmallness
 public import Mathlib.CategoryTheory.Presentable.Basic
 
 import Mathlib.AlgebraicTopology.SimplicialSet.Presentable
+import Mathlib.CategoryTheory.Functor.KanExtension.Dense
 import Mathlib.CategoryTheory.Limits.Presheaf
 import Mathlib.CategoryTheory.Presentable.Limits
 
@@ -61,11 +62,14 @@ theorem isCardinalPresentable_of_isKappaSmall {X : SSet.{u}} {κ : Cardinal.{u}}
     let : X.Finite := (isKappaSmall_aleph0_iff X).1 hX
     infer_instance
   · let : Fact (Cardinal.aleph0.{u}).IsRegular := ⟨Cardinal.isRegular_aleph0⟩
-    let (j : X.Elementsᵒᵖ) : IsCardinalPresentable ((Presheaf.functorToRepresentables X).obj j) κ := by
+    let e := Functor.Elements.costructuredArrowULiftYonedaEquivalence.{u} X
+    let F := e.functor ⋙ CostructuredArrow.proj uliftYoneda X ⋙ uliftYoneda.{u}
+    let (j : X.Elementsᵒᵖ) : IsCardinalPresentable (F.obj j) κ := by
       change IsCardinalPresentable (SSet.stdSimplex.{u}.obj j.unop.obj.unop) κ
       exact isCardinalPresentable_of_le _ (Fact.out : κ.IsRegular).aleph0_le
-    exact isCardinalPresentable_of_isColimit' (Presheaf.coconeOfRepresentable X)
-      (Presheaf.colimitOfRepresentable X) κ (hasCardinalLT_simplicialElements_arrows hκ hX)
+    exact isCardinalPresentable_of_isColimit' _
+      (IsColimit.whiskerEquivalence (uliftYoneda.denseAt X) e) κ
+      (hasCardinalLT_simplicialElements_arrows hκ hX)
 
 /-- A map from a `κ`-small simplicial set into a `κ`-filtered colimit factors
 through an actual cocone leg, as in the proof of HTT Proposition 5.3.1.19. -/
