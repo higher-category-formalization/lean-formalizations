@@ -83,21 +83,40 @@ theorem categoricalFibrations_relativeMatchingMap_of_isTerminal {T : Bisimplicia
       rw [Category.id_comp, relativeMatchingMap, pullback.lift_fst])
   exact (SSet.categoricalFibrations.arrow_mk_iso_iff e).2 h
 
-/-- Every map categorical anodyne on horizontal columns lifts against
-the terminal projection of the coherent nerve of a quasicategory. -/
-theorem hasLiftingProperty_terminal_coherentNerve_of_horizontalColumn
-    {i : X ⟶ Y}
+/-- A map categorical anodyne on horizontal columns lifts into every
+simplicial space with categorical fibrations as transposed matching maps. -/
+theorem hasLiftingProperty_terminal_of_horizontalColumn
+    {i : X ⟶ Y} {Z : BisimplicialSet.{u}}
     (hi : ∀ n, SSet.categoricalAnodyneExtensions ((horizontalColumnFunctor n).map i))
-    (Q : SSet.{u}) [Q.Quasicategory] :
-    HasLiftingProperty i (terminal.from (coherentNerve.obj Q)) := by
+    (hZ : ∀ n, SSet.categoricalFibrations (matchingMap (transposeSimplicialSpace Z) n)) :
+    HasLiftingProperty i (terminal.from Z) := by
   let F := (Functor.flipping (C := SimplexCategoryᵒᵖ) (D := SimplexCategoryᵒᵖ)
     (E := Type u)).functor
   apply (F.hasLiftingProperty_iff_of_isEquivalence _ _).1
   apply hasLiftingProperty_of_categoricalAnodyneExtensions_relativeMatching hi
   intro n
   exact categoricalFibrations_relativeMatchingMap_of_isTerminal
-    (terminalIsTerminal.isTerminalObj F _) _ n
-    (categoricalFibrations_matchingMap_transpose_coherentNerve Q n)
+    (terminalIsTerminal.isTerminalObj F _) _ n (hZ n)
+
+/-- Every map categorical anodyne on horizontal columns lifts against
+the terminal projection of the coherent nerve of a quasicategory. -/
+theorem hasLiftingProperty_terminal_coherentNerve_of_horizontalColumn
+    {i : X ⟶ Y}
+    (hi : ∀ n, SSet.categoricalAnodyneExtensions ((horizontalColumnFunctor n).map i))
+    (Q : SSet.{u}) [Q.Quasicategory] :
+    HasLiftingProperty i (terminal.from (coherentNerve.obj Q)) :=
+  hasLiftingProperty_terminal_of_horizontalColumn hi
+    (categoricalFibrations_matchingMap_transpose_coherentNerve Q)
+
+/-- The pushout-product and vertical-discreteness adjunctions express
+lifting into the zero row of restriction as a bisimplicial lifting test. -/
+theorem hasLiftingProperty_pushoutProduct_verticallyDiscrete_iff_rowZero_pre
+    (i : X ⟶ Y) (j : A ⟶ B) (Z : BisimplicialSet.{u}) :
+    HasLiftingProperty (Arrow.mk i □ Arrow.mk (verticallyDiscrete.map j)).hom (terminal.from Z) ↔
+      HasLiftingProperty j (rowZero.map ((pre i).app Z)) :=
+  (MonoidalCategory.Arrow.PushoutProduct.hasLiftingProperty_mk_isTerminal_iff
+    (f := i) (g := verticallyDiscrete.map j) (X := Z) terminalIsTerminal).trans
+    (verticallyDiscreteAdjRowZero.hasLiftingProperty_iff j _)
 
 /-- The two adjunctions identify the actual pushout-product lifting
 problem with restriction along the realized map on full function spaces. -/
@@ -110,10 +129,8 @@ theorem hasLiftingProperty_pushoutProduct_verticallyDiscrete_iff_pre_realization
       Arrow.mk ((pre (coherentNerveRealization.map i)).app Q) :=
     Arrow.isoMk ((coherentNerveMappingSpaceIso Y).app Q) ((coherentNerveMappingSpaceIso X).app Q)
       (NatTrans.congr_app (coherentNerveMappingSpaceIso_natural_source i) Q).symm
-  exact (MonoidalCategory.Arrow.PushoutProduct.hasLiftingProperty_mk_isTerminal_iff
-    (f := i) (g := verticallyDiscrete.map j) (X := coherentNerve.obj Q) terminalIsTerminal).trans
-    ((verticallyDiscreteAdjRowZero.hasLiftingProperty_iff j _).trans
-      (HasLiftingProperty.iff_of_arrow_iso_right j e))
+  exact (hasLiftingProperty_pushoutProduct_verticallyDiscrete_iff_rowZero_pre i j
+    (coherentNerve.obj Q)).trans (HasLiftingProperty.iff_of_arrow_iso_right j e)
 
 /-- If the horizontal columns are categorical anodyne, restriction along
 the realized map on function spaces into a quasicategory has the right
