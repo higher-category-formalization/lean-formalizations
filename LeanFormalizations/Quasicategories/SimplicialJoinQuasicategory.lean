@@ -3,6 +3,7 @@ module
 public import LeanFormalizations.Quasicategories.SimplicialJoinMonomorphisms
 public import LeanFormalizations.Quasicategories.SimplicialJoinUnit
 public import Mathlib.AlgebraicTopology.Quasicategory.Nerve
+import LeanFormalizations.Quasicategories.SimplicialJoinStdNaturality
 import Mathlib.AlgebraicTopology.SimplicialSet.Monoidal
 import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
 
@@ -318,6 +319,44 @@ private theorem color_ext (f g : T ⟶ simplicialJoin X Y)
   apply hp
   intro l b i hb
   simpa only [Category.assoc] using test l (b ≫ a) i (by simpa only [Category.assoc] using hb)
+
+/-- An endomorphism of the join fixing both inclusions fixes every simplex.
+For a mixed simplex we first recover its cut, using the two blocks of the
+standard-simplex join. Equality on each pure piece then determines the map. -/
+theorem simplicialJoin_endomorphism_eq_id (f : simplicialJoin X Y ⟶ simplicialJoin X Y)
+    (hl : simplicialJoinInl X Y ≫ f = simplicialJoinInl X Y)
+    (hr : simplicialJoinInr X Y ≫ f = simplicialJoinInr X Y) : f = 𝟙 _ := by
+  refine color_ext _ _ ?_ ?_
+  · rw [Category.id_comp]
+    apply SSet.hom_ext
+    rintro ⟨⟨k⟩⟩
+    apply ConcreteCategory.hom_ext
+    intro z
+    obtain ⟨a, rfl⟩ := SSet.yonedaEquiv.surjective z
+    rw [← SSet.yonedaEquiv_comp, ← SSet.yonedaEquiv_comp]
+    apply congrArg
+    refine sameColor_induction (fun _ b _ ↦ b ≫ f ≫ color X Y = b ≫ color X Y)
+      ?_ ?_ ?_ a a rfl
+    · intro n x _
+      rw [← Category.assoc, Category.assoc x, hl]
+    · intro n y _
+      rw [← Category.assoc, Category.assoc y, hr]
+    · intro p q x _ y _
+      apply (cancel_epi (simplicialJoinStdIso p q).hom).1
+      simp only [splice, Category.assoc, Iso.hom_inv_id_assoc]
+      apply simplicialJoinStd_hom_ext
+      · simp only [← Category.assoc, simplicialJoinInl_naturality]
+        rw [Category.assoc x, hl]
+      · simp only [← Category.assoc, simplicialJoinInr_naturality]
+        rw [Category.assoc y, hr]
+  · intro k a i h
+    rw [Category.id_comp] at h
+    rw [Category.comp_id]
+    fin_cases i
+    · obtain ⟨x, rfl⟩ := (pure_simplex a).1 h
+      rw [Category.assoc, hl]
+    · obtain ⟨y, rfl⟩ := (pure_simplex a).2 h
+      rw [Category.assoc, hr]
 
 -- Every vertex of an ordinal sum lies in one of its two blocks.
 private theorem block_cases (a b : SimplexCategory) (i : Fin ((tensorObjOf a b).len + 1)) :
