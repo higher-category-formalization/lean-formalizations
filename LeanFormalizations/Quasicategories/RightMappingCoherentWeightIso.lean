@@ -13,6 +13,11 @@ the forward Hom of the realization of the collapsed cone Jⁿ is described
 by a quotient of the subdivision of the standard simplex. We compute this
 Hom in each degree and prove compatibility both with restriction of
 simplices and with all ordinal operators in the weight.
+
+We also compute the other three Hom objects and show that the two marked
+vertices exhaust the objects. These are the remaining shape conditions used
+to describe enriched functors out of the realization in
+[HTT Proposition 2.2.2.13](https://github.com/mjdonovan/HTT/blob/38bec533b6c3f80180a4d33425dd329e21602a67/chap2sec2-equivalence.tex#L388-L404).
 -/
 
 public section
@@ -28,6 +33,20 @@ open RightMappingComparison MixedPathQuotient MixedCategoryPushout MixedPushoutH
 
 noncomputable section
 attribute [local instance] enrichedFunctorCategory
+
+/-- A simplicial category on two marked objects with only identities on
+each object and no arrows from the second to the first. -/
+structure EnrichedMarkedShape {A : SCat.{u}} (x y : A) : Prop where
+  distinct : x ≠ y
+  cover : ∀ z : A, z = x ∨ z = y
+  endo : ∀ (z : A) (d : ℕ), Subsingleton ((z ⟶[SSet.{u}] z) _⦋d⦌)
+  back : ∀ d : ℕ, IsEmpty ((y ⟶[SSet.{u}] x) _⦋d⦌)
+
+/-- The unique endomorphism simplex in each degree is the enriched identity. -/
+theorem EnrichedMarkedShape.endo_eq {A : SCat.{u}} {x y : A} (s : EnrichedMarkedShape x y)
+    (z : A) {d : ℕ} (a : (z ⟶[SSet.{u}] z) _⦋d⦌) :
+    a = (eId SSet.{u} z).app (op ⦋d⦌) PUnit.unit :=
+  (s.endo z d).elim _ _
 
 namespace CoherentWeight
 
@@ -265,8 +284,8 @@ private theorem tip_obj (n d : ℕ) :
 
 -- Use the actual marked vertices already at the level of the ordinary
 -- identification. This makes the two naturality statements act on Q itself.
-private def identify (n d : ℕ) :
-    Identification (j := J n d) (t := finalPoint n d) (classes n d) (left e n d)
+private def describe (n d : ℕ) :
+    Description (j := J n d) (t := finalPoint n d) (classes n d) (left e n d)
       (vertex R v (RightMappingComparison.source ⦋n⦌))
       (vertex R v (RightMappingComparison.target ⦋n⦌)) := by
   have : Subsingleton (X.{u} 0 d) :=
@@ -274,7 +293,13 @@ private def identify (n d : ℕ) :
   have : ∀ x : X.{u} 0 d, Subsingleton (x ⟶ x) := all_endo
   have := full.{u} n d
   erw [← point_obj v e n d, ← tip_obj v e n d]
-  exact ofIsPushout (block n d) (presentation n d) (ofIdx d 0) (square e h n d)
+  exact describeIsPushout (block n d) (presentation n d) (ofIdx d 0) (square e h n d)
+
+private def identify (n d : ℕ) :
+    Identification (j := J n d) (t := finalPoint n d) (classes n d) (left e n d)
+      (vertex R v (RightMappingComparison.source ⦋n⦌))
+      (vertex R v (RightMappingComparison.target ⦋n⦌)) :=
+  (describe v e h n d).toIdentification
 
 private abbrev Q (n d : ℕ) := ((rightMappingCoherentWeight R v).obj ⦋n⦌) _⦋d⦌
 
@@ -353,6 +378,18 @@ open CoherentWeight
 
 variable {R : SSet.{u} ⥤ SCat.{u}} (v : R ⋙ objects ≅ vertices)
   (e : SSet.stdSimplex ⋙ R ≅ ordinals) (h : Preserves R)
+
+include e h in
+/-- The actual marked vertices of the realized collapsed cone exhaust its
+objects, have only identity endomorphisms and admit no reverse morphisms. -/
+theorem rightMappingCoherentMarkedShape (n : ℕ) :
+    EnrichedMarkedShape (A := R.obj (rightMappingWeight.obj ⦋n⦌))
+      (vertex R v (RightMappingComparison.source ⦋n⦌))
+      (vertex R v (RightMappingComparison.target ⦋n⦌)) where
+  distinct := (describe v e h n 0).shape.distinct
+  cover := (describe v e h n 0).shape.cover
+  endo z d := (describe v e h n d).shape.endo z
+  back d := (describe v e h n d).shape.back
 
 /-- The coherent forward Hom weight is naturally isomorphic to the quotient
 of subdivision, for a realization preserving the defining pushouts in each
