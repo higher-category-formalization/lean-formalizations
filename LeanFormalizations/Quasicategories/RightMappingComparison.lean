@@ -76,7 +76,8 @@ private theorem homMap_id {F : EnrichedFunctor SSet.{u} A A}
   subst F
   exact Category.comp_id _
 
-private theorem homMap_comp {F : EnrichedFunctor SSet.{u} A B} {G : EnrichedFunctor SSet.{u} B C}
+/-- The transported maps on enriched Homs compose with both marked endpoints fixed. -/
+theorem homMap_comp {F : EnrichedFunctor SSet.{u} A B} {G : EnrichedFunctor SSet.{u} B C}
     {H : EnrichedFunctor SSet.{u} A C} (e : F.comp SSet.{u} G = H)
     {a b : A} {c d : B} {s t : C}
     (ha : F.obj a = c) (hb : F.obj b = d) (hc : G.obj c = s) (hd : G.obj d = t)

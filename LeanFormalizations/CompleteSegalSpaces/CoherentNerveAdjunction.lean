@@ -87,6 +87,16 @@ noncomputable def simplicialWeightsYonedaAdjunction {C : Type} [SmallCategory C]
   | exact Presheaf.uliftYonedaAdjunction.{u} (uliftYoneda.{u}.leftKanExtension weights)
       (uliftYoneda.{u}.leftKanExtensionUnit weights)
 
+/-- Transposition evaluates a realized map on the generator indexed by the given simplex. -/
+theorem simplicialWeightsYonedaAdjunction_homEquiv_app {C : Type} [SmallCategory C]
+    (weights : C ⥤ SSet.{u}) {P : Cᵒᵖ ⥤ Type u} {X : SSet.{u}}
+    (f : (uliftYoneda.{u}.leftKanExtension weights).obj P ⟶ X) {d : Cᵒᵖ} (a : P.obj d) :
+    ((simplicialWeightsYonedaAdjunction weights).homEquiv P X f).app d a =
+      ULift.up ((uliftYoneda.leftKanExtensionUnit weights).app d.unop ≫
+        (uliftYoneda.leftKanExtension weights).map (uliftYonedaEquiv.symm a) ≫ f) := by
+  apply ULift.ext
+  simp [simplicialWeightsYonedaAdjunction]
+
 /-- The Yoneda extension of the weights is left adjoint to the coherent nerve
 constructed on ambient simplicial sets. -/
 @[no_expose]
