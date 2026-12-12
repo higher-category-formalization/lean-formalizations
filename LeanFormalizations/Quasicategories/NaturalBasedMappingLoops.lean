@@ -83,6 +83,34 @@ def basedLoopDiagramObjIso (E : J ⥤ (Under (Δ[0] : SSet.{u}))) (j : J) :
   pullbackObjIso (pathTarget E) (diagramPoint E) j ≪≫
     pullback.congrHom rfl (pointHom_eq_const (E.obj j)) ≪≫ fixedSourceTargetFiberIso _ _
 
+private theorem basedLoopDiagramObjIso_onCylinder (E : J ⥤ Under (Δ[0] : SSet.{u}))
+    (j : J) {T : SSet.{u}} (a : T ⟶ (basedLoopDiagram E).obj j) :
+    (cylinderMappingFiberHomEquiv (SSet.yonedaEquiv (E.obj j).hom) (SSet.yonedaEquiv (E.obj j).hom)
+      (a ≫ (basedLoopDiagramObjIso E j).hom)).val =
+      (fixedSourceArrowsHomEquiv (SSet.yonedaEquiv (E.obj j).hom)
+        (a ≫ (pullback.fst (pathTarget E) (diagramPoint E)).app j)).val := by
+  let x := SSet.yonedaEquiv (E.obj j).hom
+  let e := pullbackObjIso (pathTarget E) (diagramPoint E) j
+  let k := pullback.congrHom (rfl : (pathTarget E).app j = _) (pointHom_eq_const (E.obj j))
+  change (cylinderMappingFiberHomEquiv x x
+    (a ≫ e.hom ≫ k.hom ≫ (fixedSourceTargetFiberIso x x).hom)).val = _
+  erw [← Category.assoc, ← Category.assoc, fixedSourceTargetFiberIso_computation,
+    Category.assoc, Category.assoc, pullback.congrHom_hom, pullback.lift_fst,
+    Category.comp_id, pullbackObjIso_hom_comp_fst]
+
+/-- Under the canonical object isomorphisms, the map of based loops along an
+index arrow postcomposes every cylinder with the underlying pointed map.
+Both endpoints are fixed at the specified vertex at each index. -/
+theorem basedLoopDiagram_map_onCylinder (E : J ⥤ Under (Δ[0] : SSet.{u}))
+    {i j : J} (g : i ⟶ j) {T : SSet.{u}} (a : T ⟶ (basedLoopDiagram E).obj i) :
+    (cylinderMappingFiberHomEquiv (SSet.yonedaEquiv (E.obj j).hom) (SSet.yonedaEquiv (E.obj j).hom)
+      (a ≫ (basedLoopDiagram E).map g ≫ (basedLoopDiagramObjIso E j).hom)).val =
+      (cylinderMappingFiberHomEquiv (SSet.yonedaEquiv (E.obj i).hom) (SSet.yonedaEquiv (E.obj i).hom)
+        (a ≫ (basedLoopDiagramObjIso E i).hom)).val ≫ (E.map g).right := by
+  erw [← Category.assoc, basedLoopDiagramObjIso_onCylinder, basedLoopDiagramObjIso_onCylinder,
+    Category.assoc, (pullback.fst (pathTarget E) (diagramPoint E)).naturality g, ← Category.assoc]
+  exact fixedSourceArrowsMap_onCylinder (E.map g) _
+
 /-- A diagram of Kan complexes with each map sent to its simplicial homotopy class. -/
 def kanDiagram (E : J ⥤ SSet.{u}) (hE : ∀ j, (E.obj j).KanComplex) :
     J ⥤ KanHomotopyCategory.{u} where

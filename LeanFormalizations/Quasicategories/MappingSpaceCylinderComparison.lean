@@ -406,7 +406,9 @@ def fixedSourceTargetFiberIso {X : SSet.{u}} (x y : X _⦋0⦌) :
     pullback (fixedSourceArrowsTarget x) (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X) ≅ cylinderMappingFiber x y :=
   (fixedSourceTargetFiber_pullback x y).isoPullback
 
-private theorem fixedSourceTargetFiberIso_computation {T X : SSet.{u}} (x y : X _⦋0⦌)
+/-- A probe of the strict target fiber represents the same cylinder after
+passing through the canonical isomorphism or projecting to fixed-source arrows. -/
+theorem fixedSourceTargetFiberIso_computation {T X : SSet.{u}} (x y : X _⦋0⦌)
     (a : T ⟶ pullback (fixedSourceArrowsTarget x) (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X)) :
     (cylinderMappingFiberHomEquiv x y (a ≫ (fixedSourceTargetFiberIso x y).hom)).val =
       (fixedSourceArrowsHomEquiv x
