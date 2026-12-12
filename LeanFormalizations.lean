@@ -53,6 +53,7 @@ import LeanFormalizations.CompleteSegalSpaces.Basic
 import LeanFormalizations.CompleteSegalSpaces.Finality
 import LeanFormalizations.CompleteSegalSpaces.YonedaEvaluation
 import LeanFormalizations.CompleteSegalSpaces.Reedy
+import LeanFormalizations.CompleteSegalSpaces.BoundaryMatchingLower
 import LeanFormalizations.CompleteSegalSpaces.RowZeroAdjunction
 import LeanFormalizations.CompleteSegalSpaces.CoherentNerve
 import LeanFormalizations.CompleteSegalSpaces.CoherentNerveRowZero
