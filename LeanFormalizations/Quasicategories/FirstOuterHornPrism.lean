@@ -63,7 +63,9 @@ private theorem hasLift_of_stage_lifts {C : Type u} [Category.{v} C] {J : Type w
   · rw [reassoc_of% (hc.fac t j)]
     exact (s.1 ⟨j⟩).w₂
 
-private theorem hasLift_of_regularPairing {Z : SSet.{u}} {A : Z.Subcomplex} (P : A.Pairing)
+/-- A lifting problem against a regular pairing can be solved cellwise.
+Each cell receives the restriction of the prescribed map on their intersection. -/
+theorem hasLift_of_regularPairing {Z : SSet.{u}} {A : Z.Subcomplex} (P : A.Pairing)
     [P.IsRegular] {X Y : SSet.{u}} {q : X ⟶ Y} {a : (A : SSet.{u}) ⟶ X} {b : Z ⟶ Y}
     (sq : CommSq a A.ι q b)
     (h : ∀ (x : P.II)
