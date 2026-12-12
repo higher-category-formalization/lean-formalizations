@@ -91,6 +91,25 @@ private def stageProjection {F G : ℕ ⥤ SSet.{u}} (η : F ⟶ G) : stageDiagr
     exact (Category.assoc l d.i d.p).trans
       ((congrArg (l ≫ ·) d.fac).trans (pushout.inl_desc _ _ _)))
 
+/-- A comparison from a sequence with monic transitions factors through another
+such sequence. The second factor lifts against all monomorphisms at each stage.
+The target sequence is unrestricted. -/
+theorem exists_monoSequence_factorization {F G : ℕ ⥤ SSet.{u}} (η : F ⟶ G)
+    (hF : ∀ n, Mono (F.map (homOfLE (Nat.le_add_right n 1)))) :
+    ∃ (Z : ℕ ⥤ SSet.{u}) (i : F ⟶ Z) (p : Z ⟶ G), i ≫ p = η ∧
+      (∀ n, Mono (Z.map (homOfLE (Nat.le_add_right n 1)))) ∧
+      ∀ n, (monomorphisms SSet.{u}).rlp (p.app n) := by
+  refine ⟨stageDiagram η, stageInclusion η, stageProjection η, ?_, ?_, fun n ↦ (stages η n).hp⟩
+  · apply NatTrans.ext
+    funext n
+    exact (stages η n).fac
+  · intro n
+    rw [stageDiagram, Functor.ofSequence_map_homOfLE_succ]
+    exact (monomorphisms SSet.{u}).comp_mem _ _
+      ((monomorphisms SSet.{u}).of_isPushout
+        (IsPushout.of_hasPushout (stages η n).i (F.map (nextHom n))) (hF n))
+      (boundaryFactor (nextMap η n (stages η n))).hi
+
 private theorem seqRlp {F G : ℕ ⥤ SSet.{u}} (p : F ⟶ G)
     (hp : ∀ n, (monomorphisms SSet.{u}).rlp (p.app n)) :
     (monomorphisms SSet.{u}).rlp (colimMap p) := by
