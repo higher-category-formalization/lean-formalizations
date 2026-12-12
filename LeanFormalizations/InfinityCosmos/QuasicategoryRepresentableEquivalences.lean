@@ -3,6 +3,8 @@ module
 public import LeanFormalizations.InfinityCosmos.QuasicategoryEnrichedLimits
 public import LeanFormalizations.Quasicategories.CategoricalInverses
 
+import LeanFormalizations.Quasicategories.CategoricalEquivalenceCoproducts
+import LeanFormalizations.Quasicategories.EquivalenceCoreCategoricalEquivalence
 import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Inner.PushoutProduct
 import Mathlib.AlgebraicTopology.Quasicategory.Nerve
 import Mathlib.CategoryTheory.Monoidal.Closed.InternalCurrying
@@ -12,7 +14,9 @@ import Mathlib.CategoryTheory.Monoidal.Closed.InternalCurrying
 
 The native simplicial representables detect categorical equivalences.
 This is the equivalence comparison in Riehl–Verity, *Elements of ∞-Category
-Theory*, Proposition 1.2.10, using the project's categorical-equivalence test.
+Theory*, Proposition 1.2.10. We also prove it for the homotopy equivalences of
+[Definition 1.1.23](https://raw.githubusercontent.com/emilyriehl/emilyriehl.github.io/6465dc10f67e79a6025fd2508d0a6a3b32c830a2/files/elements.pdf#page=24)
+using evaluation at both vertices of the free-living isomorphism.
 -/
 
 public section
@@ -89,6 +93,88 @@ theorem QCat.categoricalEquivalences_iff_representable {A B : QCat.{u}} (f : A �
     exact (categoricalEquivalences.arrow_mk_iso_iff
       (Arrow.isoMk' (ι.map f) ((ihom (𝟙_ SSet.{u})).map (ι.map f))
         (e.app (ι.obj A)) (e.app (ι.obj B)) (e.hom.naturality (ι.map f)).symm)).2 (h pt)
+
+/-! ## Equivalences with the free-living isomorphism as interval -/
+
+open CartesianMonoidalCategory (lift)
+open LeanFormalizations.Quasicategories
+
+/-- Evaluation of a diagram in the exponential by the free-living isomorphism at a vertex. -/
+@[expose]
+noncomputable def coherentIsoEvaluation (Y : SSet.{u}) (i : coherentIso.{u} _⦋0⦌) :
+    (ihom coherentIso.{u}).obj Y ⟶ Y :=
+  lift (SSet.const i) (𝟙 _) ≫ (ihom.ev coherentIso.{u}).app Y
+
+/-- Evaluation of a family recovers the corresponding endpoint of its cylinder. -/
+theorem comp_coherentIsoEvaluation {X Y : SSet.{u}} (a : X ⟶ (ihom coherentIso.{u}).obj Y)
+    (i : coherentIso.{u} _⦋0⦌) :
+    a ≫ coherentIsoEvaluation Y i =
+      lift (𝟙 X) (SSet.const i) ≫ (β_ X coherentIso.{u}).hom ≫ uncurry a := by
+  rw [uncurry_eq, coherentIsoEvaluation, ← Category.assoc, ← Category.assoc, ← Category.assoc]
+  congr 1
+
+/-- For a quasicategory target, two function-space vertices are isomorphic exactly
+when the corresponding maps are the evaluations of one coherent isomorphism family. -/
+theorem functionSpaceIsoClass_eq_iff_exists_coherentHomotopy {X Y : SSet.{u}}
+    [Y.Quasicategory] (f g : X ⟶ Y) :
+    functionSpaceIsoClass f = functionSpaceIsoClass g ↔
+      ∃ a : X ⟶ (ihom coherentIso.{u}).obj Y,
+        a ≫ coherentIsoEvaluation Y coherentIso.x₀ = f ∧
+        a ≫ coherentIsoEvaluation Y coherentIso.x₁ = g := by
+  constructor
+  · intro h
+    obtain ⟨H, h₀, h₁⟩ := exists_coherentCylinder_of_functionSpaceIsoClass_eq h
+    refine ⟨curry ((β_ X coherentIso.{u}).inv ≫ H), ?_, ?_⟩
+    · rw [comp_coherentIsoEvaluation, uncurry_curry, Iso.hom_inv_id_assoc, h₀]
+    · rw [comp_coherentIsoEvaluation, uncurry_curry, Iso.hom_inv_id_assoc, h₁]
+  · rintro ⟨a, h₀, h₁⟩
+    rw [comp_coherentIsoEvaluation] at h₀ h₁
+    exact functionSpaceIsoClass_eq_of_coherentCylinder _ h₀ h₁
+
+/-- Riehl–Verity, Definition 1.1.23. A single inverse comes with a coherent
+isomorphism from the identity to the source composite and a coherent isomorphism
+from the target composite to the identity. -/
+@[expose]
+def HasCoherentHomotopyInverse {A B : SSet.{u}} (f : A ⟶ B) : Prop :=
+  ∃ (g : B ⟶ A) (α : A ⟶ (ihom coherentIso.{u}).obj A) (β : B ⟶ (ihom coherentIso.{u}).obj B),
+    α ≫ coherentIsoEvaluation A coherentIso.x₀ = 𝟙 A ∧
+    α ≫ coherentIsoEvaluation A coherentIso.x₁ = f ≫ g ∧
+    β ≫ coherentIsoEvaluation B coherentIso.x₀ = g ≫ f ∧
+    β ≫ coherentIsoEvaluation B coherentIso.x₁ = 𝟙 B
+
+/-- The categorical-equivalence test on quasicategories agrees with the
+coherent homotopy equivalences of Riehl–Verity, Definition 1.1.23. -/
+theorem categoricalEquivalences_iff_hasCoherentHomotopyInverse
+    {A B : SSet.{u}} [A.Quasicategory] [B.Quasicategory] (f : A ⟶ B) :
+    categoricalEquivalences f ↔ HasCoherentHomotopyInverse f := by
+  rw [categoricalEquivalences_iff_exists_inverse]
+  constructor
+  · rintro ⟨g, hA, hB⟩
+    obtain ⟨α, h₀, h₁⟩ := (functionSpaceIsoClass_eq_iff_exists_coherentHomotopy _ _).1 hA.symm
+    obtain ⟨β, k₀, k₁⟩ := (functionSpaceIsoClass_eq_iff_exists_coherentHomotopy _ _).1 hB
+    exact ⟨g, α, β, h₀, h₁, k₀, k₁⟩
+  · rintro ⟨g, α, β, h₀, h₁, k₀, k₁⟩
+    exact ⟨g, ((functionSpaceIsoClass_eq_iff_exists_coherentHomotopy _ _).2 ⟨α, h₀, h₁⟩).symm,
+      (functionSpaceIsoClass_eq_iff_exists_coherentHomotopy _ _).2 ⟨β, k₀, k₁⟩⟩
+
+/-- The equivalence clause of Riehl–Verity, Proposition 1.2.10, with coherent
+homotopy inverses both in the original quasicategories and on every representable. -/
+theorem QCat.hasCoherentHomotopyInverse_iff_representable {A B : QCat.{u}} (f : A ⟶ B) :
+    HasCoherentHomotopyInverse ((ObjectProperty.ι Quasicategory).map f) ↔
+      ∀ X : QCat.{u},
+        HasCoherentHomotopyInverse (((sHomFunctor (C := QCat.{u})).obj (op X)).map f) := by
+  let : Quasicategory ((ObjectProperty.ι Quasicategory).obj A) := A.property
+  let : Quasicategory ((ObjectProperty.ι Quasicategory).obj B) := B.property
+  rw [← categoricalEquivalences_iff_hasCoherentHomotopyInverse,
+    QCat.categoricalEquivalences_iff_representable]
+  refine forall_congr' fun X ↦ ?_
+  have h (Y : QCat.{u}) :
+      Quasicategory (((sHomFunctor (C := QCat.{u})).obj (op X)).obj Y) := by
+    let : Quasicategory Y.obj := Y.property
+    exact inferInstanceAs (Quasicategory ((ihom X.obj).obj Y.obj))
+  let := h A
+  let := h B
+  exact categoricalEquivalences_iff_hasCoherentHomotopyInverse _
 
 -- The non-surjective vertex inclusion of the walking coherent isomorphism
 -- becomes a categorical equivalence after applying every representable.
