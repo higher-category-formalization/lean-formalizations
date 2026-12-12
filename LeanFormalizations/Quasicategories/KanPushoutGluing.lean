@@ -39,12 +39,8 @@ theorem isIso_toKanHomotopyCategory_map_iff_pre {A B : SSet.{u}} (f : A ⟶ B) :
       HasSimplicialHomotopyInverse ((pre f).app Q) := by
   constructor
   · intro hf Q _
-    let : (kanReplacement.obj A).KanComplex := kanComplex_kanReplacement A
-    let : (kanReplacement.obj B).KanComplex := kanComplex_kanReplacement B
-    have hrep : categoricalEquivalences (kanReplacement.map f) :=
-      (categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan _).mpr
-        ((KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse
-          (X := replacementClassObj A) (Y := replacementClassObj B) _).mp hf)
+    have hrep :=
+      (isIso_toKanHomotopyCategory_map_iff_categoricalEquivalences_kanReplacement_map f).mp hf
     have unit (X : SSet.{u}) : categoricalEquivalences ((pre (kanReplacementUnit.app X)).app Q) :=
       categoricalEquivalence_of_rlp_monomorphisms
         ((anodyneExtensions_kanReplacementUnit X).rlp_pre (Q := Q))

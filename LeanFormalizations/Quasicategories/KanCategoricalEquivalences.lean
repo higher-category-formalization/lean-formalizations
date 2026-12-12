@@ -92,6 +92,17 @@ private theorem kanRestriction_iff_replacement {A B : SSet.{u}} (f : A ⟶ B)
     ← isIso_comp_left_iff (T.map ((pre (kanReplacementUnit.app B)).app Q)), square,
     isIso_comp_right_iff]
 
+/-- Kan replacement inverts a map in the homotopy category exactly when
+the map between its Kan replacements is a categorical equivalence. -/
+theorem isIso_toKanHomotopyCategory_map_iff_categoricalEquivalences_kanReplacement_map
+    {A B : SSet.{u}} (f : A ⟶ B) :
+    IsIso (toKanHomotopyCategory.map f) ↔ categoricalEquivalences (kanReplacement.map f) := by
+  let : (kanReplacement.obj A).KanComplex := kanComplex_kanReplacement A
+  let : (kanReplacement.obj B).KanComplex := kanComplex_kanReplacement B
+  exact (KanHomotopyCategory.isIso_classOf_iff_hasSimplicialHomotopyInverse
+    (X := replacementClassObj A) (Y := replacementClassObj B) (kanReplacement.map f)).trans
+      (categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan _).symm
+
 /-- A map of arbitrary simplicial sets becomes invertible in the Kan homotopy
 category exactly when all Kan targets see a bijection on function-space classes. -/
 theorem isIso_toKanHomotopyCategory_map_iff_kanTests {A B : SSet.{u}} (f : A ⟶ B) :
@@ -99,14 +110,7 @@ theorem isIso_toKanHomotopyCategory_map_iff_kanTests {A B : SSet.{u}} (f : A ⟶
       Function.Bijective ((hoFunctor ⋙ isomorphismClasses).map ((pre f).app Q)) := by
   let : (kanReplacement.obj A).KanComplex := kanComplex_kanReplacement A
   let : (kanReplacement.obj B).KanComplex := kanComplex_kanReplacement B
-  have unit (X : SSet.{u}) : IsIso (toKanHomotopyCategory.map (kanReplacementUnit.app X)) :=
-    isIso_toKanHomotopyCategory_map_of_anodyneExtensions (anodyneExtensions_kanReplacementUnit X)
-  have h : f ≫ kanReplacementUnit.app B = kanReplacementUnit.app A ≫ kanReplacement.map f :=
-    kanReplacementUnit.naturality f
-  rw [← isIso_comp_right_iff _ (toKanHomotopyCategory.map (kanReplacementUnit.app B)),
-    ← Functor.map_comp, h, Functor.map_comp, isIso_comp_left_iff,
-    isIso_toKanHomotopyCategory_map_iff_of_kan,
-    ← categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan]
+  rw [isIso_toKanHomotopyCategory_map_iff_categoricalEquivalences_kanReplacement_map]
   constructor
   · intro hf Q _
     exact (kanRestriction_iff_replacement f Q).mpr (hf Q)
