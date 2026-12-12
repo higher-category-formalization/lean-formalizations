@@ -444,7 +444,8 @@ private theorem hasSimplicialHomotopyInverse_op {A B : SSet.{u}}
   · rw [← SSet.opFunctor.map_comp, ← SSet.opFunctor.map_id]
     exact (equivalence_simplicialHomotopy _ _).symm ⟨homotopyUnderOpposite hg₁⟩
 
-private def cylinderMappingFiberMap {X Y : SSet.{u}} (m : X ⟶ Y) (x y : X _⦋0⦌) :
+/-- The map of strict cylinder fibers induced by an ambient simplicial map. -/
+def cylinderMappingFiberMap {X Y : SSet.{u}} (m : X ⟶ Y) (x y : X _⦋0⦌) :
     cylinderMappingFiber x y ⟶
       cylinderMappingFiber (m.app (op ⦋0⦌) x) (m.app (op ⦋0⦌) y) := by
   let d := cylinderMappingFiberHomEquiv x y (𝟙 (cylinderMappingFiber x y))
@@ -452,7 +453,8 @@ private def cylinderMappingFiberMap {X Y : SSet.{u}} (m : X ⟶ Y) (x y : X _⦋
   · rw [← Category.assoc, d.property.1, SSet.const_comp]
   · rw [← Category.assoc, d.property.2, SSet.const_comp]
 
-private theorem cylinderMappingFiberMap_homEquiv {T X Y : SSet.{u}} (m : X ⟶ Y)
+/-- The induced map postcomposes every fixed-endpoint cylinder by the ambient map. -/
+theorem cylinderMappingFiberMap_homEquiv {T X Y : SSet.{u}} (m : X ⟶ Y)
     (x y : X _⦋0⦌) (f : T ⟶ cylinderMappingFiber x y) :
     (cylinderMappingFiberHomEquiv _ _ (f ≫ cylinderMappingFiberMap m x y)).val =
       (cylinderMappingFiberHomEquiv x y f).val ≫ m := by
@@ -525,7 +527,8 @@ private theorem rightMappingSpaceMap_isIso {X Y : SSet.{u}} (e : X ≅ Y) (x y :
     b.symm ⟨(a f).val ≫ e.hom, (p (a f).val).1 (a f).property⟩) = _ from funext hc] at h
   exact h
 
-private theorem actual_right_comparison_ambientMap {X Y : SSet.{u}} (m : X ⟶ Y)
+/-- Naturality of the suffix comparison for every ambient simplicial map. -/
+theorem rightMappingSpaceToCylinderFiber_naturality {X Y : SSet.{u}} (m : X ⟶ Y)
     (x y : X _⦋0⦌) :
     rightMappingSpaceToCylinderFiber x y ≫ cylinderMappingFiberMap m x y =
       rightMappingSpaceMap m x y ≫ rightMappingSpaceToCylinderFiber
@@ -617,7 +620,7 @@ theorem hasSimplicialHomotopyInverse_rightMappingSpaceToCylinderFiber
   let : IsIso (cylinderMappingFiberMap e.hom x' y') := cylinderMappingFiberMap_isIso e x' y'
   have result : HasSimplicialHomotopyInverse (rightMappingSpaceToCylinderFiber a b) :=
     hasSimplicialHomotopyInverse_of_iso_square _ _ _ _
-      (actual_right_comparison_ambientMap e.hom x' y') h
+      (rightMappingSpaceToCylinderFiber_naturality e.hom x' y') h
   have ha : a = x := by
     change SSet.opObjEquiv (SSet.opObjEquiv x') = x
     simp [x']
