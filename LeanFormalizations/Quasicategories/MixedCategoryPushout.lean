@@ -162,7 +162,8 @@ private theorem point_map {p p' : P} (a : p ⟶ p') :
   obtain rfl := Subsingleton.elim p p'
   exact Subsingleton.elim _ _
 
-private theorem point_ext {F G : P ⥤ C} (p : P) (e : F.obj p = G.obj p) : F = G := by
+/-- Functors out of a strict point are determined by the image of its object. -/
+theorem point_ext {F G : P ⥤ C} (p : P) (e : F.obj p = G.obj p) : F = G := by
   have h (y : P) : F.obj y = G.obj y := by rw [Subsingleton.elim y p]; exact e
   refine CategoryTheory.Functor.ext h fun y z a ↦ ?_
   rw [point_map a]
