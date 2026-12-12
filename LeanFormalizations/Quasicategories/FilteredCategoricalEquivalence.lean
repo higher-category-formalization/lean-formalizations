@@ -28,11 +28,43 @@ universe u v
 
 namespace LeanFormalizations.Quasicategories
 
-/-- An isomorphism of vertices in the homotopy category is realized by the coherent interval. -/
-theorem exists_coherentIso_of_isomorphic_vertices {Q : SSet.{u}} [Q.Quasicategory]
+-- An edge selected in the category of edge classes still represents the
+-- given arrow in the ordinary homotopy category. For composites, realize
+-- the equality of edge classes by the corresponding two-simplex.
+private theorem homMk_eq_of_toEdgeHomotopyCategory {Q : SSet.{u}} [Q.Quasicategory]
+    {x y : Q.HomotopyCategory} (f : x ⟶ y)
+    (a : Truncated.Edge x.as.as y.as.as)
+    (ha : Truncated.HomotopyCategory₂.homMk a = (toEdgeHomotopyCategory Q).map f) :
+    Truncated.HomotopyCategory.homMk a = f := by
+  induction f using Truncated.HomotopyCategory.hom_rec with
+  | homMk b =>
+    have hb : (toEdgeHomotopyCategory Q).map (Truncated.HomotopyCategory.homMk b) =
+        Truncated.HomotopyCategory₂.homMk b := by
+      exact Truncated.HomotopyCategory.lift_map_homMk _ _
+        (fun x ↦ Truncated.HomotopyCategory₂.homMk_id (.mk x))
+        (fun t ↦ t.homotopyCategory₂_fac) b
+    rw [hb] at ha
+    have h : Truncated.HomotopicL a b := Quotient.exact ha
+    exact ((congrArg (Truncated.HomotopyCategory.homMk a ≫ ·)
+      (Truncated.HomotopyCategory.homMk_id _)).trans (Category.comp_id _)).symm.trans
+        (Truncated.HomotopyCategory.homMk_comp_homMk h.some)
+  | comp f g ih jh =>
+    obtain ⟨b, hb⟩ := Truncated.HomotopyCategory₂.homMk_surjective
+      ((toEdgeHomotopyCategory Q).map f)
+    obtain ⟨c, hc⟩ := Truncated.HomotopyCategory₂.homMk_surjective
+      ((toEdgeHomotopyCategory Q).map g)
+    rw [Functor.map_comp, ← hb, ← hc] at ha
+    have h := Truncated.Edge.CompStruct.ofHomotopyCategory₂Fac ha.symm
+    exact (Truncated.HomotopyCategory.homMk_comp_homMk h).symm.trans
+      (congrArg₂ (· ≫ ·) (ih b hb) (jh c hc))
+
+/-- A coherent interval whose distinguished edge represents the given
+isomorphism, with the specified endpoints. -/
+theorem exists_coherentIso_representing_iso {Q : SSet.{u}} [Q.Quasicategory]
     {x y : Q _⦋0⦌} (e : HomotopyCategory.mk x ≅ HomotopyCategory.mk y) :
-    ∃ (h : coherentIso.{u} ⟶ Q),
-      h.app (op ⦋0⦌) coherentIso.x₀ = x ∧ h.app (op ⦋0⦌) coherentIso.x₁ = y := by
+    ∃ (h : coherentIso.{u} ⟶ Q)
+      (h₀ : h.app (op ⦋0⦌) coherentIso.x₀ = x) (h₁ : h.app (op ⦋0⦌) coherentIso.x₁ = y),
+      HomotopyCategory.homMk ((coherentIso.hom.map h).ofEq h₀ h₁) = e.hom := by
   let F := toEdgeHomotopyCategory Q
   obtain ⟨a, ha⟩ := Truncated.HomotopyCategory₂.homMk_surjective (F.map e.hom)
   let edge : Edge x y := Edge.ofTruncated a
@@ -48,9 +80,19 @@ theorem exists_coherentIso_of_isomorphic_vertices {Q : SSet.{u}} [Q.Quasicategor
     apply (SSet.yonedaEquiv (X := Q) (n := ⦋1⦌)).symm.injective
     change SSet.yonedaEquiv.symm (h.app _ coherentIso.hom.edge) = f
     rw [← yonedaEquiv_symm_comp, hh]
-  refine ⟨h, ?_, ?_⟩
-  · exact (coherentIso.hom.map h).src_eq.symm.trans ((congrArg (Q.δ 1) hEdge).trans edge.src_eq)
-  · exact (coherentIso.hom.map h).tgt_eq.symm.trans ((congrArg (Q.δ 0) hEdge).trans edge.tgt_eq)
+  have h₀ := (coherentIso.hom.map h).src_eq.symm.trans ((congrArg (Q.δ 1) hEdge).trans edge.src_eq)
+  have h₁ := (coherentIso.hom.map h).tgt_eq.symm.trans ((congrArg (Q.δ 0) hEdge).trans edge.tgt_eq)
+  refine ⟨h, h₀, h₁, ?_⟩
+  rw [show (coherentIso.hom.map h).ofEq h₀ h₁ = edge from Edge.ext hEdge]
+  exact homMk_eq_of_toEdgeHomotopyCategory e.hom a ha
+
+/-- An isomorphism of vertices in the homotopy category is realized by the coherent interval. -/
+theorem exists_coherentIso_of_isomorphic_vertices {Q : SSet.{u}} [Q.Quasicategory]
+    {x y : Q _⦋0⦌} (e : HomotopyCategory.mk x ≅ HomotopyCategory.mk y) :
+    ∃ (h : coherentIso.{u} ⟶ Q),
+      h.app (op ⦋0⦌) coherentIso.x₀ = x ∧ h.app (op ⦋0⦌) coherentIso.x₁ = y := by
+  obtain ⟨h, h₀, h₁, _⟩ := exists_coherentIso_representing_iso e
+  exact ⟨h, h₀, h₁⟩
 
 /-- If the restriction of a map along a monomorphism is isomorphic to a
 prescribed diagram, the diagram extends along that same monomorphism. -/
