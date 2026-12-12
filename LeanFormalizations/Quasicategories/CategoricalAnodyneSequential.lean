@@ -54,7 +54,8 @@ private theorem transposeCylinder_pre {K A B Q : SSet.{u}} (i : A ⟶ B)
   simp only [transposeCylinder, uncurry_pre_app, ← curry_natural_left, ← Category.assoc]
   rw [braiding_naturality_right]
 
-private theorem hasLiftingProperty_pre_swap {A B K L Q : SSet.{u}}
+/-- Transpose a lifting problem between two restriction maps into the same simplicial set. -/
+theorem hasLiftingProperty_pre_swap {A B K L Q : SSet.{u}}
     (i : A ⟶ B) (k : K ⟶ L) (h : HasLiftingProperty k ((pre i).app Q)) :
     HasLiftingProperty i ((pre k).app Q) where
   sq_hasLift {a b} sq := by
