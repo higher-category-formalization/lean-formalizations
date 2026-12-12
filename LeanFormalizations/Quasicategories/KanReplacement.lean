@@ -78,10 +78,13 @@ theorem hasSimplicialHomotopyInverse_kanReplacementUnit (X : SSet.{u}) [X.KanCom
     exists_relativeDeformationRetraction_of_anodyne i hi
   exact hasSimplicialHomotopyInverse_of_strictRetraction i r w H h₀ h₁
 
-private def replacementClassObj (X : SSet.{u}) : KanHomotopyCategory.{u} :=
+/-- The Kan replacement as an object of the homotopy category of Kan complexes. -/
+@[expose]
+def replacementClassObj (X : SSet.{u}) : KanHomotopyCategory.{u} :=
   ⟨kanReplacement.obj X, kanComplex_kanReplacement X⟩
 
 /-- Take the Kan replacement and pass to its simplicial homotopy class on maps. -/
+@[expose]
 def toKanHomotopyCategory : SSet.{u} ⥤ KanHomotopyCategory.{u} where
   obj := replacementClassObj
   map f := classOf (kanReplacement.map f)
