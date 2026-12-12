@@ -28,20 +28,27 @@ namespace SSet
 
 variable {D : Type w} [Category.{v} D]
 
-/-- Any functor inverting categorical equivalences identifies representatives
-of the same function-space class into a quasicategory. -/
-theorem map_eq_of_functionSpaceIsoClass_eq (F : SSet.{u} ⥤ D)
-    (hF : categoricalEquivalences.IsInvertedBy F)
+/-- To identify two representatives of a function-space class it suffices
+to invert the coherent cylinder projection at their common source. -/
+theorem map_eq_of_functionSpaceIsoClass_eq_of_isIso_cylinder (F : SSet.{u} ⥤ D)
     {X Q : SSet.{u}} [Q.Quasicategory] {f g : X ⟶ Q}
+    (hc : IsIso (F.map (fst X coherentIso.{u})))
     (h : functionSpaceIsoClass f = functionSpaceIsoClass g) : F.map f = F.map g := by
   obtain ⟨H, h₀, h₁⟩ := exists_coherentCylinder_of_functionSpaceIsoClass_eq h
-  have : IsIso (F.map (fst X coherentIso.{u})) :=
-    hF _ (categoricalEquivalence_of_rlp_monomorphisms (coherentIso.rlp_cylinder_fst X))
   have e : F.map (lift (𝟙 X) (SSet.const coherentIso.x₀)) =
       F.map (lift (𝟙 X) (SSet.const coherentIso.x₁)) := by
     rw [← cancel_mono (F.map (fst X coherentIso.{u})), ← F.map_comp, ← F.map_comp,
       lift_fst, lift_fst]
   rw [← h₀, ← h₁, F.map_comp, F.map_comp, e]
+
+/-- Any functor inverting categorical equivalences identifies representatives
+of the same function-space class into a quasicategory. -/
+theorem map_eq_of_functionSpaceIsoClass_eq (F : SSet.{u} ⥤ D)
+    (hF : categoricalEquivalences.IsInvertedBy F)
+    {X Q : SSet.{u}} [Q.Quasicategory] {f g : X ⟶ Q}
+    (h : functionSpaceIsoClass f = functionSpaceIsoClass g) : F.map f = F.map g :=
+  map_eq_of_functionSpaceIsoClass_eq_of_isIso_cylinder F
+    (hF _ (categoricalEquivalence_of_rlp_monomorphisms (coherentIso.rlp_cylinder_fst X))) h
 
 private noncomputable abbrev oppositeTest (Q : SSet.{u}) : SSet.{u} ⥤ (Type u)ᵒᵖ :=
   (MonoidalClosed.internalHom ⋙ (evaluation SSet SSet).obj Q ⋙
