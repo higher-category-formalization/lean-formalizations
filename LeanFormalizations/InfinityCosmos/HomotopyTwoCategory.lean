@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.AlgebraicTopology.Quasicategory.TwoTruncatedQuasicategory
+public import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 public import Mathlib.AlgebraicTopology.SimplicialCategory.Basic
 public import Mathlib.AlgebraicTopology.SimplicialSet.HoFunctorMonoidal
 public import Mathlib.CategoryTheory.Bicategory.CatEnriched
@@ -72,21 +72,8 @@ with the specified endpoints. -/
 theorem exists_edge {X Y : C} [SSet.Quasicategory (sHom X Y)] {f g : of X ⟶ of Y}
     (α : f ⟶ g) :
     ∃ e : (sHom X Y).Edge (homEquiv' X Y f) (homEquiv' X Y g),
-      SSet.HomotopyCategory.homMk e = twoCellEquiv α := by
-  let Z := sHom X Y
-  have represents (x y : Z.HomotopyCategory) (a : x ⟶ y) :
-      ∃ e : Z.Edge (SSet.HomotopyCategory.objEquiv x) (SSet.HomotopyCategory.objEquiv y),
-        SSet.HomotopyCategory.homMk e = a := by
-    induction a using SSet.HomotopyCategory.hom_rec with
-    | homMk e => exact ⟨e, rfl⟩
-    | comp a b ha hb =>
-      obtain ⟨e, rfl⟩ := ha
-      obtain ⟨d, rfl⟩ := hb
-      let : SSet.Quasicategory Z := inferInstanceAs (SSet.Quasicategory (sHom X Y))
-      obtain ⟨⟨k, hk⟩⟩ := SSet.Truncated.Quasicategory₂.fill21 e.toTruncated d.toTruncated
-      exact ⟨SSet.Edge.ofTruncated k, (SSet.HomotopyCategory.homMk_comp_homMk
-        (SSet.Edge.CompStruct.ofTruncated hk)).symm⟩
-  exact represents _ _ (twoCellEquiv α)
+      SSet.HomotopyCategory.homMk e = twoCellEquiv α :=
+  Quasicategories.exists_edge_of_homotopyCategory_hom (X := sHom X Y) (twoCellEquiv α)
 
 end HomotopyTwoCategory
 
