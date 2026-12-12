@@ -14,8 +14,10 @@ an ambient boundary diagram to which the initial or final vertex condition appli
 The terminal map of the right mapping simplicial set consequently lifts
 against the generating boundary inclusions. The same boundary construction
 with an arbitrary base simplex gives lifting for the projection from
-the overcategory at a final vertex. See Lurie, *Higher Topos
-Theory*, Proposition 1.2.12.4 and Remark 1.2.12.6, and Cnossen, *Stable Homotopy Theory
+the overcategory at a final vertex. Conversely, lifting for this projection
+recovers the boundary condition for any simplicial set. See Lurie, *Higher Topos
+Theory*, [Definition 1.2.12.3](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=63),
+Proposition 1.2.12.4 and Remark 1.2.12.6, and Cnossen, *Stable Homotopy Theory
 and Higher Algebra*, Definition 1.7.7.
 -/
 
@@ -229,5 +231,91 @@ theorem rlp_leftJoinExtensionsProjection_of_isFinal {X : SSet.{u}} (y : X _⦋0�
       exact (adj.homEquiv_naturality_left ι gJ).symm.trans
         ((congrArg (adj.homEquiv H p) hJ).trans ((adj.homEquiv H p).apply_symm_apply a))
     · exact (simplicialJoinUnderRight_homEquiv_projection gJ).trans baseFill
+
+open SSet in
+private theorem fillEdgeBoundary_of_projection {X : SSet.{u}} (y : X _⦋0⦌)
+    (h : (monomorphisms SSet.{u}).rlp
+      (leftJoinExtensionsProjection (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X)))
+    (f : (∂Δ[1] : SSet.{u}) ⟶ X) (hf : f.app (op ⦋0⦌) (boundaryLastVertex 0) = y) :
+    ∃ g : (Δ[1] : SSet.{u}) ⟶ X, (boundary 1).ι ≫ g = f := by
+  let P := (Δ[0] : SSet.{u})
+  let q := leftJoinExtensionsProjection (SSet.const y : P ⟶ X)
+  let x := yonedaEquiv (boundary.ι (1 : Fin 2) ≫ f)
+  have h₀ : Limits.IsInitial (∂Δ[0] : SSet.{u}) := by
+    rw [boundary_zero]
+    exact Subcomplex.isInitialBot
+  let sq : CommSq (h₀.to _) (boundary 0).ι q (SSet.const x) := ⟨h₀.hom_ext _ _⟩
+  obtain ⟨l⟩ := ((h (boundary 0).ι inferInstance).sq_hasLift sq).exists_lift
+  let v : P ⟶ rightMappingSpace x y := (homFiberAtVertexEquiv q x).symm ⟨l.l, l.fac_right⟩
+  let e := rightMappingSpaceVertexEquiv x y (yonedaEquiv v)
+  refine ⟨yonedaEquiv.symm e.edge, boundary.hom_ext ?_⟩
+  intro j
+  rw [← Category.assoc, boundary.ι_ι]
+  fin_cases j
+  · have last : yonedaEquiv (boundary.ι.{u} (0 : Fin 2)) = boundaryLastVertex 0 := by
+      apply Subtype.ext
+      change (boundary 1).ι.app (op ⦋0⦌) (yonedaEquiv (boundary.ι (0 : Fin 2))) = _
+      rw [← yonedaEquiv_comp, boundary.ι_ι, stdSimplex.δ_zero_eq_const, yonedaEquiv_const]
+      rfl
+    change stdSimplex.δ 0 ≫ yonedaEquiv.symm e.edge = boundary.ι 0 ≫ f
+    rw [e.δ_zero_yonedaEquiv_symm, ← hf, ← last, ← yonedaEquiv_comp, Equiv.symm_apply_apply]
+  · change stdSimplex.δ 1 ≫ yonedaEquiv.symm e.edge = boundary.ι 1 ≫ f
+    rw [e.δ_one_yonedaEquiv_symm]
+    exact yonedaEquiv.symm_apply_apply _
+
+/-- If the point-overcategory projection lifts against all monomorphisms,
+every positive-dimensional boundary ending at the point extends. -/
+theorem isFinal_of_rlp_leftJoinExtensionsProjection {X : SSet.{u}} (y : X _⦋0⦌)
+    (h : (monomorphisms SSet.{u}).rlp
+      (leftJoinExtensionsProjection (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X))) :
+    IsFinal X y := by
+  intro n f hf
+  cases n with
+  | zero => exact fillEdgeBoundary_of_projection y h f hf
+  | succ n =>
+    let P := (Δ[0] : SSet.{u})
+    let A := (∂Δ[n + 1] : SSet.{u})
+    let D := (Δ[n + 1] : SSet.{u})
+    let i := (SSet.boundary (n + 1)).ι
+    let p := Under.mk (SSet.const y : P ⟶ X)
+    let q := leftJoinExtensionsProjection p.hom
+    let adj := simplicialJoinUnderRightAdjunction P
+    let po := suffixPointJoinBoundary_isPushout.{u} n
+    let d : (simplicialJoinUnderRight P).obj A ⟶ p :=
+      Under.homMk (suffixPointJoinBoundaryToBoundary n ≫ f) (by
+        change simplicialJoinInr A P ≫ suffixPointJoinBoundaryToBoundary n ≫ f = SSet.const y
+        rw [← Category.assoc, suffixPointJoinBoundary_lastVertex, SSet.const_comp, hf])
+    let b := suffixPointJoinBaseToBoundary n ≫ f
+    let a := (adj.homEquiv A p) d
+    have sq : CommSq a i q b := by
+      constructor
+      change (adj.homEquiv A p d) ≫ leftJoinExtensionsProjection p.hom = i ≫ b
+      rw [simplicialJoinUnderRight_homEquiv_projection]
+      exact po.w_assoc f
+    obtain ⟨l⟩ := ((h i inferInstance).sq_hasLift sq).exists_lift
+    let c := (adj.homEquiv D p).symm l.l
+    have hd : (simplicialJoinUnderRight P).map i ≫ c = d :=
+      (adj.homEquiv_naturality_left_symm (Y := p) i l.l).symm.trans
+        ((congrArg (adj.homEquiv A p).symm l.fac_left).trans
+          ((adj.homEquiv A p).symm_apply_apply d))
+    have hb : simplicialJoinInl D P ≫ c.right = b :=
+      (simplicialJoinUnderRight_homEquiv_projection c).symm.trans
+        ((congrArg (· ≫ q) ((adj.homEquiv D p).apply_symm_apply l.l)).trans l.fac_right)
+    let m : simplicialJoin D P ⟶ X := c.right
+    let e := simplicialJoinStdIso.{u} (n + 1) 0
+    refine ⟨e.inv ≫ m, po.hom_ext ?_ ?_⟩
+    · rw [← Category.assoc, suffixPointJoinBoundaryToBoundary_ι n, Category.assoc,
+        Iso.hom_inv_id_assoc]
+      exact congrArg Under.Hom.right hd
+    · rw [← Category.assoc, suffixPointJoinBaseToBoundary_ι, ← suffixPointJoinStdIso_base,
+        Category.assoc, Iso.hom_inv_id_assoc]
+      exact hb
+
+/-- HTT Definition 1.2.12.3. For any simplicial set, strong finality is
+equivalent to the trivial fibration condition on the overcategory projection. -/
+theorem isFinal_iff_rlp_leftJoinExtensionsProjection {X : SSet.{u}} (y : X _⦋0⦌) :
+    IsFinal X y ↔ (monomorphisms SSet.{u}).rlp
+      (leftJoinExtensionsProjection (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X)) :=
+  ⟨rlp_leftJoinExtensionsProjection_of_isFinal y, isFinal_of_rlp_leftJoinExtensionsProjection y⟩
 
 end LeanFormalizations.Quasicategories
