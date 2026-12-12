@@ -13,6 +13,13 @@ are the induced functors on the homotopy categories of the simplicial homs.
 
 Riehl–Verity, *Elements of ∞-Category Theory*, Proposition 10.3.1 states that
 a cosmological biequivalence induces a biequivalence of homotopy 2-categories.
+
+The endpoint transport in `mapHom_hComp` adapts Mathlib's
+[`CatEnrichedOrdinary.hComp_assoc`](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/CategoryTheory/Bicategory/CatEnriched.lean#L302-L313)
+by Mario Carneiro and Emily Riehl. Copyright (c) 2025 Mario Carneiro.
+All rights reserved. The adapted portion is licensed under Apache-2.0
+(see `LICENSES/Mathlib-Apache-2.0.txt`). Original contributions are
+licensed under MIT OR Apache-2.0.
 -/
 
 @[expose] public section
