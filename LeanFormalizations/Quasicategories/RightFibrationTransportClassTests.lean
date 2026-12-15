@@ -1,6 +1,7 @@
 module
 
 import LeanFormalizations.Quasicategories.RightFibrationTransportClass
+import LeanFormalizations.Quasicategories.RightFibrationLocalizedTransport
 
 open CategoryTheory Limits MorphismProperty Opposite
 open scoped Simplicial
@@ -81,6 +82,24 @@ private theorem reverseTransport_not_iso :
   obtain ⟨f, _⟩ := Quot.mk_surjective
     (inv (reverseEdgeTransport initialPoint rightFibrations_initialPoint (𝟙 B)))
   exact noPointAtTerminal (pointAtInitial ≫ f)
+
+-- The original coface at vertex zero is inverted; the other one still need not be.
+example : IsIso (localizedEdgeVertexInclusion initialPoint rightFibrations_initialPoint (𝟙 B) 1) :=
+  isIso_localizedEdgeVertexInclusion_initial _ _ _
+
+private theorem localizedTerminalInclusion_not_iso :
+    ¬ IsIso (localizedEdgeVertexInclusion initialPoint rightFibrations_initialPoint (𝟙 B) 0) :=
+  fun h ↦ reverseTransport_not_iso
+    ((isIso_localizedEdgeVertexInclusion_terminal_iff _ _ _).mp h)
+
+#print axioms leftAnodyneExtensions_edgeVertexFiberInclusion_initial
+#print axioms localizedEdgeVertexInclusion
+#print axioms localizedEdgeVertexInclusion_eq_map
+#print axioms reverseEdgeTransport_localized_triangle
+#print axioms isIso_localizedEdgeVertexInclusion_initial
+#print axioms reverseEdgeTransport_eq_localized_terminal_comp_inv_initial
+#print axioms isIso_localizedEdgeVertexInclusion_terminal_iff
+#print axioms localizedTerminalInclusion_not_iso
 
 #print axioms rightVertexFiber
 #print axioms rightEdgeSectionObj
