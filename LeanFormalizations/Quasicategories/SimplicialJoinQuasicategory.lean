@@ -3,8 +3,8 @@ module
 public import LeanFormalizations.Quasicategories.SimplicialJoinMonomorphisms
 public import LeanFormalizations.Quasicategories.SimplicialJoinUnit
 public import Mathlib.AlgebraicTopology.Quasicategory.Nerve
+public import Mathlib.AlgebraicTopology.SimplicialSet.Monoidal
 import LeanFormalizations.Quasicategories.SimplicialJoinStdNaturality
-import Mathlib.AlgebraicTopology.SimplicialSet.Monoidal
 import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
 
 /-!
@@ -284,6 +284,78 @@ private theorem pure_right (f : T ⟶ simplicialJoin X Y) (h : f ≫ color X Y =
   apply factor_of_simplices
   intro k a
   exact (pure_simplex (a ≫ f)).2 (by rw [Category.assoc, h, pre_endpoint])
+
+/-- The interval coordinate of a simplicial join, obtained by collapsing both factors to
+`Δ[0]`. -/
+def simplicialJoinColor (X Y : SSet.{u}) : simplicialJoin X Y ⟶ Δ[1] :=
+  color X Y
+
+theorem simplicialJoinColor_eq (X Y : SSet.{u}) :
+    simplicialJoinColor X Y =
+      simplicialJoinBifunctor.map (stdSimplex.isTerminalObj₀.from X ×ₘ
+        stdSimplex.isTerminalObj₀.from Y) ≫ (simplicialJoinStdIso 0 0).hom := by
+  have hx : point X = stdSimplex.isTerminalObj₀.from X := stdSimplex.isTerminalObj₀.hom_ext _ _
+  have hy : point Y = stdSimplex.isTerminalObj₀.from Y := stdSimplex.isTerminalObj₀.hom_ext _ _
+  rw [simplicialJoinColor, color, hx, hy]
+
+@[reassoc]
+theorem simplicialJoinColor_naturality {X' Y' : SSet.{u}} (f : X ⟶ X') (g : Y ⟶ Y') :
+    simplicialJoinBifunctor.map (f ×ₘ g) ≫ simplicialJoinColor X' Y' =
+      simplicialJoinColor X Y := by
+  have hx : f ≫ point X' = point X := stdSimplex.isTerminalObj₀.hom_ext _ _
+  have hy : g ≫ point Y' = point Y := stdSimplex.isTerminalObj₀.hom_ext _ _
+  have h : (f ×ₘ g) ≫ (point X' ×ₘ point Y') = (point X ×ₘ point Y) := Prod.ext hx hy
+  rw [simplicialJoinColor, simplicialJoinColor, color, color, ← Category.assoc, ← Functor.map_comp, h]
+
+@[reassoc]
+theorem simplicialJoinInl_color (X Y : SSet.{u}) :
+    simplicialJoinInl X Y ≫ simplicialJoinColor X Y =
+      stdSimplex.isTerminalObj₀.from X ≫ stdSimplex.δ (1 : Fin 2) := by
+  rw [stdSimplex.δ_one_eq_const, SSet.comp_const]
+  exact inl_color X Y
+
+@[reassoc]
+theorem simplicialJoinInr_color (X Y : SSet.{u}) :
+    simplicialJoinInr X Y ≫ simplicialJoinColor X Y =
+      stdSimplex.isTerminalObj₀.from Y ≫ stdSimplex.δ (0 : Fin 2) := by
+  rw [stdSimplex.δ_zero_eq_const, SSet.comp_const]
+  exact inr_color X Y
+
+private theorem isPullback_of_endpoint_factorization {A B : SSet.{u}} {i : A ⟶ B} [Mono i]
+    {c : B ⟶ Δ[1]} {e : Δ[0] ⟶ Δ[1]}
+    (w : i ≫ c = stdSimplex.isTerminalObj₀.from A ≫ e)
+    (factor : ∀ s : PullbackCone c e, ∃ a, a ≫ i = s.fst) :
+    IsPullback i (stdSimplex.isTerminalObj₀.from A) c e := by
+  refine IsPullback.of_isLimit' ⟨w⟩
+    (PullbackCone.IsLimit.mk w (fun s ↦ (factor s).choose) (fun s ↦ (factor s).choose_spec) ?_ ?_)
+  · intro s
+    exact stdSimplex.isTerminalObj₀.hom_ext _ _
+  · intro s m hm _
+    exact (cancel_mono i).1 (hm.trans (factor s).choose_spec.symm)
+
+/-- The left inclusion is the strict fiber of the interval coordinate over vertex zero. -/
+theorem isPullback_simplicialJoinInl_color (X Y : SSet.{u}) :
+    IsPullback (simplicialJoinInl X Y) (stdSimplex.isTerminalObj₀.from X)
+      (simplicialJoinColor X Y) (stdSimplex.δ (1 : Fin 2)) := by
+  let : Mono (simplicialJoinInl X Y) := mono_inl X Y
+  refine isPullback_of_endpoint_factorization (simplicialJoinInl_color X Y) fun s ↦ ?_
+  have hs : s.fst ≫ color X Y = endpoint s.pt 0 := by
+    refine s.condition.trans ((congrArg (s.snd ≫ ·) stdSimplex.δ_one_eq_const).trans ?_)
+    exact SSet.comp_const _ _
+  obtain ⟨a, ha⟩ := pure_left s.fst hs
+  exact ⟨a, ha.symm⟩
+
+/-- The right inclusion is the strict fiber of the interval coordinate over vertex one. -/
+theorem isPullback_simplicialJoinInr_color (X Y : SSet.{u}) :
+    IsPullback (simplicialJoinInr X Y) (stdSimplex.isTerminalObj₀.from Y)
+      (simplicialJoinColor X Y) (stdSimplex.δ (0 : Fin 2)) := by
+  let : Mono (simplicialJoinInr X Y) := mono_inr X Y
+  refine isPullback_of_endpoint_factorization (simplicialJoinInr_color X Y) fun s ↦ ?_
+  have hs : s.fst ≫ color X Y = endpoint s.pt 1 := by
+    refine s.condition.trans ((congrArg (s.snd ≫ ·) stdSimplex.δ_zero_eq_const).trans ?_)
+    exact SSet.comp_const _ _
+  obtain ⟨a, ha⟩ := pure_right s.fst hs
+  exact ⟨a, ha.symm⟩
 
 -- Equality on the two fibers of the common interval map detects equality.
 private theorem color_ext (f g : T ⟶ simplicialJoin X Y)
