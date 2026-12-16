@@ -108,7 +108,8 @@ def leftJoinExtensionsArrow (K : SSet.{u}) : Under K ⥤ Arrow SSet.{u} where
         f.right.app d (SSet.yonedaEquiv (simplicialJoinInl (SSet.stdSimplex.obj d.unop) K ≫ s.right))
       rw [← Category.assoc, SSet.yonedaEquiv_comp])
 
-private theorem joinPoints_inl :
+/-- The first point of the join of two standard points is the source vertex of the edge. -/
+theorem simplicialJoinStdIso_zero_zero_inl :
     simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫ (simplicialJoinStdIso 0 0).hom =
       SSet.stdSimplex.δ (1 : Fin 2) := by
   rw [simplicialJoinStdIso_inl]
@@ -117,7 +118,8 @@ private theorem joinPoints_inl :
   fin_cases i
   rfl
 
-private theorem joinPoints_inr :
+/-- The second point of the join of two standard points is the target vertex of the edge. -/
+theorem simplicialJoinStdIso_zero_zero_inr :
     simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0] ≫ (simplicialJoinStdIso 0 0).hom =
       SSet.stdSimplex.δ (0 : Fin 2) := by
   rw [simplicialJoinStdIso_inr]
@@ -146,8 +148,8 @@ example : ∃ q : (joinExtensions (SSet.stdSimplex.{u}.δ (1 : Fin 2))) _⦋0⦌
     (joinExtensionsProjection _).app (op ⦋0⦌) q =
       SSet.yonedaEquiv (SSet.stdSimplex.δ (0 : Fin 2)) := by
   refine ⟨(joinExtensionsSimplexEquiv _ ⦋0⦌).symm ⟨(simplicialJoinStdIso 0 0).hom,
-    joinPoints_inl⟩, ?_⟩
-  exact congrArg SSet.yonedaEquiv joinPoints_inr
+    simplicialJoinStdIso_zero_zero_inl⟩, ?_⟩
+  exact congrArg SSet.yonedaEquiv simplicialJoinStdIso_zero_zero_inr
 
 -- An extension in the reverse direction would reverse the order of the two vertices.
 example : ¬ ∃ q : (joinExtensions (SSet.stdSimplex.{u}.δ (0 : Fin 2))) _⦋0⦌,
@@ -159,12 +161,12 @@ example : ¬ ∃ q : (joinExtensions (SSet.stdSimplex.{u}.δ (0 : Fin 2))) _⦋0
   let f := e.inv ≫ extension.val
   have h₀ : SSet.stdSimplex.δ (1 : Fin 2) ≫ f = SSet.stdSimplex.δ (0 : Fin 2) := by
     dsimp only [f, e]
-    rw [← joinPoints_inl, Category.assoc, Iso.hom_inv_id_assoc]
+    rw [← simplicialJoinStdIso_zero_zero_inl, Category.assoc, Iso.hom_inv_id_assoc]
     exact extension.property
   have h₁ : SSet.stdSimplex.δ (0 : Fin 2) ≫ f = SSet.stdSimplex.δ (1 : Fin 2) := by
     calc
       _ = (simplicialJoinInr Δ[0] Δ[0] ≫ e.hom) ≫ f :=
-        congrArg (fun v ↦ v ≫ f) joinPoints_inr.symm
+        congrArg (fun v ↦ v ≫ f) simplicialJoinStdIso_zero_zero_inr.symm
       _ = simplicialJoinInr Δ[0] Δ[0] ≫ extension.val := by
         dsimp only [f]
         rw [Category.assoc, Iso.hom_inv_id_assoc]
@@ -176,8 +178,8 @@ example : ∃ q : (leftJoinExtensions (SSet.stdSimplex.{u}.δ (0 : Fin 2))) _⦋
     (leftJoinExtensionsProjection _).app (op ⦋0⦌) q =
       SSet.yonedaEquiv (SSet.stdSimplex.δ (1 : Fin 2)) := by
   refine ⟨(leftJoinExtensionsSimplexEquiv _ ⦋0⦌).symm ⟨(simplicialJoinStdIso 0 0).hom,
-    joinPoints_inr⟩, ?_⟩
-  exact congrArg SSet.yonedaEquiv joinPoints_inl
+    simplicialJoinStdIso_zero_zero_inr⟩, ?_⟩
+  exact congrArg SSet.yonedaEquiv simplicialJoinStdIso_zero_zero_inl
 
 example : ¬ ∃ q : (leftJoinExtensions (SSet.stdSimplex.{u}.δ (1 : Fin 2))) _⦋0⦌,
     (leftJoinExtensionsProjection _).app (op ⦋0⦌) q =
@@ -189,14 +191,14 @@ example : ¬ ∃ q : (leftJoinExtensions (SSet.stdSimplex.{u}.δ (1 : Fin 2))) _
   have h₀ : SSet.stdSimplex.δ (1 : Fin 2) ≫ f = SSet.stdSimplex.δ (0 : Fin 2) := by
     calc
       _ = (simplicialJoinInl Δ[0] Δ[0] ≫ e.hom) ≫ f :=
-        congrArg (fun v ↦ v ≫ f) joinPoints_inl.symm
+        congrArg (fun v ↦ v ≫ f) simplicialJoinStdIso_zero_zero_inl.symm
       _ = simplicialJoinInl Δ[0] Δ[0] ≫ extension.val := by
         dsimp only [f]
         rw [Category.assoc, Iso.hom_inv_id_assoc]
       _ = _ := SSet.yonedaEquiv.injective hq
   have h₁ : SSet.stdSimplex.δ (0 : Fin 2) ≫ f = SSet.stdSimplex.δ (1 : Fin 2) := by
     dsimp only [f, e]
-    rw [← joinPoints_inr, Category.assoc, Iso.hom_inv_id_assoc]
+    rw [← simplicialJoinStdIso_zero_zero_inr, Category.assoc, Iso.hom_inv_id_assoc]
     exact extension.property
   exact not_reversesWalkingArrow f h₀ h₁
 
