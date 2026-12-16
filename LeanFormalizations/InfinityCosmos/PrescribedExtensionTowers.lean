@@ -24,8 +24,12 @@ We use the Mathlib APIs below under the Apache-2.0 license.
   Copyright (c) 2022 Kim Morrison.
 * [Stability under base change][mathlib-base-change] by Andrew Yang and Joël Riou.
   Copyright (c) 2022 Andrew Yang.
+* [Base change of right lifting properties][mathlib-rlp] by Jack McKoen and Joël Riou.
+  Copyright (c) 2024 Jack McKoen.
 * [Kan fibrations][mathlib-fibration] and [fibrant objects][mathlib-fibrant]
   by Joël Riou. Copyright (c) 2025 Joël Riou.
+* [Preorder arrows][mathlib-preorder] by Stephen Morgan, Kim Morrison, Johannes Hölzl
+  and Reid Barton. Copyright (c) 2017 Kim Morrison.
 * [Limit map][mathlib-limit] by Reid Barton, Mario Carneiro, Kim Morrison and
   Floris van Doorn. Copyright (c) 2018 Kim Morrison.
 
@@ -33,10 +37,12 @@ We use the Mathlib APIs below under the Apache-2.0 license.
 [elements]: https://math.jhu.edu/~eriehl/elements.pdf#page=204
 [mathlib-pullback]: https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/CategoryTheory/Limits/Shapes/Pullback/HasPullback.lean#L253-L269
 [mathlib-iso]: https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/CategoryTheory/Limits/Shapes/Pullback/IsPullback/Defs.lean#L191-L207
-[mathlib-base-change]: https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/CategoryTheory/MorphismProperty/Limits.lean#L156-L162
+[mathlib-base-change]: https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/CategoryTheory/MorphismProperty/Limits.lean#L105-L109
+[mathlib-rlp]: https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/CategoryTheory/MorphismProperty/LiftingProperty.lean#L66-L70
 [mathlib-fibration]: https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/AlgebraicTopology/SimplicialSet/CategoryWithFibrations.lean#L83-L93
 [mathlib-fibrant]: https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/AlgebraicTopology/ModelCategory/IsCofibrant.lean#L95-L100
-[mathlib-limit]: https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/CategoryTheory/Limits/HasLimits.lean#L244-L254
+[mathlib-preorder]: https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/CategoryTheory/Category/Preorder.lean#L64-L67
+[mathlib-limit]: https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/CategoryTheory/Limits/HasLimits.lean#L236-L250
 -/
 
 public section
