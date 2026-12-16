@@ -4,6 +4,8 @@ public import LeanFormalizations.Quasicategories.LeftRightFibrations
 public import LeanFormalizations.Quasicategories.PrefixPointJoinHorn
 public import LeanFormalizations.Quasicategories.UndercategoryRelativeComparison
 public import Mathlib.AlgebraicTopology.SimplicialSet.CategoryWithFibrations
+import LeanFormalizations.Quasicategories.FibrationDuality
+import LeanFormalizations.Quasicategories.SimplicialJoinOpposite
 
 /-!
 # The apex inclusion of a simplicial cone
@@ -113,5 +115,29 @@ theorem leftAnodyneExtensions_simplicialJoinInl_point (K : SSet.{u}) :
         (adj.homEquiv K (Under.mk a)).apply_symm_apply _]
     exact sq'.fac_right
   exact CommSq.HasLift.mk' ⟨l.right, Under.w l, congrArg Under.Hom.right eq⟩
+
+private noncomputable def opJoinPointIso (K : SSet.{u}) :
+    (simplicialJoin K (Δ[0] : SSet.{u})).op ≅ simplicialJoin (Δ[0] : SSet.{u}) K.op :=
+  simplicialJoinOpIso K Δ[0] ≪≫
+    simplicialJoinBifunctor.mapIso ((SSet.stdSimplex.opIso ⦋0⦌).prod (Iso.refl K.op))
+
+private theorem opJoinPointIso_inr (K : SSet.{u}) :
+    SSet.opFunctor.map (simplicialJoinInr K (Δ[0] : SSet.{u})) ≫ (opJoinPointIso K).hom =
+      (SSet.stdSimplex.opIso ⦋0⦌).hom ≫ simplicialJoinInl Δ[0] K.op := by
+  rw [opJoinPointIso, Iso.trans_hom, ← Category.assoc, simplicialJoinOpIso_inr]
+  exact simplicialJoinInl_naturality (SSet.stdSimplex.opIso ⦋0⦌).hom (𝟙 K.op)
+
+/-- The right apex of a cone is right anodyne, by reversing the join. -/
+theorem rightAnodyneExtensions_simplicialJoinInr_point (K : SSet.{u}) :
+    rightAnodyneExtensions (simplicialJoinInr K (Δ[0] : SSet.{u})) := by
+  intro E B p hp
+  let F := SSet.opEquivalence.{u}.functor
+  apply (F.hasLiftingProperty_iff_of_isEquivalence (simplicialJoinInr K Δ[0]) p).1
+  let e : Arrow.mk (F.map (simplicialJoinInr K Δ[0])) ≅
+      Arrow.mk (simplicialJoinInl (Δ[0] : SSet.{u}) K.op) :=
+    Arrow.isoMk (SSet.stdSimplex.opIso ⦋0⦌) (opJoinPointIso K) (opJoinPointIso_inr K).symm
+  exact (HasLiftingProperty.iff_of_arrow_iso_left e (F.map p)).2
+    (leftAnodyneExtensions_simplicialJoinInl_point K.op _
+      ((rightFibrations_iff_op_leftFibrations p).1 hp))
 
 end LeanFormalizations.Quasicategories
