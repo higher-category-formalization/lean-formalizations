@@ -43,6 +43,12 @@ private abbrev terminalArrow : C ⥤ Arrow C where
   app X := ιFunctorObj f (terminal.from X)
   naturality _ _ g := (ιFunctorObj_naturality f (terminalArrow.map g)).symm
 
+/-- The unit component is the pushout of the coproduct of cells chosen by
+the terminal attachment construction. -/
+def terminalCellAttachmentUnitCells (X : C) :
+    HomotopicalAlgebra.AttachCells.{u} f ((terminalCellAttachmentUnit f).app X) :=
+  attachCellsιFunctorObj f (terminal.from X)
+
 @[reassoc]
 private theorem terminalCellAttachmentUnit_naturality {X Y : C} (g : X ⟶ Y) :
     (terminalCellAttachmentUnit f).app X ≫ (terminalCellAttachment f).map g =
