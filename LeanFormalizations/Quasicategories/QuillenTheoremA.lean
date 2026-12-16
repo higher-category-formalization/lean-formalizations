@@ -1,11 +1,9 @@
 module
 
 public import LeanFormalizations.Quasicategories.Cofinality
-public import LeanFormalizations.Quasicategories.KanReplacement
+public import LeanFormalizations.Quasicategories.WeakContractibility
 public import LeanFormalizations.Quasicategories.LeftFibrationSmooth
-import all LeanFormalizations.Quasicategories.KanReplacement
 import LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
-import LeanFormalizations.Quasicategories.KanHomotopyInverse
 import LeanFormalizations.Quasicategories.PointUndercategoryInitial
 import LeanFormalizations.Quasicategories.PointOvercategoryFinal
 import LeanFormalizations.Quasicategories.InitialVertexLeftAnodyne
@@ -37,36 +35,10 @@ public section
 
 variable {A B C D : SSet.{u}}
 
-/-- Weak contractibility means that the map to the point becomes an
-isomorphism after Kan replacement and passage to homotopy classes. -/
-@[expose] def IsWeaklyContractible (X : SSet.{u}) : Prop :=
-  IsIso (toKanHomotopyCategory.map (terminal.from X))
-
-private theorem weak_iff_of_map (f : A ⟶ B) (hf : IsIso (toKanHomotopyCategory.map f)) :
-    IsWeaklyContractible A ↔ IsWeaklyContractible B := by
-  unfold IsWeaklyContractible
-  rw [show terminal.from A = f ≫ terminal.from B from terminal.hom_ext _ _,
-    toKanHomotopyCategory.map_comp]
-  exact ⟨fun _ ↦ IsIso.of_isIso_comp_left (toKanHomotopyCategory.map f) _, fun _ ↦ inferInstance⟩
-
-private theorem weak_iff_of_anodyne {f : A ⟶ B} (hf : anodyneExtensions f) :
-    IsWeaklyContractible A ↔ IsWeaklyContractible B :=
-  weak_iff_of_map f (isIso_toKanHomotopyCategory_map_of_anodyneExtensions hf)
-
-private theorem weak_iff_of_kan (A : SSet.{u}) [A.KanComplex] :
-    IsWeaklyContractible A ↔ (monomorphisms SSet.{u}).rlp (terminal.from A) := by
-  let : KanComplex (⊤_ SSet.{u}) := kanComplex_terminal
-  unfold IsWeaklyContractible
-  rw [isIso_toKanHomotopyCategory_map_iff_of_kan]
-  constructor
-  · rintro ⟨t, ⟨H⟩, ⟨K⟩⟩
-    exact rlp_monomorphisms_of_fibration_of_homotopyInverse _ t H K
-  · exact hasSimplicialHomotopyInverse_of_rlp_monomorphisms _
-
 private theorem weak_fiber_of_trivial {p : C ⟶ D} (hp : (monomorphisms SSet.{u}).rlp p)
     (v : (Δ[0] : SSet.{u}) ⟶ D) [KanComplex (pullback p v)] :
     IsWeaklyContractible (pullback p v) := by
-  apply (weak_iff_of_kan _).2
+  apply (isWeaklyContractible_iff_rlp_monomorphisms _).2
   let e := stdSimplex.isTerminalObj₀.{u}.uniqueUpToIso terminalIsTerminal
   rw [show terminal.from (pullback p v) = pullback.snd p v ≫ e.hom from terminal.hom_ext _ _]
   exact (monomorphisms SSet.{u}).rlp.comp_mem _ _
@@ -87,9 +59,12 @@ private theorem rightComma_iff_fiber [D.Quasicategory] {p : C ⟶ D}
   have hj : leftAnodyneExtensions j.left :=
     (isInitial_pointUndercategoryIdentity d).leftAnodyneExtensions_point
   have h : IsWeaklyContractible (pullback v p) ↔ IsWeaklyContractible (pullback q p) :=
-    weak_iff_of_anodyne (leftAnodyneExtensions_le_anodyneExtensions _ (leftAnodyne_pullback_of_rightFibrations hp j hj))
-  exact (weak_iff_of_map (pullbackSymmetry p q).hom inferInstance).trans
-    (h.symm.trans (weak_iff_of_map (pullbackSymmetry v p).hom inferInstance))
+    isWeaklyContractible_iff_of_anodyneExtensions
+      (leftAnodyneExtensions_le_anodyneExtensions _ (leftAnodyne_pullback_of_rightFibrations hp j hj))
+  exact (isWeaklyContractible_iff_of_isIso_toKanHomotopyCategory_map
+    (pullbackSymmetry p q).hom inferInstance).trans
+    (h.symm.trans (isWeaklyContractible_iff_of_isIso_toKanHomotopyCategory_map
+      (pullbackSymmetry v p).hom inferInstance))
 
 private theorem rightComma_iff_factor [D.Quasicategory] (f : C ⟶ D)
     (F : MapFactorizationData rightAnodyneExtensions rightFibrations f) (d : D _⦋0⦌) :
@@ -99,7 +74,8 @@ private theorem rightComma_iff_factor [D.Quasicategory] (f : C ⟶ D)
   have hq : leftFibrations q := leftFibrations_joinExtensionsProjection _
   let j : Over.mk f ⟶ Over.mk F.p := Over.homMk F.i F.fac
   have h : IsWeaklyContractible (pullback f q) ↔ IsWeaklyContractible (pullback F.p q) :=
-    weak_iff_of_anodyne (rightAnodyneExtensions_le_anodyneExtensions _ ((smoothMaps_of_leftFibrations hq) j F.hi))
+    isWeaklyContractible_iff_of_anodyneExtensions
+      (rightAnodyneExtensions_le_anodyneExtensions _ ((smoothMaps_of_leftFibrations hq) j F.hi))
   exact h.trans (rightComma_iff_fiber F.hp d)
 
 /-- Quillen's Theorem A (HTT 4.1.3.1). Only the target must be a quasicategory. -/
@@ -117,7 +93,7 @@ theorem isRightCofinal_iff_weaklyContractible [D.Quasicategory] (f : C ⟶ D) :
   · intro h
     apply rlp_monomorphisms_of_rightFibrations_of_trivial_vertexFibers F.p F.hp
     intro v
-    apply (weak_iff_of_kan _).1
+    apply (isWeaklyContractible_iff_rlp_monomorphisms _).1
     have e : v = SSet.const (SSet.yonedaEquiv v) :=
       SSet.yonedaEquiv.injective (SSet.yonedaEquiv_const _).symm
     rw [e]
@@ -137,9 +113,12 @@ private theorem leftComma_iff_fiber [D.Quasicategory] {p : C ⟶ D}
   have hj : rightAnodyneExtensions j.left :=
     (isFinal_pointOvercategoryIdentity d).rightAnodyneExtensions_point
   have h : IsWeaklyContractible (pullback v p) ↔ IsWeaklyContractible (pullback q p) :=
-    weak_iff_of_anodyne (rightAnodyneExtensions_le_anodyneExtensions _ ((smoothMaps_of_leftFibrations hp) j hj))
-  exact (weak_iff_of_map (pullbackSymmetry p q).hom inferInstance).trans
-    (h.symm.trans (weak_iff_of_map (pullbackSymmetry v p).hom inferInstance))
+    isWeaklyContractible_iff_of_anodyneExtensions
+      (rightAnodyneExtensions_le_anodyneExtensions _ ((smoothMaps_of_leftFibrations hp) j hj))
+  exact (isWeaklyContractible_iff_of_isIso_toKanHomotopyCategory_map
+    (pullbackSymmetry p q).hom inferInstance).trans
+    (h.symm.trans (isWeaklyContractible_iff_of_isIso_toKanHomotopyCategory_map
+      (pullbackSymmetry v p).hom inferInstance))
 
 private theorem leftComma_iff_factor [D.Quasicategory] (f : C ⟶ D)
     (F : MapFactorizationData leftAnodyneExtensions leftFibrations f) (d : D _⦋0⦌) :
@@ -149,7 +128,8 @@ private theorem leftComma_iff_factor [D.Quasicategory] (f : C ⟶ D)
   have hq : rightFibrations q := rightFibrations_leftJoinExtensionsProjection _
   let j : Over.mk f ⟶ Over.mk F.p := Over.homMk F.i F.fac
   have h : IsWeaklyContractible (pullback f q) ↔ IsWeaklyContractible (pullback F.p q) :=
-    weak_iff_of_anodyne (leftAnodyneExtensions_le_anodyneExtensions _ (leftAnodyne_pullback_of_rightFibrations hq j F.hi))
+    isWeaklyContractible_iff_of_anodyneExtensions
+      (leftAnodyneExtensions_le_anodyneExtensions _ (leftAnodyne_pullback_of_rightFibrations hq j F.hi))
   exact h.trans (leftComma_iff_fiber F.hp d)
 
 /-- Dual of Quillen's Theorem A. Only the target must be a quasicategory. -/
@@ -167,7 +147,7 @@ theorem isLeftCofinal_iff_weaklyContractible [D.Quasicategory] (f : C ⟶ D) :
   · intro h
     apply rlp_monomorphisms_of_leftFibrations_of_trivial_vertexFibers F.p F.hp
     intro v
-    apply (weak_iff_of_kan _).1
+    apply (isWeaklyContractible_iff_rlp_monomorphisms _).1
     have e : v = SSet.const (SSet.yonedaEquiv v) :=
       SSet.yonedaEquiv.injective (SSet.yonedaEquiv_const _).symm
     rw [e]
