@@ -136,25 +136,6 @@ private theorem hasLiftingProperty_higherBoundary {X Y : SSet.{u}} (f : X ⟶ Y)
     exact hc_base
   · rw [Category.assoc, hDown, Iso.inv_hom_id_assoc]
 
--- These are the two endpoint computations from `JoinExtensions.lean`.
-private theorem joinPointSource :
-    simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫ (simplicialJoinStdIso 0 0).hom =
-      stdSimplex.δ (1 : Fin 2) := by
-  rw [simplicialJoinStdIso_inl]
-  congr 1
-  ext i
-  fin_cases i
-  rfl
-
-private theorem joinPointTarget :
-    simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0] ≫ (simplicialJoinStdIso 0 0).hom =
-      stdSimplex.δ (0 : Fin 2) := by
-  rw [simplicialJoinStdIso_inr]
-  congr 1
-  ext i
-  fin_cases i
-  rfl
-
 /-- Surjectivity on vertices of right mapping spaces gives the edge lift. -/
 private theorem hasLiftingProperty_edgeBoundary {X Y : SSet.{u}} (f : X ⟶ Y)
     (hMap : ∀ x y, (monomorphisms SSet.{u}).rlp (rightMappingSpaceMap f x y)) :
@@ -171,10 +152,10 @@ private theorem hasLiftingProperty_edgeBoundary {X Y : SSet.{u}} (f : X ⟶ Y)
   have hy : boundary.ι (0 : Fin 2) ≫ a = SSet.const y := by
     rw [← yonedaEquiv_symm_zero, Equiv.symm_apply_apply]
   have hX : simplicialJoinInl P P ≫ e.hom ≫ g = SSet.const x' := by
-    rw [← Category.assoc, joinPointSource, ← boundary.ι_ι, Category.assoc,
+    rw [← Category.assoc, simplicialJoinStdIso_zero_zero_inl, ← boundary.ι_ι, Category.assoc,
       ← sq.w, ← Category.assoc, hx, SSet.const_comp]
   have hY : simplicialJoinInr P P ≫ e.hom ≫ g = SSet.const y' := by
-    rw [← Category.assoc, joinPointTarget, ← boundary.ι_ι, Category.assoc,
+    rw [← Category.assoc, simplicialJoinStdIso_zero_zero_inr, ← boundary.ι_ι, Category.assoc,
       ← sq.w, ← Category.assoc, hy, SSet.const_comp]
   let G := (rightMappingSpaceHomEquiv P x' y').symm ⟨e.hom ≫ g, hX, hY⟩
   have hEmpty : Limits.IsInitial (∂Δ[0] : SSet.{u}) := by
@@ -192,11 +173,11 @@ private theorem hasLiftingProperty_edgeBoundary {X Y : SSet.{u}} (f : X ⟶ Y)
     intro i
     fin_cases i
     · change boundary.ι (0 : Fin 2) ≫ (boundary 1).ι ≫ (e.inv ≫ F.val) = _
-      rw [← Category.assoc, boundary.ι_ι, ← joinPointTarget, Category.assoc,
+      rw [← Category.assoc, boundary.ι_ι, ← simplicialJoinStdIso_zero_zero_inr, Category.assoc,
         Iso.hom_inv_id_assoc]
       exact F.property.2.trans hy.symm
     · change boundary.ι (1 : Fin 2) ≫ (boundary 1).ι ≫ (e.inv ≫ F.val) = _
-      rw [← Category.assoc, boundary.ι_ι, ← joinPointSource, Category.assoc,
+      rw [← Category.assoc, boundary.ι_ι, ← simplicialJoinStdIso_zero_zero_inl, Category.assoc,
         Iso.hom_inv_id_assoc]
       exact F.property.1.trans hx.symm
   · rw [Category.assoc, hF, Iso.inv_hom_id_assoc]
