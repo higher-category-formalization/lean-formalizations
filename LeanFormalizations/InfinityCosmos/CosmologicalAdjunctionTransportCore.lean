@@ -38,33 +38,60 @@ section Reflection
 
 variable {B : Type u} {D : Type u'} [Bicategory.{w, v} B] [Bicategory.{w', v'} D]
   (F : Pseudofunctor B D) {a b : B} {f : a ⟶ b} {g : b ⟶ a}
-  (hF : ∀ X Y, (F.mapFunctor X Y).FullyFaithful)
+
+section Pair
+
+variable (hAA : (F.mapFunctor a a).FullyFaithful) (hAB : (F.mapFunctor a b).FullyFaithful)
+  (hBA : (F.mapFunctor b a).FullyFaithful) (hBB : (F.mapFunctor b b).FullyFaithful)
   (adj : Bicategory.Adjunction (F.map f) (F.map g))
 
-/-- Lift a specified adjunction by local full faithfulness, keeping both
-of the given 1-cells. -/
-def liftAdjunction : Bicategory.Adjunction f g := by
+/-- Lift an adjunction on two fixed 1-cells using the four hom-functors
+on their two endpoints. -/
+def liftAdjunctionOfFullyFaithful : Bicategory.Adjunction f g := by
   let η : 𝟙 a ⟶ f ≫ g :=
-    (hF a a).preimage ((F.mapId a).hom ≫ adj.unit ≫ (F.mapComp f g).inv)
+    hAA.preimage ((F.mapId a).hom ≫ adj.unit ≫ (F.mapComp f g).inv)
   let ε : g ≫ f ⟶ 𝟙 b :=
-    (hF b b).preimage ((F.mapComp g f).hom ≫ adj.counit ≫ (F.mapId b).inv)
+    hBB.preimage ((F.mapComp g f).hom ≫ adj.counit ≫ (F.mapId b).inv)
   have hη : F.map₂ η = (F.mapId a).hom ≫ adj.unit ≫ (F.mapComp f g).inv :=
-    (hF a a).map_preimage _
+    hAA.map_preimage _
   have hε : F.map₂ ε = (F.mapComp g f).hom ≫ adj.counit ≫ (F.mapId b).inv :=
-    (hF b b).map_preimage _
+    hBB.map_preimage _
   refine ⟨η, ε, ?_, ?_⟩
-  · apply (hF a b).map_injective
+  · apply hAB.map_injective
     change F.map₂ (leftZigzag η ε) = F.map₂ ((λ_ f).hom ≫ (ρ_ f).inv)
     simp [leftZigzag, bicategoricalComp, F.map₂_iso_inv, hη, hε]
     have t := adj.left_triangle
     simp [leftZigzag, bicategoricalComp, -Bicategory.Adjunction.left_triangle] at t
     rw [reassoc_of% t]
-  · apply (hF b a).map_injective
+  · apply hBA.map_injective
     change F.map₂ (rightZigzag η ε) = F.map₂ ((ρ_ g).hom ≫ (λ_ g).inv)
     simp [rightZigzag, bicategoricalComp, F.map₂_iso_inv, hη, hε]
     have t := adj.right_triangle
     simp [rightZigzag, bicategoricalComp, -Bicategory.Adjunction.right_triangle] at t
     rw [reassoc_of% t]
+
+/-- Mapping the lift recovers the target adjunction on the given image 1-cells. -/
+theorem mapAdjunction_liftAdjunctionOfFullyFaithful :
+    F.mapAdjunction (liftAdjunctionOfFullyFaithful F hAA hAB hBA hBB adj) = adj := by
+  apply Bicategory.Adjunction.ext
+  · rw [Pseudofunctor.mapAdjunction_unit,
+      show F.map₂ (liftAdjunctionOfFullyFaithful F hAA hAB hBA hBB adj).unit =
+        (F.mapId a).hom ≫ adj.unit ≫ (F.mapComp f g).inv from hAA.map_preimage _]
+    simp
+  · rw [Pseudofunctor.mapAdjunction_counit,
+      show F.map₂ (liftAdjunctionOfFullyFaithful F hAA hAB hBA hBB adj).counit =
+        (F.mapComp g f).hom ≫ adj.counit ≫ (F.mapId b).inv from hBB.map_preimage _]
+    simp
+
+end Pair
+
+variable (hF : ∀ X Y, (F.mapFunctor X Y).FullyFaithful)
+  (adj : Bicategory.Adjunction (F.map f) (F.map g))
+
+/-- Lift a specified adjunction by local full faithfulness, keeping both
+of the given 1-cells. -/
+def liftAdjunction : Bicategory.Adjunction f g :=
+  liftAdjunctionOfFullyFaithful F (hF a a) (hF a b) (hF b a) (hF b b) adj
 
 /-- The image of the lifted unit, with both endpoint comparisons. -/
 theorem map₂_liftAdjunction_unit :
@@ -80,12 +107,8 @@ theorem map₂_liftAdjunction_counit :
 
 /-- Mapping the lifted adjunction recovers the specified adjunction. -/
 theorem mapAdjunction_liftAdjunction :
-    F.mapAdjunction (liftAdjunction F hF adj) = adj := by
-  apply Bicategory.Adjunction.ext
-  · rw [Pseudofunctor.mapAdjunction_unit, map₂_liftAdjunction_unit]
-    simp
-  · rw [Pseudofunctor.mapAdjunction_counit, map₂_liftAdjunction_counit]
-    simp
+    F.mapAdjunction (liftAdjunction F hF adj) = adj :=
+  mapAdjunction_liftAdjunctionOfFullyFaithful F (hF a a) (hF a b) (hF b a) (hF b b) adj
 
 /-- Faithfulness ensures that lifting the image returns the given
 source adjunction, including its original unit and counit. -/
