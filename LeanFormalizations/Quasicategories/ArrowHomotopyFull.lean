@@ -74,7 +74,8 @@ theorem compStruct_of_homMk_comp_eq {Q : SSet.{u}} [Q.Quasicategory]
   obtain ⟨t⟩ := Truncated.Edge.CompStruct.nonempty_iff.mpr h'
   exact ⟨Edge.CompStruct.ofTruncated t⟩
 
-private theorem horizontal_curry {Q : SSet.{u}}
+/-- A vertex of a curried cylinder is obtained by restricting to its horizontal slice. -/
+theorem horizontal_curry {Q : SSet.{u}}
     (f : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ Q) (i : Fin 2) :
     SSet.unitHomEquiv _ (curry' (lift (𝟙 (Δ[1] : SSet.{u}))
       (SSet.const (stdSimplex.obj₀Equiv.symm i)) ≫ f)) =
@@ -88,7 +89,8 @@ private theorem horizontal_curry {Q : SSet.{u}}
   change (MonoidalClosed.curry f).app _ (SSet.unitHomEquiv _ e) = _
   rw [show SSet.unitHomEquiv _ e = stdSimplex.obj₀Equiv.symm i from Equiv.apply_symm_apply _ _]
 
-private theorem unitHomEquiv_curry'_evaluatedEdge {Q : SSet.{u}}
+/-- Currying the evaluated interval map recovers the arrow vertex. -/
+theorem unitHomEquiv_curry'_evaluatedEdge {Q : SSet.{u}}
     (v : ((ihom (Δ[1] : SSet.{u})).obj Q) _⦋0⦌) :
     SSet.unitHomEquiv _ (curry' (SSet.yonedaEquiv.symm (evaluatedEdge v).edge)) = v := by
   rw [evaluatedEdge_edge_uncurry, Equiv.symm_apply_apply, curry'_uncurry', Equiv.apply_symm_apply]
