@@ -126,6 +126,18 @@ private theorem joinPoints_inr :
   fin_cases i
   rfl
 
+/-- The first point of the join of two standard points is the source vertex of the edge. -/
+theorem simplicialJoinStdIso_zero_zero_inl :
+    simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫ (simplicialJoinStdIso 0 0).hom =
+      SSet.stdSimplex.δ (1 : Fin 2) :=
+  joinPoints_inl
+
+/-- The second point of the join of two standard points is the target vertex of the edge. -/
+theorem simplicialJoinStdIso_zero_zero_inr :
+    simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0] ≫ (simplicialJoinStdIso 0 0).hom =
+      SSet.stdSimplex.δ (0 : Fin 2) :=
+  joinPoints_inr
+
 private theorem not_reversesWalkingArrow (f : (Δ[1] : SSet.{u}) ⟶ Δ[1])
     (h₀ : SSet.stdSimplex.δ (1 : Fin 2) ≫ f = SSet.stdSimplex.δ (0 : Fin 2))
     (h₁ : SSet.stdSimplex.δ (0 : Fin 2) ≫ f = SSet.stdSimplex.δ (1 : Fin 2)) : False := by
