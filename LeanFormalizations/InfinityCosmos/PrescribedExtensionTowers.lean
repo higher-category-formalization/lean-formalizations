@@ -157,6 +157,38 @@ theorem hasSimplicialHomotopyInverse_app [(F.obj (op n)).KanComplex]
 
 end PrescribedExtensionTowerStep
 
+/-- Fibrational towers over Kan complexes compare by a simplicial homotopy equivalence
+on limits when the comparison is a homotopy equivalence at the initial stage and
+preserves this property at each successor stage. -/
+theorem hasSimplicialHomotopyInverse_limMap_of_kanTowerSteps
+    {F G : ℕᵒᵖ ⥤ SSet.{u}} (g : F ⟶ G)
+    (hF₀ : (F.obj (op 0)).KanComplex) (hG₀ : (G.obj (op 0)).KanComplex)
+    (hF : ∀ n, Fibration (F.map (homOfLE (Nat.le_add_right n 1)).op))
+    (hG : ∀ n, Fibration (G.map (homOfLE (Nat.le_add_right n 1)).op))
+    (hg₀ : HasSimplicialHomotopyInverse (g.app (op 0)))
+    (step : ∀ n, [(F.obj (op n)).KanComplex] → [(G.obj (op n)).KanComplex] →
+      HasSimplicialHomotopyInverse (g.app (op n)) →
+      HasSimplicialHomotopyInverse (g.app (op (n + 1)))) :
+    HasSimplicialHomotopyInverse (limMap g) := by
+  have kan (T : ℕᵒᵖ ⥤ SSet.{u}) (hT₀ : (T.obj (op 0)).KanComplex)
+      (hT : ∀ n, Fibration (T.map (homOfLE (Nat.le_add_right n 1)).op))
+      (n : ℕ) : (T.obj (op n)).KanComplex := by
+    induction n with
+    | zero => exact hT₀
+    | succ n ih =>
+      let : (T.obj (op n)).KanComplex := ih
+      let : Fibration (T.map (homOfLE (Nat.le_add_right n 1)).op) := hT n
+      exact isFibrant_of_fibration (T.map (homOfLE (Nat.le_add_right n 1)).op)
+  refine hasSimplicialHomotopyInverse_limMap_of_kanTowers g
+    (kan F hF₀ hF) (kan G hG₀ hG) hF hG ?_
+  intro n
+  induction n with
+  | zero => exact hg₀
+  | succ n ih =>
+    let : (F.obj (op n)).KanComplex := kan F hF₀ hF n
+    let : (G.obj (op n)).KanComplex := kan G hG₀ hG n
+    exact step n ih
+
 /-- Countable towers of prescribed extensions compare by a simplicial homotopy
 equivalence on their inverse limits when the initial stages are Kan and their
 comparison has a simplicial homotopy inverse. -/
@@ -164,29 +196,9 @@ theorem hasSimplicialHomotopyInverse_limMap_of_prescribedExtensionTowers
     {F G : ℕᵒᵖ ⥤ SSet.{u}} (g : F ⟶ G) (step : ∀ n, PrescribedExtensionTowerStep g n)
     (hF₀ : (F.obj (op 0)).KanComplex) (hG₀ : (G.obj (op 0)).KanComplex)
     (hg₀ : HasSimplicialHomotopyInverse (g.app (op 0))) :
-    HasSimplicialHomotopyInverse (limMap g) := by
-  have hF (n : ℕ) : (F.obj (op n)).KanComplex := by
-    induction n with
-    | zero => exact hF₀
-    | succ n ih =>
-      let : (F.obj (op n)).KanComplex := ih
-      let : Fibration (F.map (homOfLE (Nat.le_add_right n 1)).op) := (step n).fibration_F
-      exact isFibrant_of_fibration (F.map (homOfLE (Nat.le_add_right n 1)).op)
-  have hG (n : ℕ) : (G.obj (op n)).KanComplex := by
-    induction n with
-    | zero => exact hG₀
-    | succ n ih =>
-      let : (G.obj (op n)).KanComplex := ih
-      let : Fibration (G.map (homOfLE (Nat.le_add_right n 1)).op) := (step n).fibration_G
-      exact isFibrant_of_fibration (G.map (homOfLE (Nat.le_add_right n 1)).op)
-  refine hasSimplicialHomotopyInverse_limMap_of_kanTowers g hF hG
-    (fun n => (step n).fibration_F) (fun n => (step n).fibration_G) ?_
-  intro n
-  induction n with
-  | zero => exact hg₀
-  | succ n ih =>
-    let : (F.obj (op n)).KanComplex := hF n
-    let : (G.obj (op n)).KanComplex := hG n
-    exact (step n).hasSimplicialHomotopyInverse_app ih
+    HasSimplicialHomotopyInverse (limMap g) :=
+  hasSimplicialHomotopyInverse_limMap_of_kanTowerSteps g hF₀ hG₀
+    (fun n => (step n).fibration_F) (fun n => (step n).fibration_G) hg₀
+    (fun n => (step n).hasSimplicialHomotopyInverse_app)
 
 end LeanFormalizations.Quasicategories
