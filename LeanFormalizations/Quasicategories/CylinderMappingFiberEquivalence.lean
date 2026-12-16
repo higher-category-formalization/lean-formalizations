@@ -51,7 +51,8 @@ namespace LeanFormalizations.Quasicategories
 
 open SSet CartesianMonoidalCategory
 
-private theorem quasicategory_tensorSquare (X : SSet.{u}) [X.Quasicategory] :
+/-- The simplicial tensor square of a quasicategory is a quasicategory. -/
+theorem quasicategory_tensorSquare (X : SSet.{u}) [X.Quasicategory] :
     (X ⊗ X).Quasicategory := by
   refine ⟨fun _ _ f h₀ hₙ ↦ ?_⟩
   obtain ⟨a, ha⟩ := Quasicategory.hornFilling h₀ hₙ (f ≫ fst X X)
@@ -61,7 +62,8 @@ private theorem quasicategory_tensorSquare (X : SSet.{u}) [X.Quasicategory] :
   · simpa only [Category.assoc, lift_fst] using ha
   · simpa only [Category.assoc, lift_snd] using hb
 
-private theorem arrowEndpoints_postcomp {X Y : SSet.{u}} (m : X ⟶ Y) :
+/-- Simultaneous evaluation at the two arrow endpoints commutes with postcomposition. -/
+theorem arrowEndpoints_postcomp {X Y : SSet.{u}} (m : X ⟶ Y) :
     (ihom (Δ[1] : SSet.{u})).map m ≫ arrowEndpoints Y = arrowEndpoints X ≫ (m ⊗ₘ m) := by
   have hu : uncurry ((ihom (Δ[1] : SSet.{u})).map m) = (ihom.ev Δ[1]).app X ≫ m := by
     simpa only [Category.id_comp, uncurry_id_eq_ev] using
@@ -73,6 +75,17 @@ private theorem arrowEndpoints_postcomp {X Y : SSet.{u}} (m : X ⟶ Y) :
   apply CartesianMonoidalCategory.hom_ext
   · simpa only [Category.assoc, arrowEndpoints, lift_fst, lift_fst_assoc, tensorHom_fst] using he 0
   · simpa only [Category.assoc, arrowEndpoints, lift_snd, lift_snd_assoc, tensorHom_snd] using he 1
+
+/-- The actual cylinder fiber map postcomposes the first pullback projection. -/
+theorem cylinderMappingFiberMap_comp_fst {X Y : SSet.{u}} (m : X ⟶ Y)
+    (x y : X _⦋0⦌) :
+    cylinderMappingFiberMap m x y ≫ pullback.fst _ _ =
+      pullback.fst (arrowEndpoints X)
+        (SSet.const (Y := X ⊗ X) (x, y) : Δ[0] ⟶ X ⊗ X) ≫ (ihom (Δ[1] : SSet.{u})).map m := by
+  apply MonoidalClosed.uncurry_injective
+  have h := cylinderMappingFiberMap_homEquiv m x y (𝟙 (cylinderMappingFiber x y))
+  simp only [cylinderMappingFiberHomEquiv_uncurry, Category.id_comp] at h
+  exact h.trans (uncurry_natural_right _ m).symm
 
 private theorem equivalenceCore_inclusion_isIso_of_kanComplex (X : SSet.{u}) [X.KanComplex] :
     IsIso (equivalenceCore X).ι := by
@@ -107,12 +120,8 @@ theorem hasSimplicialHomotopyInverse_cylinderMappingFiberMap {X Y : SSet.{u}}
     change 𝟙 T ≫ t' = SSet.const (x, y) ≫ z
     rw [Category.id_comp, SSet.const_comp]
     rfl
-  have hf₁ : f ≫ pullback.fst p' t' = pullback.fst p t ≫ a := by
-    apply MonoidalClosed.uncurry_injective
-    change _ = uncurry (pullback.fst p t ≫ (ihom (Δ[1] : SSet.{u})).map m)
-    rw [uncurry_natural_right]
-    have h := cylinderMappingFiberMap_homEquiv m x y (𝟙 (cylinderMappingFiber x y))
-    simpa only [cylinderMappingFiberHomEquiv_uncurry, Category.id_comp] using h
+  have hf₁ : f ≫ pullback.fst p' t' = pullback.fst p t ≫ a :=
+    cylinderMappingFiberMap_comp_fst m x y
   have hf₂ : f ≫ pullback.snd p' t' = pullback.snd p t ≫ 𝟙 T :=
     SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
   let : T.KanComplex := kanComplex_standardPoint
