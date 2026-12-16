@@ -163,6 +163,20 @@ def mapEnriched : StrictPseudofunctor (HomotopyTwoCategory C) (HomotopyTwoCatego
       rw [(mapHom F Y Z).map_id] at h
       exact h }
 
+/-- A categorical equivalence on a simplicial hom between quasicategories
+induces an equivalence on the corresponding native hom-categories. -/
+theorem isEquivalence_mapEnriched_mapFunctor (X Y : C)
+    [SSet.Quasicategory (sHom X Y)] [SSet.Quasicategory (sHom (F.obj X) (F.obj Y))]
+    (h : SSet.categoricalEquivalences (F.map X Y)) :
+    ((mapEnriched F).mapFunctor (of X) (of Y)).IsEquivalence := by
+  let G := SSet.mapHomotopyCategory (F.map X Y)
+  let : G.IsEquivalence := SSet.isEquivalence_hoFunctor_map_of_categoricalEquivalences h
+  have : (mapHom F X Y ⋙ homFunctor (F.obj X) (F.obj Y)).IsEquivalence := by
+    rw [mapHom_comp_homFunctor]
+    exact Functor.isEquivalence_trans (homFunctor X Y) G
+  exact Functor.isEquivalence_of_comp_right (mapHom F X Y)
+    (homFunctor (F.obj X) (F.obj Y))
+
 /-- The two conditions for a biequivalence of homotopy 2-categories from
 Proposition 10.3.1, imposed on the actual strict 2-functor. -/
 structure IsBiequivalence
@@ -217,19 +231,9 @@ variable {F}
 native hom-categories. -/
 theorem IsBiequivalence.isEquivalence_mapFunctor (hF : F.IsBiequivalence) (X Y : C) :
     (F.homotopyTwoFunctor.mapFunctor (of X) (of Y)).IsEquivalence := by
-  let G : (sHom X Y).HomotopyCategory ⥤
-      (sHom (F.enriched.obj X) (F.enriched.obj Y)).HomotopyCategory :=
-    SSet.mapHomotopyCategory (F.enriched.map X Y)
   let := K.functorSpaceQuasicategory X Y
   let := L.functorSpaceQuasicategory (F.enriched.obj X) (F.enriched.obj Y)
-  let : G.IsEquivalence :=
-    SSet.isEquivalence_hoFunctor_map_of_categoricalEquivalences (hF.localEquivalence X Y)
-  have : (mapHom F.enriched X Y ⋙
-      homFunctor (F.enriched.obj X) (F.enriched.obj Y)).IsEquivalence := by
-    rw [mapHom_comp_homFunctor]
-    exact Functor.isEquivalence_trans (homFunctor X Y) G
-  exact Functor.isEquivalence_of_comp_right (mapHom F.enriched X Y)
-    (homFunctor (F.enriched.obj X) (F.enriched.obj Y))
+  exact isEquivalence_mapEnriched_mapFunctor F.enriched X Y (hF.localEquivalence X Y)
 
 /-- Riehl–Verity 10.3.1. A cosmological biequivalence induces a
 biequivalence of homotopy 2-categories. -/
