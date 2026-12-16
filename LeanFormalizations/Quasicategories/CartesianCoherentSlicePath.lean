@@ -59,12 +59,21 @@ private theorem swap_source :
   · intros
     apply Subsingleton.elim
 
+/-- The involution exchanging the two vertices of the walking coherent isomorphism. -/
+def coherentEndpointSwap : coherentIso.{u} ≅ coherentIso.{u} :=
+  ⟨swapCoherentVertices, swapCoherentVertices,
+    swapCoherentVertices_involutive, swapCoherentVertices_involutive⟩
+
+/-- The involution sends the actual source inclusion to the actual target. -/
+theorem sourceInclusion_comp_coherentEndpointSwap :
+    coherentIso.sourceInclusion.{u} ≫ coherentEndpointSwap.hom = SSet.const coherentIso.x₁ :=
+  swap_source
+
 /-- The actual target inclusion of the coherent interval is left anodyne. -/
 theorem leftAnodyneExtensions_coherentTarget :
     leftAnodyneExtensions (SSet.const coherentIso.x₁ : (Δ[0] : SSet.{u}) ⟶ coherentIso.{u}) := by
-  let e : coherentIso.{u} ≅ coherentIso.{u} :=
-    ⟨swapCoherentVertices, swapCoherentVertices, swapCoherentVertices_involutive, swapCoherentVertices_involutive⟩
-  rw [← swap_source]
+  let e := coherentEndpointSwap.{u}
+  rw [← sourceInclusion_comp_coherentEndpointSwap]
   change leftFibrations.llp (coherentIso.sourceInclusion ≫ e.hom)
   let : IsIso e.hom := e.isIso_hom
   exact leftFibrations.llp.comp_mem _ e.hom leftAnodyneExtensions_coherentSource
