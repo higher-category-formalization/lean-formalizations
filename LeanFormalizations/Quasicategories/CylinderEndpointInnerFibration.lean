@@ -1,7 +1,9 @@
 module
 
 public import LeanFormalizations.Quasicategories.CylinderMappingFiber
+public import LeanFormalizations.Quasicategories.Isofibrations
 public import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Inner.PushoutProduct
+import LeanFormalizations.Quasicategories.InternalHomPushout
 
 /-!
 # Inner fibrancy of the two endpoint evaluations
@@ -161,6 +163,14 @@ theorem innerFibration_arrowEndpoints (X : SSet.{u}) [X.Quasicategory] :
   exact SSet.innerFibrations.comp_mem _ _
     ((SSet.innerFibration_iff ((MonoidalClosed.pre endpointInclusion).app X)).mp inferInstance)
     (rlp_of_isIso SSet.innerHornInclusions _)
+
+/-- Restriction to the actual pair of endpoints is an isofibration for a quasicategory. -/
+theorem quasicategoryIsofibrations_arrowEndpoints (X : SSet.{u}) [X.Quasicategory] :
+    SSet.quasicategoryIsofibrations (arrowEndpoints X) := by
+  rw [arrowEndpoints_eq_pre]
+  exact SSet.quasicategoryIsofibrations.comp_mem _ _
+    (quasicategoryIsofibrations_pre_of_mono endpointInclusion X)
+    (SSet.quasicategoryIsofibrations.of_isIso _)
 
 /-- The actual strict fixed-endpoint cylinder fiber is a quasicategory. -/
 theorem cylinderMappingFiber_quasicategory {X : SSet.{u}} [X.Quasicategory] (x y : X _⦋0⦌) :
