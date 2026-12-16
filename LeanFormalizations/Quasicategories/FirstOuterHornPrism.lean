@@ -16,8 +16,8 @@ The regular pairing on the union of a first outer horn times a simplex and
 a simplex times a boundary attaches inner horns and first outer horns.
 The first outer attachments use the original corner edge from `(0, 0)` to
 `(1, 0)`. When the boundary is positive-dimensional this edge already lies
-in the boundary arm. Its inverse data therefore remains available throughout
-the attachment of cells over the prescribed base map.
+in the boundary arm. A lifting hypothesis on that fixed edge therefore
+applies throughout the attachment of cells over the prescribed base map.
 
 The proof supplies the geometric prism step for the coherent-source lifting
 problem of Riehl–Verity D.5.2. It adapts Brendan Murphy's Apache-2.0 Atoms
@@ -142,35 +142,39 @@ private theorem firstOuterHornPrismCorner_eq (m n : ℕ)
   · exact hy₀
   · exact hy₁
 
-private theorem hasLift_firstOuterHorn_of_edge {X Y : SSet.{u}} [Y.Quasicategory]
-    (q : X ⟶ Y) [InnerFibration q] (d n : ℕ) (hnd : 0 + n = d)
-    {f : (Λ[d + 2, 0] : SSet.{u}) ⟶ X} {g : (Δ[d + 2] : SSet.{u}) ⟶ Y}
-    (sq : CommSq f (horn (d + 2) 0).ι q g)
-    (h : Nonempty (Edge.mk' (f.app (op ⦋1⦌)
-      (horn.edge (d + 2) 0 0 1 (Fin.zero_le _) (by simp)))).InvStruct) : sq.HasLift := by
-  subst d
-  apply hasLift_firstOuterHorn_of_invStruct q n sq
-  have hEdge : SSet.yonedaEquiv (firstOuterHornInitialEdge n) =
+private theorem yonedaEquiv_firstOuterHornInitialEdge (n : ℕ) :
+    SSet.yonedaEquiv (firstOuterHornInitialEdge.{u} n) =
       horn.edge (0 + n + 2) 0 0 1 (Fin.zero_le _) (by simp) := by
-    apply Subtype.ext
-    change (horn (0 + n + 2) 0).ι.app _ (SSet.yonedaEquiv (firstOuterHornInitialEdge n)) = _
-    rw [← SSet.yonedaEquiv_comp, firstOuterHornInitialEdge_ι, SSet.yonedaEquiv_map]
-    change _ = stdSimplex.edge (0 + n + 2) 0 1 (Fin.zero_le _)
-    apply stdSimplex.ext
-    intro i
-    fin_cases i <;> rfl
-  rw [SSet.yonedaEquiv_comp, hEdge]
-  exact h
+  apply Subtype.ext
+  change (horn (0 + n + 2) 0).ι.app _ (SSet.yonedaEquiv (firstOuterHornInitialEdge n)) = _
+  rw [← SSet.yonedaEquiv_comp, firstOuterHornInitialEdge_ι, SSet.yonedaEquiv_map]
+  change _ = stdSimplex.edge (0 + n + 2) 0 1 (Fin.zero_le _)
+  apply stdSimplex.ext
+  intro i
+  fin_cases i <;> rfl
 
-/-- A first outer horn by a positive-dimensional boundary lifts along an inner fibration
-over a quasicategory when the given map carries the corner edge to an equivalence. -/
-theorem hasLift_firstOuterHornPrism_of_invStruct {X Y : SSet.{u}} [Y.Quasicategory]
+/-- The prism pairing requires only inner lifts and first outer lifts whose
+initial edge is the prescribed corner. -/
+theorem hasLift_firstOuterHornPrism_of_corner_lifts {X Y : SSet.{u}}
     (q : X ⟶ Y) [InnerFibration q] (m n : ℕ)
     {f : ((horn (m + 1) 0).unionProd (boundary (n + 1)) : SSet.{u}) ⟶ X}
     {g : (Δ[m + 1] : SSet.{u}) ⊗ Δ[n + 1] ⟶ Y}
     (sq : CommSq f ((horn (m + 1) 0).unionProd (boundary (n + 1))).ι q g)
-    (hf : Nonempty (Edge.mk' (f.app (op ⦋1⦌) (firstOuterHornPrismCorner m n))).InvStruct) :
-    sq.HasLift := by
+    (liftCorner : ∀ (d : ℕ) {a : (Λ[0 + d + 2, 0] : SSet.{u}) ⟶ X} {b : Δ[0 + d + 2] ⟶ Y}
+      (cellSq : CommSq a (horn (0 + d + 2) 0).ι q b),
+      firstOuterHornInitialEdge d ≫ a =
+        SSet.yonedaEquiv.symm (f.app (op ⦋1⦌) (firstOuterHornPrismCorner m n)) →
+      cellSq.HasLift) : sq.HasLift := by
+  have liftCell (k d : ℕ) (hk : 0 + d = k)
+      {a : (Λ[k + 2, 0] : SSet.{u}) ⟶ X} {b : Δ[k + 2] ⟶ Y}
+      (cellSq : CommSq a (horn (k + 2) 0).ι q b)
+      (hEdge : a.app (op ⦋1⦌) (horn.edge (k + 2) 0 0 1 (Fin.zero_le _) (by simp)) =
+        f.app (op ⦋1⦌) (firstOuterHornPrismCorner m n)) : cellSq.HasLift := by
+    subst k
+    apply liftCorner d cellSq
+    apply SSet.yonedaEquiv.injective
+    rw [SSet.yonedaEquiv_comp, yonedaEquiv_firstOuterHornInitialEdge, Equiv.apply_symm_apply]
+    exact hEdge
   let A := (horn.{u} (m + 1) 0).unionProd (boundary (n + 1))
   let P := prodStdSimplex.pairingCore.{u} (0 : Fin (m + 1)) (n + 1)
   refine hasLift_of_regularPairing P.pairing sq fun x ↦ ?_
@@ -210,13 +214,27 @@ theorem hasLift_firstOuterHornPrism_of_invStruct {X Y : SSet.{u}} [Y.Quasicatego
           (Or.inl (edge_mem_positiveBoundary_of_vertices_eq _ (hy₀.trans hy₁.symm)))
       have hCorner : (⟨_, hMem⟩ : (A : SSet.{u}) _⦋1⦌) = firstOuterHornPrismCorner m n :=
         firstOuterHornPrismCorner_eq m n _ hk.simplex_fst_castSucc hk.simplex_fst_succ hy₀ hy₁
-      refine hasLift_firstOuterHorn_of_edge q d d (Nat.zero_add d) cellSq ?_
-      have hEdge := (hCompat 1 edge hMem).trans (congrArg (fun z ↦ f.app (op ⦋1⦌) z) hCorner)
-      exact hEdge ▸ hf
+      apply liftCell d d (Nat.zero_add d) cellSq
+      exact (hCompat 1 edge hMem).trans (congrArg (fun z ↦ f.app (op ⦋1⦌) z) hCorner)
   · have hInner : HasLiftingProperty (horn (d + 1) (Fin.castSucc k)).ι q :=
       mem_innerFibrations q _ (horn_ι_mem_innerHornInclusions
         (Fin.pos_iff_ne_zero.2 (by simpa using h0)) (Fin.castSucc_lt_last k))
     exact hInner.sq_hasLift cellSq
+
+/-- A first outer horn by a positive-dimensional boundary lifts along an inner fibration
+over a quasicategory when the given map carries the corner edge to an equivalence. -/
+theorem hasLift_firstOuterHornPrism_of_invStruct {X Y : SSet.{u}} [Y.Quasicategory]
+    (q : X ⟶ Y) [InnerFibration q] (m n : ℕ)
+    {f : ((horn (m + 1) 0).unionProd (boundary (n + 1)) : SSet.{u}) ⟶ X}
+    {g : (Δ[m + 1] : SSet.{u}) ⊗ Δ[n + 1] ⟶ Y}
+    (sq : CommSq f ((horn (m + 1) 0).unionProd (boundary (n + 1))).ι q g)
+    (hf : Nonempty (Edge.mk' (f.app (op ⦋1⦌) (firstOuterHornPrismCorner m n))).InvStruct) :
+    sq.HasLift := by
+  apply hasLift_firstOuterHornPrism_of_corner_lifts q m n sq
+  intro d a b cellSq hEdge
+  apply hasLift_firstOuterHorn_of_invStruct q d cellSq
+  rw [hEdge, Equiv.apply_symm_apply]
+  exact hf
 
 -- A square prism over the walking isomorphism lifts with its nonidentity corner prescribed.
 example :

@@ -125,7 +125,8 @@ noncomputable def edgeSectionEvaluation {X Y : SSet.{u}} (p : X ⟶ Y) (g : Δ[1
     sectionSpace p g ⟶ pullback p (stdSimplex.δ i ≫ g) :=
   pointSectionEvaluation p g (stdSimplex.δ i)
 
-private def initialVertexHornIso : (Δ[0] : SSet.{u}) ≅ (Λ[1, 0] : SSet) := by
+/-- The first horn of the walking edge is its source vertex. -/
+def initialVertexHornIso : (Δ[0] : SSet.{u}) ≅ (Λ[1, 0] : SSet) := by
   have hh : horn.{u} 1 (0 : Fin 2) = stdSimplex.face {(1 : Fin 2)}ᶜ := by
     apply le_antisymm _ (face_le_horn 1 0 (by decide))
     rw [horn_eq_iSup]
@@ -136,14 +137,17 @@ private def initialVertexHornIso : (Δ[0] : SSet.{u}) ≅ (Λ[1, 0] : SSet) := b
     · exact le_rfl
   exact stdSimplex.faceSingletonComplIso 1 ≪≫ Subcomplex.eqToIso hh.symm
 
+/-- The identification with the first horn gives the actual source coface. -/
+theorem initialVertexHornIso_hom_ι :
+    initialVertexHornIso.{u}.hom ≫ (horn 1 0).ι = stdSimplex.δ (1 : Fin 2) := by
+  dsimp only [initialVertexHornIso]
+  rw [Iso.trans_hom, Category.assoc, Subcomplex.eqToIso_hom, Subcomplex.homOfLE_ι,
+    stdSimplex.faceSingletonComplIso_hom_ι]
+
 /-- The source inclusion of the standard edge is left anodyne. -/
 theorem leftAnodyneExtensions_initialEndpoint :
     leftAnodyneExtensions (stdSimplex.δ (1 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) := by
-  have h : initialVertexHornIso.{u}.hom ≫ (horn 1 0).ι = stdSimplex.δ (1 : Fin 2) := by
-    dsimp only [initialVertexHornIso]
-    rw [Iso.trans_hom, Category.assoc, Subcomplex.eqToIso_hom, Subcomplex.homOfLE_ι,
-      stdSimplex.faceSingletonComplIso_hom_ι]
-  rw [← h]
+  rw [← initialVertexHornIso_hom_ι]
   change leftFibrations.llp _
   refine leftFibrations.llp.comp_mem _ _ (llp_of_isIso _ _) ?_
   intro E F q hq
