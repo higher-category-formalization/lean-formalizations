@@ -169,18 +169,6 @@ private def opBoundaryArrowIso (n : ℕ) :
     Arrow.mk (SSet.opFunctor.{u}.map (SSet.boundary n).ι) ≅ Arrow.mk (SSet.boundary n).ι :=
   Arrow.isoMk (opBoundaryIso n) (SSet.stdSimplex.opIso ⦋n⦌) (opBoundaryIso_hom_ι n)
 
-private theorem innerAnodyneExtensions_op {X Y : SSet.{u}} {f : X ⟶ Y}
-    (hf : SSet.innerAnodyneExtensions f) :
-    SSet.innerAnodyneExtensions (SSet.opFunctor.map f) := by
-  intro A B p hp
-  have hp' : SSet.innerFibrations (SSet.opFunctor.map p) := (innerFibrations_iff_op_innerFibrations p).1 hp
-  have h := (SSet.opEquivalence.functor.hasLiftingProperty_iff_of_isEquivalence _
-    (SSet.opFunctor.map p)).2 (hf _ hp')
-  let e : Arrow.mk (SSet.opFunctor.map (SSet.opFunctor.map p)) ≅ Arrow.mk p :=
-    Arrow.isoMk (SSet.opFunctorCompOpFunctorIso.app A) (SSet.opFunctorCompOpFunctorIso.app B)
-      (SSet.opFunctorCompOpFunctorIso.hom.naturality p).symm
-  exact (HasLiftingProperty.iff_of_arrow_iso_right _ e).1 h
-
 /-- Restriction from a standard-simplex diagram to its boundary induces a right
 fibration of simplicial overcategories. -/
 theorem rightFibrations_leftJoinExtensionsRestrict_boundary
