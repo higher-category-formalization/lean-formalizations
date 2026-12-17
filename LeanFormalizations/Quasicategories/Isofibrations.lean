@@ -1,5 +1,6 @@
 module
 
+public import LeanFormalizations.Quasicategories.CodiscreteNerveVertexLabels
 public import Mathlib.AlgebraicTopology.Quasicategory.InnerFibration
 public import Mathlib.AlgebraicTopology.SimplicialSet.CoherentIso
 
@@ -37,40 +38,11 @@ theorem coherentIso.sourceInclusion_eq_const :
     coherentIso.sourceInclusion.{u} = SSet.const coherentIso.x₀ :=
   SSet.yonedaEquiv_symm_zero _
 
-/-- Maps into the walking coherent isomorphism are determined by their vertex assignments.
-The inverse sends a simplex to the unique chain of arrows with its assigned vertices. -/
+/-- Maps into the walking coherent isomorphism are determined by their vertex assignments. -/
 @[expose]
 def coherentIso.homEquivVertices (X : SSet.{u}) :
-    (X ⟶ coherentIso.{u}) ≃ (X _⦋0⦌ → WalkingIso.{u}) where
-  toFun f x := (f.app (op ⦋0⦌) x).obj 0
-  invFun vertices :=
-    { app d := ↾fun x ↦ Codiscrete.functor (fun j ↦
-        (vertices (X.map (SimplexCategory.const ⦋0⦌ d.unop j).op x)).as)
-      naturality {d e} h := by
-        apply ConcreteCategory.hom_ext
-        intro x
-        refine CategoryTheory.Functor.ext ?_ ?_
-        · intro j
-          change vertices (X.map (SimplexCategory.const ⦋0⦌ e.unop j).op (X.map h.unop.op x)) =
-            vertices (X.map (SimplexCategory.const ⦋0⦌ d.unop (h.unop.toOrderHom j)).op x)
-          rw [← ConcreteCategory.comp_apply, ← X.map_comp, ← op_comp, SimplexCategory.const_comp]
-        · intros
-          apply Subsingleton.elim }
-  left_inv f := by
-    apply NatTrans.ext
-    funext d
-    apply ConcreteCategory.hom_ext
-    intro x
-    refine CategoryTheory.Functor.ext ?_ ?_
-    · intro j
-      exact congrArg (fun s : coherentIso.{u} _⦋0⦌ ↦ s.obj 0)
-        (ConcreteCategory.congr_hom (f.naturality (SimplexCategory.const ⦋0⦌ d.unop j).op) x)
-    · intros
-      apply Subsingleton.elim
-  right_inv vertices := by
-    funext x
-    change vertices (X.map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op x) = vertices x
-    simp
+    (X ⟶ coherentIso.{u}) ≃ (X _⦋0⦌ → WalkingIso.{u}) :=
+  codiscreteNerveHomEquivVertices X (ULift Bool)
 
 /-- Vertex evaluation into the coherent interval commutes with precomposition. -/
 theorem coherentIso.homEquivVertices_comp_apply {X Y : SSet.{u}} (i : X ⟶ Y)
