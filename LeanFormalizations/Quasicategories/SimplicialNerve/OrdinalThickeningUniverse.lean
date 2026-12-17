@@ -1,10 +1,11 @@
 /-
 Copyright (c) 2026 The Lean Formalizations contributors. All rights reserved.
+Copyright (c) 2024 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: The Lean Formalizations contributors
 
 The path image functor adapts `SimplicialThickening.functorMap` by Dagur Asgeirsson
-to separate source and target universes.
+to separate source and target universes and retains the upstream Apache-2.0 license.
 Source: https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/AlgebraicTopology/SimplicialNerve.lean
 -/
 module
