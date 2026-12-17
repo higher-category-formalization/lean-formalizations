@@ -3,7 +3,9 @@ module
 public import LeanFormalizations.Quasicategories.CylinderMappingFiber
 public import LeanFormalizations.Quasicategories.Isofibrations
 public import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Inner.PushoutProduct
+public import Mathlib.AlgebraicTopology.SimplicialSet.CategoryWithFibrations
 import LeanFormalizations.Quasicategories.InternalHomPushout
+import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.PushoutProduct
 
 /-!
 # Inner fibrancy of the two endpoint evaluations
@@ -17,8 +19,8 @@ a quasicategory. See HTT Notation 1.2.7.2 and Proposition 1.2.7.3.
 
 public section
 
-open CategoryTheory Limits MonoidalCategory MonoidalClosed MorphismProperty Opposite
-open scoped Simplicial
+open CategoryTheory HomotopicalAlgebra Limits MonoidalCategory MonoidalClosed MorphismProperty Opposite
+open scoped Simplicial SSet.modelCategoryQuillen
 
 universe u
 
@@ -171,6 +173,12 @@ theorem quasicategoryIsofibrations_arrowEndpoints (X : SSet.{u}) [X.Quasicategor
   exact SSet.quasicategoryIsofibrations.comp_mem _ _
     (quasicategoryIsofibrations_pre_of_mono endpointInclusion X)
     (SSet.quasicategoryIsofibrations.of_isIso _)
+
+/-- Simultaneous endpoint evaluation on a Kan complex is a Kan fibration. -/
+theorem fibration_arrowEndpoints (X : SSet.{u}) [X.KanComplex] :
+    Fibration (arrowEndpoints X) := by
+  rw [arrowEndpoints_eq_pre]
+  infer_instance
 
 /-- The actual strict fixed-endpoint cylinder fiber is a quasicategory. -/
 theorem cylinderMappingFiber_quasicategory {X : SSet.{u}} [X.Quasicategory] (x y : X _⦋0⦌) :

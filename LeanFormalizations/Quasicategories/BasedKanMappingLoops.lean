@@ -55,7 +55,8 @@ private theorem sourceEndpoint_eq_pre (X : SSet.{u}) :
     exact MonoidalClosed.uncurry_pre d X
   rw [h, ← Category.assoc, hδ, arrowEndpoint]
 
-private theorem rlp_monomorphisms_sourceEndpoint (X : SSet.{u}) [X.KanComplex] :
+/-- Source evaluation on the actual arrow simplicial set is a trivial Kan fibration. -/
+theorem rlp_monomorphisms_sourceEndpoint (X : SSet.{u}) [X.KanComplex] :
     (monomorphisms SSet.{u}).rlp (arrowEndpoint X 0) := by
   let d := SSet.stdSimplex.δ.{u} (1 : Fin 2)
   have hd : anodyneExtensions d :=
