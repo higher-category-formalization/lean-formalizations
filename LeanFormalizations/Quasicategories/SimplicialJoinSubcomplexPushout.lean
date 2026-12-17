@@ -61,9 +61,7 @@ private theorem subcomplex_image_inf_of_mono {X Y : SSet.{u}} (A B : X.Subcomple
     x ∈ f.app d '' A.obj d ∩ f.app d '' B.obj d
   rw [Set.image_inter (injective_of_mono (f.app d))]
 
-/-- After an isomorphism of the ambient join, the two joined images of monomorphisms
-still form a pushout over the join of their domains. -/
-theorem simplicialJoin_isPushout_comp_iso {A B X Y Z : SSet.{u}}
+private theorem simplicialJoin_isPushout_comp_iso {A B X Y Z : SSet.{u}}
     (k : A ⟶ X) (j : B ⟶ Y) [Mono k] [Mono j] (e : simplicialJoin X Y ≅ Z)
     {Q : Z.Subcomplex}
     (hQ : SSet.Subcomplex.range (simplicialJoinBifunctor.map (k ×ₘ 𝟙 Y) ≫ e.hom) ⊔

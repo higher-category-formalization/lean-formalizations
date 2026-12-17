@@ -202,7 +202,8 @@ theorem fibration_edgeSectionEvaluation_target {X Y : SSet.{u}} (p : X ⟶ Y)
     (leftFibrations_edgeSectionEvaluation_target p hp g)
 
 
-private theorem rightAnodyneExtensions_terminalEndpoint :
+/-- The inclusion of the terminal vertex of the standard edge is right anodyne. -/
+theorem rightAnodyneExtensions_terminalEndpoint :
     rightAnodyneExtensions (stdSimplex.δ (0 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) := by
   let e := pointTensorNatIso.{u}.app (Δ[1] : SSet.{u})
   have h : SSet.ι₁ ≫ e.hom = stdSimplex.δ (0 : Fin 2) := by
