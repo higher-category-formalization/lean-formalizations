@@ -2,6 +2,7 @@ module
 
 public import LeanFormalizations.Quasicategories.LeftRightFibrations
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
+public import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Inner.Basic
 
 /-!
 # Duality of horn lifting
@@ -112,6 +113,19 @@ theorem innerFibrations_iff_op_innerFibrations {X Y : SSet.{u}} (p : X ⟶ Y) :
     obtain ⟨h0', hn'⟩ := innerHornIndex_rev h0 hn
     exact (hasLiftingProperty_opHorn_iff p (n + 2) i).1
       (h _ (SSet.innerHornInclusions.intro i.rev h0' hn'))
+
+/-- The simplicial opposite preserves inner anodyne extensions. -/
+theorem innerAnodyneExtensions_op {X Y : SSet.{u}} {f : X ⟶ Y}
+    (hf : SSet.innerAnodyneExtensions f) :
+    SSet.innerAnodyneExtensions (SSet.opFunctor.map f) := by
+  intro A B p hp
+  have hp' : SSet.innerFibrations (SSet.opFunctor.map p) := (innerFibrations_iff_op_innerFibrations p).1 hp
+  have h := (SSet.opEquivalence.functor.hasLiftingProperty_iff_of_isEquivalence _
+    (SSet.opFunctor.map p)).2 (hf _ hp')
+  let e : Arrow.mk (SSet.opFunctor.map (SSet.opFunctor.map p)) ≅ Arrow.mk p :=
+    Arrow.isoMk (SSet.opFunctorCompOpFunctorIso.app A) (SSet.opFunctorCompOpFunctorIso.app B)
+      (SSet.opFunctorCompOpFunctorIso.hom.naturality p).symm
+  exact (HasLiftingProperty.iff_of_arrow_iso_right _ e).1 h
 
 /-- The simplicial opposite of a quasicategory is a quasicategory. -/
 theorem quasicategory_op {X : SSet.{u}} [SSet.Quasicategory X] : SSet.Quasicategory X.op := by
