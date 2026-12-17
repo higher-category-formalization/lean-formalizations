@@ -21,7 +21,7 @@ at `eb72d03bc84438144be77f81969abc3538d83461`.
 open CategoryTheory Opposite
 open scoped Simplicial
 
-universe u v
+universe u v w
 
 namespace LeanFormalizations.Quasicategories
 
@@ -75,6 +75,25 @@ theorem hasCardinalLT_nonDegenerate_of_epi {X Y : SSet.{u}} (g : X ⟶ Y) [Epi g
 theorem IsKappaSmall.subcomplex {X : SSet.{u}} {κ : Cardinal.{v}}
     (hX : IsKappaSmall X κ) (A : X.Subcomplex) : IsKappaSmall (A : SSet.{u}) κ :=
   hX.of_mono A.ι
+
+/-- A union of fewer than `κ` many `κ`-small subcomplexes is `κ`-small for regular `κ`. -/
+theorem IsKappaSmall.iSup {X : SSet.{u}} {ι : Type w} {κ : Cardinal.{v}}
+    [Fact κ.IsRegular] (A : ι → X.Subcomplex) (hι : HasCardinalLT ι κ)
+    (hA : ∀ i, IsKappaSmall (A i : SSet.{u}) κ) :
+    IsKappaSmall (⨆ i, A i : X.Subcomplex) κ := by
+  let incl (i : ι) := SSet.Subcomplex.homOfLE (le_iSup A i)
+  let mapN (i : ι) (x : (A i : SSet.{u}).N) : ((⨆ i, A i : X.Subcomplex) : SSet.{u}).N :=
+    SSet.N.mk ((incl i).app _ x.simplex)
+      ((SSet.nonDegenerate_iff_of_mono (incl i) x.simplex).2 x.nonDegenerate)
+  refine (hasCardinalLT_sigma (fun i ↦ (A i : SSet.{u}).N) κ hι hA).of_surjective
+    (fun x ↦ mapN x.1 x.2) ?_
+  intro y
+  obtain ⟨n, ⟨⟨x, hx⟩, hy⟩, rfl⟩ := y.mk_surjective
+  rw [Subfunctor.iSup_obj, Set.mem_iUnion] at hx
+  obtain ⟨i, hi⟩ := hx
+  have hnd : (⟨x, hi⟩ : (A i : SSet.{u}) _⦋n⦌) ∈ (A i : SSet.{u}).nonDegenerate n :=
+    (SSet.nonDegenerate_iff_of_mono (incl i) ⟨x, hi⟩).1 hy
+  exact ⟨⟨i, SSet.N.mk ⟨x, hi⟩ hnd⟩, rfl⟩
 
 /-- The vertices of a `κ`-small simplicial set have cardinality strictly less than `κ`. -/
 theorem IsKappaSmall.vertices {X : SSet.{u}} {κ : Cardinal.{v}} (hX : IsKappaSmall X κ) :
