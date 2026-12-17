@@ -10,6 +10,18 @@ open scoped Simplicial
 
 noncomputable section
 
+universe u v w
+
+-- A caller can supply abstract universe bounds or use a common maximum.
+example {J : Type w} [Category.{v} J] [IsFiltered J] [UnivLE.{v, u}] [UnivLE.{w, u}]
+    (F : J ⥤ SSet.{u}) (K : SSet.{u}) [K.Finite] : IsIso (colimit.post F (ihom K)) :=
+  inferInstance
+
+example {J : Type w} [Category.{v} J] [IsFiltered J]
+    (F : J ⥤ SSet.{max u v w}) (K : SSet.{max u v w}) [K.Finite] :
+    IsIso (colimit.post F (ihom K)) :=
+  inferInstance
+
 -- The degree of the standard simplex increases at each stage.
 private abbrev simplexSequence : ℕ ⥤ SSet.{1} :=
   Functor.ofSequence (X := fun n ↦ (Δ[n] : SSet.{1}))

@@ -42,13 +42,14 @@ private def evaluationIhomIso (K : SSet.{u}) (n : SimplexCategoryᵒᵖ) :
     Functor.isoWhiskerLeft (ihom K) evaluationIso
 
 /-- The actual internal hom out of a finite simplicial set preserves filtered colimits. -/
-instance preservesFilteredColimitsOfSize_ihom (K : SSet.{max u v w}) [K.Finite] :
+instance preservesFilteredColimitsOfSize_ihom (K : SSet.{u}) [K.Finite]
+    [UnivLE.{v, u}] [UnivLE.{w, u}] :
     PreservesFilteredColimitsOfSize.{v, w} (ihom K) where
   preserves_filtered_colimits J _ _ :=
     preservesColimitsOfShape_of_evaluation (ihom K) J fun n ↦ by
       let : PreservesFilteredColimitsOfSize.{v, w}
           (coyoneda.obj (op (K ⊗ stdSimplex.obj n.unop))) :=
-        preservesFilteredColimitsOfSize_of_univLE.{max u v w, max u v w, v, w} _
+        preservesFilteredColimitsOfSize_of_univLE.{u, u, v, w} _
       exact preservesColimitsOfShape_of_natIso (evaluationIhomIso K n)
 
 end
