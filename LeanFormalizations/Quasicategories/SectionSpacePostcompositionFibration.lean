@@ -9,11 +9,13 @@ import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 /-!
 # Fibrations of actual simplicial section spaces
 
-The strict section-space map is the base change of cotensoring the
-coefficient-change map. This supplies the fibration input for comparisons
-of actual section spaces in Cisinski, *Higher Categories and Homotopical
-Algebra*, Proposition 4.1.11. It is not a comparison between two slice
-models or a proof of the finality criterion itself.
+The strict mapping object is `Map_C` of Cisinski, *Higher Categories
+and Homotopical Algebra*, [§4.1.12](https://cisinski.app.uni-regensburg.de/CatLR.pdf#page=157).
+The right/Kan fibration calculation uses the product lemma (§3.4.3)
+and the Kan-fibration and Kan-fiber facts (§§3.5.5–6). This is
+infrastructure for an alternative section-space argument for reflection
+in §4.1.11. It does not formalize that proposition's printed proof
+(via §2.5.6), compare slice models, or prove the finality criterion.
 -/
 
 public section
