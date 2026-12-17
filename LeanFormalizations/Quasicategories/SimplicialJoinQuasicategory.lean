@@ -475,6 +475,20 @@ private theorem through_block {k : ℕ} (l : ⦋p⦌ ⟶ ⦋n⦌) (r : ⦋q⦌ �
     exact congrArg Fin.val (hg x)
   exact ⟨stdSimplex.map b, by rw [← stdSimplex.map_comp, hb, hf]⟩
 
+private theorem last_notMem_range_inl' (p q : ℕ) :
+    Fin.last (p + q + 1) ∉ Set.range (inl' ⦋p⦌ ⦋q⦌).toOrderHom := by
+  rintro ⟨x, hx⟩
+  have hv := congrArg Fin.val hx
+  simp only [inl'_eval, Fin.val_cast, Fin.val_castAdd, Fin.val_last] at hv
+  omega
+
+private theorem zero_notMem_range_inr' (p q : ℕ) :
+    0 ∉ Set.range (inr' ⦋p⦌ ⦋q⦌).toOrderHom := by
+  rintro ⟨x, hx⟩
+  have hv := congrArg Fin.val hx
+  simp only [inr'_eval, Fin.val_cast, Fin.val_natAdd, Fin.val_zero] at hv
+  omega
+
 -- An inner horn omits neither full block. The left block misses the
 -- last vertex and the right block misses the first.
 private theorem blocks_in_horn (p q : ℕ) (i : Fin (p + q + 1 + 1))
@@ -487,21 +501,11 @@ private theorem blocks_in_horn (p q : ℕ) (i : Fin (p + q + 1 + 1))
   · refine ⟨Subcomplex.lift _ ?_, Subcomplex.lift_ι _ _⟩
     rw [Subcomplex.range_eq_ofSimplex, Subcomplex.ofSimplex_le_iff,
       SSet.yonedaEquiv_map, mem_horn_iff_notMem_range]
-    refine ⟨Fin.last _, hj.ne', ?_⟩
-    rintro ⟨x, hx⟩
-    change (inl' ⦋p⦌ ⦋q⦌).toOrderHom x = Fin.last (p + q + 1) at hx
-    have hv := congrArg Fin.val hx
-    simp only [inl'_eval, Fin.val_cast, Fin.val_castAdd, Fin.val_last] at hv
-    omega
+    exact ⟨Fin.last _, hj.ne', last_notMem_range_inl' p q⟩
   · refine ⟨Subcomplex.lift _ ?_, Subcomplex.lift_ι _ _⟩
     rw [Subcomplex.range_eq_ofSimplex, Subcomplex.ofSimplex_le_iff,
       SSet.yonedaEquiv_map, mem_horn_iff_notMem_range]
-    refine ⟨0, hi.ne, ?_⟩
-    rintro ⟨x, hx⟩
-    change (inr' ⦋p⦌ ⦋q⦌).toOrderHom x = 0 at hx
-    have hv := congrArg Fin.val hx
-    simp only [inr'_eval, Fin.val_cast, Fin.val_natAdd, Fin.val_zero] at hv
-    omega
+    exact ⟨0, hi.ne, zero_notMem_range_inr' p q⟩
 
 private theorem color_point :
     color (Δ[0] : SSet.{u}) Δ[0] = (simplicialJoinStdIso 0 0).hom := by
@@ -519,12 +523,16 @@ private theorem splice_color (x : Δ[p] ⟶ X) (y : Δ[q] ⟶ Y)
     ← Category.assoc (simplicialJoinBifunctor.map (x ×ₘ y)),
     ← simplicialJoinBifunctor.map_comp, ht]
 
-private theorem fill_mixed (a : Δ[p] ⟶ (Δ[0] : SSet.{u})) (b : Δ[q] ⟶ (Δ[0] : SSet.{u}))
-    {i : Fin (p + q + 1 + 1)} (hi : 0 < i) (hj : i < Fin.last (p + q + 1))
-    (f : (Λ[p + q + 1, i] : SSet) ⟶ simplicialJoin X Y)
-    (h : f ≫ color X Y = Λ[p + q + 1, i].ι ≫ splice a b ≫ color Δ[0] Δ[0]) :
-    ∃ σ, f = Λ[p + q + 1, i].ι ≫ σ := by
-  obtain ⟨⟨l, hl⟩, ⟨r, hr⟩⟩ := blocks_in_horn.{u} p q i hi hj
+-- Over a mixed cut, the two block restrictions determine the extension.
+private theorem fill_mixed_of_blocks {U : SSet.{u}}
+    (a : Δ[p] ⟶ (Δ[0] : SSet.{u})) (b : Δ[q] ⟶ (Δ[0] : SSet.{u}))
+    (j : U ⟶ Δ[p + q + 1]) [Mono j]
+    (l : Δ[p] ⟶ U) (r : Δ[q] ⟶ U)
+    (hl : l ≫ j = stdSimplex.map (inl' ⦋p⦌ ⦋q⦌))
+    (hr : r ≫ j = stdSimplex.map (inr' ⦋p⦌ ⦋q⦌))
+    (f : U ⟶ simplicialJoin X Y)
+    (h : f ≫ color X Y = j ≫ splice a b ≫ color Δ[0] Δ[0]) :
+    ∃ σ, f = j ≫ σ := by
   let c := splice a b ≫ color Δ[0] Δ[0]
   have hlc : stdSimplex.map (inl' ⦋p⦌ ⦋q⦌) ≫ c = endpoint Δ[p] 0 := by
     unfold c
@@ -540,20 +548,19 @@ private theorem fill_mixed (a : Δ[p] ⟶ (Δ[0] : SSet.{u})) (b : Δ[q] ⟶ (Δ
     rw [Category.assoc, h, ← Category.assoc, hr]; exact hrc)
   refine ⟨splice x y, color_ext _ _ ?_ ?_⟩
   · rw [h, Category.assoc, splice_color x y a b]
-  intro k z j hz
-  let t := Λ[p + q + 1, i].ι
-  have hc : (z ≫ t) ≫ c = endpoint Δ[k] j := by
+  intro k z i hz
+  have hc : (z ≫ j) ≫ c = endpoint Δ[k] i := by
     rw [Category.assoc, splice_color x y a b] at hz
     rw [Category.assoc]
     exact hz
-  fin_cases j
+  fin_cases i
   · have hs : StrictMono (inl' ⦋p⦌ ⦋q⦌).toOrderHom := by
       intro i j hij
       simpa only [Fin.lt_def, inl'_eval, Fin.val_cast, Fin.val_castAdd] using hij
     obtain ⟨w, hw⟩ := through_block (n := p + q + 1) (p := p) (q := q)
-      (inl' ⦋p⦌ ⦋q⦌) (inr' ⦋p⦌ ⦋q⦌) hs (block_cases _ _) c (z ≫ t) 0 1
+      (inl' ⦋p⦌ ⦋q⦌) (inr' ⦋p⦌ ⦋q⦌) hs (block_cases _ _) c (z ≫ j) 0 1
       (endpoints_ne 0) hc hrc
-    have he : z = w ≫ l := (cancel_mono t).1 (by rw [Category.assoc, hw, ← hl])
+    have he : z = w ≫ l := (cancel_mono j).1 (by rw [Category.assoc, hw, ← hl])
     rw [he, Category.assoc, hx, Category.assoc, ← Category.assoc l, hl, splice_left]
   · have hs : StrictMono (inr' ⦋p⦌ ⦋q⦌).toOrderHom := by
       intro i j hij
@@ -561,9 +568,17 @@ private theorem fill_mixed (a : Δ[p] ⟶ (Δ[0] : SSet.{u})) (b : Δ[q] ⟶ (Δ
         Nat.add_lt_add_iff_left] using hij
     obtain ⟨w, hw⟩ := through_block (n := p + q + 1) (p := q) (q := p)
       (inr' ⦋p⦌ ⦋q⦌) (inl' ⦋p⦌ ⦋q⦌) hs (fun x ↦ (block_cases _ _ x).symm)
-      c (z ≫ t) 1 0 (Ne.symm (endpoints_ne 0)) hc hlc
-    have he : z = w ≫ r := (cancel_mono t).1 (by rw [Category.assoc, hw, ← hr])
+      c (z ≫ j) 1 0 (Ne.symm (endpoints_ne 0)) hc hlc
+    have he : z = w ≫ r := (cancel_mono j).1 (by rw [Category.assoc, hw, ← hr])
     rw [he, Category.assoc, hy, Category.assoc, ← Category.assoc r, hr, splice_right]
+
+private theorem fill_mixed (a : Δ[p] ⟶ (Δ[0] : SSet.{u})) (b : Δ[q] ⟶ (Δ[0] : SSet.{u}))
+    {i : Fin (p + q + 1 + 1)} (hi : 0 < i) (hj : i < Fin.last (p + q + 1))
+    (f : (Λ[p + q + 1, i] : SSet) ⟶ simplicialJoin X Y)
+    (h : f ≫ color X Y = Λ[p + q + 1, i].ι ≫ splice a b ≫ color Δ[0] Δ[0]) :
+    ∃ σ, f = Λ[p + q + 1, i].ι ≫ σ := by
+  obtain ⟨⟨l, hl⟩, ⟨r, hr⟩⟩ := blocks_in_horn.{u} p q i hi hj
+  exact fill_mixed_of_blocks a b _ l r hl hr f h
 
 private theorem fill_over_interval [Quasicategory X] [Quasicategory Y]
     (c : Δ[n] ⟶ simplicialJoin (Δ[0] : SSet.{u}) Δ[0])
