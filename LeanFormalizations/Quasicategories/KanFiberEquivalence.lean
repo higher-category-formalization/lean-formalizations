@@ -12,6 +12,7 @@ import LeanFormalizations.Quasicategories.EquivalenceCoreUniversalProperty
 import LeanFormalizations.Quasicategories.PointUndercategoryEquivalence
 import LeanFormalizations.Quasicategories.UndercategoryLeftFibration
 import LeanFormalizations.Quasicategories.MappingSpacesKan
+import LeanFormalizations.Quasicategories.OneSidedFibrationKanFibers
 import LeanFormalizations.Quasicategories.EdgeSectionEvaluation
 
 /-!
@@ -19,8 +20,10 @@ import LeanFormalizations.Quasicategories.EdgeSectionEvaluation
 
 For diagrams over the same Kan base, a homotopy equivalence between
 the total spaces of Kan fibrations gives homotopy equivalences on the
-actual pullbacks over Kan test objects. This supplies the Kan
-base-change step for HTT Proposition 3.3.1.5 and Corollary 4.2.1.7.
+actual pullbacks over Kan test objects. Over a quasicategory, a categorical
+equivalence between left fibrations likewise gives a homotopy equivalence
+on each pullback along a map from a Kan complex. The case of a vertex gives
+the fiber comparison used in HTT Corollary 4.2.1.7.
 -/
 
 public section
@@ -52,33 +55,24 @@ private def coreIsoOfKan (A : SSet.{u}) [A.KanComplex] :
     rw [Category.assoc, show (equivalenceCoreLiftEquiv A A).symm (𝟙 A) ≫ (equivalenceCore A).ι = 𝟙 A
       from (equivalenceCoreLiftEquiv A A).apply_symm_apply _, Category.comp_id, Category.id_comp]
 
-private theorem strictFiber_kanComplex {A S : SSet.{u}} {p : A ⟶ S}
-    (hp : leftFibrations p) (t : (Δ[0] : SSet.{u}) ⟶ S) :
-    (pullback p t).KanComplex := by
-  have h := leftFibrations.of_isPullback (IsPullback.of_hasPullback p t) hp
-  let e := SSet.stdSimplex.isTerminalObj₀.uniqueUpToIso terminalIsTerminal
-  apply (leftFibrations_terminal_iff_kanComplex _).1
-  rw [show terminal.from (pullback p t) = pullback.snd p t ≫ e.hom from terminal.hom_ext _ _]
-  exact leftFibrations.comp_mem _ _ h (MorphismProperty.of_isIso _ _)
-
-private theorem core_fiber_comparison_homotopyEquivalence {A B S : SSet.{u}} [S.Quasicategory]
+/-- A categorical equivalence over a quasicategory between left fibrations induces a
+simplicial homotopy equivalence on the strict pullbacks along any Kan test complex. -/
+theorem hasSimplicialHomotopyInverse_pullbackMap_of_leftFibrations
+    {A B S T : SSet.{u}} [S.Quasicategory] [T.KanComplex]
     {p : A ⟶ S} {q : B ⟶ S} (hp : leftFibrations p) (hq : leftFibrations q)
-    (f : A ⟶ B) (h : f ≫ q = p) (t : (Δ[0] : SSet.{u}) ⟶ S)
-    (hf : categoricalEquivalences f) :
+    (f : A ⟶ B) (h : f ≫ q = p) (t : T ⟶ S) (hf : categoricalEquivalences f) :
     HasSimplicialHomotopyInverse (kanPullbackMapOver f h t) := by
   let : InnerFibration p := ⟨leftFibrations_le_innerFibrations _ hp⟩
   let : InnerFibration q := ⟨leftFibrations_le_innerFibrations _ hq⟩
   let : A.Quasicategory := SSet.quasicategory_of_innerFibration p
   let : B.Quasicategory := SSet.quasicategory_of_innerFibration q
-  let T := (Δ[0] : SSet.{u})
-  let : T.KanComplex := kanComplex_standardPoint
   let : T.Quasicategory := inferInstance
   let : (equivalenceCore A : SSet.{u}).KanComplex := kanComplex_equivalenceCore A
   let : (equivalenceCore B : SSet.{u}).KanComplex := kanComplex_equivalenceCore B
   let : (equivalenceCore S : SSet.{u}).KanComplex := kanComplex_equivalenceCore S
   let : (equivalenceCore T : SSet.{u}).KanComplex := kanComplex_equivalenceCore T
-  let : (pullback p t).KanComplex := strictFiber_kanComplex hp t
-  let : (pullback q t).KanComplex := strictFiber_kanComplex hq t
+  let : (pullback p t).KanComplex := kanComplex_pullback_of_leftFibrations p hp t
+  let : (pullback q t).KanComplex := kanComplex_pullback_of_leftFibrations q hq t
   let pc := equivalenceCoreMap p
   let qc := equivalenceCoreMap q
   let tc := equivalenceCoreMap t
@@ -163,6 +157,16 @@ private theorem core_fiber_comparison_homotopyEquivalence {A B S : SSet.{u}} [S.
   exact (isIso_classOf_iff_hasSimplicialHomotopyInverse (X := AP) (Y := BP) _).1
     (IsIso.of_isIso_comp_right _ (classOf (Y := BC) eB.hom))
 
+/-- A categorical equivalence between left fibrations over a quasicategory induces a
+simplicial homotopy equivalence on the strict fibers over each vertex. This is the
+fiber comparison used in HTT Corollary 4.2.1.7. -/
+theorem core_fiber_comparison_homotopyEquivalence {A B S : SSet.{u}} [S.Quasicategory]
+    {p : A ⟶ S} {q : B ⟶ S} (hp : leftFibrations p) (hq : leftFibrations q)
+    (f : A ⟶ B) (h : f ≫ q = p) (t : (Δ[0] : SSet.{u}) ⟶ S)
+    (hf : categoricalEquivalences f) :
+    HasSimplicialHomotopyInverse (kanPullbackMapOver f h t) := by
+  let : (Δ[0] : SSet.{u}).KanComplex := kanComplex_standardPoint
+  exact hasSimplicialHomotopyInverse_pullbackMap_of_leftFibrations hp hq f h t hf
 
 /-- The actual prefix comparison from the left mapping space to the strict
 cylinder fiber is a simplicial homotopy equivalence. This is the left comparison
@@ -180,9 +184,11 @@ theorem hasSimplicialHomotopyInverse_leftMappingSpaceToCylinderFiber
       (pointUndercategoryToFixedSourceArrows_target x) (SSet.const y)
       (categoricalEquivalences_pointUndercategoryToFixedSourceArrows x)
   let A₀ : KanHomotopyCategory.{u} := ⟨leftMappingSpace x y, leftMappingSpace_kanComplex x y⟩
+  let : (Δ[0] : SSet.{u}).KanComplex := kanComplex_standardPoint
   let B₀ : KanHomotopyCategory.{u} :=
     ⟨pullback (fixedSourceArrowsTarget x) (SSet.const y),
-      strictFiber_kanComplex (leftFibrations_fixedSourceArrowsTarget x) (SSet.const y)⟩
+      kanComplex_pullback_of_leftFibrations _ (leftFibrations_fixedSourceArrowsTarget x)
+        (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X)⟩
   let C₀ : KanHomotopyCategory.{u} := ⟨cylinderMappingFiber x y, cylinderMappingFiber_kanComplex x y⟩
   let : IsIso (classOf (X := A₀) (Y := B₀) i) :=
     (isIso_classOf_iff_hasSimplicialHomotopyInverse _).2 hi
