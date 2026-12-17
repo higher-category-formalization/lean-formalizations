@@ -27,6 +27,19 @@ variable {P : Type u} [PartialOrder P]
 def nerveSubsetInclusion (S : Set P) : nerve (↥S) ⟶ nerve P :=
   nerveMap ((show Monotone (Subtype.val : ↥S → P) from fun _ _ h ↦ h).functor)
 
+/-- On vertices of a simplex the subset inclusion forgets the membership proof. -/
+@[simp]
+theorem nerveSubsetInclusion_app_obj (S : Set P) {d : SimplexCategoryᵒᵖ}
+    (x : (nerve (↥S)).obj d) (i : Fin (d.unop.len + 1)) :
+    ((nerveSubsetInclusion S).app d x).obj i = (x.obj i).val := by
+  unfold nerveSubsetInclusion
+  rfl
+
+instance (S : Set P) : Mono (nerveSubsetInclusion S) :=
+  (NatTrans.mono_iff_mono_app _).2 fun d ↦ (CategoryTheory.mono_iff_injective _).2
+    fun _ _ h ↦ ComposableArrows.ext (fun i ↦ Subtype.ext
+      (congrArg (fun s : (nerve P).obj d ↦ s.obj i) h)) (fun _ _ ↦ Subsingleton.elim _ _)
+
 /-- A diagram whose vertices belong to a subset factors through the nerve of that subset. -/
 theorem exists_lift_nerveSubset {K : SSet.{u}} (S : Set P) (f : K ⟶ nerve P)
     (h : ∀ x : K _⦋0⦌, (f.app (op ⦋0⦌) x).obj 0 ∈ S) :
