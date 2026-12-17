@@ -62,6 +62,7 @@ import LeanFormalizations.Quasicategories.IdempotentNerveCone
 import LeanFormalizations.Quasicategories.PosetNerveSubsets
 import LeanFormalizations.Quasicategories.PosetSimplexAppend
 import LeanFormalizations.Quasicategories.PosetNerveCones
+import LeanFormalizations.Quasicategories.SubdivisionHornModifiedMaximum
 import LeanFormalizations.Quasicategories.FinalObjects
 import LeanFormalizations.Quasicategories.InitialObjects
 import LeanFormalizations.Quasicategories.ZeroEdges
