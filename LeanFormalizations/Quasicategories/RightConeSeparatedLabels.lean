@@ -1,13 +1,15 @@
 module
 
+public import LeanFormalizations.Quasicategories.FinalObjects
 public import LeanFormalizations.Quasicategories.SimplicialJoinMonomorphisms
 import all LeanFormalizations.Quasicategories.SimplicialJoinQuasicategory
 
 /-!
-# Separated labels on the actual right simplicial cone
+# Embedding and finality of actual right simplicial cones
 
 A mono on the old factor and separation of its vertices from the apex
 detect a mono of the actual right cone, without fibrancy assumptions.
+The apex is final in the cone and in its monic image.
 The ordered cut detects the apex block, and the monic base projection
 recovers the remaining simplex. This supplies the cone embedding step
 of HTT Proposition 5.3.1.18 (April 2017, printed p. 386).
@@ -161,6 +163,90 @@ theorem rightCone_apex_not_old (L : SSet.{u})
 /-- The actual right endpoint vertex of the right cone. -/
 @[expose] def rightConeApex (X : SSet.{u}) : (simplicialJoin X Δ[0]) _⦋0⦌ :=
   (simplicialJoinInr X Δ[0]).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)
+
+
+-- Each block of a mixed cut misses a vertex and so lies in the boundary.
+private theorem blocks_in_boundary (p q : ℕ) :
+    (∃ l : (Δ[p] : SSet.{u}) ⟶ ∂Δ[p + q + 1],
+      l ≫ (∂Δ[p + q + 1]).ι = stdSimplex.map (inl' ⦋p⦌ ⦋q⦌)) ∧
+    (∃ r : (Δ[q] : SSet.{u}) ⟶ ∂Δ[p + q + 1],
+      r ≫ (∂Δ[p + q + 1]).ι = stdSimplex.map (inr' ⦋p⦌ ⦋q⦌)) := by
+  constructor
+  · refine ⟨Subcomplex.lift _ ?_, Subcomplex.lift_ι _ _⟩
+    rw [Subcomplex.range_eq_ofSimplex, Subcomplex.ofSimplex_le_iff,
+      SSet.yonedaEquiv_map, mem_boundary_iff_notMem_range]
+    exact ⟨Fin.last _, last_notMem_range_inl' p q⟩
+  · refine ⟨Subcomplex.lift _ ?_, Subcomplex.lift_ι _ _⟩
+    rw [Subcomplex.range_eq_ofSimplex, Subcomplex.ofSimplex_le_iff,
+      SSet.yonedaEquiv_map, mem_boundary_iff_notMem_range]
+    exact ⟨0, zero_notMem_range_inr' p q⟩
+
+-- A color that uses the apex is either mixed or entirely in the point factor.
+private theorem fill_cone_boundary {X : SSet.{u}} {n : ℕ}
+    (c : Δ[n] ⟶ simplicialJoin (Δ[0] : SSet.{u}) Δ[0])
+    (hc : ∃ v : (Δ[0] : SSet.{u}) ⟶ Δ[n],
+      v ≫ c ≫ color Δ[0] Δ[0] = endpoint Δ[0] 1)
+    (f : (∂Δ[n] : SSet.{u}) ⟶ simplicialJoin X Δ[0])
+    (h : f ≫ color X Δ[0] = (∂Δ[n]).ι ≫ c ≫ color Δ[0] Δ[0]) :
+    ∃ g, f = (∂Δ[n]).ι ≫ g := by
+  let P := fun (k : ℕ) (a _ : Δ[k] ⟶ simplicialJoin (Δ[0] : SSet.{u}) Δ[0]) ↦
+    (∃ v : (Δ[0] : SSet.{u}) ⟶ Δ[k],
+      v ≫ a ≫ color Δ[0] Δ[0] = endpoint Δ[0] 1) →
+    ∀ b : (∂Δ[k] : SSet.{u}) ⟶ simplicialJoin X Δ[0],
+      b ≫ color X Δ[0] = (∂Δ[k]).ι ≫ a ≫ color Δ[0] Δ[0] →
+      ∃ g, b = (∂Δ[k]).ι ≫ g
+  refine sameColor_induction P ?_ ?_ ?_ c c rfl hc f h
+  · rintro k a _ ⟨v, hv⟩ b hb
+    have he : endpoint (Δ[0] : SSet.{u}) 0 = endpoint Δ[0] 1 := by
+      simpa only [Category.assoc, inl_color, pre_endpoint] using hv
+    exact (endpoints_ne 0 he).elim
+  · intro k a _ _ b hb
+    have hb' : b ≫ color X Δ[0] = endpoint (∂Δ[k] : SSet.{u}) 1 := by
+      simpa only [Category.assoc, inr_color, pre_endpoint] using hb
+    obtain ⟨r, hr⟩ := pure_right b hb'
+    exact ⟨a ≫ simplicialJoinInr X Δ[0], by
+      rw [hr, ← Category.assoc, stdSimplex.isTerminalObj₀.hom_ext r _]⟩
+  · intro p q a _ b _ _ f hf
+    obtain ⟨⟨l, hl⟩, ⟨r, hr⟩⟩ := blocks_in_boundary.{u} p q
+    exact fill_mixed_of_blocks a b _ l r hl hr f hf
+
+/-- The apex of the actual right cone on any simplicial set is strongly final.
+This is the final-vertex step in the enlargement in HTT Proposition 5.3.1.18. -/
+theorem isFinal_rightConeApex (X : SSet.{u}) :
+    IsFinal (simplicialJoin X Δ[0]) (rightConeApex X) := by
+  intro n f hf
+  let v : (Δ[0] : SSet.{u}) ⟶ ∂Δ[n + 1] := SSet.yonedaEquiv.symm (boundaryLastVertex n)
+  have hv : v ≫ f = simplicialJoinInr X Δ[0] := by
+    apply SSet.yonedaEquiv.injective
+    have hpoint : SSet.yonedaEquiv (𝟙 (Δ[0] : SSet.{u})) = stdSimplex.obj₀Equiv.symm 0 :=
+      stdSimplex.obj₀Equiv.injective (Fin.eq_zero _)
+    calc
+      SSet.yonedaEquiv (v ≫ f) = rightConeApex X := by
+        rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, hf]
+      _ = SSet.yonedaEquiv (simplicialJoinInr X Δ[0]) := by
+        rw [← Category.id_comp (simplicialJoinInr X Δ[0]), SSet.yonedaEquiv_comp, hpoint]
+        rfl
+  let F := f ≫ color X Δ[0]
+  have hvF : v ≫ F = endpoint Δ[0] 1 := by
+    change v ≫ f ≫ color X Δ[0] = _
+    rw [← Category.assoc, hv, inr_color]
+  have hF : F.app (op ⦋0⦌) (boundaryLastVertex n) = stdSimplex.obj₀Equiv.symm 1 := by
+    have he := congrArg SSet.yonedaEquiv hvF
+    simpa only [v, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, endpoint,
+      SSet.yonedaEquiv_const] using he
+  obtain ⟨g, hg⟩ := isFinal_stdSimplexOne_one n F hF
+  let c := g ≫ (simplicialJoinStdIso 0 0).inv
+  have hc : c ≫ color (Δ[0] : SSet.{u}) Δ[0] = g := by
+    simp [c, color_point]
+  obtain ⟨q, hq⟩ := fill_cone_boundary c ⟨v ≫ (∂Δ[n + 1]).ι, by
+    rw [Category.assoc, hc, hg, hvF]⟩ f (by rw [hc, hg])
+  exact ⟨q, hq.symm⟩
+
+/-- A monic image of a right cone has its transported apex as a strongly final vertex. -/
+theorem isFinal_rightConeRangeApex {X T : SSet.{u}} (q : simplicialJoin X Δ[0] ⟶ T) [Mono q] :
+    IsFinal (Subcomplex.range q)
+      ((Subcomplex.toRange q).app (op ⦋0⦌) (rightConeApex X)) :=
+  (isFinal_rightConeApex X).map_iso (asIso (Subcomplex.toRange q))
 
 end
 end LeanFormalizations.Quasicategories
