@@ -59,21 +59,35 @@ theorem le_initialSegment_maximum (s : NonemptyFiniteChains (ULift.{u} (Fin (n +
   rw [NonemptyFiniteChains.le_iff]
   exact fun x hx ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, s.finset.le_max' x hx⟩
 
-/-- The section in degree n takes the nerve of the initial-segment map
-and then passes to the quotient. -/
-def sectionMap (n : ℕ) : (Δ[n] : SSet.{u}) ⟶ subdivisionCollapseQuotient.obj ⦋n⦌ :=
-  (stdSimplex.isoNerve n).hom ≫ nerveMap (initialSegment n).monotone.functor ≫ mk n
+/-- The initial-segment section of the last-vertex map on a standard simplex. -/
+def lastVertexSection (n : ℕ) : (Δ[n] : SSet.{u}) ⟶ SimplexCategory.sd.obj ⦋n⦌ :=
+  (stdSimplex.isoNerve n).hom ≫
+    nerveMap (initialSegment n).monotone.functor
 
-@[reassoc (attr := simp)]
-theorem sectionMap_projection (n : ℕ) :
-    sectionMap.{u} n ≫ subdivisionQuotientProjection.app ⦋n⦌ = 𝟙 _ := by
+@[reassoc]
+theorem lastVertexSection_comp (n : ℕ) :
+    lastVertexSection.{u} n ≫ subdivisionLastVertex.app ⦋n⦌ = 𝟙 _ := by
   apply SSet.hom_ext
   intro d
   apply ConcreteCategory.hom_ext
   intro x
   apply stdSimplex.ext
   intro j
-  exact congrArg ULift.down (maximum_initialSegment (ULift.up.{u} ((stdSimplex.objEquiv x).toOrderHom j)))
+  exact congrArg ULift.down (maximum_initialSegment
+    (ULift.up.{u} ((stdSimplex.objEquiv x).toOrderHom j)))
+
+/-- The section in degree n takes the initial-segment section
+and then passes to the quotient. -/
+def sectionMap (n : ℕ) : (Δ[n] : SSet.{u}) ⟶ subdivisionCollapseQuotient.obj ⦋n⦌ :=
+  lastVertexSection n ≫ subdivisionCollapseQuotientMap.app ⦋n⦌
+
+@[reassoc (attr := simp)]
+theorem sectionMap_projection (n : ℕ) :
+    sectionMap.{u} n ≫ subdivisionQuotientProjection.app ⦋n⦌ = 𝟙 _ := by
+  rw [sectionMap, Category.assoc]
+  change lastVertexSection n ≫ (subdivisionCollapseQuotientMap ≫ subdivisionQuotientProjection).app
+    ⦋n⦌ = 𝟙 _
+  rw [subdivisionCollapseQuotientMap_projection, lastVertexSection_comp]
 
 /-- At one, enlarge the set to the initial segment ending at its maximum. -/
 def enlargeSet (s : NonemptyFiniteChains (ULift.{u} (Fin (n + 1)))) (t : Fin 2) :

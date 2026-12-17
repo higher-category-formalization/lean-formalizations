@@ -25,20 +25,7 @@ namespace LeanFormalizations.Quasicategories
 
 noncomputable section
 
-private def lastVertexSection (n : ℕ) : (Δ[n] : SSet.{u}) ⟶ SimplexCategory.sd.obj ⦋n⦌ :=
-  (stdSimplex.isoNerve n).hom ≫
-    nerveMap (SubdivisionCollapseQuotient.initialSegment n).monotone.functor
-
-private theorem lastVertexSection_comp (n : ℕ) :
-    lastVertexSection.{u} n ≫ subdivisionLastVertex.app ⦋n⦌ = 𝟙 _ := by
-  apply SSet.hom_ext
-  intro d
-  apply ConcreteCategory.hom_ext
-  intro x
-  apply stdSimplex.ext
-  intro j
-  exact congrArg ULift.down (SubdivisionCollapseQuotient.maximum_initialSegment
-    (ULift.up.{u} ((stdSimplex.objEquiv x).toOrderHom j)))
+open SubdivisionCollapseQuotient (lastVertexSection lastVertexSection_comp)
 
 private def lastVertexDeformation (n : ℕ) :
     SimplexCategory.sd.{u}.obj ⦋n⦌ ⊗ Δ[1] ⟶ SimplexCategory.sd.obj ⦋n⦌ where
