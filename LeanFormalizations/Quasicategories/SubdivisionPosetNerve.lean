@@ -52,6 +52,13 @@ private theorem nerveSimplex_simplexOrderMap {n : SimplexCategory} {P : PartOrd.
   intros
   apply Subsingleton.elim
 
+/-- Every simplex of a poset nerve is induced by an order map from its ordinal. -/
+theorem exists_orderMap_of_nerveSimplex {n : SimplexCategory} {P : PartOrd.{u}}
+    (σ : SSet.stdSimplex.obj n ⟶ PartOrd.nerveFunctor.obj P) :
+    ∃ f : SimplexCategory.toPartOrd.{u}.obj n ⟶ P,
+      (SSet.stdSimplex.isoNerve n.len).hom ≫ PartOrd.nerveFunctor.map f = σ :=
+  ⟨simplexOrderMap σ, nerveSimplex_simplexOrderMap σ⟩
+
 private theorem simplexOrderMap_pre {n m : SimplexCategory} {P : PartOrd.{u}}
     (θ : n ⟶ m) (σ : SSet.stdSimplex.obj m ⟶ Nerve.obj P) :
     simplexOrderMap (SSet.stdSimplex.map θ ≫ σ) =
