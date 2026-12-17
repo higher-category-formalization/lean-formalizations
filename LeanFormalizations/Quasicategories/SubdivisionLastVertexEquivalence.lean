@@ -1,5 +1,6 @@
 module
 
+public import LeanFormalizations.Quasicategories.ExInfinity
 public import LeanFormalizations.Quasicategories.SubdivisionQuotientDeformation
 
 /-!
@@ -9,6 +10,8 @@ On an actual subdivided standard simplex, enlarging each subset to the initial s
 ending at its maximum deforms the identity to the last-vertex map followed by its section.
 The skeletal simplex test extends this to all simplicial sets, as in
 [Kerodon, Proposition 3.3.4.8](https://kerodon.net/tag/00YR).
+The universal property of subdivision identifies the resulting projection
+with the last-vertex map used in the subdivision-extension adjunction.
 -/
 
 @[expose] public section
@@ -81,13 +84,44 @@ theorem isIso_toKanHomotopyCategory_map_subdivisionLastVertex (X : SSet.{u}) :
     (isIso_map_subdivisionLastVertex toKanHomotopyCategory
       (fun _ _ _ h => isIso_toKanHomotopyCategory_map_of_anodyneExtensions h)) X
 
-/-- After Kan replacement, actual subdivision is naturally isomorphic to the identity. -/
+private def subdivisionRealizationIso :
+    SSet.sd.{u} ≅ SSet.stdSimplex.{u}.leftKanExtension SimplexCategory.sd.{u} :=
+  Functor.leftKanExtensionUnique _ SSet.stdSimplex.sdIso.inv _
+    (SSet.stdSimplex.{u}.leftKanExtensionUnit SimplexCategory.sd.{u})
+
+private theorem sdLastVertex_eq_realizationProjection :
+    sdLastVertex.{u} =
+      subdivisionRealizationIso.hom ≫
+        simplicialWeightRealizationProjection subdivisionLastVertex := by
+  have h (n : SimplexCategory) :
+      SSet.stdSimplex.sdIso.inv.app n ≫
+        subdivisionRealizationIso.{u}.hom.app (SSet.stdSimplex.obj n) =
+          (SSet.stdSimplex.{u}.leftKanExtensionUnit SimplexCategory.sd.{u}).app n := by
+    simp [subdivisionRealizationIso]
+  apply Functor.hom_ext_of_isLeftKanExtension SSet.sd SSet.stdSimplex.sdIso.inv
+  apply NatTrans.ext
+  funext n
+  change SSet.stdSimplex.sdIso.inv.app n ≫ sdLastVertex.app (SSet.stdSimplex.obj n) =
+    SSet.stdSimplex.sdIso.inv.app n ≫
+      (subdivisionRealizationIso.hom.app (SSet.stdSimplex.obj n) ≫
+        (simplicialWeightRealizationProjection subdivisionLastVertex).app
+          (SSet.stdSimplex.obj n))
+  rw [← Category.assoc, h, simplicialWeightRealizationProjection_simplex, sdLastVertex_stdSimplex]
+
+/-- Kan replacement inverts the last-vertex map used to define the extension unit. -/
+theorem isIso_toKanHomotopyCategory_map_sdLastVertex (X : SSet.{u}) :
+    IsIso (toKanHomotopyCategory.map (sdLastVertex.app X)) := by
+  have := isIso_toKanHomotopyCategory_map_subdivisionLastVertex X
+  rw [sdLastVertex_eq_realizationProjection, NatTrans.comp_app, Functor.map_comp]
+  infer_instance
+
+/-- After Kan replacement, actual subdivision is naturally isomorphic to the identity
+by the last-vertex map. -/
 def subdivisionKanIso : SSet.sd.{u} ⋙ toKanHomotopyCategory ≅ toKanHomotopyCategory := by
   let τ : SSet.sd.{u} ⋙ toKanHomotopyCategory ⟶ (𝟭 (SSet.{u})) ⋙ toKanHomotopyCategory :=
-    Functor.whiskerRight (simplicialWeightRealizationProjection subdivisionLastVertex)
-      toKanHomotopyCategory
+    Functor.whiskerRight sdLastVertex toKanHomotopyCategory
   haveI : IsIso τ := (NatTrans.isIso_iff_isIso_app τ).mpr
-    isIso_toKanHomotopyCategory_map_subdivisionLastVertex
+    isIso_toKanHomotopyCategory_map_sdLastVertex
   exact asIso τ ≪≫ toKanHomotopyCategory.leftUnitor
 
 /-- Subdivision preserves and reflects the maps inverted by Kan replacement. -/
