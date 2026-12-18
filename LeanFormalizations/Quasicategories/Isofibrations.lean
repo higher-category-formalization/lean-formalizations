@@ -4,6 +4,7 @@ public import LeanFormalizations.Quasicategories.CodiscreteNerveVertexLabels
 public import Mathlib.AlgebraicTopology.Quasicategory.InnerFibration
 public import Mathlib.AlgebraicTopology.SimplicialSet.CoherentIso
 
+import LeanFormalizations.Quasicategories.CodiscreteNerveProjection
 import Mathlib.AlgebraicTopology.Quasicategory.Nerve
 
 /-!
@@ -52,20 +53,8 @@ theorem coherentIso.homEquivVertices_comp_apply {X Y : SSet.{u}} (i : X ⟶ Y)
 
 /-- The walking coherent isomorphism lifts against every simplicial monomorphism over a point. -/
 theorem coherentIso.rlp_terminal_from :
-    (monomorphisms SSet.{u}).rlp (terminal.from coherentIso.{u}) := by
-  intro X Y i hi
-  let _ : Mono i := hi
-  constructor
-  intro f g sq
-  let vertices := coherentIso.homEquivVertices X f
-  let extend := Function.extend (i.app (op ⦋0⦌)) vertices (fun _ ↦ WalkingIso.zero)
-  refine CommSq.HasLift.mk' ⟨(coherentIso.homEquivVertices Y).symm extend, ?_,
-    terminal.hom_ext _ _⟩
-  apply (coherentIso.homEquivVertices X).injective
-  funext x
-  rw [coherentIso.homEquivVertices_comp_apply, Equiv.apply_symm_apply]
-  have hinj := (mono_iff_injective (i.app (op ⦋0⦌))).1 inferInstance
-  exact hinj.extend_apply vertices _ x
+    (monomorphisms SSet.{u}).rlp (terminal.from coherentIso.{u}) :=
+  rlp_terminal_from_nerveCodiscrete (ULift Bool)
 
 -- Assign the two walking-arrow vertices to the two different interval vertices.
 example : ∃ f : (Δ[1] : SSet.{u}) ⟶ coherentIso.{u},
