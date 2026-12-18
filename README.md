@@ -5,6 +5,10 @@
 
 Analytic $(\infty,1)$-category theory, **Higher Topos Theory (HTT)**, and **Higher Algebra (HA)** formalized in **Lean 4** under the `higher-category-formalization` Organization.
 
+## Source coverage
+
+We track [Riehl and Verity](docs/ledgers/rv.csv) and [Cisinski](docs/ledgers/cisinski.csv) by numbered source item. [How to read and update the ledgers](docs/ledgers/README.md).
+
 ## Roadmap
 
 1. **Quasicategories** (`LeanFormalizations.Quasicategories`, on Mathlib `SSet` / `Quasicategory`):
