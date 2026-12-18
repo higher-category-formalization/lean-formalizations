@@ -30,7 +30,9 @@ attribute [local instance] Over.cartesianMonoidalCategory Over.braidedCategory
 
 variable {C : Type*} [Category C] [HasPullbacks C]
 
-private def tensorRightIsoPullbackMap {S : C} (A : Over S) :
+/-- Tensoring on the right in a slice is pullback along the parameter's structure
+map followed by pushforward to the original slice. -/
+def tensorRightIsoPullbackMap {S : C} (A : Over S) :
     tensorRight A ≅ Over.pullback A.hom ⋙ Over.map A.hom :=
   NatIso.ofComponents (fun X ↦ Over.isoMk (Iso.refl _) (by
     change 𝟙 _ ≫ (pullback.snd X.hom A.hom ≫ A.hom) = pullback.fst X.hom A.hom ≫ X.hom
@@ -40,6 +42,11 @@ private def tensorRightIsoPullbackMap {S : C} (A : Over S) :
     change (f ▷ A).left ≫ 𝟙 _ = 𝟙 _ ≫ ((Over.pullback A.hom).map f).left
     simp only [Category.comp_id, Category.id_comp]
     apply pullback.hom_ext <;> simp)
+
+@[simp]
+theorem tensorRightIsoPullbackMap_hom_left {S : C} (A B : Over S) :
+    ((tensorRightIsoPullbackMap B).app A).hom.left = 𝟙 (pullback A.hom B.hom) := by
+  simp [tensorRightIsoPullbackMap]
 
 /-- The cartesian closure for Mathlib's pullback tensor in the slice over any simplicial set.
 Use this with the local `Over.cartesianMonoidalCategory` instance. -/
