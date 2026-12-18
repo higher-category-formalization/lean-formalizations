@@ -5,6 +5,7 @@ public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 
 import all LeanFormalizations.Quasicategories.CylinderMappingFiberKan
 import LeanFormalizations.Quasicategories.EdgeSectionEvaluation
+import LeanFormalizations.Quasicategories.SimplicialSubcomplexPullbacks
 import Mathlib.AlgebraicTopology.SimplicialSet.SubcomplexColimits
 
 /-!
@@ -58,26 +59,6 @@ theorem strictCapSubcomplex_preimage {G : SSet.{u}} (R : G.Subcomplex)
     exact h
   · intro hx d' α h
     exact E.map α hx
-
-private theorem isPullback_subcomplex_preimage {G S : SSet.{u}} (A : S.Subcomplex) (p : G ⟶ S) :
-    IsPullback (A.fromPreimage p) (A.preimage p).ι A.ι p := by
-  refine IsPullback.of_isLimit' ⟨A.fromPreimage_ι p⟩ ?_
-  have hr (s : PullbackCone A.ι p) : Subcomplex.range s.snd ≤ A.preimage p := by
-    rintro d _ ⟨x, rfl⟩
-    change p.app d (s.snd.app d x) ∈ A.obj d
-    have h := ConcreteCategory.congr_hom (NatTrans.congr_app s.condition d) x
-    change (s.fst.app d x).val = p.app d (s.snd.app d x) at h
-    rw [← h]
-    exact (s.fst.app d x).property
-  apply PullbackCone.IsLimit.mk _ (fun s ↦ Subcomplex.lift s.snd (hr s))
-  · intro s
-    apply (cancel_mono A.ι).1
-    rw [Category.assoc, Subcomplex.fromPreimage_ι, Subcomplex.lift_ι_assoc, s.condition]
-  · intro s
-    exact Subcomplex.lift_ι _ _
-  · intro s m _ hm
-    apply (cancel_mono (A.preimage p).ι).1
-    rw [hm, Subcomplex.lift_ι]
 
 /-- A left-anodyne map between left fibrations over `S` has a strict retraction
 and a relative simplicial homotopy from the identity to the retraction composite,
@@ -197,7 +178,7 @@ private theorem leftFibrations_strictCap {S G : SSet.{u}} (A : S.Subcomplex) {p 
   let F := strictCapSubcomplex R E
   obtain ⟨r, H, _, _, h₀, h₁, hrel, hS⟩ :=
     exists_relativeDeformationRetraction_of_leftAnodyne hi hE
-      (leftFibrations.of_isPullback (isPullback_subcomplex_preimage A p).flip hp) rfl
+      (leftFibrations.of_isPullback (Subcomplex.isPullback_fromPreimage A p).flip hp) rfl
   intro K L j hj
   rcases hj with @⟨n, i, hi⟩
   let P := horn.{u} (n + 1) i
@@ -315,8 +296,8 @@ theorem exists_leftFibration_strictCap {S G : SSet.{u}} (A : S.Subcomplex) {p : 
   have hEq : F.preimage R.ι = E := strictCapSubcomplex_preimage R E
   obtain ⟨j, hs⟩ : ∃ j : E.toSSet ⟶ F.toSSet, IsPullback j E.ι F.ι R.ι := by
     rw [← hEq]
-    exact ⟨F.fromPreimage R.ι, isPullback_subcomplex_preimage F R.ι⟩
+    exact ⟨F.fromPreimage R.ι, Subcomplex.isPullback_fromPreimage F R.ι⟩
   exact ⟨j, leftFibrations_strictCap A hp E hE hi, hs.w,
-    hs.paste_vert (isPullback_subcomplex_preimage A p).flip⟩
+    hs.paste_vert (Subcomplex.isPullback_fromPreimage A p).flip⟩
 
 end LeanFormalizations.Quasicategories
