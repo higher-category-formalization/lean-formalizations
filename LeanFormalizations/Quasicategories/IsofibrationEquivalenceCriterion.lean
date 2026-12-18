@@ -215,14 +215,13 @@ private theorem hasLiftingProperty_pointBoundary {X Y : SSet.{u}} (f : X ⟶ Y)
   rw [SSet.const_comp, hx, ← yonedaEquiv_symm_zero, Equiv.symm_apply_apply]
 
 open HomotopicalAlgebra in
-/-- A quasicategory isofibration with essentially surjective homotopy-category map and
-homotopy equivalences on right mapping spaces lifts against every monomorphism. -/
-theorem rlp_monomorphisms_of_isofibration_of_fullyFaithful_of_essSurj {X Y : SSet.{u}}
-    [Y.Quasicategory] (f : X ⟶ Y) (hf : quasicategoryIsofibrations f)
-    (hEss : (hoFunctor.map f).toFunctor.EssSurj)
+/-- An inner fibration surjective on vertices and inducing simplicial homotopy
+equivalences on right mapping spaces lifts against every monomorphism. -/
+theorem rlp_monomorphisms_of_innerFibration_of_fullyFaithful_of_surjective {X Y : SSet.{u}}
+    [Y.Quasicategory] (f : X ⟶ Y) [InnerFibration f]
+    (hSurjective : Function.Surjective (fun x : X _⦋0⦌ ↦ f.app (op ⦋0⦌) x))
     (hFull : ∀ x y, HasSimplicialHomotopyInverse (rightMappingSpaceMap f x y)) :
     (monomorphisms SSet.{u}).rlp f := by
-  let : InnerFibration f := ((quasicategoryIsofibrations_iff f).1 hf).1
   let : X.Quasicategory := quasicategory_of_innerFibration f
   have hMap (x y : X _⦋0⦌) : (monomorphisms SSet.{u}).rlp (rightMappingSpaceMap f x y) := by
     let : KanComplex (rightMappingSpace x y) := rightMappingSpace_kanComplex x y
@@ -239,11 +238,22 @@ theorem rlp_monomorphisms_of_isofibration_of_fullyFaithful_of_essSurj {X Y : SSe
   rw [SSet.rlp_monomorphisms]
   rintro _ _ _ ⟨n⟩
   cases n with
-  | zero => exact hasLiftingProperty_pointBoundary f (vertexSurjective f hf hEss)
+  | zero => exact hasLiftingProperty_pointBoundary f hSurjective
   | succ n =>
     cases n with
     | zero => exact hasLiftingProperty_edgeBoundary f hMap
     | succ n => exact hasLiftingProperty_higherBoundary f hSlice n
+
+/-- A quasicategory isofibration with essentially surjective homotopy-category map and
+homotopy equivalences on right mapping spaces lifts against every monomorphism. -/
+theorem rlp_monomorphisms_of_isofibration_of_fullyFaithful_of_essSurj {X Y : SSet.{u}}
+    [Y.Quasicategory] (f : X ⟶ Y) (hf : quasicategoryIsofibrations f)
+    (hEss : (hoFunctor.map f).toFunctor.EssSurj)
+    (hFull : ∀ x y, HasSimplicialHomotopyInverse (rightMappingSpaceMap f x y)) :
+    (monomorphisms SSet.{u}).rlp f := by
+  let : InnerFibration f := ((quasicategoryIsofibrations_iff f).1 hf).1
+  exact rlp_monomorphisms_of_innerFibration_of_fullyFaithful_of_surjective f
+    (vertexSurjective f hf hEss) hFull
 
 /-- A fully faithful and essentially surjective isofibration is a categorical equivalence. -/
 theorem categoricalEquivalence_of_isofibration_of_fullyFaithful_of_essSurj {X Y : SSet.{u}}
