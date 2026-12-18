@@ -2,6 +2,7 @@ module
 
 public import LeanFormalizations.Quasicategories.CategoricalAnodyneRestriction
 public import LeanFormalizations.Quasicategories.EquivalenceCoreCategoricalEquivalence
+public import LeanFormalizations.Quasicategories.EquivalenceCoreKanFibration
 public import LeanFormalizations.Quasicategories.SectionSpaceRestriction
 
 import LeanFormalizations.InfinityCosmos.CoherentBoundaryLeibnizLifting
@@ -134,8 +135,16 @@ theorem categoricalFibrations_iff_quasicategoryIsofibrations (p : X ⟶ Y) [Y.Qu
   ⟨categoricalFibrations_le_quasicategoryIsofibrations p,
     categoricalFibrations_of_quasicategoryIsofibrations⟩
 
--- Lift the whole walking isomorphism along a nonmonic projection,
--- starting at either object in the walking-arrow factor.
+/-- HTT Corollary 2.4.6.5. Over a quasicategory, a categorical fibration
+is an inner fibration that lifts equivalence edges from prescribed sources. -/
+theorem categoricalFibrations_iff_innerFibration_and_liftsEquivalenceEdges (p : X ⟶ Y)
+    [Y.Quasicategory] :
+    categoricalFibrations p ↔ InnerFibration p ∧ LiftsEquivalenceEdges p :=
+  (categoricalFibrations_iff_quasicategoryIsofibrations p).trans
+    (quasicategoryIsofibrations_iff_innerFibration_and_liftsEquivalenceEdges p)
+
+-- Lift the walking isomorphism and its forward edge along a nonmonic
+-- projection, starting at either object in the walking-arrow factor.
 example :
     let I := coherentIso.{0}
     let D := nerve (Fin 2)
@@ -143,10 +152,14 @@ example :
     let p : X ⟶ I := prod.fst
     let i := coherentIso.sourceInclusion.{0}
     let a := fun k : Fin 2 ↦ prod.lift i (yonedaEquiv.symm (nerveEquiv.symm k))
+    let e : (Δ[1] : SSet.{0}) ⟶ I := SSet.yonedaEquiv.symm coherentIso.hom.edge
     ¬ Mono p ∧ categoricalFibrations p ∧ categoricalAnodyneExtensions i ∧
       ¬ innerAnodyneExtensions i ∧
-      ∀ k : Fin 2, ∃ l : I ⟶ X, i ≫ l = a k ∧ l ≫ p = 𝟙 I := by
-  intro I D X p i a
+      (∀ k : Fin 2, ∃ l : I ⟶ X, i ≫ l = a k ∧ l ≫ p = 𝟙 I) ∧
+      (∀ k : Fin 2, ∃ l : (Δ[1] : SSet.{0}) ⟶ X,
+        SSet.stdSimplex.δ (1 : Fin 2) ≫ l = a k ∧ l ≫ p = e ∧
+          Nonempty (Edge.mk' (SSet.yonedaEquiv l)).InvStruct) := by
+  intro I D X p i a e
   have hp : quasicategoryIsofibrations p :=
     quasicategoryIsofibrations.of_isPullback (IsPullback.of_hasBinaryProduct' I D).flip
       (quasicategoryIsofibrations_terminal_from D)
@@ -154,7 +167,7 @@ example :
     ⟨stdSimplex.isTerminalObj₀.mono_from _, coherentIso.categoricalEquivalence_sourceInclusion⟩
   have hf (k : Fin 2) : a k ≫ p = i := prod.lift_fst _ _
   have hcat := categoricalFibrations_of_quasicategoryIsofibrations hp
-  refine ⟨?_, hcat, hi, coherentIso.not_innerAnodyne_sourceInclusion, ?_⟩
+  refine ⟨?_, hcat, hi, coherentIso.not_innerAnodyne_sourceInclusion, ?_, ?_⟩
   · intro hm
     have h : a 0 = a 1 := (cancel_mono p).1 ((hf 0).trans (hf 1).symm)
     have he := congrArg (· ≫ (prod.snd : X ⟶ D)) h
@@ -167,5 +180,36 @@ example :
     let : HasLiftingProperty i p := hcat i hi
     have sq : CommSq (a k) i p (𝟙 I) := ⟨(hf k).trans (Category.comp_id _).symm⟩
     exact ⟨sq.lift, sq.fac_left, sq.fac_right⟩
+  · intro k
+    have he : SSet.stdSimplex.δ (1 : Fin 2) ≫ e = i := by
+      dsimp only [e, i]
+      rw [SSet.stdSimplex.δ_comp_yonedaEquiv_symm, coherentIso.hom.src_eq,
+        coherentIso.sourceInclusion_eq_const, SSet.yonedaEquiv_symm_zero]
+    exact ((categoricalFibrations_iff_innerFibration_and_liftsEquivalenceEdges p).1 hcat).2
+      (a k) e ((hf k).trans he.symm)
+        ⟨coherentIso.invStructHom.ofEq ((Equiv.apply_symm_apply _ _).symm)⟩
+
+-- The source inclusion misses the other endpoint of this equivalence.
+example : ¬ LiftsEquivalenceEdges coherentIso.sourceInclusion.{u} := by
+  intro h
+  let e : (Δ[1] : SSet.{u}) ⟶ coherentIso.{u} := SSet.yonedaEquiv.symm coherentIso.hom.edge
+  have hSource : SSet.stdSimplex.δ (1 : Fin 2) ≫ e = coherentIso.sourceInclusion := by
+    dsimp only [e]
+    rw [SSet.stdSimplex.δ_comp_yonedaEquiv_symm, coherentIso.hom.src_eq,
+      coherentIso.sourceInclusion_eq_const, SSet.yonedaEquiv_symm_zero]
+  obtain ⟨l, -, hl, -⟩ := h (𝟙 _) e (by rw [Category.id_comp, hSource])
+    ⟨coherentIso.invStructHom.ofEq ((Equiv.apply_symm_apply _ _).symm)⟩
+  have hEndpoint : (SSet.stdSimplex.δ (0 : Fin 2) ≫ l) ≫ coherentIso.sourceInclusion =
+      SSet.yonedaEquiv.symm coherentIso.x₁ := by
+    rw [Category.assoc, hl, show e = SSet.yonedaEquiv.symm coherentIso.hom.edge from rfl,
+      SSet.stdSimplex.δ_comp_yonedaEquiv_symm, coherentIso.hom.tgt_eq]
+  rw [stdSimplex.isTerminalObj₀.hom_ext (SSet.stdSimplex.δ (0 : Fin 2) ≫ l) (𝟙 _),
+    Category.id_comp] at hEndpoint
+  have hVertices : coherentIso.x₀.{u} = coherentIso.x₁ := by
+    apply SSet.yonedaEquiv.symm.injective
+    rw [SSet.yonedaEquiv_symm_zero, ← coherentIso.sourceInclusion_eq_const]
+    exact hEndpoint
+  exact Bool.false_ne_true (congrArg
+    (fun x : coherentIso.{u} _⦋0⦌ ↦ WalkingIso.equivBool (x.obj 0)) hVertices)
 
 end SSet
