@@ -89,6 +89,61 @@ lemma enrichedFunctorTransport_comp {B : Type*} [EnrichedCategory V B]
 
 end Functors
 
+section FullyFaithful
+
+variable (F : V ⥤ W) [F.Monoidal] (hF : F.FullyFaithful)
+  {C : Type w} {D : Type w'} [EnrichedCategory V C] [EnrichedCategory V D]
+
+/-- Transport along a fully faithful strong monoidal functor induces an
+equivalence on enriched functors. Its inverse preserves the object map
+and takes the unique preimage of each hom map.
+
+For the simplicial universe lift, this recovers the enriched functors
+between lifted enrichments when comparing the two simplicial nerves. -/
+@[expose]
+def enrichedFunctorTransportEquiv :
+    EnrichedFunctor V C D ≃
+      EnrichedFunctor W (TransportEnrichment F C) (TransportEnrichment F D) where
+  toFun := enrichedFunctorTransport F
+  invFun G :=
+    { obj := G.obj
+      map x y := hF.preimage (G.map x y)
+      map_id x := by
+        apply hF.map_injective
+        apply (cancel_epi (Functor.LaxMonoidal.ε F)).1
+        have h := G.map_id (show TransportEnrichment F C from x)
+        change (Functor.LaxMonoidal.ε F ≫ F.map (eId V x)) ≫ G.map x x =
+          Functor.LaxMonoidal.ε F ≫ F.map (eId (C := D) V (G.obj x)) at h
+        simpa only [Category.assoc, F.map_comp, hF.map_preimage] using h
+      map_comp x y z := by
+        apply hF.map_injective
+        apply (cancel_epi (Functor.LaxMonoidal.μ F (x ⟶[V] y) (y ⟶[V] z))).1
+        have h := G.map_comp (show TransportEnrichment F C from x) y z
+        change (Functor.LaxMonoidal.μ F _ _ ≫ F.map (eComp V x y z)) ≫ G.map x z =
+          (G.map x y ⊗ₘ G.map y z) ≫ Functor.LaxMonoidal.μ F _ _ ≫
+            F.map (eComp (C := D) V (G.obj x) (G.obj y) (G.obj z)) at h
+        simp only [F.map_comp, hF.map_preimage]
+        rw [← Functor.LaxMonoidal.μ_natural_assoc, hF.map_preimage, hF.map_preimage]
+        simpa only [Category.assoc] using h }
+  left_inv G := by
+    refine EnrichedFunctor.ext V (fun _ ↦ rfl) fun x y ↦ ?_
+    exact (Category.comp_id _).trans (hF.preimage_map (G.map x y))
+  right_inv G := by
+    refine EnrichedFunctor.ext W (fun _ ↦ rfl) fun x y ↦ ?_
+    exact (Category.comp_id _).trans (hF.map_preimage (G.map x y))
+
+@[simp]
+theorem enrichedFunctorTransportEquiv_symm_obj
+    (G : EnrichedFunctor W (TransportEnrichment F C) (TransportEnrichment F D)) (x : C) :
+    ((enrichedFunctorTransportEquiv F hF).symm G).obj x = G.obj x := rfl
+
+@[simp]
+theorem enrichedFunctorTransportEquiv_symm_map
+    (G : EnrichedFunctor W (TransportEnrichment F C) (TransportEnrichment F D)) (x y : C) :
+    ((enrichedFunctorTransportEquiv F hF).symm G).map x y = hF.preimage (G.map x y) := rfl
+
+end FullyFaithful
+
 namespace EnrichedJoinPresentation
 
 variable {C : Type w} {D : Type w'} {E : Type w''}
