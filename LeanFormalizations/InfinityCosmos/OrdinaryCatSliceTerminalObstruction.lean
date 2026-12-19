@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Category.Cat
-import Mathlib.CategoryTheory.Comma.Over.Basic
-import Mathlib.CategoryTheory.Limits.Preserves.Basic
+module
+
+public import Mathlib.CategoryTheory.Category.Cat
+public import Mathlib.CategoryTheory.Comma.Over.Basic
+public import Mathlib.CategoryTheory.Limits.Preserves.Basic
 
 /-!
 # Ordinary Cat control for Riehl–Verity Non-Example 1.3.6
@@ -8,6 +10,8 @@ import Mathlib.CategoryTheory.Limits.Preserves.Basic
 A two-point discrete base gives failure of the nullary product only.
 This file uses Mathlib directly; it is not the enriched-slice theorem.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -18,8 +22,8 @@ private abbrev twoPointBase : Cat := Cat.of (Discrete (Fin 2))
 /-- In the ordinary categorical test for RV 1.3.6, the slice terminal
 object becomes nonterminal under the domain forgetful functor. -/
 theorem overForget_discreteTwo_not_terminal :
-    ¬ Nonempty (IsTerminal ((Over.forget twoPointBase).obj
-      (Over.mk (𝟙 twoPointBase)))) := by
+    ¬ Nonempty (IsTerminal ((Over.forget (Cat.of (Discrete (Fin 2)))).obj
+      (Over.mk (𝟙 (Cat.of (Discrete (Fin 2))))))) := by
   rintro ⟨h⟩
   let one : Cat := Cat.of (Discrete PUnit)
   let f (i : Fin 2) : one ⟶ twoPointBase :=
@@ -32,7 +36,8 @@ theorem overForget_discreteTwo_not_terminal :
 
 /-- The actual domain-forgetful functor fails to preserve the empty limit. -/
 theorem overForget_discreteTwo_not_preservesTerminal :
-    ¬ PreservesLimit (Functor.empty.{0} (Over twoPointBase)) (Over.forget twoPointBase) := by
+    ¬ PreservesLimit (Functor.empty.{0} (Over (Cat.of (Discrete (Fin 2)))))
+      (Over.forget (Cat.of (Discrete (Fin 2)))) := by
   intro h
   obtain ⟨hi⟩ := h.preserves (Over.mkIdTerminal : IsTerminal (Over.mk (𝟙 twoPointBase)))
   exact overForget_discreteTwo_not_terminal ⟨(isLimitEquivIsTerminalOfIsEmpty _ _).1 hi⟩
