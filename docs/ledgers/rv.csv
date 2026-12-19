@@ -34,7 +34,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.1.vi,Exercise,1.1,28,14,planned,,Partial. Absolute coherent extension without the prescribed relative base map.
 1.1.vii,Exercise,1.1,28,14,reused,LeanFormalizations.Quasicategories.quasicategoryIsofibrations_pre_of_mono | LeanFormalizations.InfinityCosmos.SimplicialCotensor.quasicategory_postcompose | LeanFormalizations.quasicategorySimplicialCotensor_map_isIsofibration | LeanFormalizations.quasicategoryInfinityCosmos,Quasicategory exponentials with restriction and postcomposition isofibrations.
 1.1.viii,Exercise,1.1,28,14,reused,SSet.categoricalEquivalences | SSet.categoricalEquivalences_iff_hasCoherentHomotopyInverse,"HasTwoOutOfThreeProperty and IsStableUnderRetracts instances, transported by the coherent inverse characterization."
-1.1.ix,Exercise,1.1,28,14,planned,,"Partial. Equivalence and section inputs are available, explicit joint statement on induced functor not verified."
+1.1.ix,Exercise,1.1,28,14,planned,SSet.surjective_obj_mapHomotopyCategory_of_rlp_monomorphisms,Partial. Literal object surjectivity of the induced homotopy-category functor is proved via a strict section. The full quasicategory equivalence clause is not verified here.
 1.2.1,Definition,1.2,29,15,proved,LeanFormalizations.InfinityCosmos,Enriched limits and all isofibration stability fields including countable towers.
 1.2.2,Definition,1.2,29,15,proved,LeanFormalizations.InfinityCosmos.IsRepresentableEquivalence | LeanFormalizations.InfinityCosmos.representable_rlp_monomorphisms_of_trivialFibration,"Equivalence tested by all representables, trivial fibration represented as paired hypotheses."
 1.2.3,Convention,1.2,29,15,planned,,
