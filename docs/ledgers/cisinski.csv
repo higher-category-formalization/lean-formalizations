@@ -258,7 +258,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.5.1,Theorem,3.5,122,106,reused,LeanFormalizations.Quasicategories.kanComplex_iff_quasicategory_and_isGroupoid,Kan condition iff quasicategory with groupoidal homotopy category.
 3.5.2,Paragraph,3.5,122,106,planned,,Partial. The equivalence-edge subcomplex is defined but all ordinary adjunctions and pullback descriptions not matched.
 3.5.3,Corollary,3.5,123,107,reused,SSet.isGreatest_kanSubcomplex_equivalenceCore | SSet.equivalenceCoreLiftEquiv,Greatest Kan subcomplex and universal maps out of arbitrary Kan complexes.
-3.5.4,Corollary,3.5,123,107,planned,,
+3.5.4,Corollary,3.5,123,107,planned,,Both clauses and the focused interval consumer typechecked; ordinary root import and full build pending.
 3.5.5,Proposition,3.5,123,107,reused,LeanFormalizations.Quasicategories.fibration_of_rightFibrations_of_kanComplex | LeanFormalizations.Quasicategories.fibration_of_leftFibrations_of_kanComplex,"Both one-sided conditions imply Kan fibration over a Kan base, hence a fibrant total space by composition."
 3.5.6,Corollary,3.5,123,107,reused,LeanFormalizations.Quasicategories.rightFibrations_iff_cartesianFibrations_and_kanFibers | LeanFormalizations.Quasicategories.leftFibrations_iff_cocartesianFibrations_and_kanFibers,"Forward implications give Kan fibers at every vertex for both handednesses, without a base hypothesis."
 3.5.7,Paragraph,3.5,123,107,planned,,
