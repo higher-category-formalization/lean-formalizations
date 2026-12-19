@@ -353,10 +353,10 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.3.15,Lemma,4.3,169,153,planned,,
 4.3.16,Theorem,4.3,170,154,planned,,
 4.3.17,Remark,4.3,170,154,planned,,
-4.4.1,Definition,4.4,171,155,planned,,
+4.4.1,Definition,4.4,171,155,planned,LeanFormalizations.Quasicategories.smoothMaps_iff_allBaseChanges_preserve_rightCofinal,"Partial. For any two actual Cartesian squares, the shared section-space cofinality test is preserved precisely for smooth maps. The comparison to universal contravariant weak equivalences in Definition 4.1.8 is not part of this result."
 4.4.2,Proposition,4.4,171,155,planned,,
-4.4.3,Lemma,4.4,171,155,planned,,
-4.4.4,Proposition,4.4,171,155,planned,,
+4.4.3,Lemma,4.4,171,155,proved,LeanFormalizations.Quasicategories.rightAnodyneExtensions_rightHornLastVertex | LeanFormalizations.Quasicategories.rightHornLastVertex_ι,"All positive dimensions and all nonzero horn indices. The last vertex lies in the tail face starting at the omitted index; the point-to-tail and tail-to-horn inclusions are right anodyne. Its composite with the horn inclusion is the specified simplex vertex."
+4.4.4,Proposition,4.4,171,155,planned,LeanFormalizations.Quasicategories.smoothMaps_iff_preserves_rightCofinal | LeanFormalizations.Quasicategories.smoothMaps_iff_preserves_cofinalVertexPairs | LeanFormalizations.Quasicategories.smoothMaps_iff_preserves_cofinalVertices | LeanFormalizations.Quasicategories.smoothMaps_iff_preserves_rightAnodyneVertices | LeanFormalizations.Quasicategories.smoothMaps_iff_rightHornPullbacks,"Partial. Equivalent all-arrow, vertex-pair and vertex tests use section-space cofinality; the right-anodyne test uses the actual pullback maps of positive right horns. No comparison here with the model-category formulation of final maps in 4.1.8."
 4.4.5,Paragraph,4.4,173,157,planned,,
 4.4.6,Proposition,4.4,173,157,planned,,
 4.4.7,Proposition,4.4,173,157,planned,,
