@@ -1,18 +1,16 @@
 module
 
 public import LeanFormalizations.Quasicategories.RightAnodyneCartesianProduct
-public import LeanFormalizations.Quasicategories.CofinalComposition
 import Mathlib.CategoryTheory.LiftingProperties.Limits
 import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 
 /-!
-# Products of one-sided anodyne and cofinal maps
+# Products of one-sided anodyne maps
 
 The pushout-product with an initial inclusion computes ordinary whiskering
 (Cisinski, Proposition 3.4.3). For the trivial-fibration factor, the product
-square is a pullback. Together these give the product test for cofinal maps
-in HTT Corollary 4.1.1.13 (April 2017, p. 228), using the shared section-space
-predicate, without a quasicategory assumption.
+square is a pullback. These facts do not depend on cofinality or on the
+construction of section spaces.
 -/
 
 public section
@@ -73,15 +71,5 @@ theorem rightAnodyneExtensions.whiskerRight (hi : rightAnodyneExtensions i) (K :
     rightAnodyneExtensions (i ▷ K) := by
   let e : Arrow.mk (K ◁ i) ≅ Arrow.mk (i ▷ K) := Arrow.isoMk (β_ K A) (β_ K B)
   exact (rightFibrations.llp.arrow_mk_iso_iff e).1 (rightAnodyneExtensions.whiskerLeft hi K)
-
-/-- HTT Corollary 4.1.1.13: `K × A ⟶ K × B` is cofinal for every cofinal `A ⟶ B`. -/
-theorem IsRightCofinal.whiskerLeft (hi : IsRightCofinal i) (K : SSet.{u}) :
-    IsRightCofinal (K ◁ i) := by
-  let F := factorizationData rightAnodyneExtensions rightFibrations i
-  have hp := (isRightCofinal_iff_rlp_rightFactor i F).1 hi
-  rw [← F.fac, whiskerLeft_comp]
-  refine (isRightCofinal_of_rightAnodyne (rightAnodyneExtensions.whiskerLeft F.hi K)).comp
-    (isRightCofinal_of_rlp_monomorphisms ?_)
-  exact (monomorphisms SSet.{u}).rlp.of_isPullback (isPullback_whiskerLeft_snd F.p K) hp
 
 end LeanFormalizations.Quasicategories

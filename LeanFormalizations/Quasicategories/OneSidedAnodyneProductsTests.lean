@@ -1,4 +1,4 @@
-import LeanFormalizations.Quasicategories.OneSidedAnodyneProducts
+import LeanFormalizations.Quasicategories.CofinalProducts
 import LeanFormalizations.Quasicategories.Isofibrations
 
 open CategoryTheory Limits MonoidalCategory Opposite
@@ -39,7 +39,8 @@ example :
     (congrArg (fun z : (Δ[1] : SSet.{0}) _⦋1⦌ ↦ z 0) h)⟩
 
 -- Cofinality does not require the input map to be mono: the projection of
--- the walking isomorphism identifies its two different vertices.
+-- the walking isomorphism identifies its two different vertices, as in the
+-- nonmonicity witness in `CategoricalAnodyneRestriction`.
 example :
     let p := terminal.from coherentIso.{0}
     ¬ Mono p ∧ IsRightCofinal ((Λ[2, 1] : SSet.{0}) ◁ p) := by
