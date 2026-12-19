@@ -325,7 +325,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.1.17,Corollary,4.1,159,143,planned,,
 4.1.18,Remark,4.1,160,144,planned,,
 4.2.1,Paragraph,4.2,160,144,planned,,
-4.2.2,Proposition,4.2,160,144,planned,,
+4.2.2,Proposition,4.2,160,144,planned,LeanFormalizations.Quasicategories.JoinEndpoint.existsUnique_joinMap | LeanFormalizations.Quasicategories.JoinEndpoint.hom_ext_of_endpointPullbacks,"Partial. The map over the interval into the ordinary join is unique given its two endpoint-fiber maps. This does not supply the identifications of the two summands of the fat join with its strict fibers, or the natural fat-join comparison itself."
 4.2.3,Proposition,4.2,161,145,planned,,Partial. One factor restricted to a point.
 4.2.4,Proposition,4.2,162,146,planned,,
 4.2.5,Corollary,4.2,162,146,planned,,
