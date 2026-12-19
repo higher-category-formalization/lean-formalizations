@@ -3,7 +3,6 @@ import LeanFormalizations.Quasicategories.KanAndOneSidedFibrations
 import LeanFormalizations.Quasicategories.TrivialFibrationIsoClasses
 import LeanFormalizations.Quasicategories.CoherentCylinder
 import LeanFormalizations.CompleteSegalSpaces.DiscreteFibrations
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Iso
 
 open CategoryTheory Limits MorphismProperty HomotopicalAlgebra Opposite
 open scoped Simplicial SSet.modelCategoryQuillen
