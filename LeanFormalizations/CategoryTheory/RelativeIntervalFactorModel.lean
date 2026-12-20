@@ -35,6 +35,16 @@ classes are tested on `f.right`. No new global instance. -/
   let : CategoryWithWeakEquivalences (Under A) := ⟨(weakEquivalences M).under⟩
   exact ModelCategory.transport ((opOpEquivalence (Under A)).symm.trans (Over.opEquivOpUnder A).op.symm) rfl rfl rfl
 
+/-- Under the transported coslice model (Cisinski 2.2.6(c)), each of the three
+classes is created by the actual forgetful functor. -/
+theorem under_classes {A : M} {U V : Under A} (r : U ⟶ V) :
+    letI := underModel A
+    (Cofibration r ↔ Cofibration r.right) ∧ (Fibration r ↔ Fibration r.right) ∧
+      (WeakEquivalence r ↔ WeakEquivalence r.right) := by
+  let := underModel A
+  exact ⟨⟨fun h ↦ ⟨h.mem⟩, fun h ↦ ⟨h.mem⟩⟩, ⟨fun h ↦ ⟨h.mem⟩, fun h ↦ ⟨h.mem⟩⟩,
+    ⟨fun h ↦ ⟨h.mem⟩, fun h ↦ ⟨h.mem⟩⟩⟩
+
 /-- Select the undercategory of the marked object in the slice. -/
 @[instance_reducible] def factorModel {A D : M} (s : A ⟶ D) : ModelCategory (Factors s) := underModel (Over.mk s)
 

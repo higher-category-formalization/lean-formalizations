@@ -118,6 +118,33 @@ example : ∃ g' : B ⟶ Bool × Bool, g' ≠ g ∧ coprod.inl ≫ k ≫ g' = or
   · change coprod.inl ≫ initial = _
     exact coprod.inl_desc ..
 
+
+-- The map `some` misses `none`. The opposite model must exchange the two
+-- classes; the slice and the coslice must preserve their distinction.
+private theorem not_fib_j : ¬ Fibration j := by
+  intro hf
+  obtain ⟨x, hx⟩ := (epi_iff_surjective j).1 hf.mem none
+  change some x = none at hx
+  cases hx
+
+example : Fibration j.op ∧ ¬ Cofibration j.op ∧ WeakEquivalence j.op :=
+  ⟨(fibration_op_iff j).2 inferInstance, fun h ↦ not_fib_j ((cofibration_op_iff j).1 h),
+    (weakEquivalences_op_iff j).2 ⟨trivial⟩⟩
+
+private abbrev s₀ : (Bool : Type) ⟶ Unit := j ≫ r
+private abbrev inSlice : Over.mk s₀ ⟶ Over.mk r := Over.homMk j rfl
+example : Cofibration inSlice ∧ ¬ Fibration inSlice ∧ WeakEquivalence inSlice :=
+  ⟨(cofibrations_over_iff _ _).2 (inferInstance : Cofibration j),
+    fun h ↦ not_fib_j ((fibrations_over_iff _ _).1 h), (weakEquivalences_over_iff _ _).2 ⟨trivial⟩⟩
+
+private abbrev a₀ : (Unit : Type) ⟶ Bool := TypeCat.ofHom fun _ ↦ false
+private abbrev inCoslice : Under.mk a₀ ⟶ Under.mk (a₀ ≫ j) := Under.homMk j rfl
+example : letI := underModel (Unit : Type)
+    Cofibration inCoslice ∧ ¬ Fibration inCoslice ∧ WeakEquivalence inCoslice := by
+  let := underModel (Unit : Type)
+  obtain ⟨hc, hf, hw⟩ := under_classes inCoslice
+  exact ⟨hc.2 (inferInstance : Cofibration j), fun h ↦ not_fib_j (hf.1 h), hw.2 ⟨trivial⟩⟩
+
 section Enriched
 
 open LeanFormalizations.Quasicategories RightMappingComparison SimplicialCategoryGenerators SimplicialWalkingArrow
