@@ -67,7 +67,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.1.1,Definition,2.1,44,28,reused,CategoryTheory.HasLiftingProperty | CategoryTheory.MorphismProperty.llp | CategoryTheory.MorphismProperty.rlp,Lifting for a pair and both orthogonality classes.
 2.1.2,Definition,2.1,44,28,planned,,
 2.1.3,Remark,2.1,45,29,planned,,
-2.1.4,Proposition,2.1,45,29,planned,,
+2.1.4,Proposition,2.1,45,29,planned,,Partial (f): WalkingCellDiagonals.restrictEquiv identifies chosen diagonals before and after a pushout for each prescribed square. Other closure operations and clauses are not checked here.
 2.1.5,Proposition,2.1,46,30,reused,CategoryTheory.RetractArrow.ofRightLiftingProperty | CategoryTheory.RetractArrow.ofLeftLiftingProperty,Both retract arguments for a given factorization.
 2.1.6,Example,2.1,46,30,planned,,
 2.1.7,Definition,2.1,47,31,reused,CategoryTheory.MorphismProperty.IsWeakFactorizationSystem | CategoryTheory.MorphismProperty.IsWeakFactorizationSystem.mk',"Mathlib gives the orthogonal classes and the constructor from lifting, factorization and retract stability."
