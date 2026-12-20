@@ -1,6 +1,6 @@
 module
 
-import LeanFormalizations.Quasicategories.StrictBatchComparison
+import LeanFormalizations.Quasicategories.RelativeCellComplexComparison
 import LeanFormalizations.Quasicategories.CoherentCylinder
 import LeanFormalizations.Quasicategories.BasedKanMappingLoops
 import LeanFormalizations.Quasicategories.Isofibrations
@@ -214,7 +214,7 @@ example : HasSimplicialHomotopyInverse
 
 -- The comparison is homotopy invertible even though the varying target's
 -- false-indexed coordinate can take a value outside the image of the source.
-example : ¬ ∃ z : T ⟶ strictExtensionSpace (boundary c₁ c₂ hc₁),
+private theorem strictFamily_zero_no_preimage : ¬ ∃ z : T ⟶ strictExtensionSpace (boundary c₁ c₂ hc₁),
     z ≫ strictTargetMap targetSquare (boundary c₁ c₂ hc₁) (boundary' c₁ c₂ hc₁) rfl rfl =
       SSet.const coherentIso.x₀ ≫ strictFamily c₁ c₂ hc₁ hc₂ := by
   rintro ⟨z, hz⟩
@@ -249,7 +249,99 @@ example : ¬ ∃ z : T ⟶ strictExtensionSpace (boundary c₁ c₂ hc₁),
   rw [uncurry_natural_right, uncurry_curry, uncurry_natural_left, uncurry_curry] at e
   exact Bool.false_ne_true (congrArg (fun m : T ⊗ T ⟶ J ↦ vb (m.app (op ⦋0⦌) (PUnit.unit, PUnit.unit))) e.symm)
 
+-- The same actual simultaneous batch is the sole successor of its original
+-- two-stage relative cell complex. No new colimit or one-cell reordering is used.
+private def complex : RelativeCellComplex.{0} (fun (_ : Fin 2) (_ : Bool) ↦ g)
+    (batchM c₁ c₂ hc₁) where
+  toTransfiniteCompositionOfShape :=
+    CategoryTheory.TransfiniteCompositionOfShape.ofComposableArrows (ComposableArrows.mk₁ (batchM c₁ c₂ hc₁))
+  attachCells j hj := by
+    have h : j = 0 := by
+      fin_cases j
+      · rfl
+      · exact (hj (isMax_top : IsMax (⊤ : Fin 2))).elim
+    subst j
+    exact batch c₁ c₂ hc₁ hc₂
+
+private abbrev complexBoundary : RelativeBoundary (batchM c₁ c₂ hc₁) p (fun _ ↦ ()) where
+  old := toCodiscrete (fun _ ↦ ())
+  lower := toCodiscrete (fun _ ↦ ())
+  old_obj := rfl
+  lower_obj := rfl
+
+private theorem complex_comm : (complexBoundary c₁ c₂ hc₁).old ≫ p =
+    batchM c₁ c₂ hc₁ ≫ (complexBoundary c₁ c₂ hc₁).lower :=
+  codiscrete_hom_ext rfl
+
+example (j : Fin 2) :
+    (transfiniteBoundaryDiagram (complex c₁ c₂ hc₁ hc₂).toTransfiniteCompositionOfShape
+      (complexBoundary c₁ c₂ hc₁)).StageComparison targetSquare j :=
+  relativeCellComplexStageComparison (complex c₁ c₂ hc₁ hc₂) (complexBoundary c₁ c₂ hc₁)
+    targetSquare (fun _ _ ↦ inferInstanceAs (Mono r)) (complex_comm c₁ c₂ hc₁) localData j
+
+example : HasSimplicialHomotopyInverse
+    (strictTargetMap targetSquare (complexBoundary c₁ c₂ hc₁)
+      (targetBoundary targetSquare (complexBoundary c₁ c₂ hc₁)) rfl rfl) :=
+  relativeCellComplexComparison (complex c₁ c₂ hc₁ hc₂) (complexBoundary c₁ c₂ hc₁)
+    targetSquare (fun _ _ ↦ inferInstanceAs (Mono r)) (complex_comm c₁ c₂ hc₁) localData
+
+-- Evaluate the genuinely varying target family at its zero vertex to obtain
+-- a chosen ordinary diagonal in the compared target of the actual complex.
+private def chosenOrdinary : OrdinaryExtension (targetBoundary targetSquare (complexBoundary c₁ c₂ hc₁)) := by
+  let β := ordinaryOfPoint (boundary' c₁ c₂ hc₁)
+    (SSet.const coherentIso.x₀ ≫ strictFamily c₁ c₂ hc₁ hc₂)
+  exact ⟨β.lift, β.objects, by
+    exact (congrArg (fun q : c₁.pt ⟶ c₂.pt ↦ q ≫ β.lift)
+      (Category.id_comp (batchM c₁ c₂ hc₁)).symm).trans β.source, β.target⟩
+
+example : ∃ β : c₂.pt ⟶ C, β.obj = (fun _ ↦ ()) ∧
+    batchM c₁ c₂ hc₁ ≫ β = (complexBoundary c₁ c₂ hc₁).old ∧
+    β ≫ p = (complexBoundary c₁ c₂ hc₁).lower := by
+  obtain ⟨β⟩ := relativeCellComplex_existsOrdinaryExtension (complex c₁ c₂ hc₁ hc₂)
+    (complexBoundary c₁ c₂ hc₁) targetSquare (fun _ _ ↦ inferInstanceAs (Mono r))
+    (complex_comm c₁ c₂ hc₁) localData (chosenOrdinary c₁ c₂ hc₁ hc₂)
+  exact ⟨β.lift, β.objects, β.source, β.target⟩
+
+-- The chosen compared diagonal need not be the strict composite of any
+-- original ordinary diagonal with the comparing enriched functor.
+example : ¬ ∃ β : OrdinaryExtension (complexBoundary c₁ c₂ hc₁),
+    β.lift ≫ u = (chosenOrdinary c₁ c₂ hc₁ hc₂).lift := by
+  rintro ⟨β, hβ⟩
+  let b := boundary c₁ c₂ hc₁
+  let b' := boundary' c₁ c₂ hc₁
+  let β₀ : OrdinaryExtension b :=
+    ⟨β.lift, β.objects, (congrArg (fun q : c₁.pt ⟶ c₂.pt ↦ q ≫ β.lift)
+      (Category.id_comp (batchM c₁ c₂ hc₁))).trans β.source, β.target⟩
+  let z := ordinaryPoint β₀
+  let t : T ⟶ strictExtensionSpace b' := SSet.const coherentIso.x₀ ≫ strictFamily c₁ c₂ hc₁ hc₂
+  let compare := strictTargetMap targetSquare b b' rfl rfl
+  have he : (ordinaryOfPoint b' (z ≫ compare)).lift = (ordinaryOfPoint b' t).lift := by
+    calc
+      _ = (ordinaryOfPoint b z).lift ≫ u := ordinaryOfPoint_targetMap targetSquare b b' rfl rfl z
+      _ = β₀.lift ≫ u := congrArg (· ≫ u) (ordinaryOfPoint_ordinaryPoint_lift β₀)
+      _ = _ := hβ
+  have e := congrArg ordinaryPoint (OrdinaryExtension.ext he)
+  rw [ordinaryPoint_ordinaryOfPoint, ordinaryPoint_ordinaryOfPoint] at e
+  exact strictFamily_zero_no_preimage c₁ c₂ hc₁ hc₂ ⟨z, e⟩
+
 end TwoCells
+
+-- A zero-step relative cell complex on the original identity source.
+private def zeroComplex : RelativeCellComplex.{0} (fun (_ : Fin 1) (_ : Bool) ↦ g) (𝟙 C) where
+  toTransfiniteCompositionOfShape :=
+    CategoryTheory.TransfiniteCompositionOfShape.ofComposableArrows (ComposableArrows.mk₀ C)
+  attachCells j hj := (hj (fun k _ ↦ le_of_eq (Subsingleton.elim k j))).elim
+
+private abbrev zeroBoundary : RelativeBoundary (𝟙 C) p (fun _ ↦ ()) where
+  old := 𝟙 C
+  lower := 𝟙 C
+  old_obj := rfl
+  lower_obj := rfl
+
+example : HasSimplicialHomotopyInverse
+    (strictTargetMap targetSquare zeroBoundary (targetBoundary targetSquare zeroBoundary) rfl rfl) :=
+  relativeCellComplexComparison zeroComplex zeroBoundary targetSquare
+    (fun _ _ ↦ inferInstanceAs (Mono r)) rfl localData
 
 end
 end LeanFormalizations.Quasicategories.StrictBatchComparisonTests

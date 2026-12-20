@@ -433,22 +433,41 @@ theorem limitComparison [F.IsWellOrderContinuous] (j : J) (hj : Order.IsSuccLimi
       (asIso (matchingMap E j)) (asIso (matchingMap G j)) (matchingMap_naturality η j).symm hlim
   exact ⟨hF, hG, hmf, hmg, hInv⟩
 
+/-- Bottom, actual successor comparisons and well-order continuity imply the
+five comparison properties on the original strict extension diagram. The
+successor proof may use any supplied cell attachment presentation. -/
+theorem wellOrderedComparison_of_successor [F.IsWellOrderContinuous] [IsIso (d.source.app ⊥)]
+    (hbot : d.old ≫ p = d.source.app ⊥ ≫ d.lower.app ⊥)
+    (hsucc : ∀ j : J, ¬ IsMax j → d.StageComparison w j → d.StageComparison w (Order.succ j))
+    (j : J) : d.StageComparison w j := by
+  refine SuccOrder.limitRecOn (motive := fun j ↦ d.StageComparison w j) j ?_ ?_ ?_
+  · intro a ha
+    have he : a = ⊥ := isMin_iff_eq_bot.mp ha
+    subst a
+    exact d.bottomComparison w hbot
+  · exact hsucc
+  · intro a ha ih
+    exact d.limitComparison w a ha ih
+
 /-- Well-ordered induction on the original relative extension diagram of a
 one-cell-at-a-time enriched presentation. The actual matching maps and target
 comparison at each stage satisfy the five Kan comparison properties. -/
 theorem wellOrderedComparison [F.IsWellOrderContinuous] [IsIso (d.source.app ⊥)]
     (hbot : d.old ≫ p = d.source.app ⊥ ≫ d.lower.app ⊥)
     (hCell : ∀ j : J, ¬ IsMax j → IsWalkingArrowAttachment (F.map (homOfLE (Order.le_succ j))))
-    (localData : LocalKanComparison w) (j : J) : d.StageComparison w j := by
-  refine SuccOrder.limitRecOn (motive := fun j ↦ d.StageComparison w j) j ?_ ?_ ?_
-  · intro a ha
-    have he : a = ⊥ := isMin_iff_eq_bot.mp ha
-    subst a
-    exact d.bottomComparison w hbot
-  · intro a ha ih
-    exact d.successorComparison w a ha (hCell a ha) localData ih
-  · intro a ha ih
-    exact d.limitComparison w a ha ih
+    (localData : LocalKanComparison w) (j : J) : d.StageComparison w j :=
+  d.wellOrderedComparison_of_successor w hbot
+    (fun a ha ih ↦ d.successorComparison w a ha (hCell a ha) localData ih) j
+
+omit [OrderBot J] [SuccOrder J] in
+/-- The original inverse limit comparison on a lower set has a homotopy
+inverse when the comparison invariant holds at each stage. -/
+theorem inverseLimit_of_stageComparison (h : ∀ j, d.StageComparison w j)
+    {S : Set J} (hS : IsLowerSet S) :
+    HasSimplicialHomotopyInverse (limMap (restrictMap (d.inverseTargetMap w) S)) :=
+  hasSimplicialHomotopyInverse_limMap_of_inverseKanDiagrams_on_lowerSet (d.inverseTargetMap w) hS
+    (fun j _ ↦ (h j).sourceKan) (fun j _ ↦ (h j).targetKan)
+    (fun j _ ↦ (h j).sourceMatching) (fun j _ ↦ (h j).targetMatching) (fun j _ ↦ (h j).inverse)
 
 /-- The actual limit comparison over any lower set of a well-order-continuous
 one-cell enriched presentation has a simplicial homotopy inverse. -/
@@ -456,20 +475,15 @@ theorem wellOrderedInverseLimit [F.IsWellOrderContinuous] [IsIso (d.source.app �
     (hbot : d.old ≫ p = d.source.app ⊥ ≫ d.lower.app ⊥)
     (hCell : ∀ j : J, ¬ IsMax j → IsWalkingArrowAttachment (F.map (homOfLE (Order.le_succ j))))
     (localData : LocalKanComparison w) {S : Set J} (hS : IsLowerSet S) :
-    HasSimplicialHomotopyInverse (limMap (restrictMap (d.inverseTargetMap w) S)) := by
-  let h j := d.wellOrderedComparison w hbot hCell localData j
-  exact hasSimplicialHomotopyInverse_limMap_of_inverseKanDiagrams_on_lowerSet (d.inverseTargetMap w) hS
-    (fun j _ ↦ (h j).sourceKan) (fun j _ ↦ (h j).targetKan)
-    (fun j _ ↦ (h j).sourceMatching) (fun j _ ↦ (h j).targetMatching) (fun j _ ↦ (h j).inverse)
+    HasSimplicialHomotopyInverse (limMap (restrictMap (d.inverseTargetMap w) S)) :=
+  d.inverseLimit_of_stageComparison w (d.wellOrderedComparison w hbot hCell localData) hS
 
-
-/-- For an actual supplied compatible enriched colimit of the one-cell
-well-order presentation, the original strict relative target comparison has
-a simplicial homotopy inverse. This is the fixed-label transfinite comparison. -/
-theorem wellOrderedGlobalComparison [F.IsWellOrderContinuous] [IsIso (d.source.app ⊥)]
-    (hbot : d.old ≫ p = d.source.app ⊥ ≫ d.lower.app ⊥)
-    (hCell : ∀ j : J, ¬ IsMax j → IsWalkingArrowAttachment (F.map (homOfLE (Order.le_succ j))))
-    (localData : LocalKanComparison w) {c : Cocone F} (hc : IsColimit c) {k : R ⟶ c.pt} {φ : c.pt → C}
+omit [SuccOrder J] in
+/-- At a supplied compatible enriched colimit, the original strict relative
+target comparison has a simplicial homotopy inverse whenever the original
+stage comparisons satisfy the inverse Kan invariant. -/
+theorem globalComparison_of_stageComparison (h : ∀ j, d.StageComparison w j)
+    {c : Cocone F} (hc : IsColimit c) {k : R ⟶ c.pt} {φ : c.pt → C}
     {b : RelativeBoundary k p φ} (q : d.CompatibleCocone c b) :
     HasSimplicialHomotopyInverse (strictTargetMap w b (targetBoundary w b) rfl rfl) := by
   let S : Set J := Set.univ
@@ -482,7 +496,6 @@ theorem wellOrderedGlobalComparison [F.IsWellOrderContinuous] [IsIso (d.source.a
   let _ : Nonempty S := ⟨⟨⊥, Set.mem_univ _⟩⟩
   let e := dS.extensionLimitIso qS hcS
   let e' := (dS.targetDiagram w).extensionLimitIso (qS.target dS w) hcS
-  let h j := d.wellOrderedComparison w hbot hCell localData j
   let _ : (limit dS.inverseDiagram).KanComplex :=
     kanComplex_limit_of_matchingFibrations d.inverseDiagram isLowerSet_univ (fun j _ ↦ (h j).sourceMatching)
   let _ : (limit (dS.targetDiagram w).inverseDiagram).KanComplex :=
@@ -491,9 +504,20 @@ theorem wellOrderedGlobalComparison [F.IsWellOrderContinuous] [IsIso (d.source.a
   let _ : (strictExtensionSpace b).KanComplex := isFibrant_of_fibration e.hom
   let _ : (strictExtensionSpace (targetBoundary w b)).KanComplex := isFibrant_of_fibration e'.hom
   have hlim : HasSimplicialHomotopyInverse (limMap (dS.inverseTargetMap w)) :=
-    d.wellOrderedInverseLimit w hbot hCell localData (S := S) isLowerSet_univ
+    d.inverseLimit_of_stageComparison w h (S := S) isLowerSet_univ
   exact inverse_of_comparisonIso (strictTargetMap w b (targetBoundary w b) rfl rfl)
     (limMap (dS.inverseTargetMap w)) e e' (dS.extensionLimitIso_target qS w hcS) hlim
+
+/-- For an actual supplied compatible enriched colimit of the one-cell
+well-order presentation, the original strict relative target comparison has
+a simplicial homotopy inverse. This is the fixed-label transfinite comparison. -/
+theorem wellOrderedGlobalComparison [F.IsWellOrderContinuous] [IsIso (d.source.app ⊥)]
+    (hbot : d.old ≫ p = d.source.app ⊥ ≫ d.lower.app ⊥)
+    (hCell : ∀ j : J, ¬ IsMax j → IsWalkingArrowAttachment (F.map (homOfLE (Order.le_succ j))))
+    (localData : LocalKanComparison w) {c : Cocone F} (hc : IsColimit c) {k : R ⟶ c.pt} {φ : c.pt → C}
+    {b : RelativeBoundary k p φ} (q : d.CompatibleCocone c b) :
+    HasSimplicialHomotopyInverse (strictTargetMap w b (targetBoundary w b) rfl rfl) :=
+  d.globalComparison_of_stageComparison w (d.wellOrderedComparison w hbot hCell localData) hc q
 
 /-- A chosen powered strict extension on the compared side gives existence of
 an actual powered strict extension on the original side. The family retains
