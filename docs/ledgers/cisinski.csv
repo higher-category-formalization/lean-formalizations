@@ -67,7 +67,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.1.1,Definition,2.1,44,28,reused,CategoryTheory.HasLiftingProperty | CategoryTheory.MorphismProperty.llp | CategoryTheory.MorphismProperty.rlp,Lifting for a pair and both orthogonality classes.
 2.1.2,Definition,2.1,44,28,planned,,
 2.1.3,Remark,2.1,45,29,planned,,
-2.1.4,Proposition,2.1,45,29,planned,,
+2.1.4,Proposition,2.1,45,29,planned,,Partial (f): WalkingCellDiagonals.restrictEquiv identifies chosen diagonals before and after a pushout for each prescribed square. Other closure operations and clauses are not checked here.
 2.1.5,Proposition,2.1,46,30,reused,CategoryTheory.RetractArrow.ofRightLiftingProperty | CategoryTheory.RetractArrow.ofLeftLiftingProperty,Both retract arguments for a given factorization.
 2.1.6,Example,2.1,46,30,planned,,
 2.1.7,Definition,2.1,47,31,reused,CategoryTheory.MorphismProperty.IsWeakFactorizationSystem | CategoryTheory.MorphismProperty.IsWeakFactorizationSystem.mk',"Mathlib gives the orthogonal classes and the constructor from lifting, factorization and retract stability."
@@ -81,12 +81,12 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.2.3,Remark,2.2,49,33,planned,,
 2.2.4,Example,2.2,50,34,planned,,
 2.2.5,Example,2.2,50,34,planned,,
-2.2.6,Proposition,2.2,50,34,planned,,
+2.2.6,Proposition,2.2,50,34,proved,HomotopicalAlgebra.cofibrations_op | HomotopicalAlgebra.fibrations_op | HomotopicalAlgebra.weakEquivalences_op | HomotopicalAlgebra.ModelCategory.over | HomotopicalAlgebra.cofibrations_over_iff | HomotopicalAlgebra.fibrations_over_iff | HomotopicalAlgebra.weakEquivalences_over_iff | LeanFormalizations.RelativeInterval.underModel | LeanFormalizations.RelativeInterval.under_classes,The opposite model exchanges fibrations and cofibrations and preserves weak equivalences. Slice and coslice classes are detected on the underlying left and right arrows respectively.
 2.2.7,Proposition,2.2,50,34,planned,,
 2.2.8,Definition,2.2,51,35,reused,CategoryTheory.Functor.IsLocalization | CategoryTheory.Localization.functorEquivalence,Localization via equivalence with the formal model and the universal equivalence on functor categories.
 2.2.9,Proposition,2.2,51,35,planned,,Partial. Strict universal property available. The extra statement on objects needs comparison.
 2.2.10,Remark,2.2,52,36,planned,,
-2.2.11,Definition,2.2,52,36,planned,,
+2.2.11,Definition,2.2,52,36,reused,HomotopicalAlgebra.Cylinder | HomotopicalAlgebra.Cylinder.IsGood | HomotopicalAlgebra.Cylinder.LeftHomotopy | HomotopicalAlgebra.PathObject | HomotopicalAlgebra.PathObject.IsGood | HomotopicalAlgebra.PathObject.RightHomotopy,Weak contraction or insertion and both sections or retractions; IsGood imposes the joint cofibration or fibration. The two homotopy types give the two endpoint equations.
 2.2.12,Lemma,2.2,53,37,planned,,
 2.2.13,Lemma,2.2,53,37,planned,,
 2.2.14,Notation,2.2,54,38,planned,,
@@ -121,7 +121,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.3.24,Remark,2.3,64,48,planned,,
 2.3.25,Proposition,2.3,64,48,planned,,
 2.3.26,Proposition,2.3,64,48,planned,,
-2.3.27,Proposition,2.3,65,49,planned,,
+2.3.27,Proposition,2.3,65,49,planned,,Partial: InversionPushout.interval_weak and target_weak compute strict cobase-change equivalences with a cofibrational leg under global left properness. The proposition works in an arbitrary model category for a weak equivalence between cofibrant objects.
 2.3.28,Corollary,2.3,66,50,planned,,
 2.3.29,Corollary,2.3,66,50,planned,,
 2.4.1,Paragraph,2.4,66,50,planned,,
