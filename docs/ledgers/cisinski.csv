@@ -81,12 +81,12 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.2.3,Remark,2.2,49,33,planned,,
 2.2.4,Example,2.2,50,34,planned,,
 2.2.5,Example,2.2,50,34,planned,,
-2.2.6,Proposition,2.2,50,34,planned,,
+2.2.6,Proposition,2.2,50,34,proved,HomotopicalAlgebra.cofibrations_op | HomotopicalAlgebra.fibrations_op | HomotopicalAlgebra.weakEquivalences_op | HomotopicalAlgebra.ModelCategory.over | HomotopicalAlgebra.cofibrations_over_iff | HomotopicalAlgebra.fibrations_over_iff | HomotopicalAlgebra.weakEquivalences_over_iff | LeanFormalizations.RelativeInterval.underModel | LeanFormalizations.RelativeInterval.under_classes,The opposite model exchanges fibrations and cofibrations and preserves weak equivalences. Slice and coslice classes are detected on the underlying left and right arrows respectively.
 2.2.7,Proposition,2.2,50,34,planned,,
 2.2.8,Definition,2.2,51,35,reused,CategoryTheory.Functor.IsLocalization | CategoryTheory.Localization.functorEquivalence,Localization via equivalence with the formal model and the universal equivalence on functor categories.
 2.2.9,Proposition,2.2,51,35,planned,,Partial. Strict universal property available. The extra statement on objects needs comparison.
 2.2.10,Remark,2.2,52,36,planned,,
-2.2.11,Definition,2.2,52,36,planned,,
+2.2.11,Definition,2.2,52,36,reused,HomotopicalAlgebra.Cylinder | HomotopicalAlgebra.Cylinder.IsGood | HomotopicalAlgebra.Cylinder.LeftHomotopy | HomotopicalAlgebra.PathObject | HomotopicalAlgebra.PathObject.IsGood | HomotopicalAlgebra.PathObject.RightHomotopy,Weak contraction or insertion and both sections or retractions; IsGood imposes the joint cofibration or fibration. The two homotopy types give the two endpoint equations.
 2.2.12,Lemma,2.2,53,37,planned,,
 2.2.13,Lemma,2.2,53,37,planned,,
 2.2.14,Notation,2.2,54,38,planned,,
