@@ -70,7 +70,8 @@ theorem exists_vertex_over_of_mapπ₀_eq {K L : SSet.{u}} (p : K ⟶ L) [Fibrat
     | trans _ _ _ _ _ ih₁ ih₂ => exact ih₁.trans ih₂
   exact (path ((π₀.mk_eq_mk_iff _ _).1 h)).mp ⟨z, rfl, rfl⟩
 
-/-- An ordinary isomorphism with specified source lifts with its original target and map. -/
+/-- An ordinary isomorphism with specified source lifts with its original target and map
+(Cisinski, Definition 3.3.9; HTT A.3.2.7). -/
 @[expose] def LiftsIsomorphisms {C : Type v} {D : Type w} [Category.{v'} C] [Category.{w'} D]
     (P : C ⥤ D) : Prop := ∀ (x : C) (y : D) (e : P.obj x ≅ y),
       ∃ (t : C) (a : x ≅ t), P.IsHomLift e.hom a.hom

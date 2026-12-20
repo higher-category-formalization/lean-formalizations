@@ -222,7 +222,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.3.6,Proposition,3.3,111,95,planned,,
 3.3.7,Definition,3.3,111,95,planned,,
 3.3.8,Remark,3.3,111,95,planned,,
-3.3.9,Definition,3.3,111,95,planned,,
+3.3.9,Definition,3.3,111,95,proved,LeanFormalizations.Quasicategories.SimplicialLocalFibration.LiftsIsomorphisms,An invertible arrow out of the image of a specified object lifts to an isomorphism out of that object. IsHomLift gives equality of target objects and of the transported arrows.
 3.3.10,Theorem,3.3,112,96,planned,,
 3.3.11,Definition,3.3,112,96,planned,,
 3.3.12,Lemma,3.3,112,96,planned,,
