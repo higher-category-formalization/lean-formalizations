@@ -121,7 +121,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.3.24,Remark,2.3,64,48,planned,,
 2.3.25,Proposition,2.3,64,48,planned,,
 2.3.26,Proposition,2.3,64,48,planned,,
-2.3.27,Proposition,2.3,65,49,planned,,
+2.3.27,Proposition,2.3,65,49,planned,,Partial: InversionPushout.interval_weak and target_weak compute strict cobase-change equivalences with a cofibrational leg under global left properness. The proposition works in an arbitrary model category for a weak equivalence between cofibrant objects.
 2.3.28,Corollary,2.3,66,50,planned,,
 2.3.29,Corollary,2.3,66,50,planned,,
 2.4.1,Paragraph,2.4,66,50,planned,,
