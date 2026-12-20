@@ -887,7 +887,7 @@ C.2.12,Remark,C.2,472,458,planned,,
 C.2.13,Lemma,C.2,472,458,planned,,
 C.2.15,Remark,C.2,473,459,planned,,
 C.2.i,Exercise,C.2,473,459,planned,,
-C.2.ii,Exercise,C.2,473,459,planned,,
+C.2.ii,Exercise,C.2,473,459,reused,CategoryTheory.RetractArrow.ofLeftLiftingProperty | CategoryTheory.MorphismProperty.IsWeakFactorizationSystem.mk' | CategoryTheory.MorphismProperty.rlp_eq_of_wfs | CategoryTheory.MorphismProperty.llp_eq_of_wfs,The retract of the left factor is under the original domain. With factorization and lifting the two class equations are equivalent to retract stability of both classes.
 C.2.iii,Exercise,C.2,473,459,planned,,
 C.2.iv,Exercise,C.2,473,459,planned,,
 C.2.v,Exercise,C.2,473,459,planned,,
