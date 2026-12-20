@@ -1,6 +1,6 @@
 module
 
-import LeanFormalizations.Quasicategories.RelativeCellComplexComparison
+import LeanFormalizations.Quasicategories.OrdinaryExtensionRetracts
 import LeanFormalizations.Quasicategories.CoherentCylinder
 import LeanFormalizations.Quasicategories.BasedKanMappingLoops
 import LeanFormalizations.Quasicategories.Isofibrations
@@ -323,6 +323,115 @@ example : ¬ ∃ β : OrdinaryExtension (complexBoundary c₁ c₂ hc₁),
   have e := congrArg ordinaryPoint (OrdinaryExtension.ext he)
   rw [ordinaryPoint_ordinaryOfPoint, ordinaryPoint_ordinaryOfPoint] at e
   exact strictFamily_zero_no_preimage c₁ c₂ hc₁ hc₂ ⟨z, e⟩
+
+-- Retract the actual two-cell complex onto its false-indexed walking arrow.
+-- The sections are the two original coproduct injections, and the two
+-- retractions fold both copies onto the original single walking arrow.
+private def foldOld : c₁.pt ⟶ W₀ := hc₁.desc (Cofan.mk W₀ (fun _ ↦ 𝟙 W₀))
+private def foldNew : c₂.pt ⟶ W₁ := hc₂.desc (Cofan.mk W₁ (fun _ ↦ 𝟙 W₁))
+
+private theorem foldOld_fac (a : Bool) : c₁.inj a ≫ foldOld c₁ hc₁ = 𝟙 W₀ :=
+  hc₁.fac _ (.mk a)
+private theorem foldNew_fac (a : Bool) : c₂.inj a ≫ foldNew c₂ hc₂ = 𝟙 W₁ :=
+  hc₂.fac _ (.mk a)
+
+-- Neither fold is injective on objects, since each identifies the first
+-- objects of two distinct summands of the actual coproduct.
+private theorem coproductFold_not_injective (H : SSet.{0})
+    (c : Cofan (fun _ : Bool ↦ asSCat H)) (hc : IsColimit c) :
+    ¬ Function.Injective (hc.desc (Cofan.mk (asSCat H) (fun _ ↦ 𝟙 _))).obj := by
+  let fold := hc.desc (Cofan.mk (asSCat H) (fun _ ↦ 𝟙 _))
+  let label := hc.desc (Cofan.mk (unitHoms Bool) (fun a ↦ toCodiscrete (fun _ ↦ a)))
+  have hf (a : Bool) : fold.obj ((c.inj a).obj .source) = .source := by
+    have e : c.inj a ≫ fold = 𝟙 (asSCat H) := hc.fac _ (.mk a)
+    exact congrArg (fun q : asSCat H ⟶ asSCat H ↦ q.obj .source) e
+  have hl (a : Bool) : label.obj ((c.inj a).obj .source) = a := by
+    have e : c.inj a ≫ label = toCodiscrete (fun _ ↦ a) := hc.fac _ (.mk a)
+    exact congrArg (fun q : asSCat H ⟶ unitHoms Bool ↦ q.obj .source) e
+  intro hinj
+  have he := hinj ((hf false).trans (hf true).symm)
+  exact Bool.false_ne_true ((hl false).symm.trans ((congrArg label.obj he).trans (hl true)))
+
+example : ¬ Function.Injective (foldOld c₁ hc₁).obj := coproductFold_not_injective E c₁ hc₁
+example : ¬ Function.Injective (foldNew c₂ hc₂).obj := coproductFold_not_injective T c₂ hc₂
+
+private def batchRetract : RetractArrow g (batchM c₁ c₂ hc₁) where
+  i := Arrow.homMk (c₁.inj false) (c₂.inj false) ((batch c₁ c₂ hc₁ hc₂).hm false)
+  r := Arrow.homMk (foldOld c₁ hc₁) (foldNew c₂ hc₂) (by
+    apply Cofan.IsColimit.hom_ext hc₁
+    intro a
+    change c₁.inj a ≫ foldOld c₁ hc₁ ≫ g = c₁.inj a ≫ batchM c₁ c₂ hc₁ ≫ foldNew c₂ hc₂
+    rw [← Category.assoc, foldOld_fac, ← Category.assoc (c₁.inj a)]
+    have hm := (batch c₁ c₂ hc₁ hc₂).hm a
+    change c₁.inj a ≫ batchM c₁ c₂ hc₁ = g ≫ c₂.inj a at hm
+    rw [hm, Category.assoc, foldNew_fac]
+    exact (Category.id_comp g).trans (Category.comp_id g).symm)
+  retract := by
+    apply Arrow.hom_ext
+    · exact foldOld_fac c₁ hc₁ false
+    · exact foldNew_fac c₂ hc₂ false
+
+private abbrev smallBoundary : RelativeBoundary g p (fun _ ↦ ()) where
+  old := toCodiscrete (fun _ ↦ ())
+  lower := toCodiscrete (fun _ ↦ ())
+  old_obj := rfl
+  lower_obj := rfl
+
+private instance : Subsingleton C' := inferInstanceAs (Subsingleton Unit)
+
+private abbrev smallMarked : MarkedEnrichedFunctor (A := W₁) .source .target
+    (show C' from ()) (show C' from ()) :=
+  (markedFunctorEquiv T (C := C') () ()).symm (SSet.const coherentIso.x₀)
+
+private def smallChosen : OrdinaryExtension (targetBoundary targetSquare smallBoundary) where
+  lift := smallMarked.val
+  objects := funext (fun _ ↦ Subsingleton.elim _ _)
+  source := by
+    let lhs : MarkedEnrichedFunctor (A := W₀) .source .target (show C' from ()) (show C' from ()) :=
+      ⟨g ≫ smallMarked.val, Subsingleton.elim _ _, Subsingleton.elim _ _⟩
+    let rhs : MarkedEnrichedFunctor (A := W₀) .source .target (show C' from ()) (show C' from ()) :=
+      ⟨(targetBoundary targetSquare smallBoundary).old, Subsingleton.elim _ _, Subsingleton.elim _ _⟩
+    exact congrArg Subtype.val ((markedFunctorEquiv E (C := C') () ()).injective (initial.hom_ext
+      (markedFunctorEquiv E (C := C') () () lhs) (markedFunctorEquiv E (C := C') () () rhs)))
+  target := codiscrete_hom_ext rfl
+
+private theorem homInverted (x y : C) : IsIso (toKanHomotopyCategory.map (u.map x y)) := by
+  let _ : (x ⟶[SSet] y).KanComplex := T_kan
+  let _ : (u.obj x ⟶[SSet] u.obj y).KanComplex := J_kan
+  exact (isIso_toKanHomotopyCategory_map_iff_of_kan (u.map x y)).2 (localData.upperInverse x y)
+
+-- The pulled-back boundary has precisely the two original retraction legs.
+example :
+    (retractBoundary (batchRetract c₁ c₂ hc₁ hc₂) smallBoundary).old =
+      foldOld c₁ hc₁ ≫ smallBoundary.old ∧
+    (retractBoundary (batchRetract c₁ c₂ hc₁ hc₂) smallBoundary).lower =
+      foldNew c₂ hc₂ ≫ smallBoundary.lower :=
+  ⟨rfl, rfl⟩
+
+-- This applies the specialized normalized square theorem, deriving its
+-- local Kan comparison data from the two hom fibrations and Kan-homotopy
+-- inversion; the actual original diagonal is on the small walking arrow.
+example : ∃ β : W₁ ⟶ C, β.obj = (fun _ ↦ ()) ∧
+    g ≫ β = smallBoundary.old ∧ β ≫ p = smallBoundary.lower := by
+  obtain ⟨β⟩ := relativeCellComplex_retract_existsOrdinaryExtension_of_normalized
+    (batchRetract c₁ c₂ hc₁ hc₂) smallBoundary targetSquare (complex c₁ c₂ hc₁ hc₂)
+    (fun _ _ ↦ inferInstanceAs (Mono r)) (codiscrete_hom_ext rfl)
+    localData.lowerKan localData.sourceFibration localData.targetFibration homInverted smallChosen
+  exact ⟨β.lift, β.objects, β.source, β.target⟩
+
+-- A point outside the image of the upper hom comparison is an actual
+-- ordinary diagonal in the compared target.
+example : ¬ ∃ β : OrdinaryExtension smallBoundary, β.lift ≫ u = smallChosen.lift := by
+  rintro ⟨β, hβ⟩
+  have hconst : (smallChosen.lift.map .source .target : T ⟶ J) = SSet.const coherentIso.x₀ := by
+    have e := (markedFunctorEquiv T (C := C') () ()).apply_symm_apply (SSet.const coherentIso.x₀)
+    rw [markedFunctorEquiv_apply, homMap] at e
+    change (smallMarked.val.map .source .target : T ⟶ J) ≫ 𝟙 J = _ at e
+    exact (Category.comp_id _).symm.trans e
+  have he := congrArg (fun q : W₁ ⟶ C' ↦ (show T ⟶ J from q.map .source .target)) hβ
+  change (β.lift.map .source .target : T ⟶ T) ≫ inc = _ at he
+  rw [hconst] at he
+  exact Bool.false_ne_true (congrArg (fun m : T ⟶ J ↦ vb (m.app (op ⦋0⦌) PUnit.unit)) he.symm)
 
 end TwoCells
 
