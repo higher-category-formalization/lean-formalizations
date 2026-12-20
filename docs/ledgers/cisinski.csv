@@ -202,8 +202,8 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.1.27,Theorem,3.1,102,86,reused,LeanFormalizations.Quasicategories.kanComplex_exInfinity,Every simplicial set becomes Kan under iterated extension colimit.
 3.1.28,Corollary,3.1,103,87,planned,,"Partial. Anodyne case only, not general weak equivalences."
 3.1.29,Theorem,3.1,103,87,planned,,
-3.1.30,Paragraph,3.1,104,88,planned,,
-3.1.31,Proposition,3.1,104,88,planned,,
+3.1.30,Paragraph,3.1,104,88,proved,LeanFormalizations.Quasicategories.DiscreteTargetLabels.componentAdjunction | LeanFormalizations.Quasicategories.DiscreteTargetLabels.componentsIsColimit,The existing component functor is left adjoint to the constant simplicial set functor. Its value is the colimit in sets of the whole simplicial diagram with each simplex labelled by the class of any vertex.
+3.1.31,Proposition,3.1,104,88,planned,LeanFormalizations.Quasicategories.SimplicialComponents.preservesFiniteProducts,Partial. Existing finite-product preservation for the component functor supplies its product formula used in the discrete-target exponential. Neither weak homotopy invariance for arbitrary simplicial sets nor the homotopy-class clause is established by this calculation.
 3.2.1,Definition,3.2,104,88,reused,SSet.innerAnodyneExtensions | SSet.innerAnodyneExtensions_eq_retracts_transfiniteCompositions,Saturated closure presentation including retracts.
 3.2.2,Lemma,3.2,105,89,planned,,
 3.2.3,Proposition,3.2,105,89,planned,,
