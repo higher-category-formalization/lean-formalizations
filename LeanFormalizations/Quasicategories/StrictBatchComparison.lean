@@ -124,6 +124,69 @@ theorem enrichedSuccessorIso_target : strictTargetMap w b b' ho hl ≫ (enriched
   · simp only [Category.assoc, enrichedSuccessorIso_snd, enrichedSuccessorMap_snd, enrichedSuccessorIso_snd_assoc]
     exact stageRestriction_targetMap w j b b' ho hl
 
+/-- The original strict stage restriction is fibrational whenever the actual
+matching comparison of the new piece is fibrational. -/
+theorem enrichedStage_fibration (h : IsPushout f g i j) (b : RelativeBoundary (k ≫ j) p φ)
+    [Fibration (enrichedComparison f p (φ ∘ i.obj))] : Fibration (stageRestriction j b) := by
+  let _ := kanFibration_pullback_snd (enrichedComparison f p (φ ∘ i.obj)) (enrichedMatchingData h b)
+  rw [← enrichedSuccessorIso_snd h b]
+  infer_instance
+
+include h in
+/-- The original strict target comparison at any supplied enriched pushout
+has a homotopy inverse when the actual matching cospans are Kan, their
+matching comparisons are fibrational, and the three original maps changing
+targets have homotopy inverses. -/
+theorem enrichedStageTarget_inverse
+    [(space (φ ∘ i.obj)).KanComplex] [(space (u₀.obj ∘ (φ ∘ i.obj))).KanComplex]
+    [(enrichedMatching f p (φ ∘ i.obj)).KanComplex]
+    [(enrichedMatching f p' (u₀.obj ∘ (φ ∘ i.obj))).KanComplex]
+    [Fibration (enrichedComparison f p (φ ∘ i.obj))]
+    [Fibration (enrichedComparison f p' (u₀.obj ∘ (φ ∘ i.obj)))]
+    [(strictExtensionSpace (shrinkBoundary j b)).KanComplex]
+    [(strictExtensionSpace (shrinkBoundary j b')).KanComplex]
+    (hOld : HasSimplicialHomotopyInverse (stageTargetMap w j b b' ho hl))
+    (hNew : HasSimplicialHomotopyInverse (post (φ ∘ i.obj) u₀))
+    (hMatching : HasSimplicialHomotopyInverse (enrichedMatchingTargetMap f w (φ ∘ i.obj))) :
+    HasSimplicialHomotopyInverse (strictTargetMap w b b' ho hl) := by
+  let q := enrichedComparison f p (φ ∘ i.obj)
+  let q' := enrichedComparison f p' (u₀.obj ∘ (φ ∘ i.obj))
+  let _ : Fibration (enrichedComparison f p' ((u₀.obj ∘ φ) ∘ i.obj)) := inferInstanceAs (Fibration q')
+  let a := enrichedMatchingData h b
+  let a' := enrichedMatchingData h b'
+  let t := stageTargetMap w j b b' ho hl
+  let up := post (φ ∘ i.obj) u₀
+  let m := enrichedMatchingTargetMap f w (φ ∘ i.obj)
+  let changeMap := enrichedSuccessorMap w h b b' ho hl
+  let orig := strictTargetMap w b b' ho hl
+  let e := enrichedSuccessorIso h b
+  let e' := enrichedSuccessorIso h b'
+  have hCompInv : HasSimplicialHomotopyInverse changeMap :=
+    hasSimplicialHomotopyInverse_pullbackMap_of_kanCospans t up m
+      (enrichedMatchingData_target w h b b' ho hl).symm (enrichedComparison_target f w (φ ∘ i.obj)).symm
+      hOld hNew hMatching
+  let _ : Fibration (stageRestriction j b) := enrichedStage_fibration h b
+  let _ : Fibration (stageRestriction j b') := enrichedStage_fibration h b'
+  let _ : (strictExtensionSpace b).KanComplex := isFibrant_of_fibration (stageRestriction j b)
+  let _ : (strictExtensionSpace b').KanComplex := isFibrant_of_fibration (stageRestriction j b')
+  let _ : Fibration (pullback.snd q a) := kanFibration_pullback_snd q a
+  let _ : Fibration (pullback.snd q' a') := kanFibration_pullback_snd q' a'
+  let _ : (pullback q a).KanComplex := isFibrant_of_fibration (pullback.snd q a)
+  let _ : (pullback q' a').KanComplex := isFibrant_of_fibration (pullback.snd q' a')
+  let _ : (pullback (enrichedComparison f p' ((u₀.obj ∘ φ) ∘ i.obj)) (enrichedMatchingData h b')).KanComplex :=
+    inferInstanceAs ((pullback q' a').KanComplex)
+  have he : orig ≫ e'.hom = e.hom ≫ changeMap := enrichedSuccessorIso_target w h b b' ho hl
+  have he' : changeMap ≫ e'.inv = e.inv ≫ orig := by
+    apply (cancel_epi e.hom).1
+    calc
+      _ = (e.hom ≫ changeMap) ≫ e'.inv := (Category.assoc ..).symm
+      _ = (orig ≫ e'.hom) ≫ e'.inv := congrArg (· ≫ e'.inv) he.symm
+      _ = orig := by rw [Category.assoc, e'.hom_inv_id, Category.comp_id]
+      _ = (𝟙 _) ≫ orig := (Category.id_comp _).symm
+      _ = (e.hom ≫ e.inv) ≫ orig := congrArg (· ≫ orig) e.hom_inv_id.symm
+      _ = _ := Category.assoc ..
+  exact hasSimplicialHomotopyInverse_of_iso_square changeMap orig e.inv e'.inv he' hCompInv
+
 end Successor
 
 section Batch
@@ -139,10 +202,7 @@ attachment is a Kan fibration, using only its actual coproducts and pushout. -/
 theorem walkingBatchStage_fibration (hp : ∀ x y : C, Fibration (p.map x y)) : Fibration (stageRestriction f b) := by
   let _ : Fibration (enrichedComparison c.m p (φ ∘ c.g₂.obj)) :=
     walkingComparison_fibration c (φ ∘ c.g₂.obj) p hm hp
-  let _ := kanFibration_pullback_snd (enrichedComparison c.m p (φ ∘ c.g₂.obj))
-    (enrichedMatchingData c.isPushout.flip b)
-  rw [← enrichedSuccessorIso_snd c.isPushout.flip b]
-  infer_instance
+  exact enrichedStage_fibration c.isPushout.flip b
 
 include c hm in
 /-- A Kan old extension space gives a Kan new extension space for any supplied
@@ -165,51 +225,16 @@ theorem walkingBatchTarget_inverse (localData : RelativeBoundaryDiagram.LocalKan
     [(strictExtensionSpace (shrinkBoundary f b')).KanComplex]
     (hOld : HasSimplicialHomotopyInverse (stageTargetMap w f b b' ho hl)) :
     HasSimplicialHomotopyInverse (strictTargetMap w b b' ho hl) := by
-  let h := c.isPushout.flip
   let labels := φ ∘ c.g₂.obj
   let labels' := u₀.obj ∘ labels
-  let q := enrichedComparison c.m p labels
-  let q' := enrichedComparison c.m p' labels'
-  let a := enrichedMatchingData h b
-  let a' := enrichedMatchingData h b'
-  let t := stageTargetMap w f b b' ho hl
-  let up := post labels u₀
-  let m := enrichedMatchingTargetMap c.m w labels
-  let changeMap := enrichedSuccessorMap w h b b' ho hl
-  let orig := strictTargetMap w b b' ho hl
-  let e := enrichedSuccessorIso h b
-  let e' := enrichedSuccessorIso h b'
   let _ : (space labels).KanComplex := walkingNew_kan c labels localData.sourceKan
   let _ : (space labels').KanComplex := walkingNew_kan c labels' localData.targetKan
   let _ : (enrichedMatching c.m p labels).KanComplex := walkingMatching_kan c labels p hm localData.sourceKan localData.lowerKan
   let _ : (enrichedMatching c.m p' labels').KanComplex := walkingMatching_kan c labels' p' hm localData.targetKan localData.lowerTargetKan
-  let _ : Fibration q := walkingComparison_fibration c labels p hm localData.sourceFibration
-  let _ : Fibration q' := walkingComparison_fibration c labels' p' hm localData.targetFibration
-  have hup : HasSimplicialHomotopyInverse up := walkingNewTarget_inverse c labels localData.upperInverse
-  have hmInv : HasSimplicialHomotopyInverse m := walkingMatchingTarget_inverse c labels w localData
-  have hCompInv : HasSimplicialHomotopyInverse changeMap :=
-    hasSimplicialHomotopyInverse_pullbackMap_of_kanCospans t up m
-      (enrichedMatchingData_target w h b b' ho hl).symm (enrichedComparison_target c.m w labels).symm
-      hOld hup hmInv
-  let _ : (strictExtensionSpace b).KanComplex := walkingBatchStage_kan c b hm localData.sourceFibration
-  let _ : (strictExtensionSpace b').KanComplex := walkingBatchStage_kan c b' hm localData.targetFibration
-  let _ : Fibration (pullback.snd q a) := kanFibration_pullback_snd q a
-  let _ : Fibration (pullback.snd q' a') := kanFibration_pullback_snd q' a'
-  let _ : (pullback q a).KanComplex := isFibrant_of_fibration (pullback.snd q a)
-  let _ : (pullback q' a').KanComplex := isFibrant_of_fibration (pullback.snd q' a')
-  let _ : (pullback (enrichedComparison c.m p' ((u₀.obj ∘ φ) ∘ c.g₂.obj)) (enrichedMatchingData h b')).KanComplex :=
-    inferInstanceAs ((pullback q' a').KanComplex)
-  have he : orig ≫ e'.hom = e.hom ≫ changeMap := enrichedSuccessorIso_target w h b b' ho hl
-  have he' : changeMap ≫ e'.inv = e.inv ≫ orig := by
-    apply (cancel_epi e.hom).1
-    calc
-      _ = (e.hom ≫ changeMap) ≫ e'.inv := (Category.assoc ..).symm
-      _ = (orig ≫ e'.hom) ≫ e'.inv := congrArg (· ≫ e'.inv) he.symm
-      _ = orig := by rw [Category.assoc, e'.hom_inv_id, Category.comp_id]
-      _ = (𝟙 _) ≫ orig := (Category.id_comp _).symm
-      _ = (e.hom ≫ e.inv) ≫ orig := congrArg (· ≫ orig) e.hom_inv_id.symm
-      _ = _ := Category.assoc ..
-  exact hasSimplicialHomotopyInverse_of_iso_square changeMap orig e.inv e'.inv he' hCompInv
+  let _ : Fibration (enrichedComparison c.m p labels) := walkingComparison_fibration c labels p hm localData.sourceFibration
+  let _ : Fibration (enrichedComparison c.m p' labels') := walkingComparison_fibration c labels' p' hm localData.targetFibration
+  exact enrichedStageTarget_inverse w c.isPushout.flip b b' ho hl hOld
+    (walkingNewTarget_inverse c labels localData.upperInverse) (walkingMatchingTarget_inverse c labels w localData)
 
 end Batch
 

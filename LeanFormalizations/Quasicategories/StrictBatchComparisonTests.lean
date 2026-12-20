@@ -1,6 +1,7 @@
 module
 
 import LeanFormalizations.Quasicategories.OrdinaryExtensionRetracts
+import LeanFormalizations.Quasicategories.MixedGeneratingAttachments
 import LeanFormalizations.Quasicategories.CoherentCylinder
 import LeanFormalizations.Quasicategories.BasedKanMappingLoops
 import LeanFormalizations.Quasicategories.Isofibrations
@@ -434,6 +435,229 @@ example : ¬ ∃ β : OrdinaryExtension smallBoundary, β.lift ≫ u = smallChos
   exact Bool.false_ne_true (congrArg (fun m : T ⟶ J ↦ vb (m.app (op ⦋0⦌) PUnit.unit)) he.symm)
 
 end TwoCells
+
+-- A two-object enrichment with the same nontrivial Kan homs as C'.
+private abbrev C₂ := unitHoms Bool
+private def C₂' : SCat.{0} := @EnrichedCat.of SSet.{0} _ _ Bool
+  { Hom := fun _ _ ↦ J
+    id := fun _ ↦ SSet.const coherentIso.x₁
+    comp := fun _ _ _ ↦ mul
+    id_comp := fun _ _ ↦ e_id_comp SSet (show C' from ()) (show C' from ())
+    comp_id := fun _ _ ↦ e_comp_id SSet (show C' from ()) (show C' from ())
+    assoc := fun _ _ _ _ ↦ e_assoc SSet (show C' from ()) (show C' from ()) (show C' from ()) (show C' from ()) }
+
+private def u₂ : C₂ ⟶ C₂' where
+  obj := id
+  map _ _ := inc
+  map_id _ := Category.id_comp _
+  map_comp _ _ _ := u.map_comp () () ()
+
+private abbrev p₂ : C₂ ⟶ C₂ := 𝟙 C₂
+private abbrev p₂' : C₂' ⟶ C₂ := toCodiscrete id
+private theorem targetSquare₂ : CommSq p₂ u₂ (𝟙 C₂) p₂' := ⟨codiscrete_hom_ext rfl⟩
+
+private theorem localData₂ : RelativeBoundaryDiagram.LocalKanComparison targetSquare₂ where
+  sourceKan _ _ := T_kan
+  lowerKan _ _ := T_kan
+  targetKan _ _ := J_kan
+  lowerTargetKan _ _ := T_kan
+  sourceFibration _ _ := inferInstanceAs (Fibration (𝟙 T))
+  targetFibration _ _ := (isFibrant_iff_of_isTerminal (toUnit J) isTerminalTensorUnit).1 J_kan
+  upperInverse _ _ := inc_inv
+  lowerInverse x y := by
+    let m : T ⟶ T := targetHomMap targetSquare₂ x y
+    let _ := targetHomMap_isIso_of_id targetSquare₂ x y
+    exact iso_inv m
+
+section Mixed
+
+private abbrev K := (∂Δ[0] : SSet.{0})
+private abbrev O := (Δ[0] : SSet.{0})
+
+private def mixedDom : Bool → SCat.{0}
+  | false => asSCat K
+  | true => emptyShape
+
+private def mixedCod : Bool → SCat.{0}
+  | false => asSCat O
+  | true => pointShape
+
+private def mixedMap : ∀ a, mixedDom a ⟶ mixedCod a
+  | false => walkingSimplicialArrow.map (∂Δ[0].ι)
+  | true => fromEmpty pointShape
+
+private theorem mixedGenerator (a : Bool) : generatingCofibrations (mixedMap a) := by
+  cases a
+  · exact .boundary 0
+  · exact .object
+
+variable (c₁ : Cofan mixedDom) (c₂ : Cofan mixedCod)
+  (hc₁ : IsColimit c₁) (hc₂ : IsColimit c₂)
+
+private def mixedM : c₁.pt ⟶ c₂.pt :=
+  hc₁.desc (Cofan.mk c₂.pt (fun a ↦ mixedMap a ≫ c₂.inj a))
+
+private def mixedBatch : AttachCells.{0} mixedMap (mixedM c₁ c₂ hc₁) where
+  ι := Bool
+  π := id
+  cofan₁ := c₁
+  cofan₂ := c₂
+  isColimit₁ := hc₁
+  isColimit₂ := hc₂
+  m := mixedM c₁ c₂ hc₁
+  hm a := hc₁.fac _ (.mk a)
+  g₁ := 𝟙 _
+  g₂ := 𝟙 _
+  isPushout := IsPushout.of_id_fst
+
+private def labelFunctor : c₂.pt ⟶ C₂ :=
+  hc₂.desc (Cofan.mk C₂ (fun a ↦ toCodiscrete (fun _ ↦ a)))
+
+private abbrev mixedLabels : c₂.pt → C₂ := (labelFunctor c₂ hc₂).obj
+
+-- The object generator selects a genuinely different label from the two
+-- coincident walking endpoints.
+example (x : mixedCod false) :
+    mixedLabels c₂ hc₂ ((c₂.inj false).obj x) = false := by
+  have e : c₂.inj false ≫ labelFunctor c₂ hc₂ = toCodiscrete (fun _ ↦ false) := hc₂.fac _ (.mk false)
+  exact congrArg (fun q : mixedCod false ⟶ C₂ ↦ q.obj x) e
+
+example (x : mixedCod true) :
+    mixedLabels c₂ hc₂ ((c₂.inj true).obj x) = true := by
+  have e : c₂.inj true ≫ labelFunctor c₂ hc₂ = toCodiscrete (fun _ ↦ true) := hc₂.fac _ (.mk true)
+  exact congrArg (fun q : mixedCod true ⟶ C₂ ↦ q.obj x) e
+
+private abbrev mixedBoundary : RelativeBoundary ((𝟙 c₁.pt) ≫ mixedM c₁ c₂ hc₁) p₂ (mixedLabels c₂ hc₂) where
+  old := ((𝟙 c₁.pt) ≫ mixedM c₁ c₂ hc₁) ≫ labelFunctor c₂ hc₂
+  lower := labelFunctor c₂ hc₂
+  old_obj := rfl
+  lower_obj := rfl
+
+private abbrev mixedBoundary' := targetBoundary targetSquare₂ (mixedBoundary c₁ c₂ hc₁ hc₂)
+private abbrev mixed := mixedBatch c₁ c₂ hc₁ hc₂
+private abbrev labels₂ : (mixed c₁ c₂ hc₁ hc₂).cofan₂.pt → C₂' := u₂.obj ∘ mixedLabels c₂ hc₂
+
+private def mixedOldTerminal : IsTerminal
+    (strictExtensionSpace (shrinkBoundary (mixedM c₁ c₂ hc₁) (mixedBoundary c₁ c₂ hc₁ hc₂))) :=
+  strictIdentityIsTerminal _ (codiscrete_hom_ext rfl)
+
+private def mixedOldTerminal' : IsTerminal
+    (strictExtensionSpace (shrinkBoundary (mixedM c₁ c₂ hc₁) (mixedBoundary' c₁ c₂ hc₁ hc₂))) :=
+  strictIdentityIsTerminal _ (codiscrete_hom_ext rfl)
+
+-- The walking coefficient varies along the coherent interval, while the
+-- added object's entire family is forced by its prescribed object label.
+private def mixedCoefficient (a : Bool) :
+    J ⟶ space (cellLabels (mixed c₁ c₂ hc₁ hc₂) (labels₂ c₁ c₂ hc₁ hc₂) a) := by
+  cases a
+  · exact curry (snd O J) ≫
+      (walkingArrowIso (cellLabels (mixed c₁ c₂ hc₁ hc₂) (labels₂ c₁ c₂ hc₁ hc₂) false)).inv
+  · exact (pointSpaceIsTerminal (cellLabels (mixed c₁ c₂ hc₁ hc₂) (labels₂ c₁ c₂ hc₁ hc₂) true)).from J
+
+private def mixedFamily : J ⟶ space (labels₂ c₁ c₂ hc₁ hc₂) :=
+  Fan.IsLimit.lift (newCellFanIsLimit (mixed c₁ c₂ hc₁ hc₂) (labels₂ c₁ c₂ hc₁ hc₂))
+    (mixedCoefficient c₁ c₂ hc₁ hc₂)
+
+private def initialK : CategoryTheory.Limits.IsInitial K := by
+  change CategoryTheory.Limits.IsInitial (∂Δ[0] : SSet.{0})
+  rw [SSet.boundary_zero]
+  exact SSet.Subcomplex.isInitialBot
+
+private def initialKPowerTerminal (H : SSet.{0}) : IsTerminal ((ihom K).obj H) :=
+  IsTerminal.ofUniqueHom
+    (fun P ↦ curry ((IsInitial.isInitialObj (tensorRight P) K initialK).to H))
+    (fun P f ↦ by
+      apply uncurry_injective
+      exact (IsInitial.isInitialObj (tensorRight P) K initialK).hom_ext _ _)
+
+private theorem mixedFamily_compatible :
+    mixedFamily c₁ c₂ hc₁ hc₂ ≫ enrichedComparison (mixed c₁ c₂ hc₁ hc₂).m p₂' (labels₂ c₁ c₂ hc₁ hc₂) =
+      (mixedOldTerminal' c₁ c₂ hc₁ hc₂).from J ≫
+      enrichedMatchingData (mixed c₁ c₂ hc₁ hc₂).isPushout.flip (mixedBoundary' c₁ c₂ hc₁ hc₂) := by
+  apply Fan.IsLimit.hom_ext (matchingCellFanIsLimit (mixed c₁ c₂ hc₁ hc₂) (labels₂ c₁ c₂ hc₁ hc₂) p₂')
+  intro a
+  cases a
+  · apply (cancel_mono (walkingMatchingIso (∂Δ[0].ι) p₂'
+      (cellLabels (mixed c₁ c₂ hc₁ hc₂) (labels₂ c₁ c₂ hc₁ hc₂) false)).hom).1
+    apply pullback.hom_ext
+    · exact (initialKPowerTerminal J).hom_ext _ _
+    · exact (IsTerminal.isTerminalObj (ihom O) _ isTerminalTensorUnit).hom_ext _ _
+  · exact (objectMatchingIsTerminal p₂' (cellLabels (mixed c₁ c₂ hc₁ hc₂) (labels₂ c₁ c₂ hc₁ hc₂) true)).hom_ext _ _
+
+private def mixedStrictFamily : J ⟶ strictExtensionSpace (mixedBoundary' c₁ c₂ hc₁ hc₂) :=
+  (enrichedSuccessor_isPullback (mixed c₁ c₂ hc₁ hc₂).isPushout.flip (mixedBoundary' c₁ c₂ hc₁ hc₂)).lift
+    (mixedFamily c₁ c₂ hc₁ hc₂) ((mixedOldTerminal' c₁ c₂ hc₁ hc₂).from J)
+    (mixedFamily_compatible c₁ c₂ hc₁ hc₂)
+
+private theorem mixedStrictFamily_cell (a : Bool) :
+    mixedStrictFamily c₁ c₂ hc₁ hc₂ ≫ newCoordinate (i := (mixed c₁ c₂ hc₁ hc₂).g₂)
+      (mixedBoundary' c₁ c₂ hc₁ hc₂) ≫ newCellProjection (mixed c₁ c₂ hc₁ hc₂) (labels₂ c₁ c₂ hc₁ hc₂) a =
+        mixedCoefficient c₁ c₂ hc₁ hc₂ a := by
+  rw [← Category.assoc]
+  have he := (enrichedSuccessor_isPullback (mixed c₁ c₂ hc₁ hc₂).isPushout.flip
+    (mixedBoundary' c₁ c₂ hc₁ hc₂)).lift_fst (mixedFamily c₁ c₂ hc₁ hc₂)
+    ((mixedOldTerminal' c₁ c₂ hc₁ hc₂).from J) (mixedFamily_compatible c₁ c₂ hc₁ hc₂)
+  change mixedStrictFamily c₁ c₂ hc₁ hc₂ ≫ _ = mixedFamily c₁ c₂ hc₁ hc₂ at he
+  rw [he]
+  exact Fan.IsLimit.fac (newCellFanIsLimit (mixed c₁ c₂ hc₁ hc₂) (labels₂ c₁ c₂ hc₁ hc₂)) _ a
+
+-- Both aggregate matching projections are the actual original cell maps.
+example (a : Bool) :
+    enrichedComparison (mixed c₁ c₂ hc₁ hc₂).m p₂' (labels₂ c₁ c₂ hc₁ hc₂) ≫
+      matchingCellProjection (mixed c₁ c₂ hc₁ hc₂) (labels₂ c₁ c₂ hc₁ hc₂) p₂' a =
+    newCellProjection (mixed c₁ c₂ hc₁ hc₂) (labels₂ c₁ c₂ hc₁ hc₂) a ≫
+      enrichedComparison (mixedMap a) p₂'
+        (cellLabels (mixed c₁ c₂ hc₁ hc₂) (labels₂ c₁ c₂ hc₁ hc₂) a) :=
+  matchingCellProjection_comparison (mixed c₁ c₂ hc₁ hc₂) (labels₂ c₁ c₂ hc₁ hc₂) p₂' a
+
+-- The resulting actual enriched family retains the original object function
+-- and both original strict triangle equations.
+example : ∃ F : c₂.pt ⟶ power J C₂', F.obj = labels₂ c₁ c₂ hc₁ hc₂ ∧
+    ((𝟙 c₁.pt) ≫ mixedM c₁ c₂ hc₁) ≫ F = (mixedBoundary' c₁ c₂ hc₁ hc₂).old ≫ constantPower J C₂' ∧
+    F ≫ powerMap J p₂' = (mixedBoundary' c₁ c₂ hc₁ hc₂).lower ≫ constantPower J C₂ := by
+  let F := strictExtensionEquiv (mixedBoundary' c₁ c₂ hc₁ hc₂) J (mixedStrictFamily c₁ c₂ hc₁ hc₂)
+  exact ⟨F.val.val, F.val.property, F.property.1, F.property.2⟩
+
+-- This mixed family is genuinely varying, seen on the original walking
+-- characteristic map of the false-indexed cell.
+example : SSet.const coherentIso.x₀ ≫ mixedStrictFamily c₁ c₂ hc₁ hc₂ ≠
+    (SSet.const coherentIso.x₁ ≫ mixedStrictFamily c₁ c₂ hc₁ hc₂ : T ⟶ _) := by
+  intro h
+  let proj := newCoordinate (i := (mixed c₁ c₂ hc₁ hc₂).g₂) (mixedBoundary' c₁ c₂ hc₁ hc₂) ≫
+    newCellProjection (mixed c₁ c₂ hc₁ hc₂) (labels₂ c₁ c₂ hc₁ hc₂) false
+  let e := walkingArrowIso (cellLabels (mixed c₁ c₂ hc₁ hc₂) (labels₂ c₁ c₂ hc₁ hc₂) false)
+  have ee := congrArg (fun z : T ⟶ strictExtensionSpace (mixedBoundary' c₁ c₂ hc₁ hc₂) ↦ z ≫ proj ≫ e.hom) h
+  have hh : mixedStrictFamily c₁ c₂ hc₁ hc₂ ≫ proj = mixedCoefficient c₁ c₂ hc₁ hc₂ false :=
+    mixedStrictFamily_cell c₁ c₂ hc₁ hc₂ false
+  have he : mixedCoefficient c₁ c₂ hc₁ hc₂ false ≫ e.hom = curry (snd O J) := by
+    change (curry (snd O J) ≫ e.inv) ≫ e.hom = _
+    rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  simp only [Category.assoc] at ee
+  rw [← Category.assoc (mixedStrictFamily c₁ c₂ hc₁ hc₂), hh, he] at ee
+  have eu := congrArg uncurry ee
+  rw [uncurry_natural_left, uncurry_natural_left, uncurry_curry] at eu
+  exact Bool.false_ne_true (congrArg (fun m : O ⊗ T ⟶ J ↦ vb
+    (m.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0, PUnit.unit))) eu)
+
+example : Fibration (stageRestriction (mixedM c₁ c₂ hc₁) (mixedBoundary c₁ c₂ hc₁ hc₂)) :=
+  generatingBatchStage_fibration (mixed c₁ c₂ hc₁ hc₂) (mixedBoundary c₁ c₂ hc₁ hc₂) mixedGenerator localData₂.sourceFibration
+
+example : HasSimplicialHomotopyInverse
+    (strictTargetMap targetSquare₂ (mixedBoundary c₁ c₂ hc₁ hc₂) (mixedBoundary' c₁ c₂ hc₁ hc₂) rfl rfl) := by
+  let m := mixedM c₁ c₂ hc₁
+  let b := mixedBoundary c₁ c₂ hc₁ hc₂
+  let b' := mixedBoundary' c₁ c₂ hc₁ hc₂
+  let _ : (strictExtensionSpace (shrinkBoundary m b)).KanComplex :=
+    (isFibrant_iff_of_isTerminal (𝟙 _) (mixedOldTerminal c₁ c₂ hc₁ hc₂)).2 inferInstance
+  let _ : (strictExtensionSpace (shrinkBoundary m b')).KanComplex :=
+    (isFibrant_iff_of_isTerminal (𝟙 _) (mixedOldTerminal' c₁ c₂ hc₁ hc₂)).2 inferInstance
+  let changeOld := stageTargetMap targetSquare₂ m b b' rfl rfl
+  let _ : IsIso changeOld := isIso_of_isTerminal
+    (mixedOldTerminal c₁ c₂ hc₁ hc₂) (mixedOldTerminal' c₁ c₂ hc₁ hc₂) _
+  exact generatingBatchTarget_inverse (mixed c₁ c₂ hc₁ hc₂) b mixedGenerator
+    targetSquare₂ b' rfl rfl localData₂ (iso_inv changeOld)
+
+end Mixed
 
 -- A zero-step relative cell complex on the original identity source.
 private def zeroComplex : RelativeCellComplex.{0} (fun (_ : Fin 1) (_ : Bool) ↦ g) (𝟙 C) where
