@@ -65,8 +65,8 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.6.10,Definition,1.6,41,25,planned,,
 1.6.11,Remark,1.6,42,26,planned,,
 2.1.1,Definition,2.1,44,28,reused,CategoryTheory.HasLiftingProperty | CategoryTheory.MorphismProperty.llp | CategoryTheory.MorphismProperty.rlp,Lifting for a pair and both orthogonality classes.
-2.1.2,Definition,2.1,44,28,planned,,
-2.1.3,Remark,2.1,45,29,planned,,
+2.1.2,Definition,2.1,44,28,planned,LeanFormalizations.CoproductSwitch.prior_of_continuous,Partial: the earlier-stage colimit condition is checked at every noninitial stage of a well-order-continuous presentation. Not the entire definition of saturation.
+2.1.3,Remark,2.1,45,29,planned,LeanFormalizations.CoproductSwitch.stableOfPrior | LeanFormalizations.CoproductSwitch.memOfPrior,The earlier-stage closure implies the small-sum result when coproducts of the indicated shape exist; actual colimits of the mixed families also suffice. No assertion from endpoint existence alone.
 2.1.4,Proposition,2.1,45,29,planned,,Partial (f): WalkingCellDiagonals.restrictEquiv identifies chosen diagonals before and after a pushout for each prescribed square. Other closure operations and clauses are not checked here.
 2.1.5,Proposition,2.1,46,30,reused,CategoryTheory.RetractArrow.ofRightLiftingProperty | CategoryTheory.RetractArrow.ofLeftLiftingProperty,Both retract arguments for a given factorization.
 2.1.6,Example,2.1,46,30,planned,,
