@@ -858,7 +858,7 @@ C.1.7,Corollary,C.1,457,443,planned,,
 C.1.8,Proposition,C.1,457,443,planned,,
 C.1.9,Corollary,C.1,458,444,planned,,
 C.1.10,Lemma,C.1,459,445,planned,,
-C.1.11,Lemma,C.1,459,445,planned,,
+C.1.11,Lemma,C.1,459,445,planned,LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_pullbackMap_of_kanFibrations | LeanFormalizations.Quasicategories.KanSquare.exists_testComparison,Partial: pullback invariance for Kan cospans and its use to compare replaced gaps. Not an arbitrary category of fibrant objects.
 C.1.12,Proposition,C.1,459,445,planned,LeanFormalizations.Quasicategories.KanGeneratorSquare.vertical_fibration,Partial. For the two specific cotensor matching cospans in simplicial sets the left coordinate and the relative right-coordinate map lift horns. This gives the fibration of the pullback comparison. Not arbitrary cospans in a category of fibrant objects or the trivial-fibration clause.
 C.1.13,Proposition,C.1,460,446,planned,LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_pullbackMap_of_kanCospans | LeanFormalizations.Quasicategories.KanCellSuccessor.map_inverse,Partial. Kan cospans with a fibrational leg and their two successive applications to prescribed cell attachments; not arbitrary categories of fibrant objects.
 C.1.14,Corollary,C.1,460,446,planned,,
