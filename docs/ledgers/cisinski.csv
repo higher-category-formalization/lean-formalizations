@@ -1,10 +1,10 @@
 ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
-1.1.1,Definition,1.1,18,2,planned,,
-1.1.2,Remark,1.1,18,2,planned,,
+1.1.1,Definition,1.1,18,2,reused,CategoryTheory.Functor | CategoryTheory.Functor.obj | CategoryTheory.Functor.map | CategoryTheory.NatTrans | CategoryTheory.NatTrans.app | CategoryTheory.NatTrans.naturality | CategoryTheory.Functor.category | CategoryTheory.evaluation,"A presheaf is a contravariant Type-valued functor; restriction is its actual map on an opposite arrow. Morphisms are natural transformations in the functor category."
+1.1.2,Remark,1.1,18,2,reused,CategoryTheory.NatTrans.mono_iff_mono_app | CategoryTheory.NatTrans.epi_iff_epi_app | CategoryTheory.NatTrans.isIso_iff_isIso_app | CategoryTheory.mono_iff_injective | CategoryTheory.epi_iff_surjective | CategoryTheory.isIso_iff_bijective | CategoryTheory.Limits.evaluationPreservesLimits | CategoryTheory.Limits.evaluation_preservesColimits | CategoryTheory.Limits.evaluationJointlyReflectsLimits | CategoryTheory.Limits.evaluationJointlyReflectsColimits,"Pointwise mono/epi/iso are exactly injective/surjective/bijective. Evaluation preserves limits and colimits in the value universe and jointly reflects the actual cones and cocones."
 1.1.3,Definition,1.1,19,3,reused,CategoryTheory.yoneda,Ordinary contravariant representable embedding.
 1.1.4,Theorem,1.1,19,3,reused,CategoryTheory.yonedaEquiv | CategoryTheory.yonedaEquiv_apply | CategoryTheory.yonedaLemma,"Yoneda equivalence, evaluation at identity and naturality."
 1.1.5,Corollary,1.1,19,3,reused,CategoryTheory.Yoneda.fullyFaithful,Full faithfulness of the Yoneda embedding.
-1.1.6,Notation,1.1,19,3,planned,,
+1.1.6,Notation,1.1,19,3,reused,CategoryTheory.yonedaEquiv | CategoryTheory.yonedaEquiv_apply | CategoryTheory.yonedaEquiv_symm_app_apply | CategoryTheory.yonedaEquiv_naturality | CategoryTheory.yonedaEquiv_symm_naturality_left,"A section over a is identified with the original representable morphism by Yoneda, evaluating at the identity and restricting by precomposition with the actual representable map."
 1.1.7,Definition,1.1,19,3,reused,CategoryTheory.Functor.Elements | CategoryTheory.Presheaf.functorToRepresentables | CategoryTheory.Presheaf.coconeOfRepresentable,For a contravariant functor take the opposite of its category of elements to recover the projection and tautological cocone.
 1.1.8,Proposition,1.1,20,4,reused,CategoryTheory.Presheaf.colimitOfRepresentable,"Colimit of the element-indexed diagram of representables, allowing a universe lift."
 1.1.9,Remark,1.1,20,4,planned,,
