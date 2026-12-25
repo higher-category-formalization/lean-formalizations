@@ -859,7 +859,7 @@ C.1.8,Proposition,C.1,457,443,planned,,
 C.1.9,Corollary,C.1,458,444,planned,,
 C.1.10,Lemma,C.1,459,445,planned,,
 C.1.11,Lemma,C.1,459,445,planned,,
-C.1.12,Proposition,C.1,459,445,planned,LeanFormalizations.Quasicategories.KanGeneratorSquare.vertical_fibration,Partial. For the two specific cotensor matching cospans in simplicial sets the left coordinate and the relative right-coordinate map lift horns. This gives the fibration of the pullback comparison. Not arbitrary cospans in a category of fibrant objects or the trivial-fibration clause.
+C.1.12,Proposition,C.1,459,445,planned,LeanFormalizations.Quasicategories.KanGeneratorSquare.vertical_fibration | LeanFormalizations.CategoryTheory.relativeCospanPullbackMap_mem,"Partial pending full gates. Retains the specific Kan-generator comparison. Generic actual cospan pullback comparison for a morphism property stable under base change and composition, using the supplied row and relative pullbacks and the further pullback along r. This covers both source fibration and trivial-fibration clauses when their indicated pullbacks and class axioms are supplied. Final full build and source review pending."
 C.1.13,Proposition,C.1,460,446,planned,LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_pullbackMap_of_kanCospans | LeanFormalizations.Quasicategories.KanCellSuccessor.map_inverse,Partial. Kan cospans with a fibrational leg and their two successive applications to prescribed cell attachments; not arbitrary categories of fibrant objects.
 C.1.14,Corollary,C.1,460,446,planned,,
 C.1.15,Proposition,C.1,461,447,planned,,
