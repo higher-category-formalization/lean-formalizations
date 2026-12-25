@@ -724,14 +724,14 @@ A.1.i,Exercise,A.1,408,394,planned,,
 A.1.ii,Exercise,A.1,408,394,planned,,
 A.2.1,Definition,A.2,409,395,reused,CategoryTheory.EnrichedCategory,Monoidal specialization to cartesian base with reversed tensor convention via symmetry.
 A.2.2,Definition,A.2,409,395,reused,CategoryTheory.ForgetEnrichment,Underlying arrows from unit to hom objects.
-A.2.3,Lemma,A.2,409,395,planned,,
+A.2.3,Lemma,A.2,409,395,reused,CategoryTheory.MonoidalClosed.enrichedCategorySelf | CategoryTheory.MonoidalClosed.enrichedCategorySelf_hom | CategoryTheory.MonoidalClosed.enrichedCategorySelf_id | CategoryTheory.MonoidalClosed.enrichedCategorySelf_comp | CategoryTheory.MonoidalClosed.enrichedOrdinaryCategorySelf | CategoryTheory.MonoidalClosed.id_eq | CategoryTheory.MonoidalClosed.comp_eq | CategoryTheory.MonoidalClosed.compTranspose_eq | CategoryTheory.MonoidalClosed.assoc,"Actual self enrichment by internal hom with identity and composition the evaluation transposes; original ordinary homs recovered by unit currying (path-order tensor convention exchanged by cartesian symmetry)."
 A.2.5,Definition,A.2,410,396,planned,,
 A.2.6,Definition,A.2,410,396,reused,CategoryTheory.EnrichedFunctor,Object and hom actions preserving identity and composition.
 A.2.7,Example,A.2,411,397,planned,,
 A.2.8,Remark,A.2,411,397,planned,,
 A.2.9,Proposition,A.2,411,397,planned,,
-A.2.i,Exercise,A.2,411,397,planned,,
-A.2.ii,Exercise,A.2,411,397,planned,,
+A.2.i,Exercise,A.2,411,397,reused,CategoryTheory.categoryForgetEnrichment | CategoryTheory.ForgetEnrichment.homTo_id | CategoryTheory.ForgetEnrichment.homTo_comp,"The actual unit-point homs define a category via transport to Type, including both identity and composition laws."
+A.2.ii,Exercise,A.2,411,397,reused,CategoryTheory.MonoidalClosed.id_comp | CategoryTheory.MonoidalClosed.comp_id,"Both left and right unit laws for the actual internal-hom identity and composition of self enrichment."
 A.2.iii,Exercise,A.2,411,397,planned,,
 A.2.iv,Exercise,A.2,412,398,planned,,
 A.2.v,Exercise,A.2,412,398,planned,,
