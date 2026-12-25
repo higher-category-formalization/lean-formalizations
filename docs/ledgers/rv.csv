@@ -27,7 +27,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.1.30,Lemma,1.1,26,12,planned,,
 1.1.31,Digression,1.1,26,12,planned,,"Partial. Lifting classes and their intersection, not all the stated model category properties."
 1.1.i,Exercise,1.1,26,12,planned,,
-1.1.ii,Exercise,1.1,27,13,planned,,
+1.1.ii,Exercise,1.1,27,13,reused,SSet.Truncated.HomotopicL.refl | SSet.Truncated.HomotopicL.symm | SSet.Truncated.HomotopicL.trans | SSet.Truncated.HomotopicR.refl | SSet.Truncated.HomotopicR.symm | SSet.Truncated.HomotopicR.trans | SSet.Truncated.homotopicL_iff_homotopicR,"Both specified degenerate-triangle relations on parallel edges are equivalence relations and coincide for a quasicategory; the 2-truncation preserves the original vertices, edges and triangles."
 1.1.iii,Exercise,1.1,27,13,planned,,
 1.1.iv,Exercise,1.1,28,14,planned,,Partial. Related result in the separate HTT library. No shared Lean bridge checked.
 1.1.v,Exercise,1.1,28,14,planned,,
