@@ -1,5 +1,3 @@
-module
-
 import LeanFormalizations
 
 open CategoryTheory Opposite SSet
