@@ -840,7 +840,7 @@ B.5.1,Lemma,B.5,447,433,planned,,
 B.5.2,Example,B.5,448,434,planned,,
 B.5.3,Example,B.5,449,435,planned,,
 B.5.i,Exercise,B.5,449,435,planned,,
-B.6.1,Proposition,B.6,449,435,planned,,
+B.6.1,Proposition,B.6,449,435,planned,LeanFormalizations.InfinityCosmos.RepresentableEquivalence.postcomp_isEquivalence_of_inverse | LeanFormalizations.InfinityCosmos.RepresentableEquivalence.hasInverse_of_postcomp_tests | LeanFormalizations.InfinityCosmos.RepresentableEquivalence.hasInverse_iff_postcomp_isEquivalence | LeanFormalizations.InfinityCosmos.RepresentableEquivalence.exists_adjointEquivalence_iff_postcomp,"Partial gate: full generic bicategorical inverse criterion proved on the actual postcomposition functors, retaining both comparison isomorphisms; scoped native verification and moving tests passed, full normal build and independent review of the published head pending."
 B.6.2,Proposition,B.6,450,436,planned,,
 B.6.3,Definition,B.6,451,437,planned,,
 B.6.5,Lemma,B.6,452,438,planned,,
