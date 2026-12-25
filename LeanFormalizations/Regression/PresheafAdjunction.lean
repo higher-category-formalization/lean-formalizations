@@ -1,5 +1,3 @@
-module
-
 import LeanFormalizations
 import Mathlib.CategoryTheory.Category.Preorder
 import Mathlib.Order.Fin.Basic
