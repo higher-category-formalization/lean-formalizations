@@ -205,7 +205,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.1.30,Paragraph,3.1,104,88,proved,LeanFormalizations.Quasicategories.DiscreteTargetLabels.componentAdjunction | LeanFormalizations.Quasicategories.DiscreteTargetLabels.componentsIsColimit,The existing component functor is left adjoint to the constant simplicial set functor. Its value is the colimit in sets of the whole simplicial diagram with each simplex labelled by the class of any vertex.
 3.1.31,Proposition,3.1,104,88,planned,LeanFormalizations.Quasicategories.SimplicialComponents.preservesFiniteProducts,Partial. Existing finite-product preservation for the component functor supplies its product formula used in the discrete-target exponential. Neither weak homotopy invariance for arbitrary simplicial sets nor the homotopy-class clause is established by this calculation.
 3.2.1,Definition,3.2,104,88,reused,SSet.innerAnodyneExtensions | SSet.innerAnodyneExtensions_eq_retracts_transfiniteCompositions,Saturated closure presentation including retracts.
-3.2.2,Lemma,3.2,105,89,planned,,
+3.2.2,Lemma,3.2,105,89,planned,,Exact actual maximal grid-chain nerve maps and union; scoped producer and moving regression and six direct standard-axiom checks passed. Current package and sole-root and ledger gates plus independent exact-head review pending (Hub #4345).
 3.2.3,Proposition,3.2,105,89,planned,,
 3.2.4,Corollary,3.2,107,91,reused,SSet.innerAnodyneExtensions_pushoutObjObjι',Pushout product with an arbitrary monomorphism.
 3.2.5,Definition,3.2,107,91,reused,SSet.innerFibrations | SSet.innerAnodyneExtensions_eq_llp_rlp | CategoryTheory.MorphismProperty.rlp_llp_rlp,Inner horn RLP equals RLP against inner anodyne maps by the generic closure equality.
