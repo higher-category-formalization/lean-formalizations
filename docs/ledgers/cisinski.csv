@@ -36,7 +36,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.4.2,Definition,1.4,31,15,planned,,
 1.4.3,Notation,1.4,31,15,planned,,
 1.4.4,Example,1.4,31,15,planned,,
-1.4.5,Paragraph,1.4,31,15,planned,LeanFormalizations.Quasicategories.SimplexCoordinate.spine_succ_eq | LeanFormalizations.Quasicategories.SimplexCoordinate.spine_le_iff,Partial: the positive-dimensional spine formula (1.4.5.4) and its inclusion test. Not the whole paragraph.
+1.4.5,Paragraph,1.4,31,15,planned,LeanFormalizations.Quasicategories.SimplexCoordinate.spine_succ_eq | LeanFormalizations.Quasicategories.SimplexCoordinate.spine_le_iff,Prior merged #878 is partial: positive-dimensional spine formula (1.4.5.4) and its inclusion test only. Whole-paragraph candidate (not credited): LeanFormalizations.Quasicategories.FiniteOrdinalFaces declarations boundary_eq_iSup_nerveFaces | faceNerveInclusion | faceNerveInclusion_app_apply | faceNerveInclusion_mono | faceNerveIso | faceNerveIso_hom_ι | faceOrderEmbedding | finiteOrdinalNerve_automorphism_eq_refl | finiteOrdinalNerve_exists | horn_eq_iSup_nerveFaces | ordinalInclusion | ordinalInclusion_app_obj | ordinalInclusion_mono | ordinalNerveIso | ordinalNerveIso_hom_app_obj | ordinalNerveIso_inv_app_apply | range_faceNerveInclusion | spine_eq_iSup_nerveFaces | standardSimplex_automorphism_eq_refl. Paired isolated producer PASS and corrected ordinary client 20 examples plus 19 direct standard-axiom reports; current full root/package/Lean ledger gates UNRUN.
 1.4.6,Paragraph,1.4,32,16,planned,,
 1.4.7,Definition,1.4,32,16,planned,,
 1.4.8,Remark,1.4,33,17,planned,,
