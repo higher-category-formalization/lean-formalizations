@@ -35,20 +35,20 @@ namespace Cube
 
 variable {n : ℕ}
 
-private def split (n : ℕ) : (I^(Fin (n + 1))) ≃ₜ I × I^(Fin n) :=
+def split (n : ℕ) : (I^(Fin (n + 1))) ≃ₜ I × I^(Fin n) :=
   Homeomorph.ulift.{0}.symm.trans (splitFirst.{0} n)
 
 private theorem split_apply (x : I^(Fin (n + 1))) : split n x = (x 0, Fin.tail x) := rfl
 
 /-- The top and side faces of the cube in product coordinates. -/
-private def openBox (n : ℕ) : Set (I × I^(Fin n)) :=
+@[expose] def openBox (n : ℕ) : Set (I × I^(Fin n)) :=
   {x | x.1 = 1 ∨ x.2 ∈ boundary (Fin n)}
 
 /-- The full cubical boundary in product coordinates. -/
-private def productBoundary (n : ℕ) : Set (I × I^(Fin n)) :=
+@[expose] def productBoundary (n : ℕ) : Set (I × I^(Fin n)) :=
   {x | x.1 = 0} ∪ openBox n
 
-private theorem split_mem_productBoundary (x : I^(Fin (n + 1))) :
+theorem split_mem_productBoundary (x : I^(Fin (n + 1))) :
     split n x ∈ productBoundary n ↔ x ∈ boundary (Fin (n + 1)) := by
   rw [split_apply]
   change (x 0 = 0 ∨ (x 0 = 1 ∨ Fin.tail x ∈ boundary (Fin n))) ↔ _
@@ -67,21 +67,21 @@ private theorem split_symm_mem_boundary (x : I × I^(Fin n)) :
     (split n).symm x ∈ boundary (Fin (n + 1)) ↔ x ∈ productBoundary n := by
   rw [← split_mem_productBoundary, (split n).apply_symm_apply]
 
-private noncomputable def boxCenter (n : ℕ) : openBox n :=
+noncomputable def boxCenter (n : ℕ) : openBox n :=
   ⟨(1, fun _ => ⟨1 / 2, by norm_num, by norm_num⟩), Or.inl rfl⟩
 
 /-- Push the sides up to the top face, and then contract that face to its centre. -/
-private noncomputable def contractBox (t : I) (x : I × I^(Fin n)) : I × I^(Fin n) :=
+noncomputable def contractBox (t : I) (x : I × I^(Fin n)) : I × I^(Fin n) :=
   (projIcc 0 1 zero_le_one ((x.1 : ℝ) + 2 * t),
     fun i => projIcc 0 1 zero_le_one (1 / 2 + ((x.2 i : ℝ) - 1 / 2) * min 1 (2 - 2 * (t : ℝ))))
 
-private theorem continuous_contractBox :
+theorem continuous_contractBox :
     Continuous fun p : I × (I × I^(Fin n)) => contractBox p.1 p.2 := by
   refine (continuous_projIcc.comp ?_).prodMk (continuous_pi fun i => continuous_projIcc.comp ?_)
   · fun_prop
   · fun_prop
 
-private theorem contractBox_zero (x : I × I^(Fin n)) : contractBox 0 x = x := by
+theorem contractBox_zero (x : I × I^(Fin n)) : contractBox 0 x = x := by
   refine Prod.ext ?_ (funext fun i => ?_)
   · change projIcc 0 1 zero_le_one ((x.1 : ℝ) + 2 * ((0 : I) : ℝ)) = x.1
     simp
@@ -92,7 +92,7 @@ private theorem contractBox_zero (x : I × I^(Fin n)) : contractBox 0 x = x := b
     rw [h]
     exact projIcc_val _ _
 
-private theorem contractBox_one (x : I × I^(Fin n)) : contractBox 1 x = (boxCenter n).val := by
+theorem contractBox_one (x : I × I^(Fin n)) : contractBox 1 x = (boxCenter n).val := by
   refine Prod.ext ?_ (funext fun i => Subtype.ext ?_)
   · change projIcc 0 1 zero_le_one ((x.1 : ℝ) + 2 * ((1 : I) : ℝ)) = 1
     rw [projIcc_eq_one]
@@ -102,7 +102,7 @@ private theorem contractBox_one (x : I × I^(Fin n)) : contractBox 1 x = (boxCen
       (1 / 2 + ((x.2 i : ℝ) - 1 / 2) * min 1 (2 - 2 * ((1 : I) : ℝ))) : ℝ) = 1 / 2
     norm_num [coe_projIcc]
 
-private theorem contractBox_mem (t : I) {x : I × I^(Fin n)} (hx : x ∈ openBox n) :
+theorem contractBox_mem (t : I) {x : I × I^(Fin n)} (hx : x ∈ openBox n) :
     contractBox t x ∈ openBox n := by
   have ht₀ := t.2.1
   change (contractBox t x).1 = 1 ∨ (contractBox t x).2 ∈ boundary (Fin n)
@@ -128,7 +128,7 @@ private theorem contractBox_mem (t : I) {x : I × I^(Fin n)} (hx : x ∈ openBox
     rw [projIcc_eq_one]
     linarith [x.1.2.1]
 
-private theorem isClosed_openBox : IsClosed (openBox n) :=
+theorem isClosed_openBox : IsClosed (openBox n) :=
   (isClosed_eq continuous_fst continuous_const).union
     (isClosed_fullBoundary.preimage continuous_snd)
 
