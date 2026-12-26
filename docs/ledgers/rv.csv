@@ -107,7 +107,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.1.10,Proposition,2.1,57,43,reused,CategoryTheory.Bicategory.conjugateIsoEquiv | LeanFormalizations.InfinityCosmos.HomotopyTwoCategory.transportLeftAdjoint,Conjugation carries the identity of the common right adjoint to the desired isomorphism. Transport across the isomorphism supplies the converse.
 2.1.11,Lemma,2.1,57,43,proved,LeanFormalizations.InfinityCosmos.MinimalAdjunction.exists_adjunction_with_unit_iff | LeanFormalizations.InfinityCosmos.MinimalAdjunction.nonempty_adjunction_iff,Bicategorical zigzag correction retaining prescribed unit.
 2.1.12,Proposition,2.1,59,45,reused,CategoryTheory.Bicategory.adjointifyCounit | CategoryTheory.Bicategory.Equivalence.mkOfAdjointifyCounit | CategoryTheory.Bicategory.RightAdjoint.adj | CategoryTheory.Bicategory.LeftAdjoint.adj | CategoryTheory.Bicategory.Equivalence.adj,Modifies only the counit to obtain an adjoint equivalence and its adjunction.
-2.1.13,Proposition,2.1,59,45,planned,,
+2.1.13,Proposition,2.1,59,45,planned,,"Scoped implementation draft Hub #4460: warning-fatal producer, moving ordinary-import regression and seven typed/standard axiom audits passed for existence of a left adjoint across both directions of the actual supplied equivalence square, including raw inverse witnesses. Current full Shared package, sole-root consumer, Lean ledger gate and final current-head independent review pending; no coverage credit."
 2.1.14,Lemma,2.1,59,45,planned,,
 2.1.i,Exercise,2.1,60,46,planned,,
 2.1.ii,Exercise,2.1,61,47,reused,LeanFormalizations.InfinityCosmos.HomotopyTwoCategory.transportLeftAdjoint,Direct transport along an invertible 2-cell on the left adjoint.
