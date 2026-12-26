@@ -4,9 +4,7 @@ public import LeanFormalizations.Quasicategories.PresheafSlicePullback
 public import LeanFormalizations.Quasicategories.SimplicialDependentProduct
 public import Mathlib.AlgebraicTopology.ModelCategory.Instances
 public import Mathlib.CategoryTheory.MorphismProperty.LiftingProperty
-import Mathlib.CategoryTheory.Adjunction.FullyFaithful
-import Mathlib.CategoryTheory.Yoneda
-import Mathlib.CategoryTheory.HomCongr
+import Mathlib.CategoryTheory.Adjunction.Triple
 import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Mono
 import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 import Mathlib.CategoryTheory.LiftingProperties.Adjunction
@@ -30,36 +28,6 @@ universe u w
 namespace LeanFormalizations.Quasicategories
 
 noncomputable section
-
-/-- In an adjoint triple, full faithfulness of the left adjoint makes the
-counit of the right adjunction invertible. Use actual hom-set adjunctions
-so this needs no additional construction of an adjoint triple. -/
-private theorem counit_app_isIso_of_fullyFaithful_left
-    {C D : Type*} [Category* C] [Category* D]
-    {L : C ⥤ D} {Q : D ⥤ C} {R : C ⥤ D}
-    (left : L ⊣ Q) (right : Q ⊣ R) [L.Full] [L.Faithful] (P : C) :
-    IsIso (right.counit.app P) := by
-  apply isIso_of_yoneda_map_bijective
-  intro T
-  let e : (T ⟶ Q.obj (R.obj P)) ≃ (T ⟶ P) :=
-    ((left.homEquiv T (R.obj P)).symm.trans (right.homEquiv (L.obj T) P).symm).trans
-      (Iso.homCongr (asIso (left.unit.app T)).symm (Iso.refl P))
-  have he : (fun f : T ⟶ Q.obj (R.obj P) ↦ f ≫ right.counit.app P) =
-      (e : (T ⟶ Q.obj (R.obj P)) → (T ⟶ P)) := by
-    funext f
-    change f ≫ right.counit.app P = left.unit.app T ≫
-      ((right.homEquiv (L.obj T) P).symm ((left.homEquiv T (R.obj P)).symm f) ≫ 𝟙 P)
-    have hunit : left.unit.app T ≫ Q.map ((left.homEquiv T (R.obj P)).symm f) = f := by
-      change (left.homEquiv T (R.obj P)) ((left.homEquiv T (R.obj P)).symm f) = f
-      exact Equiv.apply_symm_apply _ _
-    rw [Category.comp_id, right.homEquiv_counit, ← Category.assoc, hunit]
-  constructor
-  · intro f g hfg
-    apply e.injective
-    exact (congrFun he f).symm.trans (hfg.trans (congrFun he g))
-  · intro k
-    obtain ⟨f, hf⟩ := e.surjective k
-    exact ⟨f, (congrFun he f).trans hf⟩
 
 variable {C : Type u} [Category.{w} C] [HasPullbacks C]
 
@@ -101,9 +69,12 @@ theorem exists_rlp_monomorphisms_extension_of_mono {X Y Y' : C}
   let ff := overMapFullyFaithfulOfMono v
   let : L.Full := ff.full
   let : L.Faithful := ff.faithful
+  let triple : Adjunction.Triple L Q R := ⟨Over.mapPullbackAdj v, adj⟩
+  let : IsIso triple.adj₂.counit := triple.isIso_unit_iff_isIso_counit.mp inferInstance
   let P := Over.mk p
-  let : IsIso (adj.counit.app P) :=
-    counit_app_isIso_of_fullyFaithful_left (Over.mapPullbackAdj v) adj P
+  let : IsIso (adj.counit.app P) := by
+    change IsIso (triple.adj₂.counit.app P)
+    infer_instance
   let P' := R.obj P
   let p' := P'.hom
   have hp' : (monomorphisms C).rlp p' := by
