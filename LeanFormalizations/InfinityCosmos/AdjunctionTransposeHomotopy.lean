@@ -75,6 +75,43 @@ structure Comparison (d e : Δ[2] ⊗ T ⟶ Q) (f g : T ⟶ cylinderMappingFiber
   homotopy : SSet.Homotopy f g
   diagonal : stdSimplex.δ 1 ▷ _ ≫ prism = run homotopy.h
 
+/-- A prescribed prism over the common spine gives a homotopy on the diagonals. -/
+theorem comparePrism (d e : Δ[2] ⊗ T ⟶ Q)
+    (f g : T ⟶ cylinderMappingFiber x z)
+    (hd : stdSimplex.δ 1 ▷ T ≫ d = run f) (he : stdSimplex.δ 1 ▷ T ≫ e = run g)
+    (ha : leftCylinderEndpoint 0 T ≫ stdSimplex.δ 2 ▷ T ≫ e = SSet.const x)
+    (hb : leftCylinderEndpoint 1 T ≫ stdSimplex.δ 0 ▷ T ≫ e = SSet.const z)
+    (H : Δ[2] ⊗ (T ⊗ Δ[1]) ⟶ Q)
+    (start : Δ[2] ◁ SSet.ι₀ ≫ H = d) (finish : Δ[2] ◁ SSet.ι₁ ≫ H = e)
+    (spine : ∀ (j : Fin 3), j ≠ 1 →
+      stdSimplex.δ j ▷ _ ≫ H = Δ[1] ◁ fst _ _ ≫ stdSimplex.δ j ▷ T ≫ e) :
+    ∃ c : Comparison d e f g, c.prism = H := by
+  have hA := spine 2 (by decide)
+  have hB := spine 0 (by decide)
+  have nat (j : Fin 2) : leftCylinderEndpoint j (T ⊗ Δ[1]) ≫ Δ[1] ◁ fst _ _ =
+      fst _ _ ≫ leftCylinderEndpoint j T := by
+    apply CartesianMonoidalCategory.hom_ext <;> simp [leftCylinderEndpoint]
+  obtain ⟨p, hp⟩ := exists_diagonal (x := x) (z := z) (by
+    rw [← Category.assoc, nat, Category.assoc, ha, SSet.comp_const]) (by
+    rw [← Category.assoc, nat, Category.assoc, hb, SSet.comp_const]) H hA hB
+  have ep (a : T ⟶ T ⊗ Δ[1]) (m : T ⟶ cylinderMappingFiber x z)
+      (t : Δ[2] ⊗ T ⟶ Q) (ht : Δ[2] ◁ a ≫ H = t) (hm : stdSimplex.δ 1 ▷ T ≫ t = run m) :
+      a ≫ p = m := by
+    apply (cylinderMappingFiberHomEquiv _ _).injective
+    apply Subtype.ext
+    change run _ = run _
+    rw [run_naturality, ← hp, whisker_exchange_assoc, ht, hm]
+  exact ⟨⟨H, start, finish, hA, hB, {
+    h := p
+    h₀ := ep _ f d start hd
+    h₁ := ep _ g e finish he
+    rel := by
+      apply NatTrans.ext
+      funext j
+      apply ConcreteCategory.hom_ext
+      rintro ⟨y, _⟩
+      exact y.property.elim }, hp⟩, rfl⟩
+
 theorem comparison [Q.Quasicategory] (d e : Δ[2] ⊗ T ⟶ Q)
     (f g : T ⟶ cylinderMappingFiber x z)
     (h₂ : stdSimplex.δ 2 ▷ T ≫ d = stdSimplex.δ 2 ▷ T ≫ e)
@@ -104,31 +141,8 @@ theorem comparison [Q.Quasicategory] (d e : Δ[2] ⊗ T ⟶ Q)
     have h := congrArg (horn.ι 1 j hj ▷ (T ⊗ Δ[1]) ≫ ·) hs
     rwa [← Category.assoc, ← comp_whiskerRight, horn.ι_ι, ← whisker_exchange_assoc,
       ← Category.assoc (horn.ι 1 j hj ▷ T), ← comp_whiskerRight, horn.ι_ι] at h
-  have hA := spine 2 (by decide)
-  have hB := spine 0 (by decide)
-  have nat (j : Fin 2) : leftCylinderEndpoint j (T ⊗ Δ[1]) ≫ Δ[1] ◁ fst _ _ =
-      fst _ _ ≫ leftCylinderEndpoint j T := by
-    apply CartesianMonoidalCategory.hom_ext <;> simp [leftCylinderEndpoint]
-  obtain ⟨p, hp⟩ := exists_diagonal (x := x) (z := z) (by
-    rw [← Category.assoc, nat, Category.assoc, ha, SSet.comp_const]) (by
-    rw [← Category.assoc, nat, Category.assoc, hb, SSet.comp_const]) H hA hB
-  have ep (a : T ⟶ T ⊗ Δ[1]) (m : T ⟶ cylinderMappingFiber x z)
-      (t : Δ[2] ⊗ T ⟶ Q) (ht : Δ[2] ◁ a ≫ H = t) (hm : stdSimplex.δ 1 ▷ T ≫ t = run m) :
-      a ≫ p = m := by
-    apply (cylinderMappingFiberHomEquiv _ _).injective
-    apply Subtype.ext
-    change run _ = run _
-    rw [run_naturality, ← hp, whisker_exchange_assoc, ht, hm]
-  exact ⟨⟨H, start, finish, hA, hB, {
-    h := p
-    h₀ := ep _ f d start hd
-    h₁ := ep _ g e finish he
-    rel := by
-      apply NatTrans.ext
-      funext j
-      apply ConcreteCategory.hom_ext
-      rintro ⟨y, _⟩
-      exact y.property.elim }, hp⟩⟩
+  obtain ⟨c, _⟩ := comparePrism d e f g hd he ha hb H start finish spine
+  exact ⟨c⟩
 
 /-- Two Λ³₂ fillings and their induced comparison on the missing faces 013.
 The indices on each triple are in omitted-vertex order 0, 1, 3. -/
