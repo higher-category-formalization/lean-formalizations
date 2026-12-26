@@ -878,7 +878,7 @@ C.2.2,Example,C.2,467,453,planned,,
 C.2.3,Lemma,C.2,467,453,planned,,"Partial. Closure for particular lifting classes, not the entire general lemma."
 C.2.4,Definition,C.2,467,453,planned,,
 C.2.5,Definition,C.2,467,453,reused,CategoryTheory.MorphismProperty.IsWeakFactorizationSystem,Factorizations and both equalities of lifting classes.
-C.2.6,Lemma,C.2,468,454,planned,,
+C.2.6,Lemma,C.2,468,454,planned,CategoryTheory.CommSq.right_adjoint | CategoryTheory.CommSq.rightAdjointLiftStructEquiv | CategoryTheory.CommSq.right_adjoint_hasLift_iff | CategoryTheory.Adjunction.hasLiftingProperty_iff | LeanFormalizations.Quasicategories.weakFactorizationSystem_leftMap_iff_rightMap,"The actual adjoint square and its specified diagonal transpose along the hom-equivalence; left-class preservation is equivalent to right-class preservation for the two weak factorization systems. Scoped normal producer and ordinary-import tests passed; current full Shared build, ledger verification, CI and independent final judgments pending."
 C.2.8,Definition,C.2,469,455,planned,,"Partial. Specialized simplicial result, no complete arbitrary bifunctor correspondence."
 C.2.9,Proposition,C.2,469,455,planned,,Partial. Specialized lifting adjunction does not check all the stated preservation properties.
 C.2.10,Definition,C.2,471,457,planned,,
@@ -888,7 +888,7 @@ C.2.13,Lemma,C.2,472,458,planned,,
 C.2.15,Remark,C.2,473,459,planned,,
 C.2.i,Exercise,C.2,473,459,planned,,
 C.2.ii,Exercise,C.2,473,459,reused,CategoryTheory.RetractArrow.ofLeftLiftingProperty | CategoryTheory.MorphismProperty.IsWeakFactorizationSystem.mk' | CategoryTheory.MorphismProperty.rlp_eq_of_wfs | CategoryTheory.MorphismProperty.llp_eq_of_wfs,The retract of the left factor is under the original domain. With factorization and lifting the two class equations are equivalent to retract stability of both classes.
-C.2.iii,Exercise,C.2,473,459,planned,,
+C.2.iii,Exercise,C.2,473,459,planned,CategoryTheory.CommSq.right_adjoint | CategoryTheory.CommSq.rightAdjointLiftStructEquiv | CategoryTheory.CommSq.right_adjoint_hasLift_iff | CategoryTheory.Adjunction.hasLiftingProperty_iff | LeanFormalizations.Quasicategories.weakFactorizationSystem_leftMap_iff_rightMap,"Proof of C.2.6, separately numbered exercise; actual selected mate lift and both WFS preservation directions. Scoped normal producer and ordinary-import tests passed; current full Shared build, ledger verification, CI and independent final judgments pending."
 C.2.iv,Exercise,C.2,473,459,planned,,
 C.2.v,Exercise,C.2,473,459,planned,,
 C.3.1,Definition,C.3,474,460,planned,,"Partial. Base class requires finite limits and colimits only, full two-WFS presentation not checked."
