@@ -1001,7 +1001,7 @@ D.3.5,Lemma,D.3,514,500,planned,,
 D.3.6,Lemma,D.3,515,501,planned,,
 D.3.7,Corollary,D.3,515,501,planned,,
 D.3.8,Proposition,D.3,515,501,planned,,
-D.3.9,Digression,D.3,515,501,planned,,
+D.3.9,Digression,D.3,515,501,reused,SSet.prodStdSimplex.objEquiv | SSet.prodStdSimplex.isoNerve | SSet.prodStdSimplex.objEquiv_naturality | SSet.prodStdSimplex.nonDegenerate_iff_injective_objEquiv | SSet.prodStdSimplex.nonDegenerate_iff_strictMono_objEquiv | SSet.prodStdSimplex.orderHomOfSimplex | SSet.prodStdSimplex.strictMono_orderHomOfSimplex | SSet.prodStdSimplex.nonDegenerate_max_dim_iff | SSet.prodStdSimplex.exists_nonDegenerate_max_dim | SSet.prodStdSimplex.instHasDimensionLETensorObjObjSimplexCategoryStdSimplexMkHAddNat,"Actual cartesian product simplices identify with monotone paths in the rectangular ordinal grid; degeneracy means a repeated consecutive pair. The maximal dimension is p+q, with nondegenerate top simplices exactly when the sum of the two coordinates is the index, equivalently paths between the two corners with one unit coordinate step at each stage."
 D.3.11,Corollary,D.3,520,506,planned,,
 D.3.12,Corollary,D.3,520,506,planned,,Partial. Only unmarked closure covered.
 D.3.13,Corollary,D.3,521,507,planned,,
