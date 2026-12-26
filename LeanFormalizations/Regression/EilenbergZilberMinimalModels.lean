@@ -135,6 +135,26 @@ example (X : SSet.{0}) [IsFibrant X] :
   have : PreservesColimitsOfSize.{0, 0} I.cylinder := preserves.{0}.1
   exact simplexEZ.exists_minimalModel_with_relativeDeformationRetraction I (fun h => mono_cof h)
 
+
+/-- Every retraction of the constructed minimal model is a trivial fibration.
+The existence claim comes from a lift against its terminal map. -/
+example (X : SSet.{0}) [IsFibrant X] :
+    ∃ S' : Subfunctor X, (∃ r : X ⟶ S'.toFunctor, S'.ι ≫ r = 𝟙 S'.toFunctor) ∧
+      ∀ r : X ⟶ S'.toFunctor, S'.ι ≫ r = 𝟙 S'.toFunctor → trivialFibrations SSet r := by
+  have : PreservesColimitsOfSize.{0, 0} I.cylinder := preserves.{0}.1
+  obtain ⟨S', hf, hi, hmin⟩ := simplexEZ.exists_minimalModel I (F := X) (fun h => mono_cof h)
+  let : IsFibrant S'.toFunctor := hf
+  obtain ⟨r, hr, _⟩ := simplexEZ.exists_trivialFibration_retraction_of_minimalModel I
+    (fun f => cofibration_iff f) S'.ι hi hmin
+  exact ⟨S', ⟨r, hr⟩,
+    simplexEZ.trivialFibration_of_minimalModel_retraction I (fun f => cofibration_iff f) S'.ι hi hmin⟩
+
+example {U V X Y : SSet.{0}} (p : X ⟶ Y)
+    (h : ∀ a : SimplexCategory, HasLiftingProperty
+      (simplexEZ.boundary a).uliftFunctorInclusion p)
+    (i : U ⟶ V) [Mono i] : HasLiftingProperty i p :=
+  simplexEZ.hasLiftingProperty_mono_of_boundary p h i
+
 private abbrev j := vertex.{0} false
 
 private instance : Mono j := by
