@@ -2,6 +2,7 @@ module
 
 public import LeanFormalizations.Quasicategories.SectionSpacePostcomposition
 import LeanFormalizations.Quasicategories.RightAnodyneCartesianProduct
+import LeanFormalizations.Quasicategories.Cofinality
 import Mathlib.CategoryTheory.LiftingProperties.Adjunction
 import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 import Mathlib.CategoryTheory.Monoidal.Closed.Braided
@@ -13,9 +14,9 @@ The strict mapping object is `Map_C` of Cisinski, *Higher Categories
 and Homotopical Algebra*, [§4.1.12](https://cisinski.app.uni-regensburg.de/CatLR.pdf#page=157).
 The right/Kan fibration calculation uses the product lemma (§3.4.3)
 and the Kan-fibration and Kan-fiber facts (§§3.5.5–6). This is
-infrastructure for an alternative section-space argument for reflection
-in §4.1.11. It does not formalize that proposition's printed proof
-(via §2.5.6), compare slice models, or prove the finality criterion.
+infrastructure for the preservation of trivial fibrations used in §4.1.16.
+The pullback and the lifting statements are about coefficient
+postcomposition on the original sections over the same base.
 -/
 
 public section
@@ -102,11 +103,24 @@ theorem fibration_sectionSpacePostcompose
     (q : E ⟶ B) (h : q ≫ pB = pE) (g : T ⟶ C)
     (hq : rightFibrations q) (hpB : rightFibrations pB) :
     Fibration (sectionSpacePostcompose pE pB q h g) := by
-  let : KanComplex (Δ[0] : SSet.{u}) := kanComplex_standardPoint
-  let : KanComplex (sectionSpace pB g) :=
-    kanComplex_pullback_of_rightFibrations ((ihom T).map pB)
-      (rightFibrations_ihom_map T pB hpB) (functionSpaceDiagramPoint g)
+  let : KanComplex (sectionSpace pB g) := kanComplex_sectionSpace_right hpB g
   exact fibration_of_rightFibrations_of_kanComplex _
     (rightFibrations_sectionSpacePostcompose pE pB q h g hq)
+
+/-- Postcomposition on the actual section spaces preserves lifting against
+all monomorphisms. This is the trivial-fibration input to the proof of
+[Cisinski 4.1.16, p. 142](https://cisinski.app.uni-regensburg.de/CatLR.pdf#page=158). -/
+theorem rlp_monomorphisms_sectionSpacePostcompose
+    {T E B C : SSet.{u}} (pE : E ⟶ C) (pB : B ⟶ C)
+    (q : E ⟶ B) (h : q ≫ pB = pE) (g : T ⟶ C)
+    (hq : (monomorphisms SSet.{u}).rlp q) :
+    (monomorphisms SSet.{u}).rlp (sectionSpacePostcompose pE pB q h g) := by
+  apply (monomorphisms SSet.{u}).rlp.of_isPullback
+    (isPullback_sectionSpacePostcompose pE pB q h g).flip
+  intro U V i hi
+  have : Mono i := hi
+  have hm : Mono ((tensorLeft T).map i) :=
+    (CartesianMonoidalCategory.preservesMonomorphisms_tensorLeft T).preserves i
+  exact ((ihom.adjunction T).hasLiftingProperty_iff i q).1 (hq _ hm)
 
 end LeanFormalizations.Quasicategories.PostcomposeFibration

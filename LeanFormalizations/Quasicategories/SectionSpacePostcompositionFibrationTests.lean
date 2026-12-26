@@ -1,8 +1,9 @@
 module
 
 import LeanFormalizations.Quasicategories.SectionSpacePostcompositionFibration
+import LeanFormalizations.Quasicategories.CoherentCylinder
 
-open CategoryTheory Limits MonoidalCategory MonoidalClosed HomotopicalAlgebra
+open CategoryTheory Limits MonoidalCategory MonoidalClosed HomotopicalAlgebra MorphismProperty
 open CartesianMonoidalCategory (fst snd lift)
 open scoped Simplicial SSet.modelCategoryQuillen
 
@@ -95,11 +96,22 @@ example (hq : rightFibrations q) : rightFibrations r :=
 example (hq : rightFibrations q) (hpB : rightFibrations pB) : Fibration r :=
   fibration_sectionSpacePostcompose pE pB q rfl (𝟙 I) hq hpB
 
+-- The cylinder projection of the walking isomorphism, over the nonconstant
+-- identity diagram of the ordinary edge, gives an actual all-mono lift test.
+private theorem cylinderPostcomposeRlp :
+    let q' := fst I SSet.coherentIso
+    (monomorphisms SSet.{0}).rlp
+      (sectionSpacePostcompose (q' ≫ 𝟙 I) (𝟙 I) q' rfl (𝟙 I)) :=
+  rlp_monomorphisms_sectionSpacePostcompose _ _ _ rfl _ (SSet.coherentIso.rlp_cylinder_fst I)
+
 #print axioms LeanFormalizations.Quasicategories.PostcomposeFibration.isPullback_sectionSpacePostcompose
 #print axioms LeanFormalizations.Quasicategories.PostcomposeFibration.sectionSpacePostcompose_fst
 #print axioms LeanFormalizations.Quasicategories.PostcomposeFibration.sectionSpacePostcompose_snd
 #print axioms LeanFormalizations.Quasicategories.PostcomposeFibration.rightFibrations_sectionSpacePostcompose
 #print axioms LeanFormalizations.Quasicategories.PostcomposeFibration.fibration_sectionSpacePostcompose
+
+#print axioms rlp_monomorphisms_sectionSpacePostcompose
+#print axioms cylinderPostcomposeRlp
 
 end
 
