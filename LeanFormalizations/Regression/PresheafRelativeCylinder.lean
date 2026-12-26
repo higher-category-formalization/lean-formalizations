@@ -65,7 +65,7 @@ example : I.BoundaryHomotopic j (𝟙 coherentIso.{0}) constant ↔
 
 local instance (A : SSet.{0}) : ModelCategory (Under A) := RelativeInterval.underModel A
 
-example : (𝟙 coherentIso.{0}) ≠ constant ∧
+private theorem distinctRelativeMaps : (𝟙 coherentIso.{0}) ≠ constant ∧
     I.BoundaryHomotopic j (𝟙 coherentIso.{0}) constant := by
   constructor
   · intro e
@@ -106,6 +106,55 @@ example : (𝟙 coherentIso.{0}) ≠ constant ∧
       exact Under.w f)
     exact (I.boundaryHomotopic_iff_nonempty_leftHomotopy j mono_cof f g).2
       ⟨⟨k, Under.UnderMorphism.ext h₀, Under.UnderMorphism.ext h₁⟩⟩
+
+-- The comparison uses two cylinders that agree on a nonempty boundary and
+-- on the opposite endpoint. The sections at the remaining endpoint differ.
+example : (𝟙 coherentIso.{0}) ≠ constant ∧
+    I.BoundaryHomotopic j (𝟙 coherentIso.{0}) constant := by
+  obtain ⟨hne, _, H, h₀, h₁, hA⟩ := distinctRelativeMaps
+  let K := I.projection.app coherentIso.{0} ≫ constant
+  have hK₀ : I.endpoint₀.app coherentIso.{0} ≫ K = constant := by
+    change I.endpoint₀.app coherentIso.{0} ≫ (I.projection.app coherentIso.{0} ≫ constant) = _
+    rw [← Category.assoc, I.endpoint₀_projection]
+    exact Category.id_comp constant
+  have hK₁ : I.endpoint₁.app coherentIso.{0} ≫ K = constant := by
+    change I.endpoint₁.app coherentIso.{0} ≫ (I.projection.app coherentIso.{0} ≫ constant) = _
+    rw [← Category.assoc, I.endpoint₁_projection]
+    exact Category.id_comp constant
+  have hj : j ≫ constant = j := by
+    change j ≫ (collapse ≫ j) = j
+    rw [← Category.assoc, stdSimplex.isTerminalObj₀.hom_ext (j ≫ collapse) (𝟙 _),
+      Category.id_comp]
+  let u := I.endpointUnionInclusion I.endpoint₁ j
+  have hLeft : pushout.inl _ j ≫ u = I.cylinder.map j := pushout.inl_desc _ _ _
+  have hRight : pushout.inr _ j ≫ u = I.endpoint₁.app coherentIso.{0} :=
+    pushout.inr_desc _ _ _
+  have hAgree : u ≫ H = u ≫ K := by
+    apply pushout.hom_ext
+    · rw [← Category.assoc, hLeft, ← Category.assoc, hLeft, hA]
+      change I.projection.app _ ≫ j ≫ 𝟙 _ =
+        I.cylinder.map j ≫ (I.projection.app coherentIso.{0} ≫ constant)
+      have hn : I.cylinder.map j ≫ I.projection.app coherentIso.{0} =
+          I.projection.app _ ≫ j := I.projection.naturality j
+      rw [← Category.assoc (I.cylinder.map j), hn]
+      exact (congrArg (I.projection.app _ ≫ ·) ((Category.comp_id j).trans hj.symm)).trans
+        (Category.assoc ..).symm
+    · rw [← Category.assoc, hRight, ← Category.assoc, hRight, h₁, hK₁]
+  have hBoundary : j ≫ (I.endpoint₀.app coherentIso.{0} ≫ H) =
+      j ≫ (I.endpoint₀.app coherentIso.{0} ≫ K) := by
+    simpa only [h₀, hK₀, Category.comp_id] using hj.symm
+  have result := I.boundaryHomotopic_of_agree_on_opposite_endpoint mono_cof j false
+    H K hAgree hBoundary
+  exact ⟨hne, by simpa only [RelativeCylinderData.endpointAt, Bool.false_eq_true, ite_false,
+    h₀, hK₀] using result⟩
+
+example (h k : I.cylinder.obj coherentIso.{0} ⟶ coherentIso.{0})
+    (hAgree : I.endpointUnionInclusion I.endpoint₀ j ≫ h = I.endpointUnionInclusion I.endpoint₀ j ≫ k)
+    (hBoundary : j ≫ (I.endpoint₁.app coherentIso.{0} ≫ h) =
+      j ≫ (I.endpoint₁.app coherentIso.{0} ≫ k)) :
+    I.BoundaryHomotopic j (I.endpoint₁.app coherentIso.{0} ≫ h)
+      (I.endpoint₁.app coherentIso.{0} ≫ k) :=
+  I.boundaryHomotopic_of_agree_on_opposite_endpoint mono_cof j true h k hAgree hBoundary
 
 end
 
