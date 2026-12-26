@@ -285,7 +285,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.4.ii,Exercise,4.4,146,132,planned,,
 4.4.iii,Exercise,4.4,146,132,planned,,
 4.4.iv,Exercise,4.4,146,132,planned,,
-5.1.1,Definition,5.1,149,135,planned,,
+5.1.1,Definition,5.1,149,135,planned,LeanFormalizations.Quasicategories.CartesianTriangle.vertexEquiv,Point-shaped triangle fillers for the quasicategory slice comparison only; no identification with the general cosmos Leibniz cotensor.
 5.1.2,Lemma,5.1,149,135,planned,,
 5.1.4,Lemma,5.1,150,136,planned,,
 5.1.5,Lemma,5.1,151,137,planned,,
@@ -294,7 +294,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.1.10,Definition,5.1,157,143,planned,,
 5.1.11,Lemma,5.1,157,143,planned,,
 5.1.12,Lemma,5.1,157,143,planned,,
-5.1.13,Proposition,5.1,158,144,planned,,
+5.1.13,Proposition,5.1,158,144,planned,LeanFormalizations.Quasicategories.CartesianTriangle.exists_triangle,Partial induction step on a point-shaped arrow with a supplied base 2-simplex. No general homotopy 2-category induction or conservativity.
 5.1.i,Exercise,5.1,159,145,planned,,
 5.1.ii,Exercise,5.1,159,145,planned,,
 5.2.1,Definition,5.2,159,145,planned,,
