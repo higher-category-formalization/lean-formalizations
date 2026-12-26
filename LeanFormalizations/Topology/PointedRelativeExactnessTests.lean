@@ -61,4 +61,7 @@ example : ∃ b : HomotopyGroup (Fin 0) intervalPair.{u}.pair.snd intervalPair.{
   ⟨RelHomotopySet.boundary (RelHomotopySet.mk crossing), boundary_ne_const,
     RelHomotopySet.mem_range_boundary_iff.mp ⟨RelHomotopySet.mk crossing, rfl⟩⟩
 
+example : RelHomotopySet.mk crossing.{u} ∉ Set.range RelHomotopySet.ofHomotopyGroup :=
+  fun h => boundary_ne_const (RelHomotopySet.mem_range_ofHomotopyGroup_iff.mp h)
+
 end PointedRelativeExactnessTests

@@ -20,7 +20,7 @@ Adapted from Tau Ceti's [relative homotopy exact sequence](
 https://github.com/TauCetiProject/TauCeti/blob/1f9b4414105d86e487a4ac4c3d3397076a44d0d2/TauCeti/AlgebraicTopology/Homotopy/Relative/Exact.lean).
 -/
 
-@[expose] public section
+public section
 
 open Set
 open scoped unitInterval Topology Topology.Homotopy
@@ -32,7 +32,7 @@ namespace BasedTopPair
 variable {N : Type v} (X : BasedTopPair.{u})
 
 /-- The given embedding postcomposed with a generalized loop in the subspace. -/
-def mapGenLoop (p : Ω^ N X.pair.snd X.basepoint) :
+@[expose] def mapGenLoop (p : Ω^ N X.pair.snd X.basepoint) :
     Ω^ N X.pair.fst (X.pair.map X.basepoint) :=
   ⟨X.pair.map.hom.comp p.val, fun t ht => congrArg X.pair.map (p.property t ht)⟩
 
@@ -41,7 +41,7 @@ theorem mapGenLoop_apply (p : Ω^ N X.pair.snd X.basepoint) (t : I^N) :
     X.mapGenLoop p t = X.pair.map (p t) := rfl
 
 /-- The map induced by the embedding on Mathlib's absolute homotopy set. -/
-def homotopyMap : HomotopyGroup N X.pair.snd X.basepoint →
+@[expose] def homotopyMap : HomotopyGroup N X.pair.snd X.basepoint →
     HomotopyGroup N X.pair.fst (X.pair.map X.basepoint) :=
   Quotient.map X.mapGenLoop
     (fun _ _ h => ContinuousMap.HomotopicRel.comp_continuousMap h X.pair.map.hom)
@@ -107,5 +107,225 @@ theorem mem_range_boundary_iff {b : HomotopyGroup N X.pair.snd X.basepoint} :
     intro h
     obtain ⟨q, hq⟩ := RelGenLoop.exists_boundary_eq (Quotient.exact h)
     exact ⟨mk q, by rw [boundary_mk, hq]⟩
+
+end RelHomotopySet
+
+namespace RelGenLoop
+
+variable {N : Type v} {X : BasedTopPair.{u}}
+
+/-- Split off the `none` coordinate of the absolute cube. -/
+@[expose] def splitCube : (I^(Option N)) ≃ₜ I × (I^N) where
+  toEquiv := Equiv.piOptionEquivProd
+  continuous_toFun :=
+    (continuous_apply none).prodMk (continuous_pi fun i => continuous_apply (some i))
+  continuous_invFun := continuous_pi fun j => by
+    cases j with
+    | none => exact continuous_fst
+    | some i => exact (continuous_apply i).comp continuous_snd
+
+private theorem mem_option_boundary_iff {y : I^(Option N)} :
+    y ∈ Cube.boundary (Option N) ↔
+      (y none = 0 ∨ y none = 1) ∨ (fun i => y (some i)) ∈ Cube.boundary N := by
+  constructor
+  · rintro ⟨_ | i, hi⟩
+    exacts [Or.inl hi, Or.inr ⟨i, hi⟩]
+  · rintro (h | ⟨i, hi⟩)
+    exacts [⟨none, h⟩, ⟨some i, hi⟩]
+
+/-- A point on a face of the split cube lies on the boundary of the absolute cube. -/
+theorem splitCube_symm_mem_boundary {s : I} {t : I^N}
+    (h : (s = 0 ∨ s = 1) ∨ t ∈ Cube.boundary N) :
+    splitCube.symm (s, t) ∈ Cube.boundary (Option N) :=
+  mem_option_boundary_iff.mpr h
+
+/-- View an absolute cube as a relative cube with constant free face. -/
+@[expose] def ofGenLoop (p : Ω^ (Option N) X.pair.fst (X.pair.map X.basepoint)) : RelGenLoop N X :=
+  mk (p.val.comp ⟨(splitCube (N := N)).symm, (splitCube (N := N)).symm.continuous⟩)
+    (fun _ => ⟨X.basepoint, (p.property _ (splitCube_symm_mem_boundary (.inl (.inl rfl)))).symm⟩)
+    (fun _ _ h => p.property _ (splitCube_symm_mem_boundary
+      (h.elim (fun hs => .inl (.inr hs)) .inr)))
+
+@[simp]
+theorem ofGenLoop_apply (p : Ω^ (Option N) X.pair.fst (X.pair.map X.basepoint))
+    (z : I × (I^N)) :
+    ofGenLoop p z = p (splitCube.symm z) := rfl
+
+@[simp]
+theorem ofGenLoop_const :
+    ofGenLoop (GenLoop.const : Ω^ (Option N) X.pair.fst (X.pair.map X.basepoint)) =
+      (const : RelGenLoop N X) := by
+  apply RelGenLoop.ext
+  intro z
+  rfl
+
+@[simp]
+theorem boundary_ofGenLoop (p : Ω^ (Option N) X.pair.fst (X.pair.map X.basepoint)) :
+    boundary (ofGenLoop p) = GenLoop.const := by
+  ext t
+  apply X.pair.isEmbedding_map.injective
+  rw [map_boundary_apply, ofGenLoop_apply, GenLoop.const_apply]
+  exact p.property _ (splitCube_symm_mem_boundary (.inl (.inl rfl)))
+
+theorem Homotopic.ofGenLoop {p q : Ω^ (Option N) X.pair.fst (X.pair.map X.basepoint)}
+    (h : GenLoop.Homotopic p q) : Homotopic (ofGenLoop p) (ofGenLoop q) := by
+  obtain ⟨F⟩ := h
+  refine ⟨{ toContinuousMap := F.toContinuousMap.comp
+              ((ContinuousMap.id I).prodMap ⟨(splitCube (N := N)).symm, (splitCube (N := N)).symm.continuous⟩)
+            map_zero_left := fun t => F.apply_zero (splitCube.symm t)
+            map_one_left := fun t => F.apply_one (splitCube.symm t)
+            prop' := fun w => ⟨fun t => ?_, fun s t hst => ?_⟩ }⟩
+  · have hb := splitCube_symm_mem_boundary (N := N) (t := t) (.inl (.inl (rfl : (0 : I) = 0)))
+    exact ⟨X.basepoint, ((F.eq_fst w hb).trans (p.property _ hb)).symm⟩
+  · have hb := splitCube_symm_mem_boundary
+      (hst.elim (fun hs => .inl (.inr hs)) .inr)
+    exact (F.eq_fst w hb).trans (p.property _ hb)
+
+end RelGenLoop
+
+namespace RelHomotopySet
+
+variable {N : Type v} {X : BasedTopPair.{u}}
+
+/-- Regard an ambient absolute class as a relative class. -/
+@[expose] def ofHomotopyGroup :
+    HomotopyGroup (Option N) X.pair.fst (X.pair.map X.basepoint) → RelHomotopySet N X :=
+  Quotient.map RelGenLoop.ofGenLoop (fun _ _ h => RelGenLoop.Homotopic.ofGenLoop h)
+
+@[simp]
+theorem ofHomotopyGroup_mk (p : Ω^ (Option N) X.pair.fst (X.pair.map X.basepoint)) :
+    ofHomotopyGroup ⟦p⟧ = mk (RelGenLoop.ofGenLoop p) := rfl
+
+@[simp]
+theorem ofHomotopyGroup_const :
+    ofHomotopyGroup ⟦(GenLoop.const : Ω^ (Option N) X.pair.fst (X.pair.map X.basepoint))⟧ =
+      (default : RelHomotopySet N X) := by
+  rw [ofHomotopyGroup_mk, RelGenLoop.ofGenLoop_const]
+  rfl
+
+/-- The free face of the image of an absolute class represents the distinguished class. -/
+theorem boundary_ofHomotopyGroup
+    (a : HomotopyGroup (Option N) X.pair.fst (X.pair.map X.basepoint)) :
+    boundary (ofHomotopyGroup a) = ⟦(GenLoop.const : Ω^ N X.pair.snd X.basepoint)⟧ := by
+  induction a using Quotient.inductionOn with
+  | h p => rw [ofHomotopyGroup_mk, boundary_mk, RelGenLoop.boundary_ofGenLoop]
+
+end RelHomotopySet
+
+
+namespace RelGenLoop
+
+variable {N : Type v} {X : BasedTopPair.{u}}
+
+open unitInterval
+
+section Glue
+
+variable (p : RelGenLoop N X)
+  (G : (boundary p : C(I^N, X.pair.snd)).HomotopyRel
+    ((GenLoop.const : Ω^ N X.pair.snd X.basepoint).val) (Cube.boundary N))
+
+/-- The relative cube `p` with a null-homotopy `G` of its face glued in front of it: a map
+`[-1, 1] × I^N → X` (extended to `ℝ × I^N`), equal to `G` reversed on `[-1, 0]` and to `p` on
+`[0, 1]`. -/
+private noncomputable def glue : C(ℝ × (I^N), X.pair.fst) where
+  toFun y := if y.1 ≤ 0 then X.pair.map (G (projIcc 0 1 zero_le_one (-y.1), y.2))
+    else p (projIcc 0 1 zero_le_one y.1, y.2)
+  continuous_toFun := by
+    refine Continuous.if_le ?_ ?_ continuous_fst continuous_const fun y hy => ?_
+    · exact X.pair.map.hom.continuous.comp
+        (G.continuous.comp ((continuous_projIcc.comp continuous_fst.neg).prodMk continuous_snd))
+    · exact (map_continuous (p : C(I × (I^N), X.pair.fst))).comp
+        ((continuous_projIcc.comp continuous_fst).prodMk continuous_snd)
+    · rw [hy, neg_zero, projIcc_eq_zero.2 le_rfl, ContinuousMap.HomotopyWith.apply_zero]
+      exact map_boundary_apply p y.2
+
+private theorem glue_of_nonpos {r : ℝ} (hr : r ≤ 0) (t : I^N) :
+    glue p G (r, t) = X.pair.map (G (projIcc 0 1 zero_le_one (-r), t)) := by
+  simp [glue, hr]
+
+private theorem glue_of_pos {r : ℝ} (hr : 0 < r) (t : I^N) :
+    glue p G (r, t) = p (projIcc 0 1 zero_le_one r, t) := by
+  simp [glue, hr.not_ge]
+
+private theorem glue_coe (s : I) (t : I^N) : glue p G (s, t) = p (s, t) := by
+  rcases (unitInterval.nonneg s).eq_or_lt with hs | hs
+  · rw [glue_of_nonpos p G hs.ge, ← hs, neg_zero, projIcc_eq_zero.2 le_rfl,
+      ContinuousMap.HomotopyWith.apply_zero, GenLoop.coe_coe, map_boundary_apply]
+    exact congrArg (fun s => p (s, t)) (Subtype.ext hs)
+  · rw [glue_of_pos p G hs, projIcc_val]
+
+private theorem glue_mem_range {r : ℝ} (hr : r ≤ 0) (t : I^N) :
+    glue p G (r, t) ∈ range X.pair.map := by
+  rw [glue_of_nonpos p G hr]
+  exact mem_range_self _
+
+private theorem glue_of_mem_boundary (r : ℝ) {t : I^N} (ht : t ∈ Cube.boundary N) :
+    glue p G (r, t) = X.pair.map X.basepoint := by
+  rcases le_or_gt r 0 with hr | hr
+  · rw [glue_of_nonpos p G hr, G.eq_fst _ ht, (boundary p).2 t ht]
+  · rw [glue_of_pos p G hr, apply_of_mem_boundary p _ ht]
+
+private theorem glue_neg_one (t : I^N) : glue p G (-1, t) = X.pair.map X.basepoint := by
+  rw [glue_of_nonpos p G (by norm_num), neg_neg, projIcc_eq_one.2 le_rfl,
+    ContinuousMap.HomotopyWith.apply_one, GenLoop.coe_coe, GenLoop.const_apply]
+
+private theorem glue_one (t : I^N) : glue p G (1, t) = X.pair.map X.basepoint := by
+  rw [glue_of_pos p G one_pos, projIcc_eq_one.2 le_rfl, apply_one]
+
+/-- The absolute cube obtained by gluing the null-homotopy `G` of the face of `p` in front of
+`p`, reparametrized to unit length. -/
+private noncomputable def glueGenLoop : Ω^ (Option N) X.pair.fst (X.pair.map X.basepoint) :=
+  ⟨⟨fun y => glue p G ((y none : ℝ) - (1 - y none), fun k => y (some k)), by fun_prop⟩,
+    fun y hy => by
+    rcases mem_option_boundary_iff.1 hy with (h | h) | h
+    · simpa [h] using glue_neg_one p G _
+    · simpa [h] using glue_one p G _
+    · exact glue_of_mem_boundary p G _ h⟩
+
+/-- Shrinking the glued null-homotopy is a homotopy through relative cubes from `p` to the
+absolute cube `glueGenLoop p G`. -/
+private theorem homotopic_ofGenLoop_glueGenLoop : Homotopic p (ofGenLoop (glueGenLoop p G)) :=
+  ⟨{ toFun y := glue p G ((y.2.1 : ℝ) - y.1 * (1 - y.2.1), y.2.2)
+     continuous_toFun := by fun_prop
+     map_zero_left y := by
+       change glue p G ((y.1 : ℝ) - 0 * (1 - (y.1 : ℝ)), y.2) = p y
+       simpa only [zero_mul, sub_zero] using glue_coe p G y.1 y.2
+     map_one_left y := by
+       change glue p G ((y.1 : ℝ) - 1 * (1 - (y.1 : ℝ)), y.2) =
+           glue p G ((y.1 : ℝ) - (1 - (y.1 : ℝ)), y.2)
+       rw [one_mul]
+     prop' w := by
+       refine ⟨fun t => glue_mem_range p G (by simpa using unitInterval.nonneg w) t, fun s t hst => ?_⟩
+       rcases hst with rfl | ht
+       · simpa using glue_one p G t
+       · exact glue_of_mem_boundary p G _ ht }⟩
+
+end Glue
+
+/-- If the face of a relative cube is null-homotopic in `A`, the cube is homotopic through
+relative cubes to an absolute cube. -/
+theorem exists_homotopic_ofGenLoop {p : RelGenLoop N X}
+    (h : GenLoop.Homotopic (boundary p) GenLoop.const) :
+    ∃ γ, Homotopic p (ofGenLoop γ) :=
+  let ⟨G⟩ := h
+  ⟨glueGenLoop p G, homotopic_ofGenLoop_glueGenLoop p G⟩
+
+end RelGenLoop
+
+namespace RelHomotopySet
+
+variable {N : Type v} {X : BasedTopPair.{u}}
+
+/-- Exactness at the relative term, including the relative set in degree one. -/
+theorem mem_range_ofHomotopyGroup_iff {a : RelHomotopySet N X} :
+    a ∈ range ofHomotopyGroup ↔
+      boundary a = ⟦(GenLoop.const : Ω^ N X.pair.snd X.basepoint)⟧ := by
+  refine ⟨fun ⟨b, hb⟩ => hb ▸ boundary_ofHomotopyGroup b, ?_⟩
+  obtain ⟨p, rfl⟩ := mk_surjective a
+  rw [boundary_mk]
+  intro h
+  obtain ⟨q, hq⟩ := RelGenLoop.exists_homotopic_ofGenLoop (Quotient.exact h)
+  exact ⟨⟦q⟧, (mk_eq_mk.2 hq).symm⟩
 
 end RelHomotopySet
