@@ -9,7 +9,11 @@ public import LeanFormalizations.Quasicategories.RightFibrationProperBaseChange
 Conjugating the localization of the strict postcomposition square gives exactly
 the square of iterated restrictions. This compares the maps for every commuting
 square, before imposing the hypotheses that make the base-change mate invertible.
-It uses the component localization of the slice, toward Cisinski 4.4.8.
+The target is Cisinski (4.4.8.5), in the ordinary component localization.
+For the downstream mathematical specification see ochachacha, HTT Book #899,
+HigherToposTheory/Chapter4/SmoothDerivedBaseChange.lean, at
+49aa15618acb953ee3f1f2df92f300e5260f7d8f, lines 89–120. Here we construct the
+isomorphisms objectwise and use them as localization lifting data.
 -/
 
 public section
@@ -28,21 +32,47 @@ noncomputable section
 variable {A' A B' B : SSet.{u}} {q : A' ⟶ B'} {a : A' ⟶ A} {p : A ⟶ B} {b : B' ⟶ B}
     (w : a ≫ p = q ≫ b)
 
+-- Separate the categorical pasting from the slice computations. This keeps
+-- elaboration from expanding the chosen replacements and both adjunctions.
+private theorem paste {C : Type*} [Category* C] {U V W X Y Z : C}
+    {f : U ⟶ V} {g : V ⟶ W} {h : U ⟶ X} {i : X ⟶ W}
+    {j : W ⟶ Z} {k : X ⟶ Y} {l : Y ⟶ Z}
+    (left : f ≫ g = h ≫ i) (right : i ≫ j = k ≫ l) :
+    f ≫ g ≫ j = (h ≫ k) ≫ l := by
+  rw [← Category.assoc, left, Category.assoc, right, Category.assoc]
+
+private theorem mapped_square {C D : Type*} [Category* C] [Category* D] (F : C ⥤ D)
+    {X Y Z T : C} {f : X ⟶ Y} {g : Y ⟶ T} {h : X ⟶ Z} {i : Z ⟶ T}
+    (e : f ≫ g = h ≫ i) : F.map f ≫ F.map g = F.map h ≫ F.map i := by
+  rw [← F.map_comp, e, F.map_comp]
+
 private def strictSquareIso :
     Over.map q ⋙ Over.map b ≅ Over.map a ⋙ Over.map p :=
-  (Over.mapComp _ _).symm ≪≫ Over.mapCongr _ _ w.symm ≪≫ Over.mapComp _ _
-
-private def comparisonIso (p : A ⟶ B) :
-    sliceComponents A ⋙ pushforwardComponents p ≅ Over.map p ⋙ sliceComponents B :=
-  letI := isIso_pushforwardComparison p
-  asIso (pushforwardComparison p)
+  NatIso.ofComponents (fun X ↦ Over.isoMk (Iso.refl X.left) (by
+    change 𝟙 X.left ≫ (X.hom ≫ a) ≫ p = (X.hom ≫ q) ≫ b
+    rw [Category.id_comp, Category.assoc, Category.assoc, w])) (by
+      intro X Y f
+      apply Over.OverMorphism.ext
+      change f.left ≫ 𝟙 Y.left = 𝟙 X.left ≫ f.left
+      rw [Category.comp_id, Category.id_comp])
 
 private def pairComparison (a : A' ⟶ A) (p : A ⟶ B) :
     sliceComponents A' ⋙ (pushforwardComponents a ⋙ pushforwardComponents p) ≅
-      (Over.map a ⋙ Over.map p) ⋙ sliceComponents B :=
-  (Functor.associator _ _ _).symm ≪≫ isoWhiskerRight (comparisonIso a) _ ≪≫
-    Functor.associator _ _ _ ≪≫ isoWhiskerLeft _ (comparisonIso p) ≪≫
-    (Functor.associator _ _ _).symm
+      (Over.map a ⋙ Over.map p) ⋙ sliceComponents B := by
+  letI := isIso_pushforwardComparison a
+  letI := isIso_pushforwardComparison p
+  refine NatIso.ofComponents (fun X ↦
+    (pushforwardComponents p).mapIso ((asIso (pushforwardComparison a)).app X) ≪≫
+      (asIso (pushforwardComparison p)).app ((Over.map a).obj X)) ?_
+  intro X Y f
+  exact paste (mapped_square (pushforwardComponents p) ((pushforwardComparison a).naturality f))
+    ((pushforwardComparison p).naturality ((Over.map a).map f))
+
+@[instance_reducible] private def pairLifting (a : A' ⟶ A) (p : A ⟶ B) :
+    Localization.Lifting (sliceComponents A') (sliceRightAnodyne A')
+      ((Over.map a ⋙ Over.map p) ⋙ sliceComponents B)
+      (pushforwardComponents a ⋙ pushforwardComponents p) :=
+  ⟨pairComparison a p⟩
 
 attribute [local instance] sliceComponents_isLocalization
 
@@ -50,11 +80,12 @@ attribute [local instance] sliceComponents_isLocalization
 def pushforwardComponentsSquare :
     pushforwardComponents q ⋙ pushforwardComponents b ≅
       pushforwardComponents a ⋙ pushforwardComponents p :=
+  letI := pairLifting q b
+  letI := pairLifting a p
   Localization.liftNatIso (sliceComponents A') (sliceRightAnodyne A')
-    (sliceComponents A' ⋙ (pushforwardComponents q ⋙ pushforwardComponents b))
-    (sliceComponents A' ⋙ (pushforwardComponents a ⋙ pushforwardComponents p)) _ _
-    (pairComparison q b ≪≫ isoWhiskerRight (strictSquareIso w) (sliceComponents B) ≪≫
-      (pairComparison a p).symm)
+    _ _ (pushforwardComponents q ⋙ pushforwardComponents b)
+    (pushforwardComponents a ⋙ pushforwardComponents p)
+    (isoWhiskerRight (strictSquareIso w) (sliceComponents B))
 
 /-- The inverse mate obtained by descending postcomposition and conjugating. -/
 def derivedComponentBaseChange :
@@ -98,22 +129,17 @@ private theorem strict_counit (Y : RightFibrationCategory B) :
       (strictSquareIso w).hom.app ((Over.pullback a).obj ((Over.pullback p).obj Y.obj)) ≫
         ((Over.mapPullbackAdj a).comp (Over.mapPullbackAdj p)).counit.app Y.obj := by
   apply Over.OverMorphism.ext
-  simp only [Adjunction.comp_counit_app, strictSquareIso, Iso.trans_hom, Iso.symm_hom,
-    NatTrans.comp_app, Over.comp_left, Over.mapCongr_hom_app_left, Over.mapComp_inv_app_left,
-    Over.mapComp_hom_app_left]
+  rw [Adjunction.comp_counit_app, Adjunction.comp_counit_app]
+  change _ = 𝟙 _ ≫ _
+  erw [Category.id_comp]
   exact restrictionSquareIso_fst w Y
 
 private theorem pairComparison_app (a : A' ⟶ A) (p : A ⟶ B) (X : Over A') :
     (pairComparison a p).hom.app X =
       (pushforwardComponents p).map ((pushforwardComparison a).app X) ≫
         (pushforwardComparison p).app ((Over.map a).obj X) := by
-  simp only [pairComparison, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app,
-    isoWhiskerRight_hom, isoWhiskerLeft_hom, whiskerRight_app, whiskerLeft_app,
-    associator_hom_app, associator_inv_app, Category.id_comp, Category.comp_id]
   rfl
 
--- Separate the categorical pasting from the slice computations. This keeps
--- elaboration from expanding the chosen replacements and both adjunctions.
 private theorem slide {C D : Type*} [Category* C] [Category* D] (F : C ⥤ D)
     {W X Y Z : C} {U V T : D} (f : W ⟶ X) (g : X ⟶ Y) (h : Y ⟶ Z) (i : F.obj Z ⟶ V)
     (j : F.obj Y ⟶ U) (k : U ⟶ V) (l : V ⟶ T) (e : F.map h ≫ i = j ≫ k) :
@@ -147,21 +173,11 @@ private theorem square_fac (X : Over A') :
   unfold pushforwardComponentsSquare Localization.liftNatIso
   dsimp only
   rw [Localization.liftNatTrans_app]
-  simp only [Localization.Lifting.iso, Iso.refl_hom, Iso.refl_inv, NatTrans.id_app,
-    Category.id_comp, Category.comp_id, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app,
-    isoWhiskerRight_hom, whiskerRight_app, Category.assoc, Iso.inv_hom_id_app]
-
-private theorem paste {C : Type*} [Category* C] {U V W X Y Z : C}
-    {f : U ⟶ V} {g : V ⟶ W} {h : U ⟶ X} {i : X ⟶ W}
-    {j : W ⟶ Z} {k : X ⟶ Y} {l : Y ⟶ Z}
-    (left : f ≫ g = h ≫ i) (right : i ≫ j = k ≫ l) :
-    f ≫ g ≫ j = (h ≫ k) ≫ l := by
-  rw [← Category.assoc, left, Category.assoc, right, Category.assoc]
-
-private theorem mapped_square {C D : Type*} [Category* C] [Category* D] (F : C ⥤ D)
-    {X Y Z T : C} {f : X ⟶ Y} {g : Y ⟶ T} {h : X ⟶ Z} {i : Z ⟶ T}
-    (e : f ≫ g = h ≫ i) : F.map f ≫ F.map g = F.map h ≫ F.map i := by
-  rw [← F.map_comp, e, F.map_comp]
+  change ((pairComparison q b).hom.app X ≫
+    (sliceComponents B).map ((strictSquareIso w).hom.app X) ≫
+      (pairComparison a p).inv.app X) ≫ _ = _
+  rw [Category.assoc, Category.assoc, Iso.inv_hom_id_app]
+  erw [Category.comp_id]
 
 -- Compare the two pushforwards directly on a strict right fibration.
 private def projectedPair (a : A' ⟶ A) (p : A ⟶ B) (X : RightFibrationCategory A') :

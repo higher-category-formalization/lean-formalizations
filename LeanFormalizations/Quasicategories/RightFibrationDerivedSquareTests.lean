@@ -1,6 +1,6 @@
 module
 
-import LeanFormalizations.Quasicategories.RightFibrationDerivedSquare
+import all LeanFormalizations.Quasicategories.RightFibrationDerivedSquare
 import all LeanFormalizations.Quasicategories.RightFibrationProperBaseChangeTests
 import all LeanFormalizations.Quasicategories.RightFibrationTransportClassTests
 import all LeanFormalizations.Quasicategories.ProperRightReplacementTests
@@ -13,6 +13,18 @@ open RightFibrationCategory SimplicialComponents
 noncomputable section
 
 universe u
+
+-- This identity on the original total space is precisely the postcomposition
+-- comparison obtained by identifying both composites with a single map.
+private theorem strict_fac {A' A B' B : SSet.{u}} {q : A' ⟶ B'} {a : A' ⟶ A}
+    {p : A ⟶ B} {b : B' ⟶ B} (w : a ≫ p = q ≫ b) :
+    Over.mapComp q b ≪≫ strictSquareIso w = Over.mapCongr _ _ w.symm ≪≫ Over.mapComp a p := by
+  apply Iso.ext
+  ext X : 2
+  apply Over.OverMorphism.ext
+  simp only [Iso.trans_hom, NatTrans.comp_app, Over.comp_left, Over.mapComp_hom_app_left,
+    Over.mapCongr_hom_app_left]
+  rfl
 
 -- The defining transpose in (4.4.8.5), even for a non-Cartesian square.
 private theorem descended_transpose {A' A B' B : SSet.{u}} {q : A' ⟶ B'} {a : A' ⟶ A}
