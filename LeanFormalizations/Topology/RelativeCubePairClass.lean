@@ -25,7 +25,7 @@ namespace RelGenLoop
 variable {X : BasedTopPair.{u}} {n : ℕ}
 
 /-- The unlifted singular cube determined by a based relative representative. -/
-def toSingularCube (p : RelGenLoop (Fin n) X) : C(I^Fin (n + 1), X.pair.fst) :=
+@[expose] def toSingularCube (p : RelGenLoop (Fin n) X) : C(I^Fin (n + 1), X.pair.fst) :=
   p.val.comp ⟨Cube.split n, (Cube.split n).continuous⟩
 
 @[simp]

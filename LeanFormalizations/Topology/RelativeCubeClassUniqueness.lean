@@ -351,4 +351,34 @@ theorem homotopic_of_fullBoundary_homotopic {X : BasedTopPair.{u}} {n : ℕ}
     change f (t, (s, z)) = X.pair.map X.basepoint
     rw [hf t (s, z) (Or.inr hz), houterHorn 1 t hz, hK₁]
 
+/-- Extend a prescribed motion of the horn in the subspace to a homotopy of the full pair.
+When the horn ends at the basepoint, the terminal cube is a based relative representative. -/
+theorem exists_homotopy_with_prescribed_openBox_motion {X : BasedTopPair.{u}} {n : ℕ}
+    (f : C(I × I^Fin n, X.pair.fst))
+    (hf : MapsTo f (Cube.productBoundary n) (range X.pair.map))
+    (B : C(I × ↥(Cube.openBox n), X.pair.snd))
+    (hB₀ : ∀ w : Cube.openBox n, X.pair.map (B (0, w)) = f w.val)
+    (hB₁ : ∀ w : Cube.openBox n, B (1, w) = X.basepoint) :
+    ∃ p : RelGenLoop (Fin n) X,
+      ∃ F : f.HomotopyWith p.val (fun f ↦ MapsTo f (Cube.productBoundary n) (range X.pair.map)),
+        ∀ t (w : Cube.openBox n), F (t, w.val) = X.pair.map (B (t, w)) := by
+  obtain ⟨D, hD₀, hD⟩ := Cube.exists_productBoundary_homotopy f hf B hB₀
+  let E := X.pair.map.hom.comp D
+  obtain ⟨H, hH₀, hH⟩ := exists_boundary_homotopy_extension_product f E hD₀
+  have hmem (t : I) {w : I × I^Fin n} (hw : w ∈ Cube.productBoundary n) :
+      H (t, w) ∈ range X.pair.map := ⟨D (t, ⟨w, hw⟩), (hH t ⟨w, hw⟩).symm⟩
+  have hhorn (t : I) (w : Cube.openBox n) : H (t, w.val) = X.pair.map (B (t, w)) :=
+    (hH t ⟨w.val, Or.inr w.property⟩).trans (congrArg X.pair.map (hD t w))
+  let p := RelGenLoop.mk (H.curry 1) (fun z ↦ hmem 1 (Or.inl rfl : (0, z) ∈ Cube.productBoundary n))
+    (fun s z hz ↦ (hhorn 1 ⟨(s, z), hz⟩).trans (congrArg X.pair.map (hB₁ _)))
+  let F : f.HomotopyWith p.val (fun f ↦ MapsTo f (Cube.productBoundary n) (range X.pair.map)) :=
+    { toContinuousMap := H
+      map_zero_left := hH₀
+      map_one_left := fun w ↦ by
+        change (H.curry 1) w = p.val w
+        dsimp only [p]
+        exact (RelGenLoop.mk_apply _ _ _ w).symm
+      prop' := fun t _ hw ↦ hmem t hw }
+  exact ⟨p, F, hhorn⟩
+
 end RelGenLoop

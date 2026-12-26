@@ -310,12 +310,12 @@ theorem EdgesMapTo.comp_sweepAdjacent (hc : EdgesMapTo B c) (l : Fin m) :
   · exact hc hij hi₂ (by rwa [sweepAdjacent_apply_of_ne hj' hjl])
 
 /-- The inclusion of the first half of a cube in coordinate `j`. -/
-def cubeLeftHalf (j : Fin m) : C(I^Fin m, I^Fin m) where
+@[expose] def cubeLeftHalf (j : Fin m) : C(I^Fin m, I^Fin m) where
   toFun z := Function.update z j (projIcc 0 1 zero_le_one ((z j : ℝ) / 2))
   continuous_toFun := by fun_prop
 
 /-- The inclusion of the second half of a cube in coordinate `j`. -/
-def cubeRightHalf (j : Fin m) : C(I^Fin m, I^Fin m) where
+@[expose] def cubeRightHalf (j : Fin m) : C(I^Fin m, I^Fin m) where
   toFun z := Function.update z j (projIcc 0 1 zero_le_one (((z j : ℝ) + 1) / 2))
   continuous_toFun := by fun_prop
 

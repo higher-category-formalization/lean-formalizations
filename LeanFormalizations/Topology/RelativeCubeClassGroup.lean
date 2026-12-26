@@ -75,7 +75,7 @@ variable (X)
 
 /-- A simply connected subspace makes the based relative homotopy group commutative, including
 relative degree two. This equips the existing multiplication with the commutativity proof. -/
-@[instance_reducible] def commGroupOfSimplyConnected (n : ℕ) [SimplyConnectedSpace X.pair.snd] :
+@[expose, instance_reducible] def commGroupOfSimplyConnected (n : ℕ) [SimplyConnectedSpace X.pair.snd] :
     CommGroup (RelHomotopySet (Fin (n + 1)) X) :=
   { RelHomotopySet.group with
     mul_comm := by
