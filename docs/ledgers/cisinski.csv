@@ -183,7 +183,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.1.8,Theorem,3.1,92,76,proved,LeanFormalizations.Quasicategories.KanQuillen.model | LeanFormalizations.Quasicategories.KanQuillen.model_spec | LeanFormalizations.Quasicategories.KanQuillen.unique | LeanFormalizations.Quasicategories.modelCategory_eq_of_cofibrations_of_isFibrant,The model has monos and precisely Kan complexes as fibrant objects. These alone determine it. Anodyne extensions are exactly the trivial cofibrations and all fibrations are detected by the horn test.
 3.1.9,Definition,3.1,92,76,proved,LeanFormalizations.Quasicategories.KanQuillen.model | LeanFormalizations.Quasicategories.KanQuillen.weakHomotopyEquivalences | LeanFormalizations.Quasicategories.KanQuillen.model_spec,The named Kan–Quillen model has weak homotopy equivalences detected by isomorphisms in the Kan localization.
 3.1.10,Corollary,3.1,93,77,reused,LeanFormalizations.Quasicategories.toKanHomotopyCategory_preservesFiniteProducts,"Finite products preserved by Kan localization, so products of maps inverted by this functor are inverted."
-3.1.11,Lemma,3.1,93,77,planned,,
+3.1.11,Lemma,3.1,93,77,planned,,The supplied split square and its image under every functor have actual pullback proofs with the original compatible retractions; scoped permanent producer and normal-import moving regression pass pinned Lean. Full current package/root/ledger and final independent formal review remain pending.
 3.1.12,Lemma,3.1,93,77,planned,,
 3.1.13,Proposition,3.1,94,78,planned,,
 3.1.14,Proposition,3.1,94,78,planned,,
