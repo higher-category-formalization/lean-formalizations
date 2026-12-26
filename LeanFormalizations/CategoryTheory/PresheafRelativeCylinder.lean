@@ -1,6 +1,6 @@
 module
 
-public import LeanFormalizations.CategoryTheory.PresheafCylinderUnions
+public import LeanFormalizations.CategoryTheory.PresheafCylinderAcyclicUnions
 public import LeanFormalizations.CategoryTheory.RelativeIntervalFactorModel
 public import Mathlib.CategoryTheory.Limits.Constructions.Over.Products
 
@@ -128,29 +128,13 @@ theorem collapseProjection_weakEquivalence
   let h := I.pullback₀ j
   let c := pushout.desc t b h.w
   let m := b ≫ I.cylinderInclusion j
-  have : Mono a := ⟨fun f g hfg ↦ by
-    have h' := congrArg (fun q ↦ q ≫ I.projection.app A) hfg
-    change (f ≫ a) ≫ I.projection.app A = (g ≫ a) ≫ I.projection.app A at h'
-    have h'' : f ≫ 𝟙 A = g ≫ 𝟙 A := by
-      simpa only [a, Category.assoc, I.endpoint₀_projection] using h'
-    exact (Category.comp_id f).symm.trans (h''.trans (Category.comp_id g))⟩
-  have : Mono b := ⟨fun f g hfg ↦ by
-    have h' := congrArg (fun q ↦ q ≫ I.projection.app B) hfg
-    change (f ≫ b) ≫ I.projection.app B = (g ≫ b) ≫ I.projection.app B at h'
-    have h'' : f ≫ 𝟙 B = g ≫ 𝟙 B := by
-      simpa only [b, Category.assoc, I.endpoint₀_projection] using h'
-    exact (Category.comp_id f).symm.trans (h''.trans (Category.comp_id g))⟩
   have : Mono t := I.mono_map j
-  have : Cofibration a := mono_cof inferInstance
   have : WeakEquivalence (I.projection.app A) := I.weakEquivalence_projection A
   have : WeakEquivalence (I.projection.app B) := I.weakEquivalence_projection B
-  have : WeakEquivalence (𝟙 A) := (weakEquivalence_iff _).2 ((weakEquivalences C).id_mem A)
   have : WeakEquivalence (𝟙 B) := (weakEquivalence_iff _).2 ((weakEquivalences C).id_mem B)
-  have : WeakEquivalence a := weakEquivalence_of_postcomp_of_fac (I.endpoint₀_projection A)
-  have : WeakEquivalence b := weakEquivalence_of_postcomp_of_fac (I.endpoint₀_projection B)
-  have : Cofibration c := mono_cof (mono_union_of_isPullback h)
-  have : WeakEquivalence (pushout.inr a j) := inferInstance
-  have : WeakEquivalence c := weakEquivalence_of_precomp_of_fac (pushout.inr_desc t b h.w)
+  have hc : trivialCofibrations C c :=
+    endpointUnion_trivialCofibration mono_cof h (I.endpoint₀_projection A)
+      (I.endpoint₀_projection B)
   have hQ : IsPushout j (a ≫ I.projection.app A) (𝟙 B) j := by
     rw [show a ≫ I.projection.app A = 𝟙 A from I.endpoint₀_projection A]
     exact IsPushout.of_id_snd
@@ -159,7 +143,7 @@ theorem collapseProjection_weakEquivalence
     Under.w (I.relativeEndpoint j I.endpoint₀ (I.endpoint₀_projection A))
   have sq := collapse_pushout h.w hQ hP m hmA (Category.id_comp _)
   have : WeakEquivalence m :=
-    (weakEquivalence_iff _).2 (MorphismProperty.of_isPushout sq.flip (mem_trivialCofibrations c)).2
+    (weakEquivalence_iff _).2 (MorphismProperty.of_isPushout sq.flip hc).2
   apply weakEquivalence_of_precomp_of_fac (f := m) (fg := 𝟙 B)
   simp [m, b, collapseProjection, I.endpoint₀_projection B]
 
