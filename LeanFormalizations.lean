@@ -822,3 +822,7 @@ import LeanFormalizations.Topology.RelativeHurewicz
 import LeanFormalizations.Topology.RelativeCubicalCompressionChains
 import LeanFormalizations.Topology.CubicalSingularComparison
 import LeanFormalizations.Topology.RelativeCubicalComparison
+import LeanFormalizations.Topology.CubicalGridSubdivision
+import LeanFormalizations.Topology.RelativeCubeSlabHomology
+import LeanFormalizations.Topology.RelativeCubeSlabExcision
+import LeanFormalizations.Topology.RelativeCubePinch
