@@ -893,4 +893,5 @@ import LeanFormalizations.InfinityCosmos.AdjunctionHornFamilies
 import LeanFormalizations.InfinityCosmos.FiniteAdjunctionSpace
 import LeanFormalizations.InfinityCosmos.CounitTriangleChoices
 import LeanFormalizations.InfinityCosmos.StrictImageTetrahedra
+import LeanFormalizations.InfinityCosmos.RowZeroAdjunctionCells
 import LeanFormalizations.InfinityCosmos.PrescribedImageFibration
