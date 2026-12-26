@@ -119,7 +119,8 @@ theorem point_ι (t : A ⟶ Q) :
       yonedaEquiv.symm (functionSpaceVertexEquiv _ _ t) :=
   (equivalenceCoreLiftEquiv _ _).apply_symm_apply _
 
-private theorem point_pre (i : A ⟶ B) (t : B ⟶ Q) :
+/-- Restriction of a diagram agrees with restriction of its core point. -/
+theorem point_pre (i : A ⟶ B) (t : B ⟶ Q) :
     point B Q t ≫ extensionCoreRestriction i Q = point A Q (i ≫ t) := by
   apply (equivalenceCoreLiftEquiv _ _).injective
   change (_ ≫ equivalenceCoreMap _) ≫ _ = _
@@ -129,7 +130,8 @@ private theorem point_pre (i : A ⟶ B) (t : B ⟶ Q) :
   apply yonedaEquiv.injective
   simp only [yonedaEquiv_comp, Equiv.apply_symm_apply, functionSpaceVertexEquiv_pre]
 
-private theorem point_post (b : A ⟶ Q) (m : Q ⟶ R) :
+/-- Postcompose a diagram before or after passing to its core point. -/
+theorem point_post (b : A ⟶ Q) (m : Q ⟶ R) :
     point A Q b ≫ extensionCorePostcomp A m = point A R (b ≫ m) := by
   apply (equivalenceCoreLiftEquiv _ _).injective
   change (_ ≫ equivalenceCoreMap _) ≫ _ = _
@@ -237,7 +239,8 @@ theorem rim_post : rim e d c ≫ m = rim e' d' c' := by
   · exact hc
   · exact he
 
-private def changeTarget (i : A ⟶ B) (b : Δ[0] ⟶ extensionCore A Q)
+/-- The extension map with the image prescription identified by an equality. -/
+def changeTarget (i : A ⟶ B) (b : Δ[0] ⟶ extensionCore A Q)
     (b' : Δ[0] ⟶ extensionCore A R) (h : b ≫ extensionCorePostcomp A m = b') :
     prescribedExtensions i b ⟶ prescribedExtensions i b' := by
   subst b'
@@ -250,14 +253,14 @@ def map (he : m.app _ e.edge = e'.edge) (hd : m.app _ d.edge = d'.edge)
   changeTarget m (boundary 2).ι (point _ _ (rim e d c)) (point _ _ (rim e' d' c'))
     ((point_post _ _).trans (congrArg (point _ _) (rim_post e d c m e' d' c' he hd hc)))
 
-private theorem changeTarget_fst (i : A ⟶ B) (b : Δ[0] ⟶ extensionCore A Q)
+theorem changeTarget_fst (i : A ⟶ B) (b : Δ[0] ⟶ extensionCore A Q)
     (b' : Δ[0] ⟶ extensionCore A R) (h : b ≫ extensionCorePostcomp A m = b') :
     changeTarget m i b b' h ≫ pullback.fst (extensionCoreRestriction i R) b' =
       pullback.fst (extensionCoreRestriction i Q) b ≫ extensionCorePostcomp B m := by
   subst b'
   exact prescribedExtensionMap_fst i m b
 
-private theorem changeTarget_inverse [Q.Quasicategory] [R.Quasicategory]
+theorem changeTarget_inverse [Q.Quasicategory] [R.Quasicategory]
     (i : A ⟶ B) [Mono i] (b : Δ[0] ⟶ extensionCore A Q)
     (b' : Δ[0] ⟶ extensionCore A R) (h : b ≫ extensionCorePostcomp A m = b')
     (hm : categoricalEquivalences m) :
