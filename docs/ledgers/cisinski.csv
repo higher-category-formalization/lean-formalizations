@@ -33,9 +33,9 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.3.11,Remark,1.3,29,13,planned,,
 1.3.12,Corollary,1.3,29,13,planned,,
 1.4.1,Paragraph,1.4,30,14,planned,,
-1.4.2,Definition,1.4,31,15,planned,,
-1.4.3,Notation,1.4,31,15,planned,,
-1.4.4,Example,1.4,31,15,planned,,
+1.4.2,Definition,1.4,31,15,reused,SSet.yonedaEquiv | SSet.Edge | SSet.Edge.mk' | SSet.Edge.src_eq | SSet.Edge.tgt_eq | SSet.stdSimplex.yonedaEquiv_δ_comp,"Objects and arrows are 0- and 1-simplices by Yoneda. Source is face 1 and target face 0 for every simplicial set."
+1.4.3,Notation,1.4,31,15,reused,SSet.Edge | SSet.Edge.mk | SSet.Edge.mk_edge | SSet.Edge.ext | SSet.Edge.src_eq | SSet.Edge.tgt_eq | SSet.stdSimplex.δ_comp_yonedaEquiv_symm,"The typed edge gives both original representable endpoint equations. The constructor and extensionality recover precisely each commuting edge diagram."
+1.4.4,Example,1.4,31,15,reused,SSet.Edge.id | SSet.Edge.id_edge | SSet.stdSimplex.σ_comp_yonedaEquiv_symm,"The identity edge is the degeneracy sigma_0 and the actual map from the standard 1-simplex is the codegeneracy followed by the vertex."
 1.4.5,Paragraph,1.4,31,15,planned,,
 1.4.6,Paragraph,1.4,32,16,planned,,
 1.4.7,Definition,1.4,32,16,planned,,
