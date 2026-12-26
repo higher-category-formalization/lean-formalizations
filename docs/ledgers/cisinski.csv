@@ -54,9 +54,9 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.5.7,Paragraph,1.5,37,21,planned,,
 1.5.8,Proposition,1.5,37,21,planned,,"Partial. Opposite quasicategory established, compatibility with the nerve also required."
 1.6.1,Paragraph,1.6,37,21,planned,,
-1.6.2,Lemma,1.6,38,22,planned,,
+1.6.2,Lemma,1.6,38,22,planned,LeanFormalizations.Quasicategories.literalTriangle_extension_iff | LeanFormalizations.Quasicategories.tetrahedral_commute_iff,"For the six fixed typed edges of the original tetrahedral one-skeleton in a quasicategory, filling the triangular faces 0 and 3 implies equivalence of the two remaining actual boundary-filler propositions. No actual filler of the whole tetrahedron is assumed. Scoped warning-fatal normal producer and ordinary-import tests passed; full current Shared build, ledger verification, CI, and independent final judgments pending."
 1.6.3,Paragraph,1.6,39,23,planned,,
-1.6.4,Lemma,1.6,39,23,planned,,
+1.6.4,Lemma,1.6,39,23,planned,LeanFormalizations.Quasicategories.prescribedSourceIdentityHomotopy_equivalence | LeanFormalizations.Quasicategories.prescribedIdentityHomotopy_relations | LeanFormalizations.Quasicategories.prescribedIdentityHomotopy_all_equivalence,"All four actual identity-leg composition-triangle relations on parallel edges agree and are equivalence relations, with both orientations of the identity edge retained. Scoped warning-fatal normal producer and ordinary-import tests passed; full current Shared build, ledger verification, CI, and independent final judgments pending."
 1.6.5,Paragraph,1.6,40,24,planned,,
 1.6.6,Theorem,1.6,40,24,planned,,
 1.6.7,Corollary,1.6,41,25,reused,LeanFormalizations.Quasicategories.kanComplex_iff_quasicategory_and_isGroupoid,Groupoid criterion restricted to quasicategories.
