@@ -1,6 +1,6 @@
 module
 
-import LeanFormalizations.InfinityCosmos.PrescribedAdjunctionFillers
+import LeanFormalizations.InfinityCosmos.AdjunctionTriangleSpaces
 import LeanFormalizations.CompleteSegalSpaces.ModelCosmologicalBiequivalence
 import Mathlib.CategoryTheory.SingleObj
 
@@ -107,6 +107,15 @@ open Quasicategories
 
 private abbrev nerveArrow {A B : SSet.QCat.{0}} (u : of A ⟶ of B) :
     of (E.obj A) ⟶ of (E.obj B) := N.map u
+
+open MonoidalCategory AdjunctionTriangles in
+/-- The two fixed-boundary spaces compare under the coherent nerve on arbitrary
+unit and counit candidates, before any assumption of eligibility. -/
+theorem nerveTriangleSpaces
+    (η : (sHom X X).Edge (homEquiv' X X (𝟙 (of X))) (homEquiv' X X (f ≫ g)))
+    (ε : (sHom Y Y).Edge (homEquiv' Y Y (g ≫ f)) (homEquiv' Y Y (𝟙 (of Y)))) :
+    HasSimplicialHomotopyInverse (leftMap f g η ε E ⊗ₘ rightMap f g η ε E) :=
+  hasSimplicialHomotopyInverse_pairMap f g η ε E (localEquivalence X Y) (localEquivalence Y X)
 
 open MonoidalCategory in
 /-- The coherent nerve detects simultaneous fillability for the two actual
