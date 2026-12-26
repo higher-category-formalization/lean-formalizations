@@ -415,7 +415,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.1.4,Proposition,5.1,202,186,proved,LeanFormalizations.PresheafCylinder.RelativeCylinderData.boundaryHomotopic_equivalence | LeanFormalizations.PresheafCylinder.RelativeCylinderData.boundaryHomotopic_iff_of_cylinder,Constructs the actual good cylinder under the boundary and identifies its homotopies.
 5.1.5,Proposition,5.1,202,186,proved,LeanFormalizations.PresheafCylinder.RelativeCylinderData.boundaryHomotopic_of_agree_on_opposite_endpoint,The actual joint prism fills and restricts to a homotopy with the specified fixed boundary at either remaining endpoint.
 5.1.6,Lemma,5.1,203,187,proved,LeanFormalizations.EilenbergZilber.eq_of_degenerate_of_boundaryHomotopic,Degenerate sections of a representable with the same boundary are equal without a fibrancy premise.
-5.1.7,Theorem,5.1,203,187,planned,,The first Zorn argument constructs a maximal thin subpresheaf representing every section whose actual boundary factors through it (exists_maximalThin_with_boundaryRepresentatives). The relative deformation retraction and minimal model remain to be proved.
+5.1.7,Theorem,5.1,203,187,proved,LeanFormalizations.EilenbergZilber.exists_minimalModel | LeanFormalizations.EilenbergZilber.exists_minimalModel_with_relativeDeformationRetraction,Constructs the actual minimal subpresheaf and relative deformation retraction. The corrected double-cylinder filler preserves the moving boundary (Hub #4278).
 5.1.8,Proposition,5.1,205,189,planned,,
 5.1.9,Lemma,5.1,206,190,planned,,
 5.1.10,Proposition,5.1,207,191,planned,,
