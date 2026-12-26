@@ -55,7 +55,8 @@ private theorem face (i : Fin 2) (T : SSet.{v}) :
   apply CartesianMonoidalCategory.hom_ext <;> fin_cases i <;>
     simp [leftCylinderEndpoint, stdSimplex.δ_one_eq_const, stdSimplex.δ_zero_eq_const]
 
-private theorem long {a b : Δ[1] ⊗ T ⟶ Q}
+/-- A triangle family whose outer endpoints are constant has a diagonal in the mapping fiber. -/
+theorem exists_diagonal {a b : Δ[1] ⊗ T ⟶ Q}
     (ha : leftCylinderEndpoint 0 T ≫ a = SSet.const x)
     (hb : leftCylinderEndpoint 1 T ≫ b = SSet.const z)
     (d : Δ[2] ⊗ T ⟶ Q)
@@ -114,8 +115,34 @@ theorem compose [Q.Quasicategory] (a b : Δ[1] ⊗ T ⟶ Q)
   have h₀ : stdSimplex.δ 0 ▷ T ≫ d = b := by
     change horn₂₁.ι₁₂ ▷ T ≫ h = b at hv
     rw [← hv, ← hd, ← Category.assoc, ← comp_whiskerRight, horn.ι_ι]
-  obtain ⟨m, hm⟩ := long ha hb d h₂ h₀
+  obtain ⟨m, hm⟩ := exists_diagonal ha hb d h₂ h₀
   exact ⟨⟨m, d, h₂, h₀, hm⟩⟩
+
+/-- Agreement on the two short edges is agreement on the spine. -/
+theorem spine_eq {d e : Δ[2] ⊗ T ⟶ Q}
+    (h₂ : stdSimplex.δ 2 ▷ T ≫ d = stdSimplex.δ 2 ▷ T ≫ e)
+    (h₀ : stdSimplex.δ 0 ▷ T ≫ d = stdSimplex.δ 0 ▷ T ≫ e) :
+    curry d ≫ (pre (horn 2 1).ι).app Q = curry e ≫ (pre (horn 2 1).ι).app Q := by
+  apply uncurry_injective
+  rw [uncurry_pre_app, uncurry_pre_app, uncurry_curry, uncurry_curry]
+  apply (horn₂₁.isPushout.map (tensorRight T)).hom_ext
+  · change horn₂₁.ι₀₁ ▷ _ ≫ _ = horn₂₁.ι₀₁ ▷ _ ≫ _
+    rwa [← Category.assoc, ← Category.assoc _ _ e, ← comp_whiskerRight, horn.ι_ι]
+  · change horn₂₁.ι₁₂ ▷ _ ≫ _ = horn₂₁.ι₁₂ ▷ _ ≫ _
+    rwa [← Category.assoc, ← Category.assoc _ _ e, ← comp_whiskerRight, horn.ι_ι]
+
+/-- The comparison of two triangle families can be made constant over their common spine. -/
+theorem relative_spine [Q.Quasicategory]
+    (d e : Δ[2] ⊗ T ⟶ Q)
+    (h₂ : stdSimplex.δ 2 ▷ T ≫ d = stdSimplex.δ 2 ▷ T ≫ e)
+    (h₀ : stdSimplex.δ 0 ▷ T ≫ d = stdSimplex.δ 0 ▷ T ≫ e) :
+    ∃ W : T ⊗ coherentIso ⟶ (ihom Δ[2]).obj Q,
+      lift (𝟙 T) (SSet.const coherentIso.x₀) ≫ W = curry d ∧
+      lift (𝟙 T) (SSet.const coherentIso.x₁) ≫ W = curry e ∧
+      W ≫ (pre (horn 2 1).ι).app Q = fst _ _ ≫ curry e ≫ (pre (horn 2 1).ι).app Q := by
+  let p := (pre (horn 2 1).ι).app Q
+  have he : curry d ≫ p = curry e ≫ p := spine_eq h₂ h₀
+  exact exists_coherentHomotopy_over_of_rlp_monomorphisms lift_horn he (rfl : curry e ≫ p = _)
 
 private theorem stationary_spine [Q.Quasicategory]
     (d e : Δ[2] ⊗ Δ[0] ⟶ Q)
@@ -126,18 +153,7 @@ private theorem stationary_spine [Q.Quasicategory]
       (horn 2 1).ι ▷ Δ[1] ≫ H =
         Λ[2, 1].toSSet ◁ stdSimplex.isTerminalObj₀.from Δ[1] ≫
           (horn 2 1).ι ▷ Δ[0] ≫ e := by
-  let p := (pre (horn 2 1).ι).app Q
-  have he : curry d ≫ p = curry e ≫ p := by
-    apply uncurry_injective
-    unfold p
-    rw [uncurry_pre_app, uncurry_pre_app, uncurry_curry, uncurry_curry]
-    apply (horn₂₁.isPushout.map (tensorRight Δ[0])).hom_ext
-    · change horn₂₁.ι₀₁ ▷ _ ≫ _ = horn₂₁.ι₀₁ ▷ _ ≫ _
-      rwa [← Category.assoc, ← Category.assoc _ _ e, ← comp_whiskerRight, horn.ι_ι]
-    · change horn₂₁.ι₁₂ ▷ _ ≫ _ = horn₂₁.ι₁₂ ▷ _ ≫ _
-      rwa [← Category.assoc, ← Category.assoc _ _ e, ← comp_whiskerRight, horn.ι_ι]
-  obtain ⟨W, w₀, w₁, hw⟩ := exists_coherentHomotopy_over_of_rlp_monomorphisms
-    lift_horn he (rfl : curry e ≫ p = _)
+  obtain ⟨W, w₀, w₁, hw⟩ := relative_spine d e h₂ h₀
   let i := lift (stdSimplex.isTerminalObj₀.from (Δ[1] : SSet.{v}))
     (SSet.yonedaEquiv.symm coherentIso.hom.edge)
   have i₀ : stdSimplex.δ 1 ≫ i = lift (𝟙 _) (SSet.const coherentIso.x₀) := by
@@ -227,7 +243,7 @@ theorem compare [Q.Quasicategory] {A B : Δ[1] ⊗ T ⟶ Q}
       ← Category.assoc (horn₂₁.ι₁₂ ▷ _), ← comp_whiskerRight, horn.ι_ι, fixed_side t.d₀,
       fixed, CartesianMonoidalCategory.whiskerLeft_fst_assoc] at h
     exact h
-  obtain ⟨p, hp⟩ := long (fixed_start _ a) (fixed_end _ b) H hA hB
+  obtain ⟨p, hp⟩ := exists_diagonal (fixed_start _ a) (fixed_end _ b) H hA hB
   refine ⟨⟨p, ?_, ?_, H, hstart, hend, hA, hB, hp⟩⟩
   · apply (cylinderMappingFiberHomEquiv _ _).injective
     apply Subtype.ext
