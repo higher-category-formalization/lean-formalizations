@@ -6,6 +6,7 @@ public import LeanFormalizations.Quasicategories.OvercategoryRelativeRightFibrat
 import LeanFormalizations.Quasicategories.RelativeSliceOpposite
 import LeanFormalizations.Quasicategories.OvercategoryRelativeAnodyne
 import LeanFormalizations.Quasicategories.RightFibrationBaseChangeReflection
+import LeanFormalizations.Quasicategories.StandardSimplexVertexRestriction
 
 /-!
 # Lifting along relative overcategory restrictions over a fixed parameter
@@ -113,24 +114,6 @@ theorem isPullback_relativeOvercategoryRestrictionWithParameter
   rw [← hj]
   exact isPullback_relativeComparison_baseChange _ β _ _ t
     (leftJoinExtensionsRestrict_postcomp k s q) hA hB
-
-/-- The first projection of a simplicial pullback is surjective on vertices
-when the opposite leg is surjective on vertices. -/
-private theorem surjective_vertices_of_isPullback {A B P Z : SSet.{u}}
-    {a : P ⟶ A} {b : P ⟶ B} {f : A ⟶ Z} {g : B ⟶ Z}
-    (pb : IsPullback a b f g) (hg : Function.Surjective (g.app (op ⦋0⦌))) :
-    Function.Surjective (a.app (op ⦋0⦌)) := by
-  intro x
-  obtain ⟨y, hy⟩ := hg (f.app (op ⦋0⦌) x)
-  let xv : (Δ[0] : SSet.{u}) ⟶ A := SSet.yonedaEquiv.symm x
-  let yv : (Δ[0] : SSet.{u}) ⟶ B := SSet.yonedaEquiv.symm y
-  have w : xv ≫ f = yv ≫ g := by
-    apply SSet.yonedaEquiv.injective
-    rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_comp]
-    simpa only [xv, yv, Equiv.apply_symm_apply] using hy.symm
-  refine ⟨SSet.yonedaEquiv (pb.lift xv yv w), ?_⟩
-  rw [← SSet.yonedaEquiv_comp, pb.lift_fst]
-  exact Equiv.apply_symm_apply _ _
 
 /-- Restriction along a monomorphism over a fixed parameter is a right
 fibration when the ambient map is an inner fibration. -/

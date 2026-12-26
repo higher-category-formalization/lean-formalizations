@@ -1,7 +1,7 @@
 module
 
 public import LeanFormalizations.Quasicategories.CovariantMappingSimplexQuasiEquivalenceRestriction
-public import LeanFormalizations.Quasicategories.SimplicialPullbackComparisonSimplexTests
+public import LeanFormalizations.Quasicategories.SimplicialPullbackComparisonSimplexCriterion
 
 /-!
 # Detecting categorical equivalences of mapping simplex base changes

@@ -1,6 +1,6 @@
 module
 
-import LeanFormalizations.InfinityCosmos.PrescribedAdjunctionEligibility
+import LeanFormalizations.InfinityCosmos.AdjunctionTriangleSpaces
 import LeanFormalizations.CompleteSegalSpaces.ModelCosmologicalBiequivalence
 import Mathlib.CategoryTheory.SingleObj
 
@@ -101,6 +101,72 @@ theorem sameLabel (X : SSet.QCat.{0}) :
   intro a
   exact (nerveEligibility (𝟙 _) (𝟙 _) a.unit a.counit).2.2.mp ⟨a, rfl, rfl⟩
 
+section Joint
+
+open Quasicategories
+
+private abbrev nerveArrow {A B : SSet.QCat.{0}} (u : of A ⟶ of B) :
+    of (E.obj A) ⟶ of (E.obj B) := N.map u
+
+open MonoidalCategory AdjunctionTriangles in
+/-- The two fixed-boundary spaces compare under the coherent nerve on arbitrary
+unit and counit candidates, before any assumption of eligibility. -/
+theorem nerveTriangleSpaces
+    (η : (sHom X X).Edge (homEquiv' X X (𝟙 (of X))) (homEquiv' X X (f ≫ g)))
+    (ε : (sHom Y Y).Edge (homEquiv' Y Y (g ≫ f)) (homEquiv' Y Y (𝟙 (of Y)))) :
+    HasSimplicialHomotopyInverse (leftMap f g η ε E ⊗ₘ rightMap f g η ε E) :=
+  hasSimplicialHomotopyInverse_pairMap f g η ε E (localEquivalence X Y) (localEquivalence Y X)
+
+open MonoidalCategory in
+/-- The coherent nerve detects simultaneous fillability for the two actual
+image representatives, including the changes of endpoints. -/
+theorem nerveTriangleFillers
+    (z : ((eligibleUnitRepresentatives f g : SSet) ⊗
+      (eligibleCounitRepresentatives f g : SSet)) _⦋0⦌) :
+    HasAdjunctionTriangles f g z ↔
+      HasAdjunctionTriangles (nerveArrow f) (nerveArrow g)
+        (((eligibleUnitRepresentativesMap E f g (localEquivalence X X) (localEquivalence X Y)
+          (localEquivalence Y X) (localEquivalence Y Y)) ⊗ₘ
+          (eligibleCounitRepresentativesMap E f g (localEquivalence X X) (localEquivalence X Y)
+          (localEquivalence Y X) (localEquivalence Y Y))).app _ z) :=
+  hasAdjunctionTriangles_map_iff f g E (localEquivalence X X) (localEquivalence X Y)
+    (localEquivalence Y X) (localEquivalence Y Y) z
+
+private abbrev jointMap :
+    (jointAdjunctionRepresentatives f g : SSet) ⟶
+      (jointAdjunctionRepresentatives (nerveArrow f) (nerveArrow g) : SSet) :=
+  jointAdjunctionRepresentativesMap f g E (localEquivalence X X) (localEquivalence X Y)
+    (localEquivalence Y X) (localEquivalence Y Y)
+
+/-- The coherent nerve compares the joint locus for any fixed arrows. -/
+theorem nerveJointComparison : HasSimplicialHomotopyInverse (jointMap f g) :=
+  hasSimplicialHomotopyInverse_jointAdjunctionRepresentativesMap f g E
+    (localEquivalence X X) (localEquivalence X Y) (localEquivalence Y X) (localEquivalence Y Y)
+
+/-- The comparison carries the entire represented adjunction to its image. -/
+theorem nerveJointComponents (c : SSet.π₀ (jointAdjunctionRepresentatives f g : SSet)) :
+    jointAdjunctionComponentsEquiv (nerveArrow f) (nerveArrow g)
+      (SSet.mapπ₀ (jointMap f g) c) =
+        N.mapAdjunction (jointAdjunctionComponentsEquiv f g c) :=
+  jointAdjunctionRepresentativesMap_components f g E
+    (localEquivalence X X) (localEquivalence X Y) (localEquivalence Y X) (localEquivalence Y Y) c
+
+/-- An actual pair of vertices maps to the component of the transported identity
+adjunction, including both endpoint transports. -/
+theorem nerveJointIdentity (A : SSet.QCat.{0}) :
+    let i := 𝟙 (of A)
+    ∃ z : (jointAdjunctionRepresentatives i i : SSet) _⦋0⦌,
+      jointAdjunctionComponentsEquiv (nerveArrow i) (nerveArrow i)
+        (SSet.π₀.mk ((jointMap i i).app _ z)) = N.mapAdjunction (Bicategory.Adjunction.id (of A)) := by
+  intro i
+  let e := jointAdjunctionComponentsEquiv i i
+  obtain ⟨z, hz⟩ := SSet.π₀.mk_surjective (e.symm (Bicategory.Adjunction.id (of A)))
+  refine ⟨z, ?_⟩
+  rw [← SSet.mapπ₀_mk, nerveJointComponents, hz]
+  exact congrArg N.mapAdjunction (e.apply_symm_apply _)
+
+end Joint
+
 end
 
 section TwoElements
@@ -152,6 +218,15 @@ theorem separateButIncompatible :
   rw [hu, hc] at h
   have e := congrArg (fun z => z.toNatTrans.app (SingleObj.star Bool)) h
   exact Bool.noConfusion (show true = false from e)
+
+/-- Ordinary Cat control for the mixing condition on the right of
+`jointAdjunctionRepresentatives_eq_top_iff`. The two individually valid
+choices give an incompatible pair of cells. -/
+theorem mixingFails :
+    ¬ ∀ a b : Bicategory.Adjunction (𝟙 C) (𝟙 C),
+      ∃ d : Bicategory.Adjunction (𝟙 C) (𝟙 C), d.unit = a.unit ∧ d.counit = b.counit := by
+  intro h
+  exact separateButIncompatible.2.2 (h (Bicategory.Adjunction.id C) twisted)
 
 end TwoElements
 end LeanFormalizations.PrescribedAdjunctionEligibilityTests
