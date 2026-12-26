@@ -257,6 +257,14 @@ public def contractionEdgeAt {X : SSet.{u}} (v : X _⦋0⦌)
     (a : SSet.Homotopy (𝟙 X) (SSet.const v)) : SSet.Edge v v :=
   Classical.choose (cisinski4310_original_cylinder_component v a)
 
+/-- The edge at the contraction point represents the restriction of the
+original cylinder to that point. -/
+public theorem contractionEdgeAt_yonedaEquiv_symm {X : SSet.{u}} (v : X _⦋0⦌)
+    (a : SSet.Homotopy (𝟙 X) (SSet.const v)) :
+    SSet.yonedaEquiv.symm (contractionEdgeAt v a).edge =
+      lift (SSet.const v) (𝟙 (Δ[1] : SSet.{u})) ≫ a.h :=
+  Classical.choose_spec (cisinski4310_original_cylinder_component v a)
+
 /-- If a contraction to a vertex has identity class at that vertex in the
 homotopy category, then the vertex inclusion is right anodyne. -/
 public theorem rightAnodyneExtensions_of_homotopyIdentityContraction
@@ -267,7 +275,7 @@ public theorem rightAnodyneExtensions_of_homotopyIdentityContraction
     rightAnodyneExtensions (SSet.const v : (Δ[0] : SSet.{u}) ⟶ X) := by
   let e := contractionEdgeAt v a
   have he : SSet.yonedaEquiv.symm e.edge = localPointPath v a :=
-    Classical.choose_spec (cisinski4310_original_cylinder_component v a)
+    contractionEdgeAt_yonedaEquiv_symm v a
   obtain ⟨T⟩ := compStruct_of_homotopyIdentity e ha
   let μ : (Δ[2] : SSet.{u}) ⟶ X := SSet.yonedaEquiv.symm T.simplex
   have h₀₁ : SSet.stdSimplex.δ (2 : Fin 3) ≫ μ = SSet.const v := by
