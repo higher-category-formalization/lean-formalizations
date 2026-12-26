@@ -716,7 +716,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 A.1.1,Definition,A.1,406,392,reused,CategoryTheory.CartesianMonoidalCategory | CategoryTheory.MonoidalClosed,Chosen finite products with right adjoints to left tensor functors.
 A.1.2,Lemma,A.1,406,392,planned,,
 A.1.4,Example,A.1,407,393,planned,,
-A.1.5,Definition,A.1,407,393,planned,,
+A.1.5,Definition,A.1,407,393,reused,CategoryTheory.coyoneda | CategoryTheory.SemiCartesianMonoidalCategory.isTerminalTensorUnit,"The actual underlying-set functor is covariant Hom out of the chosen terminal object: coyoneda.obj (op (𝟙_ V)), acting by postcomposition."
 A.1.6,Lemma,A.1,407,393,planned,,
 A.1.7,Lemma,A.1,408,394,planned,,
 A.1.9,Remark,A.1,408,394,planned,,
