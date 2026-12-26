@@ -882,3 +882,4 @@ import LeanFormalizations.Topology.PathCoverCompression
 import LeanFormalizations.Topology.DiskAttachmentConnectivity
 import LeanFormalizations.Quasicategories.SectionSpaceFunctorOver
 import LeanFormalizations.InfinityCosmos.AdjunctionHornFamilies
+import LeanFormalizations.InfinityCosmos.CounitTriangleChoices
