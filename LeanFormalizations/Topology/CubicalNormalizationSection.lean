@@ -1,6 +1,6 @@
 /-
 Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+Released under Apache 2.0 license as described in LICENSES/TauCeti-Apache-2.0.txt.
 Authors: The Tau Ceti contributors
 
 Adapted from Tau Ceti, Singular/Cubical/Normalization.lean,

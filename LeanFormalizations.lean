@@ -818,3 +818,4 @@ import LeanFormalizations.Topology.CoherentCubeCompression
 import LeanFormalizations.Topology.RelativeCubeIntegralClass
 import LeanFormalizations.Topology.RelativeHurewicz
 import LeanFormalizations.Topology.RelativeCubicalCompressionChains
+import LeanFormalizations.Topology.CubicalSingularComparison
