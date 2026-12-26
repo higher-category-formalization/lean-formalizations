@@ -68,7 +68,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.3.4,Proposition,1.3,42,28,planned,,
 1.3.5,Example,1.3,43,29,planned,,
 1.3.6,Non-Example,1.3,43,29,planned,,
-1.3.7,Non-Example,1.3,43,29,planned,,"Partial. Universal property of the core, missing full non-example about cosmological limits."
+1.3.7,Non-Example,1.3,43,29,planned,SSet.not_exists_walkingArrowCoreMap_fixingEndpoints,Partial. The walking-arrow nerve admits no simplicial map into its core fixing its two vertices under inclusion. The ordinary adjunction and preservation clauses are not formalized here.
 1.3.8,Definition,1.3,43,29,proved,LeanFormalizations.CosmologicalFunctor.IsBiequivalence,Local equivalences and essential surjectivity up to representable equivalence.
 1.3.9,Example,1.3,44,30,planned,,Partial. CSS and QCat comparison but not all models in the example.
 1.3.10,Definition,1.3,44,30,planned,,
