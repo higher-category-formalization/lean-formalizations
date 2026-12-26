@@ -38,7 +38,7 @@ variable {n : ℕ}
 def split (n : ℕ) : (I^(Fin (n + 1))) ≃ₜ I × I^(Fin n) :=
   Homeomorph.ulift.{0}.symm.trans (splitFirst.{0} n)
 
-private theorem split_apply (x : I^(Fin (n + 1))) : split n x = (x 0, Fin.tail x) := rfl
+theorem split_apply (x : I^(Fin (n + 1))) : split n x = (x 0, Fin.tail x) := rfl
 
 /-- The top and side faces of the cube in product coordinates. -/
 @[expose] def openBox (n : ℕ) : Set (I × I^(Fin n)) :=
@@ -227,7 +227,7 @@ private theorem exists_openBox_homotopy [PathConnectedSpace X.pair.snd]
 
 /-- Normalize a full-boundary cube by a homotopy whose boundary stays in the actual
 embedded subspace. The representative has the specified basepoint. -/
-private theorem exists_homotopicWith_relGenLoop [PathConnectedSpace X.pair.snd]
+theorem exists_homotopicWith_relGenLoop [PathConnectedSpace X.pair.snd]
     (c : C(I^(Fin (n + 1)), X.pair.fst))
     (hc : MapsTo c (boundary (Fin (n + 1))) (range X.pair.map)) :
     ∃ p : RelGenLoop (Fin n) X,
