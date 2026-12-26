@@ -714,7 +714,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 12.3.ii,Exercise,12.3,401,387,planned,,
 12.3.iii,Exercise,12.3,401,387,planned,,
 A.1.1,Definition,A.1,406,392,reused,CategoryTheory.CartesianMonoidalCategory | CategoryTheory.MonoidalClosed,Chosen finite products with right adjoints to left tensor functors.
-A.1.2,Lemma,A.1,406,392,planned,,
+A.1.2,Lemma,A.1,406,392,planned,,"Named ordinary cartesian currying triangle with actual symmetry-transported parametrized adjunction and all three bottom naturalities; exact isolated producer and normal regression passed, full current-root package and native ledger gates pending."
 A.1.4,Example,A.1,407,393,planned,,
 A.1.5,Definition,A.1,407,393,planned,,
 A.1.6,Lemma,A.1,407,393,planned,,
