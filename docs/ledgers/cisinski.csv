@@ -36,7 +36,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.4.2,Definition,1.4,31,15,planned,,
 1.4.3,Notation,1.4,31,15,planned,,
 1.4.4,Example,1.4,31,15,planned,,
-1.4.5,Paragraph,1.4,31,15,planned,,
+1.4.5,Paragraph,1.4,31,15,planned,LeanFormalizations.Quasicategories.SimplexCoordinate.spine_succ_eq | LeanFormalizations.Quasicategories.SimplexCoordinate.spine_le_iff,Partial: the positive-dimensional spine formula (1.4.5.4) and its inclusion test. Not the whole paragraph.
 1.4.6,Paragraph,1.4,32,16,planned,,
 1.4.7,Definition,1.4,32,16,planned,,
 1.4.8,Remark,1.4,33,17,planned,,

@@ -786,7 +786,7 @@ A.6.17,Definition,A.6,426,412,planned,,
 A.6.18,Remark,A.6,426,412,planned,,
 A.6.19,Lemma,A.6,426,412,planned,,
 A.6.20,Proposition,A.6,427,413,planned,,
-A.6.i,Exercise,A.6,427,413,planned,,
+A.6.i,Exercise,A.6,427,413,planned,LeanFormalizations.Quasicategories.SimplexCoordinate.spine_succ_eq | LeanFormalizations.Quasicategories.SimplexCoordinate.restrictionEquiv,Partial: maps from the spine into a standard simplex are determined by an ordinal map. No general weighted-limit computation for arbitrary simplicial sets or boundaries.
 A.6.ii,Exercise,A.6,427,413,planned,,
 A.6.iii,Exercise,A.6,427,413,planned,,
 A.6.iv,Exercise,A.6,427,413,planned,,
