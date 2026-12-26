@@ -50,21 +50,25 @@ namespace EilenbergZilber
 
 variable {A : Type u} [Category.{v} A] (E : EilenbergZilber A)
 
-private theorem degree_eq_of_identity {a b : A} {f : a ⟶ b} (hf : identities A f) :
+/-- An actual identity has the same degree at source and target. -/
+theorem degree_eq_of_identity {a b : A} {f : a ⟶ b} (hf : identities A f) :
     E.degree a = E.degree b := by cases hf; rfl
 
-private theorem degree_le_of_positive {a b : A} {f : a ⟶ b} (hf : E.positive f) :
+/-- Positive maps weakly increase degree. -/
+theorem degree_le_of_positive {a b : A} {f : a ⟶ b} (hf : E.positive f) :
     E.degree a ≤ E.degree b := by
   by_cases hi : identities A f
   · exact le_of_eq (E.degree_eq_of_identity hi)
   · exact le_of_lt (E.positive_degree f hf hi)
 
-private theorem eqToHom_of_identity {a b : A} {f : a ⟶ b} (hf : identities A f) :
+/-- An identity between named objects determines an equality of those objects. -/
+theorem eqToHom_of_identity {a b : A} {f : a ⟶ b} (hf : identities A f) :
     ∃ h : a = b, f = eqToHom h := by
   cases hf
   exact ⟨rfl, rfl⟩
 
-private theorem eq_id_of_identity {a : A} {f : a ⟶ a} (hf : identities A f) :
+/-- The identity property on an endomorphism gives the literal identity map. -/
+theorem eq_id_of_identity {a : A} {f : a ⟶ a} (hf : identities A f) :
     f = 𝟙 a := by
   obtain ⟨h, e⟩ := eqToHom_of_identity hf
   simpa using e
@@ -140,14 +144,22 @@ private theorem restrict_section_eq (F : Aᵒᵖ ⥤ Type w) {a b c : A} {x : F.
     (hs : s ≫ p = 𝟙 b) : restrict F (s ≫ q) z = y := by
   rw [restrict_comp, hq, ← hp, ← restrict_comp, hs, restrict_id]
 
-private theorem unique_decomposition (F : Aᵒᵖ ⥤ Type w) {a : A} {x : F.obj (op a)}
-    (P Q : E.Decomposition F x) : P = Q := by
+/-- If restrictions along the actual sections of each negative map recover the
+other generator, the original elements and their dependent decompositions
+are equal. -/
+theorem decomposition_eq_of_section_comparisons (F : Aᵒᵖ ⥤ Type w) {a : A}
+    {x₀ x₁ : F.obj (op a)} (P : E.Decomposition F x₀) (Q : E.Decomposition F x₁)
+    (comparePQ : ∀ (s : P.shape ⟶ a), s ≫ P.degeneracy = 𝟙 P.shape →
+      restrict F (s ≫ Q.degeneracy) Q.generator = P.generator)
+    (compareQP : ∀ (s : Q.shape ⟶ a), s ≫ Q.degeneracy = 𝟙 Q.shape →
+      restrict F (s ≫ P.degeneracy) P.generator = Q.generator) :
+    ∃ h : x₀ = x₁, h ▸ P = Q := by
   obtain ⟨b, p, y, hp, hy, hx⟩ := P
   obtain ⟨c, q, z, hq, hz, hw⟩ := Q
   have forward (s : b ⟶ a) (hs : s ≫ p = 𝟙 b) : E.positive (s ≫ q) :=
-    E.positive_of_restrict_nondegenerate F _ hy (restrict_section_eq F hx hw hs)
+    E.positive_of_restrict_nondegenerate F _ hy (comparePQ s hs)
   have backward (s : c ⟶ a) (hs : s ≫ q = 𝟙 c) : E.positive (s ≫ p) :=
-    E.positive_of_restrict_nondegenerate F _ hz (restrict_section_eq F hw hx hs)
+    E.positive_of_restrict_nondegenerate F _ hz (compareQP s hs)
   obtain ⟨⟨s, hs⟩⟩ := (E.negative_split _ hp).exists_splitEpi
   obtain ⟨⟨t, ht⟩⟩ := (E.negative_split _ hq).exists_splitEpi
   have hd : E.degree b = E.degree c :=
@@ -165,10 +177,21 @@ private theorem unique_decomposition (F : Aᵒᵖ ⥤ Type w) {a : A} {x : F.obj
   have hpq := E.negative_eq_of_same_sections hp hq (fun r ↦
     ⟨shares forward r, shares backward r⟩)
   subst q
-  have hzy := restrict_section_eq F hx hw hs
+  have hzy := comparePQ s hs
   rw [hs, restrict_id] at hzy
+  change z = y at hzy
   subst z
+  refine ⟨hx.symm.trans hw, ?_⟩
+  cases hx
+  cases hw
   rfl
+
+private theorem unique_decomposition (F : Aᵒᵖ ⥤ Type w) {a : A} {x : F.obj (op a)}
+    (P Q : E.Decomposition F x) : P = Q := by
+  obtain ⟨h, hpq⟩ := E.decomposition_eq_of_section_comparisons F P Q
+    (fun _ hs ↦ restrict_section_eq F P.restrict_eq Q.restrict_eq hs)
+    (fun _ hs ↦ restrict_section_eq F Q.restrict_eq P.restrict_eq hs)
+  exact hpq
 
 /-- Cisinski 1.3.6. A presheaf section has a unique decomposition into a
 negative map and a nondegenerate section. The identity is allowed as the
