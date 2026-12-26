@@ -118,6 +118,19 @@ theorem compose [Q.Quasicategory] (a b : Δ[1] ⊗ T ⟶ Q)
   obtain ⟨m, hm⟩ := exists_diagonal ha hb d h₂ h₀
   exact ⟨⟨m, d, h₂, h₀, hm⟩⟩
 
+/-- Agreement on the two short edges is agreement on the spine. -/
+theorem spine_eq {d e : Δ[2] ⊗ T ⟶ Q}
+    (h₂ : stdSimplex.δ 2 ▷ T ≫ d = stdSimplex.δ 2 ▷ T ≫ e)
+    (h₀ : stdSimplex.δ 0 ▷ T ≫ d = stdSimplex.δ 0 ▷ T ≫ e) :
+    curry d ≫ (pre (horn 2 1).ι).app Q = curry e ≫ (pre (horn 2 1).ι).app Q := by
+  apply uncurry_injective
+  rw [uncurry_pre_app, uncurry_pre_app, uncurry_curry, uncurry_curry]
+  apply (horn₂₁.isPushout.map (tensorRight T)).hom_ext
+  · change horn₂₁.ι₀₁ ▷ _ ≫ _ = horn₂₁.ι₀₁ ▷ _ ≫ _
+    rwa [← Category.assoc, ← Category.assoc _ _ e, ← comp_whiskerRight, horn.ι_ι]
+  · change horn₂₁.ι₁₂ ▷ _ ≫ _ = horn₂₁.ι₁₂ ▷ _ ≫ _
+    rwa [← Category.assoc, ← Category.assoc _ _ e, ← comp_whiskerRight, horn.ι_ι]
+
 /-- The comparison of two triangle families can be made constant over their common spine. -/
 theorem relative_spine [Q.Quasicategory]
     (d e : Δ[2] ⊗ T ⟶ Q)
@@ -128,15 +141,7 @@ theorem relative_spine [Q.Quasicategory]
       lift (𝟙 T) (SSet.const coherentIso.x₁) ≫ W = curry e ∧
       W ≫ (pre (horn 2 1).ι).app Q = fst _ _ ≫ curry e ≫ (pre (horn 2 1).ι).app Q := by
   let p := (pre (horn 2 1).ι).app Q
-  have he : curry d ≫ p = curry e ≫ p := by
-    apply uncurry_injective
-    unfold p
-    rw [uncurry_pre_app, uncurry_pre_app, uncurry_curry, uncurry_curry]
-    apply (horn₂₁.isPushout.map (tensorRight T)).hom_ext
-    · change horn₂₁.ι₀₁ ▷ _ ≫ _ = horn₂₁.ι₀₁ ▷ _ ≫ _
-      rwa [← Category.assoc, ← Category.assoc _ _ e, ← comp_whiskerRight, horn.ι_ι]
-    · change horn₂₁.ι₁₂ ▷ _ ≫ _ = horn₂₁.ι₁₂ ▷ _ ≫ _
-      rwa [← Category.assoc, ← Category.assoc _ _ e, ← comp_whiskerRight, horn.ι_ι]
+  have he : curry d ≫ p = curry e ≫ p := spine_eq h₂ h₀
   exact exists_coherentHomotopy_over_of_rlp_monomorphisms lift_horn he (rfl : curry e ≫ p = _)
 
 private theorem stationary_spine [Q.Quasicategory]
