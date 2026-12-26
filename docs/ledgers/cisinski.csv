@@ -41,7 +41,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.4.7,Definition,1.4,32,16,planned,,
 1.4.8,Remark,1.4,33,17,planned,,
 1.4.9,Proposition,1.4,33,17,proved,LeanFormalizations.Quasicategories.hoFunctor_twoSkeletonInclusion_isIso | LeanFormalizations.Quasicategories.twoSkeletonHomotopyCategoryIso_hom,"For every simplicial set, the actual inclusion of the inclusive two-skeleton induces an isomorphism of homotopy categories. The forward map of the packaged isomorphism is the functor induced by this inclusion."
-1.4.10,Paragraph,1.4,33,17,planned,,
+1.4.10,Paragraph,1.4,33,17,planned,,"Actual Grothendieck-Segal restriction property for arbitrary raw simplicial sets and every n >= 2, with literal consecutive-edge face union and its inclusion. Scoped native provider chain, producer, ordinary leaf client and direct axiom audit passed; current aggregate root/build/ledger gates pending."
 1.4.11,Proposition,1.4,33,17,planned,,Partial. Essential image characterization additionally required.
 1.4.12,Remark,1.4,34,18,planned,,
 1.4.13,Proposition,1.4,34,18,planned,,
