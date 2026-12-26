@@ -875,7 +875,7 @@ C.1.iii,Exercise,C.1,466,452,planned,,
 C.1.iv,Exercise,C.1,466,452,planned,,
 C.2.1,Definition,C.2,466,452,reused,CategoryTheory.MorphismProperty.llp | CategoryTheory.MorphismProperty.rlp,Both orthogonals for arbitrary morphism classes.
 C.2.2,Example,C.2,467,453,planned,,
-C.2.3,Lemma,C.2,467,453,planned,,"Partial. Closure for particular lifting classes, not the entire general lemma."
+C.2.3,Lemma,C.2,467,453,planned,LeanFormalizations.CategoryTheory.rlp_op_eq_llp | LeanFormalizations.CategoryTheory.rlp_of_inverseTransfiniteComposition | LeanFormalizations.CategoryTheory.rlp_inverseTower_projection,"Partial. Actual continuous inverse transfinite projection clause for an arbitrary right lifting class, interpreting towers as transfinite composites as in C.1.1 fn. 2. The first five closure properties have pinned Mathlib providers; review of their full source packaging remains pending. No arbitrary discontinuous tower or arrow-limit closure is asserted."
 C.2.4,Definition,C.2,467,453,planned,,
 C.2.5,Definition,C.2,467,453,reused,CategoryTheory.MorphismProperty.IsWeakFactorizationSystem,Factorizations and both equalities of lifting classes.
 C.2.6,Lemma,C.2,468,454,planned,,
@@ -886,7 +886,7 @@ C.2.11,Lemma,C.2,472,458,planned,,
 C.2.12,Remark,C.2,472,458,planned,,
 C.2.13,Lemma,C.2,472,458,planned,,
 C.2.15,Remark,C.2,473,459,planned,,
-C.2.i,Exercise,C.2,473,459,planned,,
+C.2.i,Exercise,C.2,473,459,planned,LeanFormalizations.CategoryTheory.rlp_of_inverseTransfiniteComposition | LeanFormalizations.CategoryTheory.rlp_inverseTower_projection,"Partial. The continuous inverse transfinite projection part of Lemma C.2.3 is proved, retaining the supplied limiting cone and actual first projection. No full exercise or alternative tower-closure credit."
 C.2.ii,Exercise,C.2,473,459,reused,CategoryTheory.RetractArrow.ofLeftLiftingProperty | CategoryTheory.MorphismProperty.IsWeakFactorizationSystem.mk' | CategoryTheory.MorphismProperty.rlp_eq_of_wfs | CategoryTheory.MorphismProperty.llp_eq_of_wfs,The retract of the left factor is under the original domain. With factorization and lifting the two class equations are equivalent to retract stability of both classes.
 C.2.iii,Exercise,C.2,473,459,planned,,
 C.2.iv,Exercise,C.2,473,459,planned,,
