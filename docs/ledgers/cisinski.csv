@@ -45,7 +45,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.4.11,Proposition,1.4,33,17,planned,,Partial. Essential image characterization additionally required.
 1.4.12,Remark,1.4,34,18,planned,,
 1.4.13,Proposition,1.4,34,18,planned,,
-1.5.1,Definition,1.5,35,19,planned,,Partial. Inner horn criterion alone does not address remaining conventions on invertibility.
+1.5.1,Definition,1.5,35,19,proved,LeanFormalizations.Quasicategories.innerHornRestrictionSurjective | LeanFormalizations.Quasicategories.quasicategory_iff_innerHornRestrictionSurjective | LeanFormalizations.Quasicategories.hasSeparateInverseTriangles | LeanFormalizations.Quasicategories.separateInverseTriangles_iff_invStruct | LeanFormalizations.Quasicategories.infinityGroupoidSeparateInverseCondition | LeanFormalizations.Quasicategories.infinityGroupoidSeparateInverseCondition_iff | LeanFormalizations.Quasicategories.allHornRestrictionSurjective | LeanFormalizations.Quasicategories.kanComplex_iff_allHornRestrictionSurjective,"Covers the actual inner-horn restriction functions, two specified inverse triangles with potentially different backward edges, the infinity-groupoid condition, and every horn restriction in positive dimension for Kan complexes. The common-inverse comparison on a quasicategory preserves the first given edge and triangle."
 1.5.2,Remark,1.5,35,19,planned,,
 1.5.3,Example,1.5,35,19,reused,CategoryTheory.Nerve.quasicategory,"Nerve of any small category, same Mathlib instance as HTT 1.1.2.6."
 1.5.4,Proposition,1.5,35,19,reused,LeanFormalizations.Quasicategories.kanComplex_iff_quasicategory_and_isGroupoid,Forward implication gives a quasicategory with groupoid homotopy category.
