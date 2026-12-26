@@ -12,6 +12,7 @@ import LeanFormalizations.InfinityCosmos.LeibnizIsofibrations
 import LeanFormalizations.InfinityCosmos.CoherentBoundaryLeibnizLifting
 import LeanFormalizations.InfinityCosmos.QuasicategoryTowers
 import LeanFormalizations.InfinityCosmos.HomotopyTwoCategory
+import LeanFormalizations.InfinityCosmos.StrictCatEnrichment
 import LeanFormalizations.InfinityCosmos.Cotensor
 import LeanFormalizations.InfinityCosmos.SimplicialCotensorMaps
 import LeanFormalizations.InfinityCosmos.Basic
