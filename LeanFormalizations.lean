@@ -822,3 +822,5 @@ import LeanFormalizations.Quasicategories.Isofibrations
 import LeanFormalizations.Quasicategories.CoherentIntervalSimplices
 import LeanFormalizations.Topology.BasedRelativeCubes
 import LeanFormalizations.Topology.RelativeCubeBoundaryPair
+import LeanFormalizations.Topology.RelativeSingularHomotopy
+import LeanFormalizations.Topology.RelativeCubeHomologyClass
