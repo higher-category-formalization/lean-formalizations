@@ -120,7 +120,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.2.5,Lemma,2.2,62,48,planned,,
 2.2.7,Lemma,2.2,63,49,planned,,
 2.2.i,Exercise,2.2,63,49,planned,,
-2.2.ii,Exercise,2.2,63,49,planned,,
+2.2.ii,Exercise,2.2,63,49,planned,,Scoped native producer and ordinary regression and direct audit pass. Actual given left adjoint preserves supplied initial element and given right adjoint preserves supplied terminal element via literal composites with strict terminal-arrow uniqueness. Four standard-only declaration audits; current full package and sole-root consumer and Lean ledger gate and final independent head review remain pending.
 2.3.1,Definition,2.3,64,50,proved,LeanFormalizations.InfinityCosmos.DiagramLimits.diagrams | LeanFormalizations.InfinityCosmos.InternalDiagramRestriction.diagrams | LeanFormalizations.InfinityCosmos.DiagramLimits.constant | LeanFormalizations.InfinityCosmos.InternalDiagramRestriction.constant,Diagram categories and diagonal for external shapes and internal exponents.
 2.3.2,Definition,2.3,64,50,proved,LeanFormalizations.InfinityCosmos.DiagramLimits.HasLimitsOfShape | LeanFormalizations.InfinityCosmos.DiagramLimits.HasColimitsOfShape,Left and right adjoints to the diagonal for simplicial shapes.
 2.3.3,Lemma,2.3,65,51,planned,,
