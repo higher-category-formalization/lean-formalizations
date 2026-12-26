@@ -790,7 +790,7 @@ A.6.i,Exercise,A.6,427,413,planned,LeanFormalizations.Quasicategories.SimplexCoo
 A.6.ii,Exercise,A.6,427,413,planned,,
 A.6.iii,Exercise,A.6,427,413,planned,,
 A.6.iv,Exercise,A.6,427,413,planned,,
-A.7.1,Example,A.7,428,414,planned,,
+A.7.1,Example,A.7,428,414,reused,CategoryTheory.coyoneda_preservesLimits,"Represented hom-to-Type preserves all existing small limits, in particular finite products at the tensor unit."
 A.7.2,Example,A.7,428,414,planned,,
 A.7.3,Proposition,A.7,428,414,planned,,
 A.7.4,Remark,A.7,429,415,planned,,
@@ -800,7 +800,7 @@ A.7.7,Lemma,A.7,429,415,planned,,
 A.7.8,Proposition,A.7,430,416,planned,,
 A.7.9,Lemma,A.7,431,417,planned,,
 A.7.10,Example,A.7,432,418,planned,,
-A.7.i,Exercise,A.7,432,418,planned,,
+A.7.i,Exercise,A.7,432,418,reused,CategoryTheory.Functor.Monoidal.ofChosenFiniteProducts | CategoryTheory.NatTrans.IsMonoidal.of_cartesianMonoidalCategory,"Finite-product-preserving functor has the canonical strong monoidal structure and natural transformations between such functors are monoidal."
 A.7.ii,Exercise,A.7,432,418,planned,,
 B.1.1,Definition,B.1,433,419,reused,CategoryTheory.Bicategory | CategoryTheory.Bicategory.Strict,Strict bicategory presentation with trivial unit and associativity constraints.
 B.1.2,Definition,B.1,435,421,reused,CategoryTheory.Bicategory.whiskerLeft | CategoryTheory.Bicategory.whiskerRight,Iterated left and right whiskering.
