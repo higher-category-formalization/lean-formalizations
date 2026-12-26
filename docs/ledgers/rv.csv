@@ -890,7 +890,7 @@ C.2.i,Exercise,C.2,473,459,planned,,
 C.2.ii,Exercise,C.2,473,459,reused,CategoryTheory.RetractArrow.ofLeftLiftingProperty | CategoryTheory.MorphismProperty.IsWeakFactorizationSystem.mk' | CategoryTheory.MorphismProperty.rlp_eq_of_wfs | CategoryTheory.MorphismProperty.llp_eq_of_wfs,The retract of the left factor is under the original domain. With factorization and lifting the two class equations are equivalent to retract stability of both classes.
 C.2.iii,Exercise,C.2,473,459,planned,,
 C.2.iv,Exercise,C.2,473,459,planned,,
-C.2.v,Exercise,C.2,473,459,planned,,
+C.2.v,Exercise,C.2,473,459,planned,,"Exercise C.2.v: scoped warning-fatal native producer; separate ordinary regression; direct audit 8 checks and 8 standard-only axioms on exact two public lifting-class receivers via both actual parametrized transposes (Hub #4437). Pending current full Shared build; sole-root consumer; Lean ledger; final current-head independent review and integration. Planned only."
 C.3.1,Definition,C.3,474,460,planned,,"Partial. Base class requires finite limits and colimits only, full two-WFS presentation not checked."
 C.3.2,Definition,C.3,474,460,reused,HomotopicalAlgebra.IsCofibrant | HomotopicalAlgebra.IsFibrant,Fibration to terminal and cofibration from initial as defining predicates.
 C.3.3,Definition,C.3,474,460,planned,,
