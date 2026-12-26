@@ -717,9 +717,9 @@ A.1.1,Definition,A.1,406,392,reused,CategoryTheory.CartesianMonoidalCategory | C
 A.1.2,Lemma,A.1,406,392,planned,,
 A.1.4,Example,A.1,407,393,planned,,
 A.1.5,Definition,A.1,407,393,planned,,
-A.1.6,Lemma,A.1,407,393,reused,CategoryTheory.MonoidalClosed.curryHomEquiv' | CategoryTheory.MonoidalClosed.curry' | CategoryTheory.MonoidalClosed.uncurry',"The inverse of the closure bijection identifies arrows from the tensor unit into the actual internal hom with ordinary source arrows."
+A.1.6,Lemma,A.1,407,393,planned,,"Scoped modern warning-fatal ordinary check of pinned curryHomEquiv', curry' and uncurry': original unit order, transpose formula, inverse equations and moving Bool controls. Exact RVTerminalUnitExponential regression verified; full current package, native ledger and formal review/integration pending."
 A.1.7,Lemma,A.1,408,394,planned,,
-A.1.9,Remark,A.1,408,394,reused,CategoryTheory.MonoidalClosed.unitNatIso | CategoryTheory.MonoidalClosed.unitIsoSelf,"Internal hom out of the tensor unit is naturally the identity functor; specializes to exponent by the terminal object."
+A.1.9,Remark,A.1,408,394,planned,,"Scoped modern warning-fatal ordinary check of pinned unitNatIso and unitIsoSelf: actual natural isomorphism, naturality and component readback with distinct unit labels. Exact RVTerminalUnitExponential regression verified; full current package, native ledger and formal review/integration pending."
 A.1.i,Exercise,A.1,408,394,planned,,
 A.1.ii,Exercise,A.1,408,394,planned,,
 A.2.1,Definition,A.2,409,395,reused,CategoryTheory.EnrichedCategory,Monoidal specialization to cartesian base with reversed tensor convention via symmetry.
