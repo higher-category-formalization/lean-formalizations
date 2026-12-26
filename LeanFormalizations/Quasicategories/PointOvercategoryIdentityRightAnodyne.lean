@@ -8,9 +8,10 @@ import LeanFormalizations.Quasicategories.SimplicialJoinStdNaturality
 /-!
 # The identity point of an arbitrary simplicial overcategory
 
-Cisinski, *Higher Categories and Homotopical Algebra*, Corollary 4.3.8.
+[Cisinski, Corollary 4.3.8, printed p. 150](https://cisinski.app.uni-regensburg.de/CatLR.pdf#page=166),
+with finality as in Remark 4.3.2.
 The contraction is relative to the identity cone and uses only simplex
-operators, without assuming that the ambient simplicial set is fibrant.
+operators, for an arbitrary simplicial set.
 -/
 
 public section
