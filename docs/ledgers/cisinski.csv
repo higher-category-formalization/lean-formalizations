@@ -243,7 +243,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.4.8,Proposition,3.4,115,99,planned,,
 3.4.9,Paragraph,3.4,116,100,planned,,
 3.4.10,Paragraph,3.4,117,101,planned,,
-3.4.11,Proposition,3.4,117,101,planned,,
+3.4.11,Proposition,3.4,117,101,planned,,Actual arbitrary augmented join degreewise coproduct including the empty ordinal via Cisinski3411.literalAugmentedJoinDegreeEquiv with canonical summands and both-input naturality; scoped permanent producer and ordinary-import regression plus seven public-name standard-axiom audits pass pinned Lean. Full current package/root/ledger and final independent formal review remain pending.
 3.4.12,Paragraph,3.4,117,101,planned,,
 3.4.13,Proposition,3.4,118,102,planned,,
 3.4.14,Paragraph,3.4,118,102,planned,,
