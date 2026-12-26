@@ -35,7 +35,7 @@ namespace Cube
 
 variable {n : ℕ}
 
-def split (n : ℕ) : (I^(Fin (n + 1))) ≃ₜ I × I^(Fin n) :=
+@[expose] def split (n : ℕ) : (I^(Fin (n + 1))) ≃ₜ I × I^(Fin n) :=
   Homeomorph.ulift.{0}.symm.trans (splitFirst.{0} n)
 
 theorem split_apply (x : I^(Fin (n + 1))) : split n x = (x 0, Fin.tail x) := rfl
