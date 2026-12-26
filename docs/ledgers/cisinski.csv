@@ -192,7 +192,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.1.17,Paragraph,3.1,97,81,planned,,
 3.1.18,Proposition,3.1,97,81,planned,,Partial. Preservation of anodyne maps verified. Full arbitrary mono component not identified.
 3.1.19,Proposition,3.1,98,82,reused,LeanFormalizations.Quasicategories.isIso_toKanHomotopyCategory_map_sdLastVertex,Last-vertex map for any simplicial set is invertible after Kan localization.
-3.1.20,Lemma,3.1,98,82,planned,,
+3.1.20,Lemma,3.1,98,82,planned,,Literal original left-interval precomposition homotopy for arbitrary raw simplicial sets with exact supplied cylinder and both endpoint readbacks; canonical producer and ten moving regression examples and eighteen standard-only audits passed scoped Lean (Hub #4378). Current full package and sole-root and Lean ledger and final exact-head review pending.
 3.1.21,Proposition,3.1,99,83,reused,LeanFormalizations.Quasicategories.isIso_toKanHomotopyCategory_map_exUnit,"Unit into Ex for arbitrary simplicial sets, expressed by inversion in the Kan homotopy category."
 3.1.22,Paragraph,3.1,100,84,planned,,Partial. Construction and unit covered. Checks on every iterate preserving both classes not identified.
 3.1.23,Proposition,3.1,101,85,planned,,"Partial. One-step fibration and filtered argument, no joint Ex infinity preservation theorem located."
