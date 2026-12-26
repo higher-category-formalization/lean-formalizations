@@ -20,12 +20,12 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.2.5,Notation,1.2,24,8,planned,,
 1.2.6,Proposition,1.2,25,9,planned,,
 1.2.7,Example,1.2,25,9,planned,,
-1.3.1,Definition,1.3,26,10,planned,,
+1.3.1,Definition,1.3,26,10,proved,LeanFormalizations.EilenbergZilber,The two wide subcategories and degree carry EZ0–EZ3 with strict factorization and the actual sets of sections.
 1.3.2,Example,1.3,26,10,planned,,
 1.3.3,Example,1.3,26,10,planned,,
 1.3.4,Example,1.3,26,10,planned,,
 1.3.5,Definition,1.3,26,10,planned,,
-1.3.6,Lemma,1.3,27,11,planned,,
+1.3.6,Lemma,1.3,27,11,proved,LeanFormalizations.EilenbergZilber.existsUnique_decomposition,Every presheaf section has a unique negative map and nondegenerate generator. The identity map is allowed.
 1.3.7,Notation,1.3,27,11,planned,,
 1.3.8,Theorem,1.3,27,11,planned,,
 1.3.9,Definition,1.3,28,12,planned,,
