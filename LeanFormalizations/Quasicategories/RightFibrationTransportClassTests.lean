@@ -1,5 +1,6 @@
 module
 
+import LeanFormalizations.Quasicategories.RightFibrationComponentLocalization
 import LeanFormalizations.Quasicategories.RightFibrationTransportClass
 import LeanFormalizations.Quasicategories.RightFibrationLocalizedTransport
 
@@ -73,6 +74,23 @@ private theorem noPointAtTerminal
     show v ≫ pullback.snd _ _ = 𝟙 P from stdSimplex.isTerminalObj₀.hom_ext _ _,
     Category.id_comp, Category.id_comp, Category.comp_id] at h
   exact h
+
+-- Both total spaces are simplices. The missing terminal fiber still prevents
+-- the inclusion from becoming invertible in the ordinary RFib localization.
+private abbrev sourceRF : RightFibrationCategory B :=
+  ⟨Over.mk initialPoint, rightFibrations_initialPoint⟩
+private abbrev targetRF : RightFibrationCategory B := ⟨Over.mk (𝟙 B), rightFibrations.id_mem _⟩
+private abbrev inclusionRF : sourceRF ⟶ targetRF :=
+  ⟨Over.homMk initialPoint (Category.comp_id _)⟩
+
+example : ¬ IsIso ((SimplicialComponents.projection _).map inclusionRF) := by
+  intro h
+  have hw := (RightFibrationCategory.pointwiseEquivalences_iff_isIso_projection_map
+    inclusionRF).2 h
+  let v := stdSimplex.δ.{0} (0 : Fin 2) ≫ 𝟙 B
+  obtain ⟨r, _⟩ := hw v
+  let b : P ⟶ pullback (𝟙 B) v := pullback.lift v (𝟙 P) (by simp)
+  exact noPointAtTerminal (b ≫ r)
 
 -- Unlike terminal evaluation, reverse transport in a right fibration need not be invertible.
 private theorem reverseTransport_not_iso :
