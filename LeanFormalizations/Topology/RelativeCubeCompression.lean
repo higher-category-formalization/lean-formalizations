@@ -136,7 +136,7 @@ variable {X : BasedTopPair.{u}}
 
 /-- Lift the prescribed motion of the top and sides across the free face, within the
 actual subspace of the pair. -/
-private theorem exists_productBoundary_homotopy
+theorem exists_productBoundary_homotopy
     (g : C(I × I^(Fin n), X.pair.fst))
     (hg : MapsTo g (productBoundary n) (range X.pair.map))
     (B : C(I × ↥(openBox n), X.pair.snd))
