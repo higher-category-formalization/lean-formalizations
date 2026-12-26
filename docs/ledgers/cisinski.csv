@@ -27,7 +27,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.3.5,Definition,1.3,26,10,proved,LeanFormalizations.EilenbergZilber.Nondegenerate | LeanFormalizations.EilenbergZilber.skeletonLT | LeanFormalizations.EilenbergZilber.isGreatest_skeletonLT | LeanFormalizations.EilenbergZilber.existsUnique_skeletonLTMap | LeanFormalizations.EilenbergZilber.skeletonLTFunctor,Uses the actual maximal subpresheaf whose higher-degree sections are internally degenerate. The strict bound n + 1 gives the degree-n skeleton and its map is uniquely determined by the inclusions.
 1.3.6,Lemma,1.3,27,11,proved,LeanFormalizations.EilenbergZilber.existsUnique_decomposition,Every presheaf section has a unique negative map and nondegenerate generator. The identity map is allowed.
 1.3.7,Notation,1.3,27,11,proved,LeanFormalizations.EilenbergZilber.boundary | LeanFormalizations.EilenbergZilber.boundary_isGreatest_proper,The boundary consists of maps factoring through smaller degree and is the maximal proper sieve of the representable.
-1.3.8,Theorem,1.3,27,11,planned,,
+1.3.8,Theorem,1.3,27,11,proved,LeanFormalizations.EilenbergZilber.isPushout_relativeCellAttach | LeanFormalizations.EilenbergZilber.isPullback_relativeCellAttach,The actual representables of missing nondegenerate sections of degree n attach along the coproduct of their boundaries to the preceding relative skeleton. The same square is a pullback and the case n = 0 uses the empty lower skeleton.
 1.3.9,Definition,1.3,28,12,planned,,
 1.3.10,Corollary,1.3,28,12,planned,LeanFormalizations.Quasicategories.skeletalInduction,Special case for simplicial sets and an isomorphism-invariant object predicate. The general Eilenberg-Zilber indexing category is not treated.
 1.3.11,Remark,1.3,29,13,planned,,
