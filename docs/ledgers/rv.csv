@@ -136,7 +136,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.3.15,Proposition,2.3,69,55,planned,,
 2.3.i,Exercise,2.3,71,57,planned,,
 2.3.ii,Exercise,2.3,71,57,reused,LeanFormalizations.InfinityCosmos.AbsoluteLifting.restrictLeft | LeanFormalizations.InfinityCosmos.AbsoluteLifting.restrictRight,"Same proof as 2.3.6, separately numbered exercise."
-2.3.iii,Exercise,2.3,71,57,planned,,"Partial. Result obtained by transposition, exact specified pasting method unchecked."
+2.3.iii,Exercise,2.3,71,57,planned,LeanFormalizations.InfinityCosmos.AbsoluteLiftingAdjunction.isAbsoluteRightKanLift_pasting | LeanFormalizations.InfinityCosmos.AbsoluteLiftingAdjunction.counit_iff_isAbsoluteRightLift_pasting | LeanFormalizations.InfinityCosmos.AbsoluteLiftingAdjunction.pasting_desc_eq_existing,"Partial verification. Lemma 2.3.7 was obtained by transposition in #1016. AbsoluteLiftingAdjunction.isAbsoluteRightKanLift_pasting now proves the right-forward direction by direct pasting for the actual counit and arbitrary probes; the other three directions use the existing triangle/exchange proofs. Scoped warning-fatal Lean and moving factor regression passed; ordinary separate-module/root and full build/independent gate remain pending."
 2.3.iv,Exercise,2.3,71,57,planned,,
 2.3.v,Exercise,2.3,71,57,proved,LeanFormalizations.InfinityCosmos.FullyFaithfulLifting.isAbsKan_identityRightLift_iff_fullyFaithful | LeanFormalizations.InfinityCosmos.FullyFaithfulLifting.isAbsKan_identityLeftLift_iff_fullyFaithful,Both identities equivalent to full faithfulness.
 2.3.vi,Exercise,2.3,71,57,proved,LeanFormalizations.InfinityCosmos.AbsoluteLifting.isAbsKan_transportRight_iff,Transport of all three sides by isomorphism.
