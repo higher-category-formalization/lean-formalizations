@@ -8,7 +8,7 @@ import all LeanFormalizations.InfinityCosmos.JointTetrahedronFamilies
 /-!
 # Relative lifting of the two adjunction tetrahedra
 
-For [A2 lifts §2, rule 1](https://github.com/higher-category-formalization/directed-type-theory/blob/f003b1d560874d6623759042babd2cec0be2ade6/okf/phase2/06-adjunction/adjunction-lifts.md)
+For [A2 lifts §3, rule 1](https://github.com/higher-category-formalization/directed-type-theory/blob/f003b1d560874d6623759042babd2cec0be2ade6/okf/phase2/06-adjunction/adjunction-lifts.md)
 over the two triangles of *Elements* Definition 2.1.1, prescribe both target
 families and any already lifted subfamily. Lift the first tetrahedron over
 its horn, then the second over the full boundary containing the new 013 face.
