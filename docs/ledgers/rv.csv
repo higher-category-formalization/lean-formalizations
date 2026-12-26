@@ -59,7 +59,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.2.27,Lemma,1.2,40,26,planned,,
 1.2.i,Exercise,1.2,41,27,planned,,Partial. Related result in the separate HTT library. No shared Lean bridge checked.
 1.2.ii,Exercise,1.2,41,27,planned,,Partial. Conical products available. All explicit explanatory comparisons of the exercise were not found.
-1.2.iii,Exercise,1.2,41,27,planned,,Partial. Both endpoint equalities and the fibration. No standalone proof of representable equivalence of the diagonal verified.
+1.2.iii,Exercise,1.2,41,27,planned,,"Whole-exercise candidate (not credited): LeanFormalizations.InfinityCosmos.representableEquivalence_coherentDiagonal | LeanFormalizations.InfinityCosmos.coherentPathObject | LeanFormalizations.InfinityCosmos.coherentPathObject_of_cosmos. Adds the missing representable equivalence of the actual constant coherent family and the actual ordered endpoint pair isofibration with strict diagonal factorization using the cosmos product. Modern scoped producer and ordinary import PASS with three moving regressions (distinct endpoint evaluations, both constant-family endpoint equations, and directed nerve); separate six typed checks and six standard-axiom reports PASS. Current full package/root/Lean ledger and formal independent review/integration remain pending."
 1.2.iv,Exercise,1.2,41,27,planned,,
 1.2.v,Exercise,1.2,41,27,planned,,
 1.3.1,Definition,1.3,42,28,proved,LeanFormalizations.CosmologicalFunctor,Preservation of cosmological limits and distinguished maps.
