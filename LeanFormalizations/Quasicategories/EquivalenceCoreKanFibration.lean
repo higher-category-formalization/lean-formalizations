@@ -4,6 +4,8 @@ public import LeanFormalizations.Quasicategories.EquivalenceCoreKan
 public import LeanFormalizations.Quasicategories.Isofibrations
 
 import LeanFormalizations.Quasicategories.CoherentIsomorphismExtensions
+import LeanFormalizations.Quasicategories.CoherentSourceLeftAnodyne
+import LeanFormalizations.Quasicategories.EquivalenceCoreUniversalProperty
 import LeanFormalizations.Quasicategories.LastOuterHornFilling
 import Mathlib.AlgebraicTopology.Quasicategory.Nerve
 
@@ -14,6 +16,10 @@ An isofibration with quasicategory base induces an ordinary Kan fibration on
 the equivalence cores. For higher horns, fill in the ambient quasicategory and
 use the core-membership criterion. For either one-horn, extend the prescribed
 base edge to the walking isomorphism and use isofibration lifting there.
+
+Conversely, lifts of equivalence edges give the first one-horn lifts on
+equivalence cores. The higher horn lifts then make the core map a left
+fibration, to which the left-anodyne coherent source inclusion applies.
 
 See Riehl–Verity, Definition 1.1.17, Proposition 1.1.18, and Theorem D.5.1,
 and Brendan Murphy's [Apache-2.0 Atoms core map theorem](https://github.com/Shamrock-Frost/atoms-formal/blob/e37fd87c8cbf74b8447e5bdc11080afe75447019/Atoms/ForMathlib/AlgebraicTopology/Quasicategory/KanComplex.lean#L181-L194)
@@ -135,6 +141,107 @@ private theorem hasLift_coreMap_oneHorn {X Y : SSet.{u}} [Y.Quasicategory]
   · rw [Category.assoc, l.fac_right, hg']
   · rw [yonedaEquiv_comp]
     exact edge_mem_equivalenceCore_iff.mpr ⟨(inv.map l.l).ofEq rfl⟩
+
+/-- Every equivalence edge in the target lifts exactly from a prescribed source vertex.
+In a quasicategory, `SSet.edge_invStruct_iff_isIso₂` identifies the inverse-structure
+test with invertibility of the edge class. -/
+@[expose] def LiftsEquivalenceEdges {X Y : SSet.{u}} (p : X ⟶ Y) : Prop :=
+  ∀ (a : (Δ[0] : SSet.{u}) ⟶ X) (e : (Δ[1] : SSet.{u}) ⟶ Y),
+    a ≫ p = SSet.stdSimplex.δ (1 : Fin 2) ≫ e →
+    Nonempty (Edge.mk' (SSet.yonedaEquiv e)).InvStruct →
+    ∃ l : (Δ[1] : SSet.{u}) ⟶ X,
+      SSet.stdSimplex.δ (1 : Fin 2) ≫ l = a ∧ l ≫ p = e ∧
+        Nonempty (Edge.mk' (SSet.yonedaEquiv l)).InvStruct
+
+private theorem liftsEquivalenceEdges_of_hasLiftingProperty_coherentSource
+    {X Y : SSet.{u}} [Y.Quasicategory] (p : X ⟶ Y)
+    (hp : HasLiftingProperty coherentIso.sourceInclusion p) : LiftsEquivalenceEdges p := by
+  intro a e ha he
+  obtain ⟨g, hg⟩ := (nonempty_invStruct_iff_exists_coherentIso_extension e).1 he
+  obtain ⟨edge, orient, hForward, hSource, ⟨edgeInverse⟩⟩ :=
+    orientedCoherentIsoEdge.{u} (0 : Fin 2)
+  change SSet.stdSimplex.δ (1 : Fin 2) ≫ edge = coherentIso.sourceInclusion at hSource
+  have hEdge : edge ≫ orient ≫ g = e := by rw [← Category.assoc, hForward, hg]
+  have sq : CommSq a coherentIso.sourceInclusion p (orient ≫ g) :=
+    ⟨by rw [← hSource, Category.assoc, hEdge, ha]⟩
+  obtain ⟨lift⟩ := (hp.sq_hasLift sq).exists_lift
+  refine ⟨edge ≫ lift.l, ?_, ?_, ?_⟩
+  · rw [← Category.assoc, hSource, lift.fac_left]
+  · rw [Category.assoc, lift.fac_right, hEdge]
+  · rw [SSet.yonedaEquiv_comp]
+    exact ⟨(edgeInverse.map lift.l).ofEq rfl⟩
+
+private theorem leftFibrations_equivalenceCoreMap_of_liftsEquivalenceEdges
+    {C D : SSet.{u}} [D.Quasicategory] (p : C ⟶ D) [InnerFibration p]
+    (hp : LiftsEquivalenceEdges p) : leftFibrations (equivalenceCoreMap p) := by
+  intro A B j hj
+  rcases hj with @⟨n, i, hi⟩
+  refine ⟨fun {a b} sq ↦ ?_⟩
+  cases n with
+  | zero =>
+    have hi₀ : i = 0 := by fin_cases i <;> simp_all
+    subst i
+    let face : (Δ[0] : SSet.{u}) ⟶ (Λ[1, 0] : SSet.{u}) := horn.ι (0 : Fin 2) 1 (by decide)
+    let e := b ≫ (equivalenceCore D).ι
+    let sq' := ambientSquare_of_coreMap sq
+    have hSource : (face ≫ a ≫ (equivalenceCore C).ι) ≫ p = SSet.stdSimplex.δ (1 : Fin 2) ≫ e := by
+      calc
+        _ = face ≫ (horn 1 0).ι ≫ e := by rw [Category.assoc, sq'.w]
+        _ = _ := by rw [← Category.assoc, horn.ι_ι]
+    have he : Nonempty (Edge.mk' (SSet.yonedaEquiv e)).InvStruct := by
+      rw [SSet.yonedaEquiv_comp]
+      exact edge_mem_equivalenceCore_iff.mp (SSet.yonedaEquiv b).2
+    obtain ⟨l, hlSource, hlEdge, hlInv⟩ := hp (face ≫ a ≫ (equivalenceCore C).ι) e hSource he
+    refine hasLift_coreMap_of_simplex sq l ?_ hlEdge (edge_mem_equivalenceCore_iff.mpr hlInv)
+    apply horn.hom_ext'
+    intro j hj
+    have hj₁ : j = 1 := by fin_cases j <;> simp_all
+    subst j
+    rw [horn.ι_ι_assoc]
+    exact hlSource
+  | succ n =>
+    exact hasLift_coreMap_higherHorn p n n (Nat.zero_add n) i sq
+
+private theorem hasLiftingProperty_coherentSource_of_liftsEquivalenceEdges
+    {X Y : SSet.{u}} [Y.Quasicategory] (p : X ⟶ Y) [InnerFibration p]
+    (hp : LiftsEquivalenceEdges p) : HasLiftingProperty coherentIso.sourceInclusion p := by
+  let : IsIso (terminal.from (Δ[0] : SSet.{u})) :=
+    isIso_of_isTerminal stdSimplex.isTerminalObj₀ terminalIsTerminal _
+  let : (Δ[0] : SSet.{u}).KanComplex := (isFibrant_iff _).2 inferInstance
+  let : coherentIso.{u}.KanComplex := (SSet.modelCategoryQuillen.fibration_iff _).2
+    (fun _ _ j hj ↦ coherentIso.rlp_terminal_from j (SSet.modelCategoryQuillen.J_le_monomorphisms _ hj))
+  constructor
+  intro a b sq
+  let pointFactor := SSet.equivalenceCoreLiftEquiv (Δ[0] : SSet.{u}) X
+  let intervalFactor := SSet.equivalenceCoreLiftEquiv coherentIso.{u} Y
+  let a' := pointFactor.symm a
+  let b' := intervalFactor.symm b
+  have ha : a' ≫ (equivalenceCore X).ι = a := pointFactor.apply_symm_apply a
+  have hb : b' ≫ (equivalenceCore Y).ι = b := intervalFactor.apply_symm_apply b
+  have sq' : CommSq a' coherentIso.sourceInclusion (equivalenceCoreMap p) b' := ⟨by
+    apply (cancel_mono (equivalenceCore Y).ι).1
+    calc
+      _ = (a' ≫ (equivalenceCore X).ι) ≫ p := by
+        rw [Category.assoc, equivalenceCoreMap_ι, ← Category.assoc]
+      _ = coherentIso.sourceInclusion ≫ (b' ≫ (equivalenceCore Y).ι) := by rw [ha, hb, sq.w]
+      _ = _ := (Category.assoc _ _ _).symm⟩
+  obtain ⟨lift⟩ := ((leftAnodyneExtensions_coherentSource _
+    (leftFibrations_equivalenceCoreMap_of_liftsEquivalenceEdges p hp)).sq_hasLift sq').exists_lift
+  refine CommSq.HasLift.mk' ⟨lift.l ≫ (equivalenceCore X).ι, ?_, ?_⟩
+  · rw [← Category.assoc, lift.fac_left, ha]
+  · rw [Category.assoc, ← equivalenceCoreMap_ι, ← Category.assoc, lift.fac_right, hb]
+
+/-- Over a quasicategory, the coherent interval test for an inner fibration
+is equivalent to exact lifting of individual equivalence edges. -/
+theorem quasicategoryIsofibrations_iff_innerFibration_and_liftsEquivalenceEdges
+    {X Y : SSet.{u}} [Y.Quasicategory] (p : X ⟶ Y) :
+    quasicategoryIsofibrations p ↔ InnerFibration p ∧ LiftsEquivalenceEdges p := by
+  rw [quasicategoryIsofibrations_iff]
+  constructor
+  · rintro ⟨hi, hp⟩
+    exact ⟨hi, liftsEquivalenceEdges_of_hasLiftingProperty_coherentSource p hp⟩
+  · rintro ⟨hi, hp⟩
+    exact ⟨hi, hasLiftingProperty_coherentSource_of_liftsEquivalenceEdges p hp⟩
 
 /-- An isofibration with quasicategory base induces an ordinary Kan fibration on the
 simplicial subcomplexes spanned by equivalences. -/

@@ -53,6 +53,16 @@ theorem ι₁_braiding_eq_leftCylinderEndpoint (T : SSet.{u}) :
 def arrowEndpoint (X : SSet.{u}) (i : Fin 2) : (ihom (Δ[1] : SSet.{u})).obj X ⟶ X :=
   leftCylinderEndpoint i _ ≫ (ihom.ev (Δ[1] : SSet.{u})).app X
 
+/-- Endpoint evaluation commutes with postcomposition of the path. -/
+@[reassoc]
+theorem arrowEndpoint_postcomp {X Y : SSet.{u}} (i : Fin 2) (f : X ⟶ Y) :
+    (ihom (Δ[1] : SSet.{u})).map f ≫ arrowEndpoint Y i = arrowEndpoint X i ≫ f := by
+  rw [arrowEndpoint, ← Category.assoc, ← leftCylinderEndpoint_natural, Category.assoc]
+  change leftCylinderEndpoint i _ ≫ (ihom Δ[1] ⋙ tensorLeft Δ[1]).map f ≫
+    (ihom.ev Δ[1]).app Y = _
+  rw [(ihom.ev Δ[1]).naturality f, ← Category.assoc]
+  rfl
+
 /-- Evaluating the curry of a map out of the cylinder restricts it to the actual endpoint. -/
 theorem curry_arrowEndpoint {T X : SSet.{u}} (i : Fin 2) (f : (Δ[1] : SSet.{u}) ⊗ T ⟶ X) :
     MonoidalClosed.curry f ≫ arrowEndpoint X i = leftCylinderEndpoint i T ≫ f := by

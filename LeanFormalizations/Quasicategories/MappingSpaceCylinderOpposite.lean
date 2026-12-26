@@ -5,6 +5,7 @@ import LeanFormalizations.Quasicategories.MappingSpaceDuality
 import LeanFormalizations.Quasicategories.MappingSpacesKan
 import LeanFormalizations.Quasicategories.CylinderMappingFiberKan
 import LeanFormalizations.Quasicategories.FibrationDuality
+import LeanFormalizations.Quasicategories.StandardSimplexVertexRestriction
 
 /-!
 # Opposite duality of the cylinder mapping comparisons
@@ -261,26 +262,6 @@ private theorem oppositeJoinTests_natural {T U X : SSet.{u}} (x y : X _⦋0⦌)
   rw [oppositeJoinTests_computation, rightMappingSpaceHomEquiv_naturality,
     leftMappingSpaceHomEquiv_naturality, oppositeJoinTests_computation]
   exact joinReverse_map f (leftMappingSpaceHomEquiv U x y g).val
-
-private theorem stdSimplex_hom_ext_on_vertices {A : SSet.{u}} {n : ℕ}
-    {f g : A ⟶ (Δ[n] : SSet.{u})}
-    (h : ∀ a : A _⦋0⦌, f.app (op ⦋0⦌) a = g.app (op ⦋0⦌) a) : f = g := by
-  apply SSet.hom_ext
-  rintro ⟨⟨d⟩⟩
-  apply ConcreteCategory.hom_ext
-  intro a
-  apply SSet.stdSimplex.ext
-  intro i
-  let k := (SimplexCategory.const ⦋0⦌ ⦋d⦌ i).op
-  have hf := congrArg (fun m : A.obj (op ⦋d⦌) ⟶ (Δ[n] : SSet.{u}).obj (op ⦋0⦌) ↦ m a)
-    (f.naturality k)
-  have hg := congrArg (fun m : A.obj (op ⦋d⦌) ⟶ (Δ[n] : SSet.{u}).obj (op ⦋0⦌) ↦ m a)
-    (g.naturality k)
-  have hv := h (A.map k a)
-  change f.app (op ⦋0⦌) (A.map k a) = (Δ[n] : SSet.{u}).map k (f.app _ a) at hf
-  change g.app (op ⦋0⦌) (A.map k a) = (Δ[n] : SSet.{u}).map k (g.app _ a) at hg
-  rw [hf, hg] at hv
-  exact congrArg (fun (v : (Δ[n] : SSet.{u}) _⦋0⦌) ↦ v (0 : Fin 1)) hv
 
 private theorem standardCylinder_hom_ext_on_endpoints {n m : ℕ}
     {f g : (Δ[1] : SSet.{u}) ⊗ Δ[n] ⟶ Δ[m]}
