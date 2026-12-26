@@ -428,7 +428,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.1.17,Theorem,5.1,209,193,planned,,
 5.1.18,Remark,5.1,209,193,planned,,
 5.1.19,Proposition,5.1,209,193,planned,,
-5.1.20,Lemma,5.1,209,193,planned,,
+5.1.20,Lemma,5.1,209,193,proved,LeanFormalizations.Quasicategories.exists_presheaf_trivialFibrations_extension_of_mono,"For presheaves on a small category with monomorphisms as cofibrations, the right adjoint to slice pullback extends the prescribed trivial fibration along the given cofibration. The pullback square uses both given arrows as its original legs."
 5.1.21,Proposition,5.1,210,194,planned,,
 5.1.22,Remark,5.1,211,195,planned,,
 5.2.1,Proposition,5.2,212,196,planned,,
