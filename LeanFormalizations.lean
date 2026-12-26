@@ -826,3 +826,4 @@ import LeanFormalizations.Topology.CubicalGridSubdivision
 import LeanFormalizations.Topology.RelativeCubeSlabHomology
 import LeanFormalizations.Topology.RelativeCubeSlabExcision
 import LeanFormalizations.Topology.RelativeCubePinch
+import LeanFormalizations.Topology.RelativeHurewiczTheorem
