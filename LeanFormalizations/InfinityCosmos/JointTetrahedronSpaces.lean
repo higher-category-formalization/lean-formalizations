@@ -125,16 +125,81 @@ theorem restrict_comp {A B C : SSet.{v}} (i : A ⟶ B) (j : B ⟶ C) :
   change (pre j ≫ pre i).app Q = (pre (i ≫ j)).app Q
   rw [pre_map]
 
+namespace Relative
+
+variable {T : SSet.{v}} {b₀ : T ⟶ extensionCore ∂Δ[2] Q}
+
+/-- A family of prescribed horns over a possibly varying rim. -/
+structure Horn (b₀ : T ⟶ extensionCore ∂Δ[2] Q) where
+  hornMap : T ⟶ extensionCore Λ[3, 2] Q
+  onRim : hornMap ≫ extensionCoreRestriction rimInHorn Q = b₀
+
+variable (s : Horn b₀)
+
+abbrev wholeMap := pullback.fst (extensionCoreRestriction (horn 3 2).ι Q) s.hornMap
+abbrev baseFace (b₀ : T ⟶ extensionCore ∂Δ[2] Q) :=
+  pullback.fst (extensionCoreRestriction (boundary 2).ι Q) b₀
+
+/-- Take face 013 while retaining the parameter itself. -/
+@[expose] def faceMap :
+    prescribedExtensions (horn 3 2).ι s.hornMap ⟶ prescribedExtensions (boundary 2).ι b₀ :=
+  pullback.lift (wholeMap s ≫ extensionCoreRestriction (stdSimplex.δ 2) Q)
+    (pullback.snd (extensionCoreRestriction (horn 3 2).ι Q) s.hornMap) (by
+      rw [Category.assoc, restrict_comp, ← rimInHorn_ι, ← restrict_comp, ← Category.assoc,
+        wholeMap, pullback.condition, Category.assoc, s.onRim])
+
+@[reassoc] theorem faceMap_baseFace :
+    faceMap s ≫ baseFace b₀ = wholeMap s ≫ extensionCoreRestriction (stdSimplex.δ 2) Q :=
+  pullback.lift_fst _ _ _
+
+/-- The pushout of the horn and its missing face along the rim is the
+full boundary, also when both prescriptions vary. -/
+theorem fibration_faceMap [Q.Quasicategory] : Fibration (faceMap s) := by
+  have sq : IsPullback (extensionCoreRestriction (boundary.ι 2) Q)
+      (extensionCoreRestriction inclusion Q) (extensionCoreRestriction (boundary 2).ι Q)
+      (extensionCoreRestriction rimInHorn Q) :=
+    (isPullback_equivalenceCoreMap_of_quasicategoryIsofibrations
+      (isPullback_pre_of_isPushout glue Q)
+      (quasicategoryIsofibrations_pre_of_mono (boundary 2).ι Q)).flip
+  let r := extensionCoreRestriction (boundary 2).ι Q
+  let h := extensionCoreRestriction (horn 3 2).ι Q
+  let p := s.hornMap
+  let k := extensionCoreRestriction (boundary 3).ι Q
+  let l := extensionCoreRestriction inclusion Q
+  let d := extensionCoreRestriction (boundary.ι (2 : Fin 4)) Q
+  have out : IsPullback (baseFace b₀) (pullback.snd r b₀) r
+      (p ≫ extensionCoreRestriction rimInHorn Q) := by
+    rw [show p ≫ extensionCoreRestriction rimInHorn Q = b₀ from s.onRim]
+    exact IsPullback.of_hasPullback _ _
+  have bot := IsPullback.of_right' out sq
+  have hl : k ≫ l = h := by unfold k l; rw [restrict_comp]; rfl
+  have hd : k ≫ d = extensionCoreRestriction (stdSimplex.δ 2) Q := by
+    unfold k d; rw [restrict_comp]; rfl
+  have whole : IsPullback (wholeMap s) (faceMap s ≫ pullback.snd r b₀) (k ≫ l) p := by
+    rw [hl, show faceMap s ≫ pullback.snd r b₀ = pullback.snd h p from
+      pullback.lift_snd _ _ _]
+    exact IsPullback.of_hasPullback _ _
+  have top := whole.of_bot (v₁₂ := k) (v₂₂ := l) (v₁₁ := faceMap s) (by
+    apply sq.hom_ext
+    · rw [Category.assoc, Category.assoc, sq.lift_fst, faceMap_baseFace]
+      exact congrArg (wholeMap s ≫ ·) hd
+    · rw [Category.assoc, Category.assoc, sq.lift_snd, hl]
+      erw [← Category.assoc, pullback.lift_snd, ← pullback.condition]) bot
+  exact (modelCategoryQuillen.fibration_iff _).2 (modelCategoryQuillen.J.rlp.of_isPullback top
+    ((modelCategoryQuillen.fibration_iff k).1 (fibration_extensionCoreRestriction _ _)))
+
+end Relative
+
+abbrev constantHorn : Relative.Horn (point _ _ b) :=
+  ⟨point _ _ s.diagram, by rw [point_pre, s.fixed]⟩
+
 /-- Restrict to face 013, retaining the fixed boundary. -/
 @[expose] def missing : extensions s ⟶ middle b :=
-  pullback.lift (full s ≫ extensionCoreRestriction (stdSimplex.δ 2) Q)
-    (pullback.snd (extensionCoreRestriction (horn 3 2).ι Q) (point _ _ s.diagram)) (by
-      rw [Category.assoc, restrict_comp, ← rimInHorn_ι, ← restrict_comp, ← Category.assoc,
-        full, pullback.condition, Category.assoc, point_pre, s.fixed])
+  Relative.faceMap (constantHorn s)
 
 @[reassoc] theorem missing_triangle :
     missing s ≫ triangle b = full s ≫ extensionCoreRestriction (stdSimplex.δ 2) Q :=
-  pullback.lift_fst _ _ _
+  Relative.faceMap_baseFace (constantHorn s)
 
 /-- A specific extension computes the actual vertex on the common rim. -/
 theorem missing_vertex (u : Δ[3] ⟶ Q) (h : (horn 3 2).ι ≫ u = s.diagram) :
@@ -153,40 +218,8 @@ section Kan
 variable [Q.Quasicategory]
 
 /-- Varying the free face lifts through actual tetrahedra, keeping the horn fixed. -/
-theorem fibration_missing : Fibration (missing s) := by
-  have sq : IsPullback (extensionCoreRestriction (boundary.ι 2) Q)
-      (extensionCoreRestriction inclusion Q) (extensionCoreRestriction (boundary 2).ι Q)
-      (extensionCoreRestriction rimInHorn Q) :=
-    (isPullback_equivalenceCoreMap_of_quasicategoryIsofibrations
-      (isPullback_pre_of_isPushout glue Q)
-      (quasicategoryIsofibrations_pre_of_mono (boundary 2).ι Q)).flip
-  let r := extensionCoreRestriction (boundary 2).ι Q
-  let h := extensionCoreRestriction (horn 3 2).ι Q
-  let p := point _ _ s.diagram
-  let k := extensionCoreRestriction (boundary 3).ι Q
-  let l := extensionCoreRestriction inclusion Q
-  let d := extensionCoreRestriction (boundary.ι (2 : Fin 4)) Q
-  have out : IsPullback (triangle b) (pullback.snd r (point _ _ b)) r
-      (p ≫ extensionCoreRestriction rimInHorn Q) := by
-    rw [show p ≫ extensionCoreRestriction rimInHorn Q = point _ _ b by
-      unfold p; rw [point_pre, s.fixed]]
-    exact IsPullback.of_hasPullback _ _
-  have bot := IsPullback.of_right' out sq
-  have hl : k ≫ l = h := by unfold k l; rw [restrict_comp]; rfl
-  have hd : k ≫ d = extensionCoreRestriction (stdSimplex.δ 2) Q := by
-    unfold k d; rw [restrict_comp]; rfl
-  have whole : IsPullback (full s) (missing s ≫ pullback.snd r (point _ _ b)) (k ≫ l) p := by
-    rw [hl, show missing s ≫ pullback.snd r (point _ _ b) = pullback.snd h p from
-      pullback.lift_snd _ _ _]
-    exact IsPullback.of_hasPullback _ _
-  have top := whole.of_bot (v₁₂ := k) (v₂₂ := l) (v₁₁ := missing s) (by
-    apply sq.hom_ext
-    · rw [Category.assoc, Category.assoc, sq.lift_fst, missing_triangle]
-      exact congrArg (full s ≫ ·) hd
-    · rw [Category.assoc, Category.assoc, sq.lift_snd, hl]
-      erw [← Category.assoc, pullback.lift_snd, ← pullback.condition]) bot
-  exact (modelCategoryQuillen.fibration_iff _).2 (modelCategoryQuillen.J.rlp.of_isPullback top
-    ((modelCategoryQuillen.fibration_iff k).1 (fibration_extensionCoreRestriction _ _)))
+theorem fibration_missing : Fibration (missing s) :=
+  Relative.fibration_faceMap (constantHorn s)
 
 abbrev projection :=
   pullback.snd (extensionCoreRestriction (horn 3 2).ι Q) (point _ _ s.diagram)

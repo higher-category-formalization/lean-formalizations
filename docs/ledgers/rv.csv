@@ -234,12 +234,12 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.1.i,Exercise,4.1,118,104,planned,,
 4.1.ii,Exercise,4.1,118,104,planned,,
 4.2.1,Definition,4.2,119,105,planned,,Reference. Join comparison uses the cone construction but does not supply both comma definitions.
-4.2.2,Definition,4.2,119,105,planned,,Partial. Point parameter only.
+4.2.2,Definition,4.2,119,105,planned,LeanFormalizations.Quasicategories.fatJoin | LeanFormalizations.Quasicategories.fatJoin.desc | LeanFormalizations.Quasicategories.fatJoinProjection | LeanFormalizations.Quasicategories.isPullback_fatJoinInl_projection | LeanFormalizations.Quasicategories.isPullback_fatJoinInr_projection,"Partial. For arbitrary factors the two cylinder ends are glued by the product projections in two successive pushouts. The natural projection to the standard edge has the individual endpoint pullbacks shown. The explicit degreewise normal form and the single diagram combining the two fibers by coproduct have not been checked."
 4.2.3,Lemma,4.2,120,106,planned,,
 4.2.4,Definition,4.2,120,106,planned,LeanFormalizations.Quasicategories.simplicialJoinDegreeEquiv | LeanFormalizations.Quasicategories.isPullback_simplicialJoinInl_color | LeanFormalizations.Quasicategories.isPullback_simplicialJoinInr_color | LeanFormalizations.Quasicategories.JoinEndpoint.adjunction,"Partial. Degreewise cuts and both individual endpoint pullbacks are available. The endpoint-pair functor is left adjoint to the interval-valued join. The displayed single coproduct pullback is not checked here; this is a different adjunction from join to slice."
 4.2.5,Proposition,4.2,120,106,reused,LeanFormalizations.Quasicategories.simplicialJoinUnderLeftAdjunction | LeanFormalizations.Quasicategories.simplicialJoinUnderRightAdjunction | LeanFormalizations.Quasicategories.joinExtensionsSimplexEquiv | LeanFormalizations.Quasicategories.leftJoinExtensionsSimplexEquiv,Both join-to-under adjunctions with simplex bijections.
 4.2.6,Notation,4.2,120,106,planned,,
-4.2.7,Proposition,4.2,121,107,planned,,Partial. Point case alone does not cover general pairs.
+4.2.7,Proposition,4.2,121,107,planned,LeanFormalizations.Quasicategories.fatJoinComparison | LeanFormalizations.Quasicategories.fatJoinComparison_naturality | LeanFormalizations.Quasicategories.fatJoinComparison_color,"Partial. The proof's canonical map from the fat join to the ordinary join is available for arbitrary factors with its endpoint and interval-projection equations and naturality. The equivalence of the two cotensors over restriction is not yet established by these declarations."
 4.2.8,Corollary,4.2,121,107,planned,,
 4.2.10,Warning,4.2,122,108,planned,,
 4.2.i,Exercise,4.2,122,108,planned,,
