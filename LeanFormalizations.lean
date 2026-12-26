@@ -191,6 +191,7 @@ import LeanFormalizations.InfinityCosmos.GenericArrow
 import LeanFormalizations.InfinityCosmos.ArrowEndpointPair
 import LeanFormalizations.InfinityCosmos.CoherentEndpointPair
 import LeanFormalizations.InfinityCosmos.BrownFactorization
+import LeanFormalizations.CategoryTheory.GenericBrownPathFactorization
 import LeanFormalizations.InfinityCosmos.CommaConstruction
 import LeanFormalizations.InfinityCosmos.RightKanCounitComparison
 import LeanFormalizations.InfinityCosmos.CommaMap
