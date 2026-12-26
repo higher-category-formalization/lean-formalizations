@@ -110,8 +110,7 @@ private theorem distinctRelativeMaps : (𝟙 coherentIso.{0}) ≠ constant ∧
 -- The comparison uses two cylinders that agree on a nonempty boundary and
 -- on the opposite endpoint. The sections at the remaining endpoint differ.
 example : (𝟙 coherentIso.{0}) ≠ constant ∧
-    I.BoundaryHomotopic j (𝟙 coherentIso.{0}) constant ∧
-    reversed.BoundaryHomotopic j (𝟙 coherentIso.{0}) constant := by
+    I.BoundaryHomotopic j (𝟙 coherentIso.{0}) constant := by
   obtain ⟨hne, _, H, h₀, h₁, hA⟩ := distinctRelativeMaps
   let K := I.projection.app coherentIso.{0} ≫ constant
   have hK₀ : I.endpoint₀.app coherentIso.{0} ≫ K = constant := by
@@ -146,14 +145,16 @@ example : (𝟙 coherentIso.{0}) ≠ constant ∧
     simpa only [h₀, hK₀, Category.comp_id] using hj.symm
   have result := I.boundaryHomotopic_of_agree_on_opposite_endpoint mono_cof j false
     H K hAgree hBoundary
-  have reverseResult := reversed.boundaryHomotopic_of_agree_on_opposite_endpoint
-    mono_cof j true H K hAgree hBoundary
-  refine ⟨hne, ?_, ?_⟩
-  · simpa only [RelativeCylinderData.endpointAt, Bool.false_eq_true, ite_false, h₀, hK₀]
-      using result
-  · change reversed.BoundaryHomotopic j (I.endpoint₀.app coherentIso.{0} ≫ H)
-      (I.endpoint₀.app coherentIso.{0} ≫ K) at reverseResult
-    simpa only [h₀, hK₀] using reverseResult
+  exact ⟨hne, by simpa only [RelativeCylinderData.endpointAt, Bool.false_eq_true, ite_false,
+    h₀, hK₀] using result⟩
+
+example (h k : I.cylinder.obj coherentIso.{0} ⟶ coherentIso.{0})
+    (hAgree : I.endpointUnionInclusion I.endpoint₀ j ≫ h = I.endpointUnionInclusion I.endpoint₀ j ≫ k)
+    (hBoundary : j ≫ (I.endpoint₁.app coherentIso.{0} ≫ h) =
+      j ≫ (I.endpoint₁.app coherentIso.{0} ≫ k)) :
+    I.BoundaryHomotopic j (I.endpoint₁.app coherentIso.{0} ≫ h)
+      (I.endpoint₁.app coherentIso.{0} ≫ k) :=
+  I.boundaryHomotopic_of_agree_on_opposite_endpoint mono_cof j true h k hAgree hBoundary
 
 end
 
