@@ -5,7 +5,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.1.4,Theorem,1.1,19,3,reused,CategoryTheory.yonedaEquiv | CategoryTheory.yonedaEquiv_apply | CategoryTheory.yonedaLemma,"Yoneda equivalence, evaluation at identity and naturality."
 1.1.5,Corollary,1.1,19,3,reused,CategoryTheory.Yoneda.fullyFaithful,Full faithfulness of the Yoneda embedding.
 1.1.6,Notation,1.1,19,3,planned,,
-1.1.7,Definition,1.1,19,3,reused,CategoryTheory.Functor.Elements | CategoryTheory.Presheaf.functorToRepresentables | CategoryTheory.Presheaf.coconeOfRepresentable,For a contravariant functor take the opposite of its category of elements to recover the projection and tautological cocone.
+1.1.7,Definition,1.1,19,3,reused,CategoryTheory.Functor.Elements | CategoryTheory.Presheaf.functorToRepresentables | CategoryTheory.Presheaf.coconeOfRepresentable,For a contravariant functor take the opposite of its category of elements to recover the projection and tautological cocone. Application to right mapping simplices: LeanFormalizations.Quasicategories.TwoPoint.simplexComparison identifies the actual interval operators over the target.
 1.1.8,Proposition,1.1,20,4,reused,CategoryTheory.Presheaf.colimitOfRepresentable,"Colimit of the element-indexed diagram of representables, allowing a universe lift."
 1.1.9,Remark,1.1,20,4,planned,,
 1.1.10,Theorem,1.1,21,5,planned,,
