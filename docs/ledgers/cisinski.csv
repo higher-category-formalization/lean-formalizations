@@ -11,7 +11,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.1.10,Theorem,1.1,21,5,planned,,
 1.1.11,Remark,1.1,22,6,planned,,
 1.1.12,Corollary,1.1,22,6,planned,,Partial. Pointwise Kan extension and size hypotheses need comparison.
-1.1.13,Notation,1.1,23,7,planned,,
+1.1.13,Notation,1.1,23,7,reused,CategoryTheory.Functor.cartesianMonoidalCategory | CategoryTheory.FunctorToTypes.monoidalClosed | CategoryTheory.ihom.adjunction | CategoryTheory.CartesianMonoidalCategory.tensorLeftIsoProd | CategoryTheory.Limits.prod.functor | CategoryTheory.Limits.prod.braiding | CategoryTheory.Limits.braid_natural | CategoryTheory.Adjunction.ofNatIsoLeft | CategoryTheory.Adjunction.homEquiv_naturality_left_symm | CategoryTheory.Adjunction.homEquiv_naturality_right_symm | CategoryTheory.yonedaEquiv | CategoryTheory.yonedaEquiv_symm_naturality_left | CategoryTheory.yonedaEquiv_symm_naturality_right | CategoryTheory.MonoidalClosed.internalHomAdjunction₂ | CategoryTheory.BraidedCategory.curriedBraidingNatIso,"Cartesian closed presheaves on an arbitrary small category; transport of the stock adjunction along the natural categorical-product comparison and product symmetry gives the original right-product currying bijection. The actual Yoneda equivalence gives the value at each representable and its naturality."
 1.1.14,Remark,1.1,23,7,planned,,
 1.2.1,Definition,1.2,23,7,reused,SSet,Simplicial sets defined as presheaves on simplex category.
 1.2.2,Notation,1.2,23,7,planned,,"Partial. Representability checked, not all conventions reviewed."
