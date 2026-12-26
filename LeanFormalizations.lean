@@ -812,3 +812,4 @@ import LeanFormalizations.Topology.RelativeCubeCompression
 import LeanFormalizations.Topology.RelativeCubeClassUniqueness
 import LeanFormalizations.Topology.RelativeCubeClassGroup
 import LeanFormalizations.Topology.RelativeCubePairClass
+import LeanFormalizations.Topology.NormalizedCubicalChains
