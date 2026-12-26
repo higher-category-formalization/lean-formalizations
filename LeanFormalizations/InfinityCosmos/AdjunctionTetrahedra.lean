@@ -198,9 +198,27 @@ def omega : Side (rim (doubleWhisker f g η) (counitDiagonal f g ε) ε) :=
 def tau : Side (rim (doubleWhisker f g η) (counitDiagonal f g ε) ε) :=
   prescribedSide (tauBase f g η ε β) (tauSquare f g ε)
 
+/-- The three edges of the actual 012 face of τ, for use in a family
+where the counit in the first factor of the square varies. -/
+theorem tau_base_edges :
+    stdSimplex.δ 2 ≫ horn₃₂.ι₃ ≫ (tau f g η ε β).diagram =
+      yonedaEquiv.symm (doubleWhisker f g η).edge ∧
+    stdSimplex.δ 0 ≫ horn₃₂.ι₃ ≫ (tau f g η ε β).diagram =
+      yonedaEquiv.symm (horizontal (Edge.id P) ε).edge ∧
+    stdSimplex.δ 1 ≫ horn₃₂.ι₃ ≫ (tau f g η ε β).diagram =
+      yonedaEquiv.symm (Edge.id P).edge := by
+  simp only [tau, prescribedSide, horn₃₂.ι₃_desc]
+  exact ⟨side_eq (tauBase f g η ε β).d₂, side_eq (tauBase f g η ε β).d₀,
+    side_eq (tauBase f g η ε β).d₁⟩
+
 theorem diagonal_edge :
     (counitDiagonal f g ε).edge = (sHomComp Y Y Y).app _ (ε.edge, ε.edge) :=
   horizontal_edge ε ε
+
+theorem doubleWhisker_edge :
+    (doubleWhisker f g η).edge = (horizontal (rightFirst f g η) (Edge.id (V X Y f))).edge := by
+  unfold doubleWhisker
+  exact reindex _ _ _
 
 theorem first_edge :
     (doubleWhisker f g η).edge =
