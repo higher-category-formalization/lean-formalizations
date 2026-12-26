@@ -5,7 +5,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.1.4,Theorem,1.1,19,3,reused,CategoryTheory.yonedaEquiv | CategoryTheory.yonedaEquiv_apply | CategoryTheory.yonedaLemma,"Yoneda equivalence, evaluation at identity and naturality."
 1.1.5,Corollary,1.1,19,3,reused,CategoryTheory.Yoneda.fullyFaithful,Full faithfulness of the Yoneda embedding.
 1.1.6,Notation,1.1,19,3,planned,,
-1.1.7,Definition,1.1,19,3,reused,CategoryTheory.Functor.Elements | CategoryTheory.Presheaf.functorToRepresentables | CategoryTheory.Presheaf.coconeOfRepresentable,For a contravariant functor take the opposite of its category of elements to recover the projection and tautological cocone.
+1.1.7,Definition,1.1,19,3,reused,CategoryTheory.Functor.Elements | CategoryTheory.Presheaf.functorToRepresentables | CategoryTheory.Presheaf.coconeOfRepresentable,For a contravariant functor take the opposite of its category of elements to recover the projection and tautological cocone. Application to right mapping simplices: LeanFormalizations.Quasicategories.TwoPoint.simplexComparison identifies the actual interval operators over the target.
 1.1.8,Proposition,1.1,20,4,reused,CategoryTheory.Presheaf.colimitOfRepresentable,"Colimit of the element-indexed diagram of representables, allowing a universe lift."
 1.1.9,Remark,1.1,20,4,planned,,
 1.1.10,Theorem,1.1,21,5,planned,,
@@ -36,7 +36,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.4.2,Definition,1.4,31,15,planned,,
 1.4.3,Notation,1.4,31,15,planned,,
 1.4.4,Example,1.4,31,15,planned,,
-1.4.5,Paragraph,1.4,31,15,planned,,
+1.4.5,Paragraph,1.4,31,15,planned,LeanFormalizations.Quasicategories.SimplexCoordinate.spine_succ_eq | LeanFormalizations.Quasicategories.SimplexCoordinate.spine_le_iff,Partial: the positive-dimensional spine formula (1.4.5.4) and its inclusion test. Not the whole paragraph.
 1.4.6,Paragraph,1.4,32,16,planned,,
 1.4.7,Definition,1.4,32,16,planned,,
 1.4.8,Remark,1.4,33,17,planned,,
@@ -116,7 +116,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.3.19,Corollary,2.3,63,47,planned,,
 2.3.20,Definition,2.3,63,47,planned,,
 2.3.21,Example,2.3,63,47,planned,,
-2.3.22,Definition,2.3,64,48,planned,,
+2.3.22,Definition,2.3,64,48,planned,LeanFormalizations.Quasicategories.KanSquare.iff_gap | LeanFormalizations.Quasicategories.KanSquare.iff_double,Partial: operational homotopy-Cartesian gap tests for squares of Kan complexes; no general model-category homotopy limit or dual homotopy pushout.
 2.3.23,Example,2.3,64,48,planned,,
 2.3.24,Remark,2.3,64,48,planned,,
 2.3.25,Proposition,2.3,64,48,planned,,
@@ -223,7 +223,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.3.7,Definition,3.3,111,95,planned,,
 3.3.8,Remark,3.3,111,95,planned,,
 3.3.9,Definition,3.3,111,95,proved,LeanFormalizations.Quasicategories.SimplicialLocalFibration.LiftsIsomorphisms,An invertible arrow out of the image of a specified object lifts to an isomorphism out of that object. IsHomLift gives equality of target objects and of the transported arrows.
-3.3.10,Theorem,3.3,112,96,planned,,
+3.3.10,Theorem,3.3,112,96,planned,LeanFormalizations.CatDiagramObjectLifting.trivial_iff,Partial: equivalence plus strict isomorphism lifting is equivalent to surjectivity on objects and bijectivity on all Homs. No construction of the cofibrantly generated model structure.
 3.3.11,Definition,3.3,112,96,planned,,
 3.3.12,Lemma,3.3,112,96,planned,,
 3.3.13,Lemma,3.3,112,96,reused,CategoryTheory.hoFunctor.preservesFiniteProducts,The fundamental category left adjoint preserves finite products.
@@ -287,7 +287,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.8.1,Paragraph,3.8,137,121,planned,,
 3.8.2,Proposition,3.8,137,121,planned,,
 3.8.3,Proposition,3.8,138,122,planned,,
-3.8.4,Corollary,3.8,139,123,planned,,
+3.8.4,Corollary,3.8,139,123,planned,LeanFormalizations.Quasicategories.KanSquare.iff_fibration,Partial: the fibrational strict-gap step for Kan corners. No claim for all bases or the full pointwise fiber criterion.
 3.8.5,Corollary,3.8,140,124,planned,,
 3.8.6,Paragraph,3.8,140,124,planned,,
 3.8.7,Corollary,3.8,141,125,planned,,
