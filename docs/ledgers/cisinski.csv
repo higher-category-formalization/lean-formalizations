@@ -210,7 +210,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.2.4,Corollary,3.2,107,91,reused,SSet.innerAnodyneExtensions_pushoutObjObjι',Pushout product with an arbitrary monomorphism.
 3.2.5,Definition,3.2,107,91,reused,SSet.innerFibrations | SSet.innerAnodyneExtensions_eq_llp_rlp | CategoryTheory.MorphismProperty.rlp_llp_rlp,Inner horn RLP equals RLP against inner anodyne maps by the generic closure equality.
 3.2.6,Example,3.2,107,91,reused,SSet.quasicategory_iff_of_isTerminal,Specialize the terminal object to the standard zero simplex.
-3.2.7,Example,3.2,107,91,planned,,
+3.2.7,Example,3.2,107,91,proved,LeanFormalizations.Quasicategories.hoFunctor_innerHornInclusion_isIso | LeanFormalizations.Quasicategories.ordinaryNerveMap_innerFibration | LeanFormalizations.Quasicategories.innerFibration_to_ordinaryNerve,The actual homotopy category map of every inner horn inclusion is an isomorphism in Cat. The nerve of every ordinary functor and every supplied map from a quasicategory into an ordinary nerve are inner fibrations.
 3.2.8,Corollary,3.2,108,92,planned,,Partial. The direct inner anodyne restriction implication alone does not give every equivalence.
 3.2.9,Corollary,3.2,108,92,planned,,
 3.2.10,Corollary,3.2,108,92,reused,SSet.instQuasicategoryObjIhom,Internal hom quasicategory for arbitrary simplicial source.
