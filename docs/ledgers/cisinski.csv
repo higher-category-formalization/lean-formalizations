@@ -333,7 +333,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.2.7,Proposition,4.2,162,146,planned,,
 4.2.8,Paragraph,4.2,163,147,planned,,
 4.2.9,Proposition,4.2,163,147,planned,,
-4.2.10,Corollary,4.2,163,147,planned,,
+4.2.10,Corollary,4.2,163,147,reused,LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_rightMappingSpaceToCylinderFiber | LeanFormalizations.Quasicategories.rightMappingSpaceToCylinderFiber_computation | LeanFormalizations.Quasicategories.fatJoinCylinderComparison_point_eq_suffix,"The existing actual right mapping space is the strict vertex fiber of the overcategory projection. Its map to the strict simultaneous endpoint fiber is a simplicial homotopy equivalence. On every standard test the suffix collapse is the cylinder part of the actual fat-to-thin join comparison."
 4.2.11,Remark,4.2,164,148,planned,,
 4.2.12,Proposition,4.2,164,148,planned,,
 4.3.1,Definition,4.3,165,149,planned,,
@@ -344,7 +344,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.3.6,Paragraph,4.3,166,150,planned,,
 4.3.7,Proposition,4.3,166,150,planned,,
 4.3.8,Corollary,4.3,166,150,proved,LeanFormalizations.Quasicategories.rightAnodyneExtensions_pointOvercategoryIdentity,"The identity point of the actual overcategory of a vertex is right anodyne for every simplicial set. A relative simplicial contraction fixes the identity and collapses the free vertices to the appended final vertex. Finality is read as in Remark 4.3.2."
-4.3.9,Theorem,4.3,167,151,planned,,
+4.3.9,Theorem,4.3,167,151,proved,LeanFormalizations.Quasicategories.pointOvercategoryIdentity_isContravariantFibrantReplacement | LeanFormalizations.Quasicategories.rlp_monomorphisms_representableRightMapEvaluation | LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_representableRightMapToCylinderFiber,"The actual point-to-overcategory identity is a trivial cofibration with fibrant target in the constructed contravariant slice model. The exact section map is evaluation at that identity followed by the canonical fiber comparison to the strict endpoint mapping space. This composite has a simplicial homotopy inverse."
 4.3.10,Proposition,4.3,167,151,proved,LeanFormalizations.Quasicategories.rightAnodyneExtensions_of_homotopyIdentityContraction,"For an arbitrary quasicategory the actual component of a contraction at its target point need only represent the identity in the homotopy category. The conclusion is right anodyneness of the literal vertex inclusion, which is finality by 4.3.2."
 4.3.11,Theorem,4.3,168,152,planned,,
 4.3.12,Corollary,4.3,169,153,planned,,
