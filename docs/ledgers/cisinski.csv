@@ -420,8 +420,8 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.1.9,Lemma,5.1,206,190,planned,,
 5.1.10,Proposition,5.1,207,191,planned,,
 5.1.11,Theorem,5.1,207,191,planned,,
-5.1.12,Definition,5.1,208,192,planned,,
-5.1.13,Proposition,5.1,208,192,planned,,
+5.1.12,Definition,5.1,208,192,proved,LeanFormalizations.Quasicategories.IsAdmissibleFibrantClass,A class of fibrant objects is closed under retracts and under taking the source of a trivial fibration with target in the class.
+5.1.13,Proposition,5.1,208,192,proved,LeanFormalizations.Quasicategories.IsAdmissibleFibrantClass.mem_iff_of_presheafWeakEquivalence,An admissible class is preserved and reflected along weak equivalences between fibrant presheaves. The mono-cofibration hypothesis supplies the cofibrancy used to split a trivial fibration.
 5.1.14,Definition,5.1,208,192,planned,,
 5.1.15,Proposition,5.1,208,192,planned,,
 5.1.16,Remark,5.1,208,192,planned,,
