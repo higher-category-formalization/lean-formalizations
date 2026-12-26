@@ -1,5 +1,4 @@
 import LeanFormalizations
-import Mathlib.AlgebraicTopology.Quasicategory.Nerve
 
 open CategoryTheory Limits
 open scoped Simplicial

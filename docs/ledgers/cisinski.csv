@@ -254,7 +254,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.4.19,Theorem,3.4,120,104,planned,,
 3.4.20,Lemma,3.4,120,104,planned,,
 3.4.21,Lemma,3.4,120,104,reused,LeanFormalizations.Quasicategories.rlp_monomorphisms_leftJoinExtensionsRelativeComparison_horn,Every left horn in positive dimension against every inner fibration gives an acyclic comparison.
-3.4.22,Theorem,3.4,121,105,planned,,Partial. Right fibration and literal target quasicategory have passed the focused Lean check; ordinary-root and full Lean verification are pending.
+3.4.22,Theorem,3.4,121,105,proved,LeanFormalizations.Quasicategories.rightFibrations_leftJoinExtensionsRelativeComparison | LeanFormalizations.Quasicategories.quasicategory_leftJoinExtensions | LeanFormalizations.Quasicategories.quasicategory_leftJoinExtensionsRelativeTarget,"For an inner fibration and a monomorphism of shapes the actual relative restriction is a right fibration. When the base is a quasicategory its total simplicial set and the overcategory of the target diagram are quasicategories. The literal relative pullback target is a quasicategory via the first projection."
 3.5.1,Theorem,3.5,122,106,reused,LeanFormalizations.Quasicategories.kanComplex_iff_quasicategory_and_isGroupoid,Kan condition iff quasicategory with groupoidal homotopy category.
 3.5.2,Paragraph,3.5,122,106,planned,,Partial. The equivalence-edge subcomplex is defined but all ordinary adjunctions and pullback descriptions not matched.
 3.5.3,Corollary,3.5,123,107,reused,SSet.isGreatest_kanSubcomplex_equivalenceCore | SSet.equivalenceCoreLiftEquiv,Greatest Kan subcomplex and universal maps out of arbitrary Kan complexes.

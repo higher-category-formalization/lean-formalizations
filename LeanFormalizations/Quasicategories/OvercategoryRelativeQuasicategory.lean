@@ -7,7 +7,7 @@ import LeanFormalizations.Quasicategories.LeftAnodyneOvercategoryRestriction
 /-!
 # Quasicategories of relative overcategories
 
-Cisinski, *Higher Categories and Homotopical Algebra*, Theorem 3.4.22.
+[Cisinski, Theorem 3.4.22, printed p. 105](https://cisinski.app.uni-regensburg.de/CatLR.pdf#page=121).
 The literal target pullback of relative overcategory restriction is a
 quasicategory when the target of the inner fibration is a quasicategory.
 -/
