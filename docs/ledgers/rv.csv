@@ -42,7 +42,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.2.6,Digression,1.2,30,16,planned,,"Partial. Cotensor model only, full digression is broader."
 1.2.9,Preview,1.2,31,17,planned,,
 1.2.10,Proposition,1.2,31,17,proved,LeanFormalizations.quasicategoryInfinityCosmos | SSet.QCat.hasCoherentHomotopyInverse_iff_representable | SSet.categoricalFibrations_iff_quasicategoryIsofibrations | SSet.categoricalFibrations_inf_categoricalEquivalences,Native cosmos with equivalence and trivial fibration comparisons.
-1.2.11,Proposition,1.2,32,18,planned,,
+1.2.11,Proposition,1.2,32,18,planned,LeanFormalizations.CatDiagramObjectLifting.trivial_iff,Partial: equivalences satisfying the original strict isomorphism lifting condition are precisely fully faithful functors surjective on objects. No construction of the infinity-cosmos.
 1.2.12,Proposition,1.2,33,19,planned,,
 1.2.13,Digression,1.2,33,19,planned,,
 1.2.14,Lemma,1.2,34,20,planned,,"Partial. Pullbacks only, remaining product and tower closure not established by this module."
@@ -285,7 +285,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.4.ii,Exercise,4.4,146,132,planned,,
 4.4.iii,Exercise,4.4,146,132,planned,,
 4.4.iv,Exercise,4.4,146,132,planned,,
-5.1.1,Definition,5.1,149,135,planned,,
+5.1.1,Definition,5.1,149,135,planned,LeanFormalizations.Quasicategories.CartesianTriangle.vertexEquiv,Point-shaped triangle fillers for the quasicategory slice comparison only; no identification with the general cosmos Leibniz cotensor.
 5.1.2,Lemma,5.1,149,135,planned,,
 5.1.4,Lemma,5.1,150,136,planned,,
 5.1.5,Lemma,5.1,151,137,planned,,
@@ -294,7 +294,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.1.10,Definition,5.1,157,143,planned,,
 5.1.11,Lemma,5.1,157,143,planned,,
 5.1.12,Lemma,5.1,157,143,planned,,
-5.1.13,Proposition,5.1,158,144,planned,,
+5.1.13,Proposition,5.1,158,144,planned,LeanFormalizations.Quasicategories.CartesianTriangle.exists_triangle,Partial induction step on a point-shaped arrow with a supplied base 2-simplex. No general homotopy 2-category induction or conservativity.
 5.1.i,Exercise,5.1,159,145,planned,,
 5.1.ii,Exercise,5.1,159,145,planned,,
 5.2.1,Definition,5.2,159,145,planned,,
@@ -786,7 +786,7 @@ A.6.17,Definition,A.6,426,412,planned,,
 A.6.18,Remark,A.6,426,412,planned,,
 A.6.19,Lemma,A.6,426,412,planned,,
 A.6.20,Proposition,A.6,427,413,planned,,
-A.6.i,Exercise,A.6,427,413,planned,,
+A.6.i,Exercise,A.6,427,413,planned,LeanFormalizations.Quasicategories.SimplexCoordinate.spine_succ_eq | LeanFormalizations.Quasicategories.SimplexCoordinate.restrictionEquiv,Partial: maps from the spine into a standard simplex are determined by an ordinal map. No general weighted-limit computation for arbitrary simplicial sets or boundaries.
 A.6.ii,Exercise,A.6,427,413,planned,,
 A.6.iii,Exercise,A.6,427,413,planned,,
 A.6.iv,Exercise,A.6,427,413,planned,,
@@ -858,9 +858,9 @@ C.1.7,Corollary,C.1,457,443,planned,,
 C.1.8,Proposition,C.1,457,443,planned,,
 C.1.9,Corollary,C.1,458,444,planned,,
 C.1.10,Lemma,C.1,459,445,planned,,
-C.1.11,Lemma,C.1,459,445,planned,,
-C.1.12,Proposition,C.1,459,445,planned,,
-C.1.13,Proposition,C.1,460,446,planned,,
+C.1.11,Lemma,C.1,459,445,planned,LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_pullbackMap_of_kanFibrations | LeanFormalizations.Quasicategories.KanSquare.exists_testComparison,Partial: pullback invariance for Kan cospans and its use to compare replaced gaps. Not an arbitrary category of fibrant objects.
+C.1.12,Proposition,C.1,459,445,planned,LeanFormalizations.Quasicategories.KanGeneratorSquare.vertical_fibration,Partial. For the two specific cotensor matching cospans in simplicial sets the left coordinate and the relative right-coordinate map lift horns. This gives the fibration of the pullback comparison. Not arbitrary cospans in a category of fibrant objects or the trivial-fibration clause.
+C.1.13,Proposition,C.1,460,446,planned,LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_pullbackMap_of_kanCospans | LeanFormalizations.Quasicategories.KanCellSuccessor.map_inverse,Partial. Kan cospans with a fibrational leg and their two successive applications to prescribed cell attachments; not arbitrary categories of fibrant objects.
 C.1.14,Corollary,C.1,460,446,planned,,
 C.1.15,Proposition,C.1,461,447,planned,,
 C.1.16,Definition,C.1,462,448,planned,,
@@ -887,7 +887,7 @@ C.2.12,Remark,C.2,472,458,planned,,
 C.2.13,Lemma,C.2,472,458,planned,,
 C.2.15,Remark,C.2,473,459,planned,,
 C.2.i,Exercise,C.2,473,459,planned,,
-C.2.ii,Exercise,C.2,473,459,planned,,
+C.2.ii,Exercise,C.2,473,459,reused,CategoryTheory.RetractArrow.ofLeftLiftingProperty | CategoryTheory.MorphismProperty.IsWeakFactorizationSystem.mk' | CategoryTheory.MorphismProperty.rlp_eq_of_wfs | CategoryTheory.MorphismProperty.llp_eq_of_wfs,The retract of the left factor is under the original domain. With factorization and lifting the two class equations are equivalent to retract stability of both classes.
 C.2.iii,Exercise,C.2,473,459,planned,,
 C.2.iv,Exercise,C.2,473,459,planned,,
 C.2.v,Exercise,C.2,473,459,planned,,
@@ -1001,7 +1001,7 @@ D.3.5,Lemma,D.3,514,500,planned,,
 D.3.6,Lemma,D.3,515,501,planned,,
 D.3.7,Corollary,D.3,515,501,planned,,
 D.3.8,Proposition,D.3,515,501,planned,,
-D.3.9,Digression,D.3,515,501,planned,,
+D.3.9,Digression,D.3,515,501,reused,SSet.prodStdSimplex.objEquiv | SSet.prodStdSimplex.isoNerve | SSet.prodStdSimplex.objEquiv_naturality | SSet.prodStdSimplex.nonDegenerate_iff_injective_objEquiv | SSet.prodStdSimplex.nonDegenerate_iff_strictMono_objEquiv | SSet.prodStdSimplex.orderHomOfSimplex | SSet.prodStdSimplex.strictMono_orderHomOfSimplex | SSet.prodStdSimplex.nonDegenerate_max_dim_iff | SSet.prodStdSimplex.exists_nonDegenerate_max_dim | SSet.prodStdSimplex.instHasDimensionLETensorObjObjSimplexCategoryStdSimplexMkHAddNat,"Actual cartesian product simplices identify with monotone paths in the rectangular ordinal grid; degeneracy means a repeated consecutive pair. The maximal dimension is p+q, with nondegenerate top simplices exactly when the sum of the two coordinates is the index, equivalently paths between the two corners with one unit coordinate step at each stage."
 D.3.11,Corollary,D.3,520,506,planned,,
 D.3.12,Corollary,D.3,520,506,planned,,Partial. Only unmarked closure covered.
 D.3.13,Corollary,D.3,521,507,planned,,
