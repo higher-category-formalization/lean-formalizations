@@ -33,7 +33,8 @@ noncomputable section
 
 section Product
 
-private theorem kanPair (A B : SSet.{v}) [A.KanComplex] [B.KanComplex] :
+/-- A product of two Kan complexes is Kan. -/
+theorem kanComplex_binaryProduct (A B : SSet.{v}) [A.KanComplex] [B.KanComplex] :
     (A ⊗ B).KanComplex := by
   refine kanComplex_of_limit_fan (X := pairFunction A B) (tensorProductIsBinaryProduct A B) ?_
   intro i
@@ -41,7 +42,8 @@ private theorem kanPair (A B : SSet.{v}) [A.KanComplex] [B.KanComplex] :
   · exact inferInstanceAs A.KanComplex
   · exact inferInstanceAs B.KanComplex
 
-private theorem inversePair {A B A' B' : SSet.{v}} (k : A ⟶ A') (l : B ⟶ B')
+/-- Take the product of two simplicial homotopy equivalences. -/
+theorem hasSimplicialHomotopyInverse_binaryProduct {A B A' B' : SSet.{v}} (k : A ⟶ A') (l : B ⟶ B')
     (hk : HasSimplicialHomotopyInverse k) (hl : HasSimplicialHomotopyInverse l) :
     HasSimplicialHomotopyInverse (k ⊗ₘ l) := by
   let p : ∀ i, pairFunction A B i ⟶ pairFunction A' B' i
@@ -98,7 +100,7 @@ theorem jointAdjunctionRepresentatives_fibration : Fibration (J).ι :=
 private theorem eligibleProductKan : (U ⊗ V).KanComplex := by
   let : (U).KanComplex := eligibleUnitRepresentatives_kanComplex f g
   let : (V).KanComplex := eligibleCounitRepresentatives_kanComplex f g
-  exact kanPair U V
+  exact kanComplex_binaryProduct U V
 
 /-- The jointly eligible pairs form a Kan complex. -/
 theorem jointAdjunctionRepresentatives_kanComplex : KanComplex (J : SSet.{v}) := by
@@ -263,7 +265,7 @@ theorem hasSimplicialHomotopyInverse_jointAdjunctionRepresentativesMap :
   have := eligibleProductKan f g
   have := eligibleProductKan Ff Fg
   exact hasSimplicialHomotopyInverse_componentSubcomplexMap (k ⊗ₘ l) _ _ sel
-    (inversePair k l
+    (hasSimplicialHomotopyInverse_binaryProduct k l
       (hasSimplicialHomotopyInverse_eligibleUnitRepresentativesMap F f g hXX hXY hYX hYY)
       (hasSimplicialHomotopyInverse_eligibleCounitRepresentativesMap F f g hXX hXY hYX hYY))
 

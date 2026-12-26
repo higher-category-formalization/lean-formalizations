@@ -114,23 +114,35 @@ variable (f : of X ⟶ of Y) (g : of Y ⟶ of X)
   (η : (sHom X X).Edge (V X X (𝟙 (of X))) (V X X (f ≫ g)))
   (ε : (sHom Y Y).Edge (V Y Y (g ≫ f)) (V Y Y (𝟙 (of Y))))
 
+/-- The first spine edge of the left triangle. -/
+@[expose]
+def leftFirst := (horizontal η (Edge.id (V X Y f))).ofEq
+  (congrArg (V X Y) (Category.id_comp f)) (congrArg (V X Y) (Category.assoc f g f))
+
+/-- The second spine edge of the left triangle. -/
+@[expose]
+def leftSecond := (horizontal (Edge.id (V X Y f)) ε).ofEq
+  rfl (congrArg (V X Y) (Category.comp_id f))
+
+/-- The first spine edge of the right triangle. -/
+@[expose]
+def rightFirst := (horizontal (Edge.id (V Y X g)) η).ofEq
+  (congrArg (V Y X) (Category.comp_id g)) (congrArg (V Y X) (Category.assoc g f g).symm)
+
+/-- The second spine edge of the right triangle. -/
+@[expose]
+def rightSecond := (horizontal ε (Edge.id (V Y X g))).ofEq
+  rfl (congrArg (V Y X) (Category.id_comp g))
+
 /-- Triangle with long edge the degeneracy of the left adjoint. -/
 @[expose]
 def LeftFiller :=
-  Edge.CompStruct
-    ((horizontal η (Edge.id (V X Y f))).ofEq
-      (congrArg (V X Y) (Category.id_comp f)) (congrArg (V X Y) (Category.assoc f g f)))
-    ((horizontal (Edge.id (V X Y f)) ε).ofEq rfl (congrArg (V X Y) (Category.comp_id f)))
-    (Edge.id (V X Y f))
+  Edge.CompStruct (leftFirst f g η) (leftSecond f g ε) (Edge.id (V X Y f))
 
 /-- Triangle with long edge the degeneracy of the right adjoint. -/
 @[expose]
 def RightFiller :=
-  Edge.CompStruct
-    ((horizontal (Edge.id (V Y X g)) η).ofEq
-      (congrArg (V Y X) (Category.comp_id g)) (congrArg (V Y X) (Category.assoc g f g).symm))
-    ((horizontal ε (Edge.id (V Y X g))).ofEq rfl (congrArg (V Y X) (Category.id_comp g)))
-    (Edge.id (V Y X g))
+  Edge.CompStruct (rightFirst f g η) (rightSecond f g ε) (Edge.id (V Y X g))
 
 variable [Quasicategory (sHom X Y)] [Quasicategory (sHom Y X)]
 

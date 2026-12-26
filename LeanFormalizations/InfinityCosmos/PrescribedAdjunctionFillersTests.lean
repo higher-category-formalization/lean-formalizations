@@ -1,8 +1,9 @@
 module
 
-import LeanFormalizations.InfinityCosmos.PrescribedAdjunctionFillers
+import LeanFormalizations.InfinityCosmos.AdjunctionTriangleSpaces
 import LeanFormalizations.InfinityCosmos.QuasicategoryInfinityCosmos
 import Mathlib.AlgebraicTopology.Quasicategory.Nerve
+import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
 
 /-!
 # Boundary checks for adjunction triangles
@@ -66,6 +67,32 @@ theorem identityFillers :
   exact ⟨e, d, (exists_adjunction_iff i i e d).mp
     ⟨a, twoCellEquiv.injective (he.symm.trans (twoCellEquiv_edgeTwoCell e).symm),
       twoCellEquiv.injective (hd.symm.trans (twoCellEquiv_edgeTwoCell d).symm)⟩⟩
+
+open MonoidalCategory in
+/-- The actual fixed-edge space is inhabited on the walking-arrow example. -/
+theorem identitySpaces :
+    ∃ (e : (sHom A A).Edge (homEquiv' A A i) (homEquiv' A A (i ≫ i)))
+      (d : (sHom A A).Edge (homEquiv' A A (i ≫ i)) (homEquiv' A A i)),
+      (leftSpace i i e d ⊗ rightSpace i i e d).Nonempty := by
+  obtain ⟨e, d, ⟨l, r⟩⟩ := identityFillers
+  exact ⟨e, d, ⟨leftVertexEquiv i i e d l, rightVertexEquiv i i e d r⟩⟩
+
+open Limits Quasicategories.PrescribedTriangle in
+/-- A well-defined boundary with no filler. Its spine composes to the left
+parallel arrow and its long edge is the right one. -/
+theorem emptyParallel :
+    let l := nerve.edgeMk WalkingParallelPairHom.left
+    let d := nerve.edgeMk (𝟙 WalkingParallelPair.one)
+    let r := nerve.edgeMk WalkingParallelPairHom.right
+    IsEmpty ((space l d r) _⦋0⦌) := by
+  intro l d r
+  constructor
+  intro z
+  have h := (nerve.nonempty_compStruct_iff WalkingParallelPairHom.left
+    (𝟙 WalkingParallelPair.one) WalkingParallelPairHom.right).mp
+      ⟨(vertexEquiv l d r).symm z⟩
+  rw [Category.comp_id] at h
+  cases h
 
 end
 
