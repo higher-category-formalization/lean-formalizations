@@ -12,7 +12,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.1.11,Remark,1.1,22,6,planned,,
 1.1.12,Corollary,1.1,22,6,planned,,Partial. Pointwise Kan extension and size hypotheses need comparison.
 1.1.13,Notation,1.1,23,7,planned,,
-1.1.14,Remark,1.1,23,7,planned,,
+1.1.14,Remark,1.1,23,7,reused,CategoryTheory.Functor.Elements.costructuredArrowYonedaEquivalence | CategoryTheory.Functor.Elements.costructuredArrowYonedaEquivalenceFunctorProj | CategoryTheory.overEquivPresheafCostructuredArrow | CategoryTheory.CostructuredArrow.toOverCompOverEquivPresheafCostructuredArrow | CategoryTheory.Iso.isoCompInverse | CategoryTheory.Presheaf.isLeftKanExtension_of_preservesColimits | CategoryTheory.Presheaf.uniqueExtensionAlongULiftYoneda | CategoryTheory.Limits.IsTerminal.isTerminalObj | CategoryTheory.Over.mkIdTerminal | CategoryTheory.Over.w,"Actual ordinary presheaf/slice equivalence for the category of elements, with its Yoneda projection. Inverse equivalence followed by slice forgetful is the extension by colimits of the original input diagram. The image of an arbitrary terminal presheaf is canonically X, and the actual induced arrow into X is the original slice structure arrow."
 1.2.1,Definition,1.2,23,7,reused,SSet,Simplicial sets defined as presheaves on simplex category.
 1.2.2,Notation,1.2,23,7,planned,,"Partial. Representability checked, not all conventions reviewed."
 1.2.3,Proposition,1.2,24,8,reused,SimplexCategory.δ_comp_δ | SimplexCategory.σ_comp_σ | SimplexCategory.δ_comp_σ_of_le | SimplexCategory.δ_comp_σ_self | SimplexCategory.δ_comp_σ_succ | SimplexCategory.δ_comp_σ_of_gt,"Face, degeneracy and mixed identities with both identity cases."
