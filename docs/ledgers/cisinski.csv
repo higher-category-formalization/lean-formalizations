@@ -245,7 +245,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.4.10,Paragraph,3.4,117,101,planned,,
 3.4.11,Proposition,3.4,117,101,planned,,
 3.4.12,Paragraph,3.4,117,101,planned,,
-3.4.13,Proposition,3.4,118,102,planned,,
+3.4.13,Proposition,3.4,118,102,planned,,Existing simplicialJoinUnderLeft_preservesColimitsOfShape and simplicialJoinUnderRight_preservesColimitsOfShape cover both literal join-under functors for every small diagram. Exact ordinary regression and two standard-axiom name audits pass pinned Lean including empty and disconnected actual colimits and fixed-factor maps. Full current package/root/ledger and final independent formal review remain pending.
 3.4.14,Paragraph,3.4,118,102,planned,,
 3.4.15,Remark,3.4,119,103,planned,,
 3.4.16,Proposition,3.4,119,103,planned,,
