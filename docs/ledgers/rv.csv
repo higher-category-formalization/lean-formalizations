@@ -821,13 +821,13 @@ B.2.i,Exercise,B.2,440,426,planned,,
 B.2.ii,Exercise,B.2,440,426,planned,,
 B.2.iii,Exercise,B.2,440,426,planned,,
 B.3.3,Definition,B.3,441,427,reused,CategoryTheory.Bicategory.mateEquiv,Adjunction mates correspondence for arbitrary bicategories.
-B.3.5,Example,B.3,442,428,planned,,
+B.3.5,Example,B.3,442,428,reused,CategoryTheory.Bicategory.conjugateEquiv | CategoryTheory.Bicategory.conjugateEquiv_apply | CategoryTheory.Bicategory.conjugateEquiv_symm_apply,"The actual mate correspondence with identity horizontal sides and unitors gives the opposite-direction conjugate bijection."
 B.3.6,Theorem,B.3,442,428,planned,,"Partial. Both pastings checked, packaged double-category isomorphism not located."
 B.3.7,Warning,B.3,442,428,planned,,
 B.3.8,Proposition,B.3,443,429,planned,,
 B.3.9,Lemma,B.3,443,429,planned,,
 B.3.i,Exercise,B.3,444,430,planned,,
-B.3.ii,Exercise,B.3,444,430,planned,,
+B.3.ii,Exercise,B.3,444,430,reused,CategoryTheory.Bicategory.conjugateEquiv_symm_comp | CategoryTheory.Bicategory.conjugateEquiv_symm_id | CategoryTheory.Bicategory.conjugateIsoEquiv,"The two inverse conjugates of the identity on the common right adjoint compose to identities by mate vertical functoriality; their actual iso is the inverse conjugation of Iso.refl."
 B.3.iii,Exercise,B.3,444,430,planned,,
 B.3.iv,Exercise,B.3,444,430,planned,,
 B.4.1,Definition,B.4,444,430,proved,LeanFormalizations.InfinityCosmos.HomotopyTwoCategory.HasRightAdjointRightInverse,"General bicategory, counit required invertible."
