@@ -1,6 +1,7 @@
 module
 
 import LeanFormalizations.Topology.RelativeCubeBoundaryPair
+import LeanFormalizations.Topology.RelativeCubeHomologyClass
 import Mathlib.Tactic.NormNum
 
 /-! Examples of relative cubes in degrees one and two. -/
@@ -134,7 +135,7 @@ example : ((diskStage.{u} 0).val (half, fun _ => half)).down.1 = half := by
   change min (tent half) (tent half) = half
   simp [tent_half]
 
-example :
+private theorem diskBoundary_moves :
     RelGenLoop.boundary (diskStage.{u} 0) (fun _ => half) ≠
       RelGenLoop.boundary (diskStage.{u} 1) (fun _ => half) := by
   intro h
@@ -154,5 +155,32 @@ example : RelHomotopySet.mk (diskStage.{u} 0) = RelHomotopySet.mk (diskStage.{u}
 example : TopPair.Homotopic (RelGenLoop.toCubeBoundaryPairHom (diskStage.{u} 0))
     (RelGenLoop.toCubeBoundaryPairHom (diskStage.{u} 1)) :=
   ⟨RelGenLoop.Homotopy.toCubeBoundaryPairHomotopy diskHomotopy⟩
+
+/-- The two different boundary maps have the same homology image of an orientation. -/
+example (z : (TopPair.toSSetPair.obj (Cube.boundaryPair.{u} 2)).homology
+    (C := AddCommGrpCat.{u}) (AddCommGrpCat.of (ULift.{u} ℤ)) 2) :
+    let p := RelGenLoop.toCubeBoundaryPairHom (diskStage.{u} 0)
+    let q := RelGenLoop.toCubeBoundaryPairHom (diskStage.{u} 1)
+    let R := AddCommGrpCat.of (ULift.{u} ℤ)
+    TopPair.Hom.snd p ≠ TopPair.Hom.snd q ∧
+      SSetPair.homologyMap (C := AddCommGrpCat.{u}) (TopPair.toSSetPair.map p) R 2 z =
+        SSetPair.homologyMap (C := AddCommGrpCat.{u}) (TopPair.toSSetPair.map q) R 2 z := by
+  intro p q R
+  constructor
+  · intro h
+    let point : (Cube.boundaryPair.{u} 2).snd :=
+      ⟨⟨Fin.cons (α := fun _ : Fin 2 => I) 0 (fun _ => half)⟩, ⟨0, Or.inl (by simp)⟩⟩
+    have hp := congrArg (fun g => g point) h
+    change TopPair.Hom.snd (RelGenLoop.toCubeBoundaryPairHom (diskStage.{u} 0)) point =
+      TopPair.Hom.snd (RelGenLoop.toCubeBoundaryPairHom (diskStage.{u} 1)) point at hp
+    apply diskBoundary_moves
+    calc
+      _ = TopPair.Hom.snd (RelGenLoop.toCubeBoundaryPairHom (diskStage.{u} 0)) point :=
+        (RelGenLoop.toCubeBoundaryPairHom_snd_zero (diskStage.{u} 0) (fun _ => half)).symm
+      _ = _ := hp
+      _ = _ := RelGenLoop.toCubeBoundaryPairHom_snd_zero (diskStage.{u} 1) (fun _ => half)
+  · have hq := RelHomotopySet.mk_eq_mk.mpr ⟨diskHomotopy.{u}⟩
+    simpa only [RelHomotopySet.integralHomologyClass_mk] using
+      congrArg (RelHomotopySet.integralHomologyClass z) hq
 
 end BasedRelativeCubesTests
