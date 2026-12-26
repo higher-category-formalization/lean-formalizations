@@ -144,6 +144,44 @@ theorem lt_enlarged (hout : x ∉ S.obj (op a)) : S < enlarged S x := by
   refine lt_of_le_not_ge le_sup_left (fun h => hout (h (op a) ?_))
   exact Or.inr ⟨ULift.up (𝟙 a), restrict_id F x⟩
 
+
+theorem exists_least_missing_nondegenerate (hS : S ≠ ⊤) :
+    ∃ (a : A) (x : F.obj (op a)), E.Nondegenerate F x ∧ x ∉ S.obj (op a) ∧
+      ∀ {b : A} (z : F.obj (op b)), E.degree b < E.degree a →
+        E.Nondegenerate F z → z ∈ S.obj (op b) := by
+  classical
+  have hmissing : ∃ z : Σ a : A, F.obj (op a), z.2 ∉ S.obj (op z.1) := by
+    by_contra! hall
+    apply hS
+    ext a x
+    exact ⟨fun _ => trivial, fun _ => hall ⟨a.unop, x⟩⟩
+  obtain ⟨⟨a, y⟩, hy⟩ := hmissing
+  obtain ⟨P, _, _⟩ := E.existsUnique_decomposition F y
+  have hexists : ∃ n : ℕ, ∃ z : Σ a : A, F.obj (op a),
+      E.degree z.1 = n ∧ E.Nondegenerate F z.2 ∧ z.2 ∉ S.obj (op z.1) := by
+    refine ⟨E.degree P.shape, ⟨P.shape, P.generator⟩, rfl, P.nondegenerate, ?_⟩
+    intro h
+    exact hy (P.restrict_eq ▸ S.map P.degeneracy.op h)
+  obtain ⟨⟨a, x⟩, hd, hn, hx⟩ := Nat.find_spec hexists
+  have hbelow {b : A} (z : F.obj (op b)) (hdeg : E.degree b < E.degree a)
+      (hnz : E.Nondegenerate F z) : z ∈ S.obj (op b) := by
+    by_contra h
+    exact Nat.not_lt_of_ge (Nat.find_min' hexists ⟨⟨b, z⟩, rfl, hnz, h⟩) (hd ▸ hdeg)
+  exact ⟨a, x, hn, hx, hbelow⟩
+
+/-- A proper subpresheaf admits a strict one-cell enlargement using the actual
+boundary of a least-degree missing nondegenerate section. -/
+public theorem exists_cellExtension (hS : S ≠ ⊤) :
+    ∃ (T : Subfunctor F) (hST : S < T) (a : A) (x : F.obj (op a))
+      (q : (E.boundary a).uliftFunctor.{w} ⟶ S.toFunctor)
+      (b : uliftYoneda.{w}.obj a ⟶ T.toFunctor),
+      b ≫ T.ι = uliftYonedaEquiv.symm x ∧
+      IsPushout q (E.boundary a).uliftFunctorInclusion (Subfunctor.homOfLe hST.le) b := by
+  obtain ⟨a, x, hn, hx, hbelow⟩ := exists_least_missing_nondegenerate E S hS
+  obtain ⟨q, hq⟩ := boundaryFactors_of_minimal_missing_degree E S x hbelow
+  exact ⟨enlarged S x, lt_enlarged S x hx, a, x, q, attached S x,
+    Subfunctor.lift_ι _ _, isPushout E S x q hq hn hx⟩
+
 end CellAttachment
 
 namespace DirectedUnion
@@ -226,6 +264,27 @@ noncomputable def unionCocone_isColimit : IsColimit (unionCocone T hT) where
     have h := (hn j).trans (desc_fac T hT s j).symm
     exact ConcreteCategory.congr_hom (NatTrans.congr_app h U) y
 
+
+
+/-- A compatible family of maps out of the members of a directed family of
+subfunctors extends uniquely along the actual inclusions into their union. -/
+public theorem existsUnique_hom_from_iSup {Y : C ⥤ Type w}
+    (g : ∀ j, (T j).toFunctor ⟶ Y)
+    (hcompat : ∀ j k (h : j ≤ k), Subfunctor.homOfLe (hT h) ≫ g k = g j) :
+    ∃! m : (⨆ j, T j).toFunctor ⟶ Y,
+      ∀ j, Subfunctor.homOfLe (le_iSup T j) ≫ m = g j := by
+  let s : Cocone (diagram T hT) := ⟨Y, {
+    app := g
+    naturality j k f := (hcompat j k (leOfHom f)).trans (Category.comp_id _).symm }⟩
+  let hs := unionCocone_isColimit T hT
+  exact ⟨hs.desc s, hs.fac s, fun _ hm => hs.uniq s _ hm⟩
+
+include hT in
+/-- Maps out of a directed union are determined by their restrictions to each stage. -/
+public theorem hom_iSup_ext {Y : C ⥤ Type w} {f g : (⨆ j, T j).toFunctor ⟶ Y}
+    (h : ∀ j, Subfunctor.homOfLe (le_iSup T j) ≫ f = Subfunctor.homOfLe (le_iSup T j) ≫ g) :
+    f = g :=
+  (unionCocone_isColimit T hT).hom_ext h
 
 open LeanFormalizations.PresheafCylinder HomotopicalAlgebra in
 theorem glueRelativeRetractions [Nonempty J] [ModelCategory (C ⥤ Type w)]
@@ -552,23 +611,7 @@ private theorem maximalCarrier_eq_top (M : Stage I S) (hM : IsMax M)
     M.carrier = ⊤ := by
   classical
   by_contra hMtop
-  have hmissing : ∃ z : Σ a : A, F.obj (op a), z.2 ∉ M.carrier.obj (op z.1) := by
-    by_contra! hall
-    apply hMtop
-    ext a x
-    exact ⟨fun _ => trivial, fun _ => hall ⟨a.unop, x⟩⟩
-  obtain ⟨⟨a, y⟩, hy⟩ := hmissing
-  obtain ⟨P, _, _⟩ := E.existsUnique_decomposition F y
-  have hexists : ∃ n : ℕ, ∃ z : Σ a : A, F.obj (op a),
-      E.degree z.1 = n ∧ E.Nondegenerate F z.2 ∧ z.2 ∉ M.carrier.obj (op z.1) := by
-    refine ⟨E.degree P.shape, ⟨P.shape, P.generator⟩, rfl, P.nondegenerate, ?_⟩
-    intro h
-    exact hy (P.restrict_eq ▸ M.carrier.map P.degeneracy.op h)
-  obtain ⟨⟨a, x⟩, hd, hn, hx⟩ := Nat.find_spec hexists
-  have hbelow {b : A} (z : F.obj (op b)) (hdeg : E.degree b < E.degree a)
-      (hnz : E.Nondegenerate F z) : z ∈ M.carrier.obj (op b) := by
-    by_contra h
-    exact Nat.not_lt_of_ge (Nat.find_min' hexists ⟨⟨b, z⟩, rfl, hnz, h⟩) (hd ▸ hdeg)
+  obtain ⟨a, x, hn, hx, hbelow⟩ := exists_least_missing_nondegenerate E M.carrier hMtop
   obtain ⟨q, hq⟩ := boundaryFactors_of_minimal_missing_degree E M.carrier x hbelow
   obtain ⟨r, H, hr, hH, h₀, h₁⟩ := extendRetractionOverCell E I mono_cof S M.carrier x hn hx q hq
     M.retraction M.homotopy M.start M.stop (repr a)
