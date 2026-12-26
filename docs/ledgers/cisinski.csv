@@ -76,9 +76,9 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.1.10,Corollary,2.1,47,31,planned,,
 2.1.11,Example,2.1,48,32,planned,,
 2.1.12,Proposition,2.1,48,32,planned,,
-2.2.1,Definition,2.2,49,33,planned,,
-2.2.2,Remark,2.2,49,33,planned,,
-2.2.3,Remark,2.2,49,33,planned,,
+2.2.1,Definition,2.2,49,33,reused,HomotopicalAlgebra.ModelCategory | HomotopicalAlgebra.ModelCategory.mk' | HomotopicalAlgebra.trivialFibrations | HomotopicalAlgebra.trivialCofibrations | HomotopicalAlgebra.IsFibrant | HomotopicalAlgebra.IsCofibrant,Finite limits and colimits plus weak equivalence two out of three and the two weak factorization systems give precisely the original model axioms and terminology
+2.2.2,Remark,2.2,49,33,reused,CategoryTheory.MorphismProperty.llp_of_isIso | CategoryTheory.MorphismProperty.rlp_of_isIso | HomotopicalAlgebra.fibrations_llp | HomotopicalAlgebra.cofibrations_rlp,Every actual isomorphism belongs to both trivial classes by the model WFS
+2.2.3,Remark,2.2,49,33,reused,HomotopicalAlgebra.ModelCategory.mk' | HomotopicalAlgebra.ModelCategory.cm5a | HomotopicalAlgebra.ModelCategory.cm5b | CategoryTheory.MorphismProperty.MapFactorizationData | CategoryTheory.MorphismProperty.factorizationData,The finite closed model presentation supplies both actual factorizations of every map without any functorial factorization hypothesis
 2.2.4,Example,2.2,50,34,planned,,
 2.2.5,Example,2.2,50,34,planned,,
 2.2.6,Proposition,2.2,50,34,proved,HomotopicalAlgebra.cofibrations_op | HomotopicalAlgebra.fibrations_op | HomotopicalAlgebra.weakEquivalences_op | HomotopicalAlgebra.ModelCategory.over | HomotopicalAlgebra.cofibrations_over_iff | HomotopicalAlgebra.fibrations_over_iff | HomotopicalAlgebra.weakEquivalences_over_iff | LeanFormalizations.RelativeInterval.underModel | LeanFormalizations.RelativeInterval.under_classes,The opposite model exchanges fibrations and cofibrations and preserves weak equivalences. Slice and coslice classes are detected on the underlying left and right arrows respectively.
