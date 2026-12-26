@@ -321,7 +321,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.1.13,Proposition,4.1,157,141,planned,,sectionSpaceFunctor_map_fibration gives the Kan fibration in the contravariant restriction direction. The printed arrow is reversed (Hub #1908); no credit for the printed statement.
 4.1.14,Proposition,4.1,157,141,planned,,
 4.1.15,Lemma,4.1,158,142,proved,LeanFormalizations.Quasicategories.rightAnodyneExtensions_stdSimplex_lastVertex,Right anodyne inclusion of the last vertex for every n including zero.
-4.1.16,Theorem,4.1,158,142,planned,,"Partial. Cellular comparison ingredients and the component calculation in the proof: SectionEnrichedSlice.component_eq_iff_homotopicOver identifies the section-space classes of strict triangles from any shape into a right-fibrant coefficient. Not the three-way contravariant model equivalence."
+4.1.16,Theorem,4.1,158,142,planned,LeanFormalizations.Quasicategories.RightFibrationCategory.pointwiseEquivalences_iff_isIso_projection_map,"Partial. In addition to the cellular comparison ingredients, SectionEnrichedSlice.component_eq_iff_homotopicOver identifies section components with over-base homotopies for arbitrary source and right-fibrant coefficient. Between right fibrations, invertibility of the component is equivalent to homotopy equivalence on each strict vertex fiber. The three-way contravariant model comparison remains open."
 4.1.17,Corollary,4.1,159,143,planned,,
 4.1.18,Remark,4.1,160,144,planned,,
 4.2.1,Paragraph,4.2,160,144,planned,,
@@ -360,7 +360,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.4.5,Paragraph,4.4,173,157,planned,,
 4.4.6,Proposition,4.4,173,157,planned,,
 4.4.7,Proposition,4.4,173,157,planned,,Partial: under preservation of right anodyne maps the dependent product preserves right-fibrant objects and pullback preserves fixed-base section-space tests. No identification with all contravariant model weak equivalences or full Quillen adjunction.
-4.4.8,Paragraph,4.4,173,157,planned,,Partial: pullback on the unlocalized simplicial category of right fibrations preserves strict vertex-fiber homotopy equivalences. Not the derived adjunctions or base-change maps on homotopy categories.
+4.4.8,Paragraph,4.4,173,157,planned,LeanFormalizations.Quasicategories.RightFibrationCategory.projection_isLocalization | LeanFormalizations.Quasicategories.RightFibrationCategory.pullbackComponents_map_projection,"Partial. The component category is the ordinary localization of strict right fibrations at pointwise equivalences. Pullback preserves these equivalences and acts on representatives by the given strict pullback. The contravariant model comparison, derived adjunctions and base-change transformations remain open."
 4.4.9,Corollary,4.4,174,158,planned,,
 4.4.10,Lemma,4.4,174,158,reused,LeanFormalizations.Quasicategories.rightAnodyneExtensions_of_deformation,The braiding moves the printed interval to the right. Take the subobject homotopy to be the projection; its fixedness and the two oriented endpoint equations give the right-anodyne criterion.
 4.4.11,Proposition,4.4,175,159,planned,,
