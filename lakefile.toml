@@ -22,3 +22,7 @@ rev = "v4.35.0"
 [[lean_lib]]
 name = "LeanFormalizations"
 globs = ["LeanFormalizations", "LeanFormalizations.+"]
+
+[[lean_lib]]
+name = "RiehlVerity"
+globs = ["RiehlVerity", "RiehlVerity.+"]
