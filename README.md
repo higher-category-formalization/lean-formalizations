@@ -29,6 +29,8 @@ We track [Riehl and Verity](docs/ledgers/rv.csv) and [Cisinski](docs/ledgers/cis
 
 ```sh
 lake build
+# Optional RV modules and their tests
+lake build RiehlVerity
 ```
 
 ## License
