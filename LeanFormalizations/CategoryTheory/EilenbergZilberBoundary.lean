@@ -1,8 +1,9 @@
 module
 
-public import LeanFormalizations.CategoryTheory.EilenbergZilberDecomposition
+public import LeanFormalizations.CategoryTheory.EilenbergZilberSkeleton
 public import LeanFormalizations.CategoryTheory.PresheafRelativeCylinder
 public import Mathlib.CategoryTheory.Sites.Sieves.Presheaf
+public import Mathlib.CategoryTheory.Subfunctor.Image
 
 /-!
 # The boundary of an Eilenberg–Zilber representable
@@ -180,5 +181,37 @@ theorem eq_of_degenerate_of_boundaryHomotopic
     (h : I.BoundaryHomotopic (E.boundary a).uliftFunctorInclusion x y) :
     x = y :=
   E.eq_of_degenerate_of_boundary_restriction x y hx hy h.1
+
+/-- The range of the actual boundary inclusion is the skeleton of the
+representable formed from objects of degree strictly below that of `a`. -/
+theorem range_boundary_inclusion_eq_skeletonLT (a : A) :
+    Subfunctor.range ((E.boundary a).uliftFunctorInclusion.{w}) =
+      skeletonLT E (uliftYoneda.{w}.obj a) (E.degree a) := by
+  ext b f
+  constructor
+  · rintro ⟨⟨⟨g, hg⟩⟩, rfl⟩
+    obtain ⟨c, hdegree, i, j, hij⟩ := hg
+    exact ⟨c, i, ULift.up j, hdegree, congrArg ULift.up hij⟩
+  · rintro ⟨c, i, j, hdegree, hij⟩
+    exact ⟨ULift.up ⟨f.down, c, hdegree, i, j.down, congrArg ULift.down hij⟩, rfl⟩
+
+/-- The boundary presheaf identifies with Cisinski's skeletal boundary. -/
+noncomputable def boundaryIsoSkeletonLT (a : A) :
+    (E.boundary a).uliftFunctor.{w} ≅
+      (skeletonLT E (uliftYoneda.{w}.obj a) (E.degree a)).toFunctor :=
+  asIso (Subfunctor.toRange (E.boundary a).uliftFunctorInclusion.{w}) ≪≫
+    eqToIso (congrArg Subfunctor.toFunctor (range_boundary_inclusion_eq_skeletonLT E a))
+
+/-- The comparison identifies the actual maps into the representable. -/
+theorem boundaryIsoSkeletonLT_hom_ι (a : A) :
+    (boundaryIsoSkeletonLT E a).hom ≫
+      (skeletonLT E (uliftYoneda.{w}.obj a) (E.degree a)).ι =
+        (E.boundary a).uliftFunctorInclusion.{w} := by
+  have transport_inclusion {G H : Subfunctor (uliftYoneda.{w}.obj a)} (h : G = H) :
+      eqToHom (congrArg Subfunctor.toFunctor h) ≫ H.ι = G.ι := by
+    subst H
+    simp
+  simp only [boundaryIsoSkeletonLT, Iso.trans_hom, asIso_hom, eqToIso.hom, Category.assoc]
+  rw [transport_inclusion (range_boundary_inclusion_eq_skeletonLT E a), Subfunctor.toRange_ι]
 
 end LeanFormalizations.EilenbergZilber
