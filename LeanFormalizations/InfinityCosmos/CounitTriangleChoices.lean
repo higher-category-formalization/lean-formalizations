@@ -270,6 +270,18 @@ private theorem prescribed_edges (k : T ⟶ K f g) :
   exact ⟨a, b, c⟩
 
 omit [Quasicategory (sHom Y X)] [Quasicategory (sHom Y Y)] in
+/-- Read all three edges of an arbitrary family without choosing a presentation. -/
+theorem faces_of_map (a : T ⟶ obj f g η) :
+    stdSimplex.δ 2 ▷ T ≫ uncurry (a ≫ triangle f g η) = fixed T (rightFirst f g η) ∧
+    stdSimplex.δ 0 ▷ T ≫ uncurry (a ≫ triangle f g η) =
+      run (a ≫ counit f g η) ≫ eHomWhiskerLeft SSet Y (show Y ⟶ X from g) ∧
+    stdSimplex.δ 1 ▷ T ≫ uncurry (a ≫ triangle f g η) = fixed T (Edge.id (V Y X g)) := by
+  have h := prescribed_edges f g η (a ≫ counit f g η)
+  rw [Category.assoc, ← (square f g η).w, ← Category.assoc, uncurry_pre_app] at h
+  simp only [← Category.assoc, ← comp_whiskerRight, boundary.ι_ι] at h
+  simpa only [Category.assoc] using h
+
+omit [Quasicategory (sHom Y X)] [Quasicategory (sHom Y Y)] in
 /-- Ordinary simplicial parameters keep all three sides, including the
 whiskering of the varying counit cylinder. -/
 theorem diagrams (k : T ⟶ K f g) (d : Δ[2] ⊗ T ⟶ sHom Y X) :
@@ -279,10 +291,7 @@ theorem diagrams (k : T ⟶ K f g) (d : Δ[2] ⊗ T ⟶ sHom Y X) :
       stdSimplex.δ 1 ▷ T ≫ d = fixed T (Edge.id (V Y X g)) := by
   constructor
   · rintro ⟨a, ⟨rfl, rfl⟩, _⟩
-    have h := prescribed_edges f g η (a ≫ counit f g η)
-    rw [Category.assoc, ← (square f g η).w, ← Category.assoc, uncurry_pre_app] at h
-    simp only [← Category.assoc, ← comp_whiskerRight, boundary.ι_ι] at h
-    simpa only [Category.assoc] using h
+    exact faces_of_map f g η a
   · rintro ⟨p, q, r⟩
     have h : curry d ≫ res (sHom Y X) = k ≫ prescribed f g η := by
       apply uncurry_injective

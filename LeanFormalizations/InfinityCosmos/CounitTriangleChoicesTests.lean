@@ -70,6 +70,11 @@ theorem both_models (a : RightFiller f g η ε) (b : LeftFiller f g η ε) :
   obtain ⟨adj', u', _⟩ := (exists_adjunction_iff Ff Fg η' ε').mpr ⟨b', a'⟩
   exact ⟨contractible f g η ⟨adj, u⟩, contractible Ff Fg η' ⟨adj', u'⟩⟩
 
+theorem read_back {T : SSet.{0}} (x : T ⟶ obj f g η) :
+    ∃! y : T ⟶ obj f g η, y ≫ counit f g η = x ≫ counit f g η ∧
+      MonoidalClosed.uncurry (y ≫ triangle f g η) = MonoidalClosed.uncurry (x ≫ triangle f g η) :=
+  (diagrams f g η _ _).mpr (faces_of_map f g η x)
+
 theorem parameters (h : ∃ a : Bicategory.Adjunction f g, a.unit = edgeTwoCell η)
     {T U : SSet.{0}} (i : T ⟶ U) [Mono i] (x : T ⟶ obj f g η) :
     ∃ y : U ⟶ obj f g η, ∃ e : U ⟶ (eligibleCounitRepresentatives f g : SSet),
