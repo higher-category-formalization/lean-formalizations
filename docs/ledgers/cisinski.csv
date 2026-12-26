@@ -233,7 +233,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.3.17,Remark,3.3,113,97,planned,,
 3.3.18,Proposition,3.3,113,97,planned,,
 3.3.19,Corollary,3.3,114,98,planned,,
-3.4.1,Definition,3.4,114,98,planned,,
+3.4.1,Definition,3.4,114,98,planned,LeanFormalizations.Quasicategories.rightAnodyne_eq_rightHornCells,Partial. Identifies the right lifting-pair anodyne class with retracts of transfinite composites of pushouts of coproducts of the positive horns. Left-hand comparison not included.
 3.4.2,Remark,3.4,115,99,planned,,
 3.4.3,Proposition,3.4,115,99,reused,LeanFormalizations.Quasicategories.leftAnodyneExtensions_cartesianPushoutProduct | LeanFormalizations.Quasicategories.rightAnodyneExtensions_cartesianPushoutProduct,"Both pushout products for arbitrary monos, with factors interchanged by cartesian symmetry."
 3.4.4,Proposition,3.4,115,99,reused,LeanFormalizations.Quasicategories.leftFibrations_internalHomComparison | LeanFormalizations.Quasicategories.rlp_monomorphisms_internalHomComparison_of_leftAnodyne | LeanFormalizations.Quasicategories.rightFibrations_internalHomComparison | LeanFormalizations.Quasicategories.rlp_monomorphisms_internalHomComparison_of_rightAnodyne,Both handednesses for arbitrary monos and one-sided anodyne maps. Trivial fibrations expressed by lifting against all monos.
@@ -313,10 +313,10 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.1.5,Theorem,4.1,154,138,planned,,
 4.1.6,Paragraph,4.1,154,138,planned,,
 4.1.7,Proposition,4.1,155,139,planned,,
-4.1.8,Definition,4.1,156,140,planned,,
-4.1.9,Corollary,4.1,156,140,planned,,
-4.1.10,Corollary,4.1,156,140,planned,,
-4.1.11,Proposition,4.1,156,140,planned,,
+4.1.8,Definition,4.1,156,140,planned,LeanFormalizations.Quasicategories.RightFibrationCategory.finalityTriangle | LeanFormalizations.Quasicategories.RightFibrationCategory.isRightCofinal_iff_forall_sliceComponents | LeanFormalizations.Quasicategories.RightFibrationCategory.isRightCofinal_iff_forall_mem,"Partial. All postcompositions in the slice localization detect section-space right cofinality. The family version requires two-out-of-three, right-anodyne containment and fiberwise detection between right fibrations. The specific contravariant model still needs comparison."
+4.1.9,Corollary,4.1,156,140,planned,LeanFormalizations.Quasicategories.rightAnodyne_iff_isRightCofinal | LeanFormalizations.Quasicategories.isRightCofinal_iff_exists_factorization | LeanFormalizations.Quasicategories.isLeast_isRightCofinal,"Partial. Mono, right-anodyne followed by trivial fibration and least-class criteria for section-space right cofinality. Identification with finality in the specific model of 4.1.8 remains open."
+4.1.10,Corollary,4.1,156,140,proved,LeanFormalizations.Quasicategories.rightAnodyne_iff_comp_of_rightAnodyne | LeanFormalizations.Quasicategories.rightAnodyne_eq_rightHornCells,"For composable monos f and g with f right anodyne, g is right anodyne iff the composite is. The lifting class agrees with the saturated positive horn class."
+4.1.11,Proposition,4.1,156,140,planned,LeanFormalizations.Quasicategories.RightFibrationCategory.isIso_sliceComponents_map_iff_isRightCofinal | LeanFormalizations.Quasicategories.RightFibrationCategory.iff_isIso_sliceComponents_map | LeanFormalizations.Quasicategories.RightFibrationCategory.isIso_baseChange_identity_iff_sliceComponents,Partial. One right-fibration target detects finality in the component localization and gives a test for the base-change mate on identities. Comparison with the specific model of 4.1.8 remains open.
 4.1.12,Paragraph,4.1,157,141,reused,LeanFormalizations.Quasicategories.sectionSpace | LeanFormalizations.Quasicategories.kanComplex_sectionSpace_right | LeanFormalizations.Quasicategories.pointSectionSpaceIso,Strict pullback over the diagram vertex; Kan for a right-fibrant target with arbitrary source. Probing at a vertex gives its strict fiber.
 4.1.13,Proposition,4.1,157,141,planned,,sectionSpaceFunctor_map_fibration gives the Kan fibration in the contravariant restriction direction. The printed arrow is reversed (Hub #1908); no credit for the printed statement.
 4.1.14,Proposition,4.1,157,141,planned,,
