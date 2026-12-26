@@ -835,7 +835,7 @@ B.4.2,Lemma,B.4,445,431,planned,,
 B.4.3,Lemma,B.4,446,432,planned,,
 B.4.4,Definition,B.4,446,432,planned,,"Partial. Lifts in a homotopy 2-category, not an arbitrary 2-category."
 B.4.5,Lemma,B.4,446,432,planned,,Partial. Strictification in the homotopy 2-category of a cosmos only.
-B.4.i,Exercise,B.4,447,433,planned,,
+B.4.i,Exercise,B.4,447,433,planned,,"Exercise B.4.i: scoped warning-fatal native producer; separate ordinary regression; six direct checks and six standard-only axioms on actual RARI counit invariance for equivalent specified adjunctions including arbitrary horizontal inverse data (Hub #4445). Pending current full Shared build; sole-root consumer; Lean ledger; final current-head independent review and integration. Planned only."
 B.5.1,Lemma,B.5,447,433,planned,,
 B.5.2,Example,B.5,448,434,planned,,
 B.5.3,Example,B.5,449,435,planned,,
