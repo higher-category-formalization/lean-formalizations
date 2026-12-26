@@ -45,7 +45,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.4.11,Proposition,1.4,33,17,planned,,Partial. Essential image characterization additionally required.
 1.4.12,Remark,1.4,34,18,planned,,
 1.4.13,Proposition,1.4,34,18,planned,,
-1.5.1,Definition,1.5,35,19,planned,,Partial. Inner horn criterion alone does not address remaining conventions on invertibility.
+1.5.1,Definition,1.5,35,19,planned,,Exact literal inner/all horn conditions and separate inverse triangles with retained supplied g/a and infinity-groupoid comparison. Scoped producer and canonical regression and 11 standard-axiom audits passed (#4361). Current full package and sole-root and ledger gates plus independent exact-head review pending.
 1.5.2,Remark,1.5,35,19,planned,,
 1.5.3,Example,1.5,35,19,reused,CategoryTheory.Nerve.quasicategory,"Nerve of any small category, same Mathlib instance as HTT 1.1.2.6."
 1.5.4,Proposition,1.5,35,19,reused,LeanFormalizations.Quasicategories.kanComplex_iff_quasicategory_and_isGroupoid,Forward implication gives a quasicategory with groupoid homotopy category.
