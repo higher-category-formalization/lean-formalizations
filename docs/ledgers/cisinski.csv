@@ -5,14 +5,14 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.1.4,Theorem,1.1,19,3,reused,CategoryTheory.yonedaEquiv | CategoryTheory.yonedaEquiv_apply | CategoryTheory.yonedaLemma,"Yoneda equivalence, evaluation at identity and naturality."
 1.1.5,Corollary,1.1,19,3,reused,CategoryTheory.Yoneda.fullyFaithful,Full faithfulness of the Yoneda embedding.
 1.1.6,Notation,1.1,19,3,planned,,
-1.1.7,Definition,1.1,19,3,reused,CategoryTheory.Functor.Elements | CategoryTheory.Presheaf.functorToRepresentables | CategoryTheory.Presheaf.coconeOfRepresentable,For a contravariant functor take the opposite of its category of elements to recover the projection and tautological cocone.
+1.1.7,Definition,1.1,19,3,reused,CategoryTheory.Functor.Elements | CategoryTheory.Presheaf.functorToRepresentables | CategoryTheory.Presheaf.coconeOfRepresentable,For a contravariant functor take the opposite of its category of elements to recover the projection and tautological cocone. Application to right mapping simplices: LeanFormalizations.Quasicategories.TwoPoint.simplexComparison identifies the actual interval operators over the target.
 1.1.8,Proposition,1.1,20,4,reused,CategoryTheory.Presheaf.colimitOfRepresentable,"Colimit of the element-indexed diagram of representables, allowing a universe lift."
 1.1.9,Remark,1.1,20,4,planned,,
 1.1.10,Theorem,1.1,21,5,planned,,
 1.1.11,Remark,1.1,22,6,planned,,
 1.1.12,Corollary,1.1,22,6,planned,,Partial. Pointwise Kan extension and size hypotheses need comparison.
-1.1.13,Notation,1.1,23,7,planned,,
-1.1.14,Remark,1.1,23,7,planned,,
+1.1.13,Notation,1.1,23,7,reused,CategoryTheory.Functor.cartesianMonoidalCategory | CategoryTheory.FunctorToTypes.monoidalClosed | CategoryTheory.ihom.adjunction | CategoryTheory.CartesianMonoidalCategory.tensorLeftIsoProd | CategoryTheory.Limits.prod.functor | CategoryTheory.Limits.prod.braiding | CategoryTheory.Limits.braid_natural | CategoryTheory.Adjunction.ofNatIsoLeft | CategoryTheory.Adjunction.homEquiv_naturality_left_symm | CategoryTheory.Adjunction.homEquiv_naturality_right_symm | CategoryTheory.yonedaEquiv | CategoryTheory.yonedaEquiv_symm_naturality_left | CategoryTheory.yonedaEquiv_symm_naturality_right | CategoryTheory.MonoidalClosed.internalHomAdjunction₂ | CategoryTheory.BraidedCategory.curriedBraidingNatIso,"Cartesian closed presheaves on an arbitrary small category; transport of the stock adjunction along the natural categorical-product comparison and product symmetry gives the original right-product currying bijection. The actual Yoneda equivalence gives the value at each representable and its naturality."
+1.1.14,Remark,1.1,23,7,reused,CategoryTheory.Functor.Elements.costructuredArrowYonedaEquivalence | CategoryTheory.Functor.Elements.costructuredArrowYonedaEquivalenceFunctorProj | CategoryTheory.overEquivPresheafCostructuredArrow | CategoryTheory.CostructuredArrow.toOverCompOverEquivPresheafCostructuredArrow | CategoryTheory.Iso.isoCompInverse | CategoryTheory.Presheaf.isLeftKanExtension_of_preservesColimits | CategoryTheory.Presheaf.uniqueExtensionAlongULiftYoneda | CategoryTheory.Limits.IsTerminal.isTerminalObj | CategoryTheory.Over.mkIdTerminal | CategoryTheory.Over.w,"Actual ordinary presheaf/slice equivalence for the category of elements, with its Yoneda projection. Inverse equivalence followed by slice forgetful is the extension by colimits of the original input diagram. The image of an arbitrary terminal presheaf is canonically X, and the actual induced arrow into X is the original slice structure arrow."
 1.2.1,Definition,1.2,23,7,reused,SSet,Simplicial sets defined as presheaves on simplex category.
 1.2.2,Notation,1.2,23,7,planned,,"Partial. Representability checked, not all conventions reviewed."
 1.2.3,Proposition,1.2,24,8,reused,SimplexCategory.δ_comp_δ | SimplexCategory.σ_comp_σ | SimplexCategory.δ_comp_σ_of_le | SimplexCategory.δ_comp_σ_self | SimplexCategory.δ_comp_σ_succ | SimplexCategory.δ_comp_σ_of_gt,"Face, degeneracy and mixed identities with both identity cases."
@@ -36,7 +36,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.4.2,Definition,1.4,31,15,planned,,
 1.4.3,Notation,1.4,31,15,planned,,
 1.4.4,Example,1.4,31,15,planned,,
-1.4.5,Paragraph,1.4,31,15,planned,,
+1.4.5,Paragraph,1.4,31,15,planned,LeanFormalizations.Quasicategories.SimplexCoordinate.spine_succ_eq | LeanFormalizations.Quasicategories.SimplexCoordinate.spine_le_iff,Partial: the positive-dimensional spine formula (1.4.5.4) and its inclusion test. Not the whole paragraph.
 1.4.6,Paragraph,1.4,32,16,planned,,
 1.4.7,Definition,1.4,32,16,planned,,
 1.4.8,Remark,1.4,33,17,planned,,
@@ -65,14 +65,14 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.6.10,Definition,1.6,41,25,planned,,
 1.6.11,Remark,1.6,42,26,planned,,
 2.1.1,Definition,2.1,44,28,reused,CategoryTheory.HasLiftingProperty | CategoryTheory.MorphismProperty.llp | CategoryTheory.MorphismProperty.rlp,Lifting for a pair and both orthogonality classes.
-2.1.2,Definition,2.1,44,28,planned,,
-2.1.3,Remark,2.1,45,29,planned,,
-2.1.4,Proposition,2.1,45,29,planned,,
+2.1.2,Definition,2.1,44,28,proved,LeanFormalizations.CoproductSwitch.prior_of_continuous | CategoryTheory.Retract | CategoryTheory.RetractArrow | CategoryTheory.MorphismProperty.IsStableUnderRetracts | CategoryTheory.MorphismProperty.IsStableUnderCobaseChange | LeanFormalizations.CoproductSwitch.prior_iff | LeanFormalizations.StrictPrefixSaturated,"Object and arrow retracts, retract and pushout stability, and the existence and membership condition for total colimits over small well-orders. Every noninitial stage has a displayed strict-prefix colimit with its comparison in the class, including limits."
+2.1.3,Remark,2.1,45,29,planned,LeanFormalizations.CoproductSwitch.stableOfPrior | LeanFormalizations.CoproductSwitch.memOfPrior,The earlier-stage closure implies the small-sum result when coproducts of the indicated shape exist; actual colimits of the mixed families also suffice. No assertion from endpoint existence alone.
+2.1.4,Proposition,2.1,45,29,planned,LeanFormalizations.StrictPrefixSaturated.llp_of_isColimit | LeanFormalizations.StrictPrefixSaturated.llp,"Partial (f). WalkingCellDiagonals.restrictEquiv identifies chosen diagonals across a pushout. Left lifting holds for the actual composite given its colimit, hence saturation in cocomplete categories. Arbitrary categories need not supply the total colimit (Hub #4233). No credit for the whole proposition."
 2.1.5,Proposition,2.1,46,30,reused,CategoryTheory.RetractArrow.ofRightLiftingProperty | CategoryTheory.RetractArrow.ofLeftLiftingProperty,Both retract arguments for a given factorization.
 2.1.6,Example,2.1,46,30,planned,,
 2.1.7,Definition,2.1,47,31,reused,CategoryTheory.MorphismProperty.IsWeakFactorizationSystem | CategoryTheory.MorphismProperty.IsWeakFactorizationSystem.mk',"Mathlib gives the orthogonal classes and the constructor from lifting, factorization and retract stability."
 2.1.8,Remark,2.1,47,31,planned,,"Partial. Both orthogonality equations, without auditing the additional smallness conventions."
-2.1.9,Proposition,2.1,47,31,planned,,
+2.1.9,Proposition,2.1,47,31,planned,,Partial. SmallObjectSubfamily.retract_literal gives an actual cell complex and same-domain retract under Mathlib's small-object cardinal condition. The full printed cardinal criterion and least saturated class in the sense of 2.1.2 are not established here.
 2.1.10,Corollary,2.1,47,31,planned,,
 2.1.11,Example,2.1,48,32,planned,,
 2.1.12,Proposition,2.1,48,32,planned,,
@@ -81,12 +81,12 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.2.3,Remark,2.2,49,33,planned,,
 2.2.4,Example,2.2,50,34,planned,,
 2.2.5,Example,2.2,50,34,planned,,
-2.2.6,Proposition,2.2,50,34,planned,,
+2.2.6,Proposition,2.2,50,34,proved,HomotopicalAlgebra.cofibrations_op | HomotopicalAlgebra.fibrations_op | HomotopicalAlgebra.weakEquivalences_op | HomotopicalAlgebra.ModelCategory.over | HomotopicalAlgebra.cofibrations_over_iff | HomotopicalAlgebra.fibrations_over_iff | HomotopicalAlgebra.weakEquivalences_over_iff | LeanFormalizations.RelativeInterval.underModel | LeanFormalizations.RelativeInterval.under_classes,The opposite model exchanges fibrations and cofibrations and preserves weak equivalences. Slice and coslice classes are detected on the underlying left and right arrows respectively.
 2.2.7,Proposition,2.2,50,34,planned,,
 2.2.8,Definition,2.2,51,35,reused,CategoryTheory.Functor.IsLocalization | CategoryTheory.Localization.functorEquivalence,Localization via equivalence with the formal model and the universal equivalence on functor categories.
 2.2.9,Proposition,2.2,51,35,planned,,Partial. Strict universal property available. The extra statement on objects needs comparison.
 2.2.10,Remark,2.2,52,36,planned,,
-2.2.11,Definition,2.2,52,36,planned,,
+2.2.11,Definition,2.2,52,36,reused,HomotopicalAlgebra.Cylinder | HomotopicalAlgebra.Cylinder.IsGood | HomotopicalAlgebra.Cylinder.LeftHomotopy | HomotopicalAlgebra.PathObject | HomotopicalAlgebra.PathObject.IsGood | HomotopicalAlgebra.PathObject.RightHomotopy,Weak contraction or insertion and both sections or retractions; IsGood imposes the joint cofibration or fibration. The two homotopy types give the two endpoint equations.
 2.2.12,Lemma,2.2,53,37,planned,,
 2.2.13,Lemma,2.2,53,37,planned,,
 2.2.14,Notation,2.2,54,38,planned,,
@@ -116,12 +116,12 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.3.19,Corollary,2.3,63,47,planned,,
 2.3.20,Definition,2.3,63,47,planned,,
 2.3.21,Example,2.3,63,47,planned,,
-2.3.22,Definition,2.3,64,48,planned,,
+2.3.22,Definition,2.3,64,48,planned,LeanFormalizations.Quasicategories.KanSquare.iff_gap | LeanFormalizations.Quasicategories.KanSquare.iff_double,Partial: operational homotopy-Cartesian gap tests for squares of Kan complexes; no general model-category homotopy limit or dual homotopy pushout.
 2.3.23,Example,2.3,64,48,planned,,
 2.3.24,Remark,2.3,64,48,planned,,
 2.3.25,Proposition,2.3,64,48,planned,,
 2.3.26,Proposition,2.3,64,48,planned,,
-2.3.27,Proposition,2.3,65,49,planned,,
+2.3.27,Proposition,2.3,65,49,planned,,Partial: InversionPushout.interval_weak and target_weak compute strict cobase-change equivalences with a cofibrational leg under global left properness. The proposition works in an arbitrary model category for a weak equivalence between cofibrant objects.
 2.3.28,Corollary,2.3,66,50,planned,,
 2.3.29,Corollary,2.3,66,50,planned,,
 2.4.1,Paragraph,2.4,66,50,planned,,
@@ -129,12 +129,12 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.4.3,Paragraph,2.4,67,51,planned,,
 2.4.4,Definition,2.4,67,51,planned,,
 2.4.5,Example,2.4,67,51,planned,,
-2.4.6,Definition,2.4,68,52,planned,,
+2.4.6,Definition,2.4,68,52,planned,LeanFormalizations.Quasicategories.RightAnodyneInterval.boundary_projection,Instance only. For each simplicial set the two endpoint maps into the left J′ cylinder give a monomorphism factoring the fold.
 2.4.7,Remark,2.4,68,52,planned,,
-2.4.8,Definition,2.4,68,52,planned,,
+2.4.8,Definition,2.4,68,52,planned,LeanFormalizations.Quasicategories.RightAnodyneInterval.cylinder | LeanFormalizations.Quasicategories.RightAnodyneInterval.endpoint | LeanFormalizations.Quasicategories.RightAnodyneInterval.projection | LeanFormalizations.Quasicategories.RightAnodyneInterval.preserves | LeanFormalizations.Quasicategories.RightAnodyneInterval.cartesian,Instance only. The two natural endpoints satisfy DH2 for all arrows. Left product with J′ satisfies DH1 for small colimits and monomorphisms.
 2.4.9,Remark,2.4,69,53,planned,,
 2.4.10,Example,2.4,69,53,planned,,
-2.4.11,Definition,2.4,69,53,planned,,
+2.4.11,Definition,2.4,69,53,planned,LeanFormalizations.Quasicategories.RightAnodyneInterval.IsIntervalAnodyne | LeanFormalizations.Quasicategories.RightAnodyneInterval.intervalAnodyne,Specialized An0–2 for the J′ cylinder on simplicial sets. Not the general presheaf definition.
 2.4.12,Example,2.4,70,54,planned,,
 2.4.13,Example,2.4,70,54,planned,,
 2.4.14,Definition,2.4,71,55,planned,,
@@ -142,19 +142,19 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.4.16,Definition,2.4,72,56,planned,,
 2.4.17,Proposition,2.4,72,56,planned,,
 2.4.18,Definition,2.4,72,56,planned,,
-2.4.19,Theorem,2.4,73,57,planned,,
+2.4.19,Theorem,2.4,73,57,planned,LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.model_spec | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.existsUnique_iff | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.sliceModel_spec | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.existsUnique_model | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.small_generation,"Partial. On every simplicial slice, the small boundary solution set supplies the missing factorization for the specified model. The construction gives the required cofibrations and both fibration criteria. The general presheaf model construction remains open."
 2.4.20,Remark,2.4,73,57,planned,,
 2.4.21,Remark,2.4,73,57,planned,,
 2.4.22,Remark,2.4,73,57,planned,,
-2.4.23,Lemma,2.4,73,57,planned,,
+2.4.23,Lemma,2.4,73,57,planned,LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.trivial_fibrations,Partial. On simplicial slices the proposed fibrations inverted by the component localization are exactly the underlying maps lifting against all monos.
 2.4.24,Lemma,2.4,74,58,planned,,
 2.4.25,Proposition,2.4,75,59,planned,,
 2.4.26,Proposition,2.4,75,59,planned,,
 2.4.27,Lemma,2.4,75,59,planned,,
 2.4.28,Lemma,2.4,76,60,planned,,
-2.4.29,Corollary,2.4,77,61,planned,,
-2.4.30,Proposition,2.4,77,61,planned,,
-2.4.31,Corollary,2.4,78,62,planned,,
+2.4.29,Corollary,2.4,77,61,planned,LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.trivialCof_iff_anodyne,"Partial. For a map over a simplicial set with right-fibrant target, being a mono inverted by the component localization is equivalent to being right anodyne."
+2.4.30,Proposition,2.4,77,61,planned,LeanFormalizations.Quasicategories.weakEquivalence_of_lifts_fibrantTargets | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.trivialCofs_eq_llp,Partial. Lifting against fibrations with fibrant target suffices in a supplied model. On simplicial slices the monos inverted by the component localization are exactly the left class against right fibrations with right-fibrant target. No general presheaf comparison.
+2.4.31,Corollary,2.4,78,62,planned,LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.saturated,Partial. Strict-prefix saturation of monos inverted by the component localization on any simplicial slice.
 2.4.32,Lemma,2.4,78,62,planned,,
 2.4.33,Lemma,2.4,78,62,planned,,
 2.4.34,Proposition,2.4,79,63,planned,,
@@ -162,7 +162,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.4.36,Paragraph,2.4,80,64,planned,,
 2.4.37,Lemma,2.4,81,65,planned,,
 2.4.38,Lemma,2.4,81,65,planned,,
-2.4.39,Lemma,2.4,82,66,planned,,
+2.4.39,Lemma,2.4,82,66,planned,LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.BoundarySolutionSet | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.small_generation_of_solutionSet | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.factors_of_small_generation | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.equivalences_iff_boundary_lifts | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.preservesColimitsOfShape_boundaryDetector | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.boundarySolutionSet | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.small_generation,Partial. The boundary detector preserves filtered colimits. Uniform presentability and a countable extension sequence give a small solution set for boundary squares on each simplicial slice. This yields a small generating family of trivial cofibrations there. The arbitrary presheaf statement remains open.
 2.4.40,Proposition,2.4,83,67,planned,,
 2.4.41,Remark,2.4,84,68,planned,,
 2.4.42,Remark,2.4,84,68,planned,,
@@ -180,8 +180,8 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.1.5,Definition,3.1,92,76,reused,SSet.modelCategoryQuillen.fibration_iff | SSet.KanComplex,Kan fibrations via all horn inclusions and Kan complexes via fibrancy over the terminal object.
 3.1.6,Corollary,3.1,92,76,reused,SSet.fibration_pullbackObjObjπ,Arbitrary mono and Kan fibration give a Kan fibration on pullback hom.
 3.1.7,Corollary,3.1,92,76,planned,,Partial. Restriction into a Kan complex accounts for the terminal base case only.
-3.1.8,Theorem,3.1,92,76,planned,,
-3.1.9,Definition,3.1,92,76,planned,,
+3.1.8,Theorem,3.1,92,76,proved,LeanFormalizations.Quasicategories.KanQuillen.model | LeanFormalizations.Quasicategories.KanQuillen.model_spec | LeanFormalizations.Quasicategories.KanQuillen.unique | LeanFormalizations.Quasicategories.modelCategory_eq_of_cofibrations_of_isFibrant,The model has monos and precisely Kan complexes as fibrant objects. These alone determine it. Anodyne extensions are exactly the trivial cofibrations and all fibrations are detected by the horn test.
+3.1.9,Definition,3.1,92,76,proved,LeanFormalizations.Quasicategories.KanQuillen.model | LeanFormalizations.Quasicategories.KanQuillen.weakHomotopyEquivalences | LeanFormalizations.Quasicategories.KanQuillen.model_spec,The named Kan–Quillen model has weak homotopy equivalences detected by isomorphisms in the Kan localization.
 3.1.10,Corollary,3.1,93,77,reused,LeanFormalizations.Quasicategories.toKanHomotopyCategory_preservesFiniteProducts,"Finite products preserved by Kan localization, so products of maps inverted by this functor are inverted."
 3.1.11,Lemma,3.1,93,77,planned,,
 3.1.12,Lemma,3.1,93,77,planned,,
@@ -202,8 +202,8 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.1.27,Theorem,3.1,102,86,reused,LeanFormalizations.Quasicategories.kanComplex_exInfinity,Every simplicial set becomes Kan under iterated extension colimit.
 3.1.28,Corollary,3.1,103,87,planned,,"Partial. Anodyne case only, not general weak equivalences."
 3.1.29,Theorem,3.1,103,87,planned,,
-3.1.30,Paragraph,3.1,104,88,planned,,
-3.1.31,Proposition,3.1,104,88,planned,,
+3.1.30,Paragraph,3.1,104,88,proved,LeanFormalizations.Quasicategories.DiscreteTargetLabels.componentAdjunction | LeanFormalizations.Quasicategories.DiscreteTargetLabels.componentsIsColimit,The existing component functor is left adjoint to the constant simplicial set functor. Its value is the colimit in sets of the whole simplicial diagram with each simplex labelled by the class of any vertex.
+3.1.31,Proposition,3.1,104,88,planned,LeanFormalizations.Quasicategories.SimplicialComponents.preservesFiniteProducts,Partial. Existing finite-product preservation for the component functor supplies its product formula used in the discrete-target exponential. Neither weak homotopy invariance for arbitrary simplicial sets nor the homotopy-class clause is established by this calculation.
 3.2.1,Definition,3.2,104,88,reused,SSet.innerAnodyneExtensions | SSet.innerAnodyneExtensions_eq_retracts_transfiniteCompositions,Saturated closure presentation including retracts.
 3.2.2,Lemma,3.2,105,89,planned,,
 3.2.3,Proposition,3.2,105,89,planned,,
@@ -222,8 +222,8 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.3.6,Proposition,3.3,111,95,planned,,
 3.3.7,Definition,3.3,111,95,planned,,
 3.3.8,Remark,3.3,111,95,planned,,
-3.3.9,Definition,3.3,111,95,planned,,
-3.3.10,Theorem,3.3,112,96,planned,,
+3.3.9,Definition,3.3,111,95,proved,LeanFormalizations.Quasicategories.SimplicialLocalFibration.LiftsIsomorphisms,An invertible arrow out of the image of a specified object lifts to an isomorphism out of that object. IsHomLift gives equality of target objects and of the transported arrows.
+3.3.10,Theorem,3.3,112,96,planned,LeanFormalizations.CatDiagramObjectLifting.trivial_iff,Partial: equivalence plus strict isomorphism lifting is equivalent to surjectivity on objects and bijectivity on all Homs. No construction of the cofibrantly generated model structure.
 3.3.11,Definition,3.3,112,96,planned,,
 3.3.12,Lemma,3.3,112,96,planned,,
 3.3.13,Lemma,3.3,112,96,reused,CategoryTheory.hoFunctor.preservesFiniteProducts,The fundamental category left adjoint preserves finite products.
@@ -233,7 +233,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.3.17,Remark,3.3,113,97,planned,,
 3.3.18,Proposition,3.3,113,97,planned,,
 3.3.19,Corollary,3.3,114,98,planned,,
-3.4.1,Definition,3.4,114,98,planned,,
+3.4.1,Definition,3.4,114,98,proved,LeanFormalizations.Quasicategories.rightAnodyne_eq_rightHornCells | LeanFormalizations.Quasicategories.leftHornInclusions | LeanFormalizations.Quasicategories.rightHornInclusions | LeanFormalizations.Quasicategories.leftAnodyne_isLeast | LeanFormalizations.Quasicategories.rightAnodyne_isLeast | LeanFormalizations.Quasicategories.hornFibrations_eq_rlp,"Both one-sided anodyne classes are least for strict-prefix saturation, generated by all but the last (left) or all but the first (right) horns in positive dimensions. Their right lifting classes are exactly the corresponding fibrations."
 3.4.2,Remark,3.4,115,99,planned,,
 3.4.3,Proposition,3.4,115,99,reused,LeanFormalizations.Quasicategories.leftAnodyneExtensions_cartesianPushoutProduct | LeanFormalizations.Quasicategories.rightAnodyneExtensions_cartesianPushoutProduct,"Both pushout products for arbitrary monos, with factors interchanged by cartesian symmetry."
 3.4.4,Proposition,3.4,115,99,reused,LeanFormalizations.Quasicategories.leftFibrations_internalHomComparison | LeanFormalizations.Quasicategories.rlp_monomorphisms_internalHomComparison_of_leftAnodyne | LeanFormalizations.Quasicategories.rightFibrations_internalHomComparison | LeanFormalizations.Quasicategories.rlp_monomorphisms_internalHomComparison_of_rightAnodyne,Both handednesses for arbitrary monos and one-sided anodyne maps. Trivial fibrations expressed by lifting against all monos.
@@ -287,7 +287,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.8.1,Paragraph,3.8,137,121,planned,,
 3.8.2,Proposition,3.8,137,121,planned,,
 3.8.3,Proposition,3.8,138,122,planned,,
-3.8.4,Corollary,3.8,139,123,planned,,
+3.8.4,Corollary,3.8,139,123,planned,LeanFormalizations.Quasicategories.KanSquare.iff_fibration,Partial: the fibrational strict-gap step for Kan corners. No claim for all bases or the full pointwise fiber criterion.
 3.8.5,Corollary,3.8,140,124,planned,,
 3.8.6,Paragraph,3.8,140,124,planned,,
 3.8.7,Corollary,3.8,141,125,planned,,
@@ -310,19 +310,19 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.1.2,Proposition,4.1,153,137,planned,,
 4.1.3,Corollary,4.1,154,138,planned,,
 4.1.4,Paragraph,4.1,154,138,planned,,
-4.1.5,Theorem,4.1,154,138,planned,,
-4.1.6,Paragraph,4.1,154,138,planned,,
-4.1.7,Proposition,4.1,155,139,planned,,
-4.1.8,Definition,4.1,156,140,planned,,
-4.1.9,Corollary,4.1,156,140,planned,,
-4.1.10,Corollary,4.1,156,140,planned,,
-4.1.11,Proposition,4.1,156,140,planned,,
+4.1.5,Theorem,4.1,154,138,proved,LeanFormalizations.Quasicategories.RightFibrationCategory.IsContravariantModel.classes | LeanFormalizations.Quasicategories.RightFibrationCategory.IsContravariantModel.weakEquivalence_iff_isIso | LeanFormalizations.Quasicategories.RightFibrationCategory.IsContravariantModel.trivialFibration_iff | LeanFormalizations.Quasicategories.modelCategory_eq_of_cofibrations_of_isFibrant | LeanFormalizations.Quasicategories.KanQuillen.kanBase | LeanFormalizations.Quasicategories.KanQuillen.slice_unique | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.terminal_iff | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.rlp_iff | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.factorization_of_target | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.unique | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.existsUnique_iff | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.factors_of_solutionSet | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.equivalences_iff_boundary_lifts | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.boundarySolutionSet | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.small_generation | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.factors | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.sliceModel | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.sliceModel_spec | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.existsUnique_model,"For every simplicial base the small boundary solution set gives the required factorization. The resulting model has mono cofibrations, right fibrant objects and right fibrations exactly as its fibrations between right fibrant objects. The specified model is unique."
+4.1.6,Paragraph,4.1,154,138,proved,LeanFormalizations.Quasicategories.KanQuillen.sliceModel | LeanFormalizations.Quasicategories.KanQuillen.kanBase | LeanFormalizations.Quasicategories.KanQuillen.slice_unique | LeanFormalizations.Quasicategories.KanQuillen.isIso_sliceComponents_map_iff | LeanFormalizations.Quasicategories.KanQuillen.isRightCofinal_iff | LeanFormalizations.Quasicategories.RightAnodyneInterval.contractible | LeanFormalizations.Quasicategories.RightAnodyneInterval.projection_trivial | LeanFormalizations.Quasicategories.RightAnodyneInterval.presentation | LeanFormalizations.Quasicategories.RightAnodyneInterval.cells | LeanFormalizations.Quasicategories.RightAnodyneInterval.least_cells | LeanFormalizations.Quasicategories.RightAnodyneInterval.preserves | LeanFormalizations.Quasicategories.RightAnodyneInterval.cartesian | LeanFormalizations.Quasicategories.RightAnodyneInterval.intervalAnodyne | LeanFormalizations.Quasicategories.RightAnodyneInterval.isLeast | LeanFormalizations.Quasicategories.RightAnodyneInterval.least_saturated | LeanFormalizations.Quasicategories.RightAnodyneInterval.interval_eq_saturated | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.sliceModel_eq_kan,"Over Kan bases including the point the contravariant model is the induced Kan–Quillen slice. J′ is Kan and contracts to the standard point. Its exact left cylinder has trivial projections. The least J′-anodyne class containing the positive horns is the least saturated class containing the horns and both endpoint boxes in all dimensions, with the strict-prefix condition of 2.1.2."
+4.1.7,Proposition,4.1,155,139,proved,LeanFormalizations.Quasicategories.RightAnodyneInterval.isLeast | LeanFormalizations.Quasicategories.RightAnodyneInterval.intervalAnodyne_sInf_eq | LeanFormalizations.Quasicategories.RightAnodyneInterval.endpoint_product | LeanFormalizations.Quasicategories.RightAnodyneInterval.boundary_product | LeanFormalizations.Quasicategories.rightAnodyne_eq_rightHornCells,"The least J′-anodyne class containing the positive horns is exactly the existing right anodyne class (positive horn RLP then LLP, also identified with right horn cells). Both endpoints and the full boundary satisfy the required pushout-product axioms."
+4.1.8,Definition,4.1,156,140,proved,LeanFormalizations.Quasicategories.RightFibrationCategory.finalityTriangle | LeanFormalizations.Quasicategories.RightFibrationCategory.isRightCofinal_iff_forall_sliceComponents | LeanFormalizations.Quasicategories.RightFibrationCategory.isRightCofinal_iff_forall_mem | LeanFormalizations.Quasicategories.RightFibrationCategory.isRightCofinal_iff_forall_weakEquivalence | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.IsFinalInContravariantModels | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.isRightCofinal_iff_isFinalInContravariantModels,"For every base and every map from the target to the base, test the actual triangle for weak equivalence in the constructed contravariant model. This is equivalent to the section-space finality test."
+4.1.9,Corollary,4.1,156,140,proved,LeanFormalizations.Quasicategories.rightAnodyne_iff_isRightCofinal | LeanFormalizations.Quasicategories.isRightCofinal_iff_exists_factorization | LeanFormalizations.Quasicategories.isLeast_isRightCofinal | LeanFormalizations.Quasicategories.RightFibrationCategory.isRightCofinal_iff_forall_weakEquivalence | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.rightAnodyne_iff_isFinalInContravariantModels | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.isFinalInContravariantModels_iff_exists_factorization | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.isLeast_isFinalInContravariantModels,"For the universal model test, prove the right-anodyne criterion for monos, the factorization with an actual Kan-Quillen trivial fibration, and leastness for composition, cancellation of the first factor and containment of right-anodyne extensions."
+4.1.10,Corollary,4.1,156,140,proved,LeanFormalizations.Quasicategories.rightAnodyne_iff_comp_of_rightAnodyne | LeanFormalizations.Quasicategories.rightAnodyne_eq_rightHornCells,"For composable monos f and g with f right anodyne, g is right anodyne iff the composite is. The lifting class agrees with the saturated positive horn class."
+4.1.11,Proposition,4.1,156,140,proved,LeanFormalizations.Quasicategories.RightFibrationCategory.isIso_sliceComponents_map_iff_isRightCofinal | LeanFormalizations.Quasicategories.RightFibrationCategory.iff_isIso_sliceComponents_map | LeanFormalizations.Quasicategories.RightFibrationCategory.isIso_baseChange_identity_iff_sliceComponents | LeanFormalizations.Quasicategories.RightFibrationCategory.IsContravariantModel.weakEquivalence_iff_isRightCofinal | LeanFormalizations.Quasicategories.RightFibrationCategory.forall_weakEquivalence_iff_of_rightFibration | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.isFinalInContravariantModels_iff_weakEquivalence_of_rightFibration,A single right-fibration target detects the universal test of 4.1.8 in the constructed contravariant models. The comparison uses the same triangle over the original base.
 4.1.12,Paragraph,4.1,157,141,reused,LeanFormalizations.Quasicategories.sectionSpace | LeanFormalizations.Quasicategories.kanComplex_sectionSpace_right | LeanFormalizations.Quasicategories.pointSectionSpaceIso,Strict pullback over the diagram vertex; Kan for a right-fibrant target with arbitrary source. Probing at a vertex gives its strict fiber.
-4.1.13,Proposition,4.1,157,141,planned,,
+4.1.13,Proposition,4.1,157,141,planned,,sectionSpaceFunctor_map_fibration gives the Kan fibration in the contravariant restriction direction. The printed arrow is reversed (Hub #1908); no credit for the printed statement.
 4.1.14,Proposition,4.1,157,141,planned,,
 4.1.15,Lemma,4.1,158,142,proved,LeanFormalizations.Quasicategories.rightAnodyneExtensions_stdSimplex_lastVertex,Right anodyne inclusion of the last vertex for every n including zero.
-4.1.16,Theorem,4.1,158,142,planned,,"Partial. Cellular comparison ingredients only, not the three-way contravariant equivalence."
-4.1.17,Corollary,4.1,159,143,planned,,
+4.1.16,Theorem,4.1,158,142,planned,LeanFormalizations.Quasicategories.RightFibrationCategory.pointwiseEquivalences_iff_isIso_projection_map | LeanFormalizations.Quasicategories.RightFibrationCategory.iff_pointwise_rightReplacement_map | LeanFormalizations.Quasicategories.RightFibrationCategory.IsContravariantModel.weakEquivalence_iff_pointwise,"Partial. In addition to the cellular comparison ingredients, SectionEnrichedSlice.component_eq_iff_homotopicOver identifies section components with over-base homotopies for arbitrary source and right-fibrant coefficient. Between right fibrations, invertibility of the component is equivalent to homotopy equivalence on each strict vertex fiber. For any two-out-of-three class containing right anodynes and agreeing with pointwise equivalences on right fibrations, replacement detects membership on the entire slice. The equivalence of (i) and (ii) holds in the constructed model of 4.1.5 by the supplied-model comparison. The full comparison with (iii) remains open."
+4.1.17,Corollary,4.1,159,143,proved,LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.equivalences_stableUnderColimitsOfShape | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.weakEquivalences_stableUnderColimitsOfShape | LeanFormalizations.Quasicategories.RightFibrationCategory.Contravariant.sliceModel_weakEquivalences_stableUnderColimitsOfShape,"For every base, weak equivalences of the constructed contravariant model are closed under small filtered colimits of slice arrows with both endpoints varying."
 4.1.18,Remark,4.1,160,144,planned,,
 4.2.1,Paragraph,4.2,160,144,planned,,
 4.2.2,Proposition,4.2,160,144,planned,LeanFormalizations.Quasicategories.JoinEndpoint.existsUnique_joinMap | LeanFormalizations.Quasicategories.JoinEndpoint.hom_ext_of_endpointPullbacks,"Partial. The map over the interval into the ordinary join is unique given its two endpoint-fiber maps. This does not supply the identifications of the two summands of the fat join with its strict fibers, or the natural fat-join comparison itself."
@@ -353,15 +353,15 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.3.15,Lemma,4.3,169,153,planned,,
 4.3.16,Theorem,4.3,170,154,planned,,
 4.3.17,Remark,4.3,170,154,planned,,
-4.4.1,Definition,4.4,171,155,planned,,
+4.4.1,Definition,4.4,171,155,planned,LeanFormalizations.Quasicategories.smoothMaps_iff_allBaseChanges_preserve_rightCofinal,"Partial. For any two actual Cartesian squares, the shared section-space cofinality test is preserved precisely for smooth maps. The comparison to universal contravariant weak equivalences in Definition 4.1.8 is not part of this result."
 4.4.2,Proposition,4.4,171,155,planned,,
-4.4.3,Lemma,4.4,171,155,planned,,
-4.4.4,Proposition,4.4,171,155,planned,,
+4.4.3,Lemma,4.4,171,155,proved,LeanFormalizations.Quasicategories.rightAnodyneExtensions_rightHornLastVertex | LeanFormalizations.Quasicategories.rightHornLastVertex_ι,"All positive dimensions and all nonzero horn indices. The last vertex lies in the tail face starting at the omitted index; the point-to-tail and tail-to-horn inclusions are right anodyne. Its composite with the horn inclusion is the specified simplex vertex."
+4.4.4,Proposition,4.4,171,155,planned,LeanFormalizations.Quasicategories.smoothMaps_iff_preserves_rightCofinal | LeanFormalizations.Quasicategories.smoothMaps_iff_preserves_cofinalVertexPairs | LeanFormalizations.Quasicategories.smoothMaps_iff_preserves_cofinalVertices | LeanFormalizations.Quasicategories.smoothMaps_iff_preserves_rightAnodyneVertices | LeanFormalizations.Quasicategories.smoothMaps_iff_rightHornPullbacks,"Partial. Equivalent all-arrow, vertex-pair and vertex tests use section-space cofinality; the right-anodyne test uses the actual pullback maps of positive right horns. No comparison here with the model-category formulation of final maps in 4.1.8."
 4.4.5,Paragraph,4.4,173,157,planned,,
 4.4.6,Proposition,4.4,173,157,planned,,
-4.4.7,Proposition,4.4,173,157,planned,,
-4.4.8,Paragraph,4.4,173,157,planned,,
-4.4.9,Corollary,4.4,174,158,planned,,
+4.4.7,Proposition,4.4,173,157,planned,,Partial: under preservation of right anodyne maps the dependent product preserves right-fibrant objects and pullback preserves fixed-base section-space tests. No identification with all contravariant model weak equivalences or full Quillen adjunction.
+4.4.8,Paragraph,4.4,173,157,planned,LeanFormalizations.Quasicategories.RightFibrationCategory.projection_isLocalization | LeanFormalizations.Quasicategories.RightFibrationCategory.pullbackComponents_map_projection | LeanFormalizations.Quasicategories.RightFibrationCategory.pullbackComponentsAdjunction | LeanFormalizations.Quasicategories.RightFibrationCategory.pullbackComponentsAdjunction_homEquiv | LeanFormalizations.Quasicategories.RightFibrationCategory.exists_properPostcompositionComparison | LeanFormalizations.Quasicategories.RightFibrationCategory.pushforwardComponentsAdjunction | LeanFormalizations.Quasicategories.RightFibrationCategory.pushforwardComponentsAdjunction_homEquiv | LeanFormalizations.Quasicategories.RightFibrationCategory.restrictionComponentsSquare | LeanFormalizations.Quasicategories.RightFibrationCategory.pushforwardBaseChange | LeanFormalizations.Quasicategories.RightFibrationCategory.pushforwardBaseChange_app | LeanFormalizations.Quasicategories.RightFibrationCategory.sliceComponents_isLocalization | LeanFormalizations.Quasicategories.RightFibrationCategory.projectionIsoSliceComponents | LeanFormalizations.Quasicategories.RightFibrationCategory.sliceComponents_isLocalization_of_pointwise | LeanFormalizations.Quasicategories.RightFibrationCategory.pullbackComparison_app | LeanFormalizations.Quasicategories.RightFibrationCategory.isIso_pullbackComparison_app_of_proper | LeanFormalizations.Quasicategories.RightFibrationCategory.pullbackComponents_isRightDerivedFunctor_rightAnodyne | LeanFormalizations.Quasicategories.RightFibrationCategory.pullbackComponents_isLeftKanExtension_whisker | LeanFormalizations.Quasicategories.RightFibrationCategory.pushforwardComparison_app | LeanFormalizations.Quasicategories.RightFibrationCategory.isIso_pushforwardComparison | LeanFormalizations.Quasicategories.RightFibrationCategory.pushforwardComponents_isLeftDerivedFunctor | LeanFormalizations.Quasicategories.RightFibrationCategory.derivedSliceAdjunction_eq | LeanFormalizations.Quasicategories.RightFibrationCategory.conjugate_pushforwardComponentsSquare | LeanFormalizations.Quasicategories.RightFibrationCategory.derivedComponentBaseChange_eq | LeanFormalizations.Quasicategories.RightFibrationCategory.isIso_baseChange_identity_iff | LeanFormalizations.Quasicategories.RightFibrationCategory.IsContravariantModel.rightAnodyne_le | LeanFormalizations.Quasicategories.RightFibrationCategory.IsContravariantModel.isLocalization,"Partial. The component category is the ordinary localization of strict right fibrations at pointwise equivalences. Pullback preserves these equivalences and acts on representatives by the given strict pullback. For smooth maps the component pullback has the dependent product as right adjoint, with the slice transpose on representatives. For proper postcomposition (opposite smooth in HTT), right-fibrant replacements compare by a pointwise equivalence after arbitrary restriction. For every simplicial map, postcomposition followed by right-fibrant replacement gives a left adjoint to pullback on components. Its transpose first restricts along the replacement unit. For a pullback square the pushforward base-change mate is represented by every strict extension of the restricted unit. Functorial replacement exhibits the same category as the localization of the whole slice at right anodynes. The projected units identify its restriction to right fibrations. A two-out-of-three class containing right anodynes and agreeing with pointwise equivalences on right fibrations gives the same localization. Component pullback is the absolute right derived functor of strict pullback followed by localization. Every strict extension of the pulled-back unit represents the comparison, which is invertible at proper objects. The inverse mate for strict postcomposition is invertible on all objects. It gives absolute left derived pushforward, and the derived slice adjunction equals the component adjunction. For any commuting square the conjugate of descended postcomposition is the iterated restriction square. Its inverse mate is the component map of (4.4.8.5). The flipped square gives (4.4.8.6). For a section-space right-cofinal lower map its component on the identity detects right-cofinality of the upper map. The localization holds for every supplied model as in 4.1.5. Comparison with the Book model and transport of the derived mate remain open."
+4.4.9,Corollary,4.4,174,158,planned,LeanFormalizations.Quasicategories.RightFibrationCategory.isIso_derivedComponentBaseChange_flip | LeanFormalizations.Quasicategories.RightFibrationCategory.smoothMaps_iff_isIso_baseChange_identity | LeanFormalizations.Quasicategories.RightFibrationCategory.smoothMaps_iff_isIso_derivedComponentBaseChange | LeanFormalizations.Quasicategories.RightFibrationCategory.smoothMaps_iff_isIso_baseChange_vertex,Partial. On right-fibration components (4.4.8.6) is invertible when restriction along p preserves right anodynes (4.4.4 iv). After arbitrary base change this criterion is also necessary and can be tested on identity objects over right-cofinal vertices. The comparison with contravariant weak equivalences and the model-category mate remains open.
 4.4.10,Lemma,4.4,174,158,reused,LeanFormalizations.Quasicategories.rightAnodyneExtensions_of_deformation,The braiding moves the printed interval to the right. Take the subobject homotopy to be the projection; its fixedness and the two oriented endpoint equations give the right-anodyne criterion.
 4.4.11,Proposition,4.4,175,159,planned,,
 4.4.12,Proposition,4.4,175,159,planned,,
@@ -378,7 +378,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.4.23,Lemma,4.4,178,162,planned,,
 4.4.24,Theorem,4.4,179,163,planned,,
 4.4.25,Corollary,4.4,179,163,planned,,
-4.4.26,Theorem,4.4,180,164,planned,,
+4.4.26,Theorem,4.4,180,164,planned,LeanFormalizations.Quasicategories.kanIso_pullback_of_rightAnodyne_of_proper | LeanFormalizations.Quasicategories.RightFibrationCategory.exists_rightReplacementComparison | LeanFormalizations.Quasicategories.RightFibrationCategory.properRightReplacementComparison | LeanFormalizations.Quasicategories.RightFibrationCategory.pointwise_pushforwardComparison | LeanFormalizations.Quasicategories.RightFibrationCategory.isIso_pushforwardBaseChange,"Partial. Every strict right-replacement comparison is inverted objectwise under the explicit assumption that pullback along the structure map preserves left anodynes. The natural mate on RFib components is invertible if the postcomposition leg preserves left anodynes by pullback. Translation of the source hypothesis (Hub #4284) and comparison with the full derived mate remain open."
 4.4.27,Corollary,4.4,180,164,planned,,
 4.4.28,Corollary,4.4,180,164,planned,,
 4.4.29,Paragraph,4.4,181,165,planned,,
@@ -437,7 +437,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.2.4,Proposition,5.2,214,198,planned,,
 5.2.5,Definition,5.2,214,198,planned,,
 5.2.6,Corollary,5.2,214,198,planned,,
-5.2.7,Proposition,5.2,215,199,planned,,
+5.2.7,Proposition,5.2,215,199,proved,LeanFormalizations.Quasicategories.rightFibrations_iff_forall_simplexPullback | LeanFormalizations.Quasicategories.leftFibrations_iff_forall_simplexPullback,"For an arbitrary map of simplicial sets, the right (respectively left) fibration condition is equivalent to that condition on every actual standard-simplex pullback projection, with the original lifting-square equations."
 5.2.8,Corollary,5.2,215,199,planned,,
 5.2.9,Lemma,5.2,215,199,planned,,
 5.2.10,Theorem,5.2,216,200,planned,,

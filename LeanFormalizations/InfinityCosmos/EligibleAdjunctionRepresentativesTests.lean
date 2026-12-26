@@ -1,6 +1,7 @@
 module
 
-import LeanFormalizations.InfinityCosmos.EligibleAdjunctionRepresentatives
+import LeanFormalizations.InfinityCosmos.EligibleAdjunctionComparison
+import LeanFormalizations.CompleteSegalSpaces.ModelCosmologicalBiequivalence
 import LeanFormalizations.InfinityCosmos.QuasicategoryInfinityCosmos
 import Mathlib.AlgebraicTopology.Quasicategory.Nerve
 
@@ -12,6 +13,7 @@ at the initial vertex. Their composite at the point is the identity.
 A unit for the proposed adjunction would give an edge from the final
 vertex to the initial one, so the subspace of eligible counits is empty.
 
+We compare these spaces with their coherent nerve images in complete Segal spaces.
 The tests concern U and C of [A2, §1][a2]. The test for maps out of the
 point uses the closed unit as in `FiberedArrowRepresentativesTests`.
 
@@ -151,6 +153,67 @@ theorem noParameterizedCounit {B : SSet.{0}} (m : B ⟶ counitMappingFiber p (pi
     exact noAdjunction ⟨a⟩
   · intro h b
     exact (h.false b).elim
+
+section Comparison
+
+open CompleteSegalSpaces
+
+attribute [local instance high + 1] nativeQCatEnrichment nativeNerveQCatEnrichedCategory
+
+local instance cssHom (U V : CompleteSegalSpace.{0}) : (sHom U V).Quasicategory :=
+  completeSegalSpaceInfinityCosmos.functorSpaceQuasicategory U V
+
+private abbrev E := coherentNerveCosmologicalFunctor.{0}.enriched
+private abbrev N := coherentNerveCosmologicalFunctor.{0}.homotopyTwoFunctor
+
+private abbrev nerveArrow {X Y : QCat.{0}} (a : of X ⟶ of Y) :
+    of (E.obj X) ⟶ of (E.obj Y) := N.map a
+
+private theorem loc (U V : QCat.{0}) : categoricalEquivalences (E.map U V) :=
+  coherentNerveCosmologicalFunctor_isBiequivalence.localEquivalence U V
+
+variable {X Y : QCat.{0}} (f : of X ⟶ of Y) (g : of Y ⟶ of X)
+
+private abbrev units :
+    (eligibleUnitRepresentatives f g : SSet) ⟶
+      (eligibleUnitRepresentatives (nerveArrow f) (nerveArrow g) : SSet) :=
+  eligibleUnitRepresentativesMap E f g (loc X X) (loc X Y) (loc Y X) (loc Y Y)
+
+private abbrev counits :
+    (eligibleCounitRepresentatives f g : SSet) ⟶
+      (eligibleCounitRepresentatives (nerveArrow f) (nerveArrow g) : SSet) :=
+  eligibleCounitRepresentativesMap E f g (loc X X) (loc X Y) (loc Y X) (loc Y Y)
+
+/-- The actual coherent nerve acts on both selected spaces by homotopy equivalences. -/
+theorem nerveComparisons :
+    HasSimplicialHomotopyInverse (units f g) ∧ HasSimplicialHomotopyInverse (counits f g) :=
+  ⟨hasSimplicialHomotopyInverse_eligibleUnitRepresentativesMap E f g
+      (loc X X) (loc X Y) (loc Y X) (loc Y Y),
+    hasSimplicialHomotopyInverse_eligibleCounitRepresentativesMap E f g
+      (loc X X) (loc X Y) (loc Y X) (loc Y Y)⟩
+
+/-- The two images of the identity adjunction have actual representatives in CSS. -/
+theorem nerveIdentityVertices :
+    (eligibleUnitRepresentatives (nerveArrow idI) (nerveArrow idI) : SSet).Nonempty ∧
+    (eligibleCounitRepresentatives (nerveArrow idI) (nerveArrow idI) : SSet).Nonempty := by
+  obtain ⟨⟨u⟩, ⟨c⟩⟩ := identityVertices
+  exact ⟨⟨(units idI idI).app _ u⟩, ⟨(counits idI idI).app _ c⟩⟩
+
+/-- The candidate survives in CSS, while the inverse on the restricted space
+would send any eligible representative back to the empty source. -/
+theorem nerveExcludedCounits :
+    (counitMappingFiber (nerveArrow p) (nerveArrow (pick x))).Nonempty ∧
+    eligibleCounitRepresentatives (nerveArrow p) (nerveArrow (pick x)) = ⊥ := by
+  obtain ⟨⟨c⟩, h⟩ := excludedCounits
+  refine ⟨⟨(counitMappingFiberMap E p (pick x)).app _ c⟩, ?_⟩
+  obtain ⟨r, _⟩ := (nerveComparisons p (pick x)).2
+  apply eq_bot_of_no_vertices
+  intro w hw
+  obtain ⟨z, hz⟩ := r.app _ ⟨w, hw⟩
+  rw [h] at hz
+  exact hz
+
+end Comparison
 
 end
 
