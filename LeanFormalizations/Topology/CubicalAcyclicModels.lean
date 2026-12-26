@@ -351,6 +351,22 @@ def homotopy (X : C) : Homotopy (f.app X) (g.app X) where
       abel
 
 
+include hG hfg in
+/-- The acyclic-model homotopy is natural in every component. -/
+theorem homotopy_naturality {X Y : C} (p : X ⟶ Y) (i j : ℕ) :
+    (F.map p).f i ≫ (B.homotopy hG f g hfg Y).hom i j =
+      (B.homotopy hG f g hfg X).hom i j ≫ (G.map p).f j := by
+  by_cases h : i + 1 = j
+  · subst j
+    change _ ≫ B.homotopyHom f g Y i (i + 1) = B.homotopyHom f g X i (i + 1) ≫ _
+    rw [homotopyHom_succ, homotopyHom_succ]
+    ext x
+    exact B.extend_map (B.homotopyGen f g i) p x
+  · have hij : ¬ (ComplexShape.down ℕ).Rel j i := by
+      simpa only [ComplexShape.down_Rel] using h
+    rw [(B.homotopy hG f g hfg Y).zero i j hij, (B.homotopy hG f g hfg X).zero i j hij,
+      Limits.comp_zero, Limits.zero_comp]
+
 end Homotopy
 
 end ModelPresentation
