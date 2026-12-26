@@ -825,7 +825,7 @@ B.3.5,Example,B.3,442,428,planned,,
 B.3.6,Theorem,B.3,442,428,planned,,"Partial. Both pastings checked, packaged double-category isomorphism not located."
 B.3.7,Warning,B.3,442,428,planned,,
 B.3.8,Proposition,B.3,443,429,planned,,
-B.3.9,Lemma,B.3,443,429,planned,,
+B.3.9,Lemma,B.3,443,429,planned,LeanFormalizations.RVTripleAdjoints.counit_conjugate_unit | LeanFormalizations.RVTripleAdjoints.counit_isIso_iff_unit | LeanFormalizations.RVTripleAdjoints.inverse_counit_conjugate_inverse_unit,"Scoped separate producer and ordinary moving regression and direct-leaf warning-fatal PASS at pinned lock; exact supplied conjugacy and inverse cells, simultaneous invertibility. Local inverse-counit direction typo #4397. Full current package, sole-root, Lean ledger and final review gates pending."
 B.3.i,Exercise,B.3,444,430,planned,,
 B.3.ii,Exercise,B.3,444,430,planned,,
 B.3.iii,Exercise,B.3,444,430,planned,,
