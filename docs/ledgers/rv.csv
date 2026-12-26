@@ -204,7 +204,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.5.11,Corollary,3.5,104,90,planned,,
 3.5.12,Theorem,3.5,104,90,planned,,
 3.5.i,Exercise,3.5,106,92,planned,,
-3.5.ii,Exercise,3.5,106,92,planned,,Partial. Transport by isomorphisms of sides is weaker than transport along arbitrary equivalences of cospans.
+3.5.ii,Exercise,3.5,106,92,planned,,Focused warning-fatal producer/ordinary/direct checks verify transport along arbitrary equivalences of cospans. Full current package and native ledger checks and final independent integration remain pending.
 3.5.iii,Exercise,3.5,106,92,planned,,
 3.6.1,Definition,3.6,106,92,proved,LeanFormalizations.InfinityCosmos.IsSmotheringTwoFunctor,Surjective and locally smothering.
 3.6.2,Proposition,3.6,107,93,proved,LeanFormalizations.InfinityCosmos.Slice.comparisonTwoFunctor | LeanFormalizations.InfinityCosmos.Slice.comparisonTwoFunctor_isSmothering,Strict slice target.
