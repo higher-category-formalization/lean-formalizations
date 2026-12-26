@@ -42,7 +42,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.2.6,Digression,1.2,30,16,planned,,"Partial. Cotensor model only, full digression is broader."
 1.2.9,Preview,1.2,31,17,planned,,
 1.2.10,Proposition,1.2,31,17,proved,LeanFormalizations.quasicategoryInfinityCosmos | SSet.QCat.hasCoherentHomotopyInverse_iff_representable | SSet.categoricalFibrations_iff_quasicategoryIsofibrations | SSet.categoricalFibrations_inf_categoricalEquivalences,Native cosmos with equivalence and trivial fibration comparisons.
-1.2.11,Proposition,1.2,32,18,planned,,
+1.2.11,Proposition,1.2,32,18,planned,LeanFormalizations.CatDiagramObjectLifting.trivial_iff,Partial: equivalences satisfying the original strict isomorphism lifting condition are precisely fully faithful functors surjective on objects. No construction of the infinity-cosmos.
 1.2.12,Proposition,1.2,33,19,planned,,
 1.2.13,Digression,1.2,33,19,planned,,
 1.2.14,Lemma,1.2,34,20,planned,,"Partial. Pullbacks only, remaining product and tower closure not established by this module."
