@@ -132,7 +132,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.4.6,Definition,2.4,68,52,planned,LeanFormalizations.Quasicategories.RightAnodyneInterval.boundary_projection,Instance only. For each simplicial set the two endpoint maps into the left J′ cylinder give a monomorphism factoring the fold.
 2.4.7,Remark,2.4,68,52,planned,,
 2.4.8,Definition,2.4,68,52,planned,LeanFormalizations.Quasicategories.RightAnodyneInterval.cylinder | LeanFormalizations.Quasicategories.RightAnodyneInterval.endpoint | LeanFormalizations.Quasicategories.RightAnodyneInterval.projection | LeanFormalizations.Quasicategories.RightAnodyneInterval.preserves | LeanFormalizations.Quasicategories.RightAnodyneInterval.cartesian,Instance only. The two natural endpoints satisfy DH2 for all arrows. Left product with J′ satisfies DH1 for small colimits and monomorphisms.
-2.4.9,Remark,2.4,69,53,planned,,
+2.4.9,Remark,2.4,69,53,proved,LeanFormalizations.PresheafCylinder.mono_union_of_isPullback | LeanFormalizations.PresheafCylinder.isPullback_coprod_desc | LeanFormalizations.PresheafCylinder.mono_cylinderBoundaryUnion,A pullback of presheaf subobjects induces the original pushout union mono. The two DH2 squares of an exact cylinder give the pullback on the actual coproduct of the endpoints and hence the joint endpoint union mono.
 2.4.10,Example,2.4,69,53,planned,,
 2.4.11,Definition,2.4,69,53,planned,LeanFormalizations.Quasicategories.RightAnodyneInterval.IsIntervalAnodyne | LeanFormalizations.Quasicategories.RightAnodyneInterval.intervalAnodyne,Specialized An0–2 for the J′ cylinder on simplicial sets. Not the general presheaf definition.
 2.4.12,Example,2.4,70,54,planned,,
