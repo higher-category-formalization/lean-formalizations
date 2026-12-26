@@ -42,7 +42,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.2.6,Digression,1.2,30,16,planned,,"Partial. Cotensor model only, full digression is broader."
 1.2.9,Preview,1.2,31,17,planned,,
 1.2.10,Proposition,1.2,31,17,proved,LeanFormalizations.quasicategoryInfinityCosmos | SSet.QCat.hasCoherentHomotopyInverse_iff_representable | SSet.categoricalFibrations_iff_quasicategoryIsofibrations | SSet.categoricalFibrations_inf_categoricalEquivalences,Native cosmos with equivalence and trivial fibration comparisons.
-1.2.11,Proposition,1.2,32,18,planned,,
+1.2.11,Proposition,1.2,32,18,planned,LeanFormalizations.CatDiagramObjectLifting.trivial_iff,Partial: equivalences satisfying the original strict isomorphism lifting condition are precisely fully faithful functors surjective on objects. No construction of the infinity-cosmos.
 1.2.12,Proposition,1.2,33,19,planned,,
 1.2.13,Digression,1.2,33,19,planned,,
 1.2.14,Lemma,1.2,34,20,planned,,"Partial. Pullbacks only, remaining product and tower closure not established by this module."
@@ -234,12 +234,12 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.1.i,Exercise,4.1,118,104,planned,,
 4.1.ii,Exercise,4.1,118,104,planned,,
 4.2.1,Definition,4.2,119,105,planned,,Reference. Join comparison uses the cone construction but does not supply both comma definitions.
-4.2.2,Definition,4.2,119,105,planned,,Partial. Point parameter only.
+4.2.2,Definition,4.2,119,105,planned,LeanFormalizations.Quasicategories.fatJoin | LeanFormalizations.Quasicategories.fatJoin.desc | LeanFormalizations.Quasicategories.fatJoinProjection | LeanFormalizations.Quasicategories.isPullback_fatJoinInl_projection | LeanFormalizations.Quasicategories.isPullback_fatJoinInr_projection,"Partial. For arbitrary factors the two cylinder ends are glued by the product projections in two successive pushouts. The natural projection to the standard edge has the individual endpoint pullbacks shown. The explicit degreewise normal form and the single diagram combining the two fibers by coproduct have not been checked."
 4.2.3,Lemma,4.2,120,106,planned,,
 4.2.4,Definition,4.2,120,106,planned,LeanFormalizations.Quasicategories.simplicialJoinDegreeEquiv | LeanFormalizations.Quasicategories.isPullback_simplicialJoinInl_color | LeanFormalizations.Quasicategories.isPullback_simplicialJoinInr_color | LeanFormalizations.Quasicategories.JoinEndpoint.adjunction,"Partial. Degreewise cuts and both individual endpoint pullbacks are available. The endpoint-pair functor is left adjoint to the interval-valued join. The displayed single coproduct pullback is not checked here; this is a different adjunction from join to slice."
 4.2.5,Proposition,4.2,120,106,reused,LeanFormalizations.Quasicategories.simplicialJoinUnderLeftAdjunction | LeanFormalizations.Quasicategories.simplicialJoinUnderRightAdjunction | LeanFormalizations.Quasicategories.joinExtensionsSimplexEquiv | LeanFormalizations.Quasicategories.leftJoinExtensionsSimplexEquiv,Both join-to-under adjunctions with simplex bijections.
 4.2.6,Notation,4.2,120,106,planned,,
-4.2.7,Proposition,4.2,121,107,planned,,Partial. Point case alone does not cover general pairs.
+4.2.7,Proposition,4.2,121,107,planned,LeanFormalizations.Quasicategories.fatJoinComparison | LeanFormalizations.Quasicategories.fatJoinComparison_naturality | LeanFormalizations.Quasicategories.fatJoinComparison_color,"Partial. The proof's canonical map from the fat join to the ordinary join is available for arbitrary factors with its endpoint and interval-projection equations and naturality. The equivalence of the two cotensors over restriction is not yet established by these declarations."
 4.2.8,Corollary,4.2,121,107,planned,,
 4.2.10,Warning,4.2,122,108,planned,,
 4.2.i,Exercise,4.2,122,108,planned,,
@@ -285,7 +285,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.4.ii,Exercise,4.4,146,132,planned,,
 4.4.iii,Exercise,4.4,146,132,planned,,
 4.4.iv,Exercise,4.4,146,132,planned,,
-5.1.1,Definition,5.1,149,135,planned,,
+5.1.1,Definition,5.1,149,135,planned,LeanFormalizations.Quasicategories.CartesianTriangle.vertexEquiv,Point-shaped triangle fillers for the quasicategory slice comparison only; no identification with the general cosmos Leibniz cotensor.
 5.1.2,Lemma,5.1,149,135,planned,,
 5.1.4,Lemma,5.1,150,136,planned,,
 5.1.5,Lemma,5.1,151,137,planned,,
@@ -294,7 +294,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.1.10,Definition,5.1,157,143,planned,,
 5.1.11,Lemma,5.1,157,143,planned,,
 5.1.12,Lemma,5.1,157,143,planned,,
-5.1.13,Proposition,5.1,158,144,planned,,
+5.1.13,Proposition,5.1,158,144,planned,LeanFormalizations.Quasicategories.CartesianTriangle.exists_triangle,Partial induction step on a point-shaped arrow with a supplied base 2-simplex. No general homotopy 2-category induction or conservativity.
 5.1.i,Exercise,5.1,159,145,planned,,
 5.1.ii,Exercise,5.1,159,145,planned,,
 5.2.1,Definition,5.2,159,145,planned,,
@@ -786,7 +786,7 @@ A.6.17,Definition,A.6,426,412,planned,,
 A.6.18,Remark,A.6,426,412,planned,,
 A.6.19,Lemma,A.6,426,412,planned,,
 A.6.20,Proposition,A.6,427,413,planned,,
-A.6.i,Exercise,A.6,427,413,planned,,
+A.6.i,Exercise,A.6,427,413,planned,LeanFormalizations.Quasicategories.SimplexCoordinate.spine_succ_eq | LeanFormalizations.Quasicategories.SimplexCoordinate.restrictionEquiv,Partial: maps from the spine into a standard simplex are determined by an ordinal map. No general weighted-limit computation for arbitrary simplicial sets or boundaries.
 A.6.ii,Exercise,A.6,427,413,planned,,
 A.6.iii,Exercise,A.6,427,413,planned,,
 A.6.iv,Exercise,A.6,427,413,planned,,
@@ -858,7 +858,7 @@ C.1.7,Corollary,C.1,457,443,planned,,
 C.1.8,Proposition,C.1,457,443,planned,,
 C.1.9,Corollary,C.1,458,444,planned,,
 C.1.10,Lemma,C.1,459,445,planned,,
-C.1.11,Lemma,C.1,459,445,planned,,
+C.1.11,Lemma,C.1,459,445,planned,LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_pullbackMap_of_kanFibrations | LeanFormalizations.Quasicategories.KanSquare.exists_testComparison,Partial: pullback invariance for Kan cospans and its use to compare replaced gaps. Not an arbitrary category of fibrant objects.
 C.1.12,Proposition,C.1,459,445,planned,LeanFormalizations.Quasicategories.KanGeneratorSquare.vertical_fibration,Partial. For the two specific cotensor matching cospans in simplicial sets the left coordinate and the relative right-coordinate map lift horns. This gives the fibration of the pullback comparison. Not arbitrary cospans in a category of fibrant objects or the trivial-fibration clause.
 C.1.13,Proposition,C.1,460,446,planned,LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_pullbackMap_of_kanCospans | LeanFormalizations.Quasicategories.KanCellSuccessor.map_inverse,Partial. Kan cospans with a fibrational leg and their two successive applications to prescribed cell attachments; not arbitrary categories of fibrant objects.
 C.1.14,Corollary,C.1,460,446,planned,,
