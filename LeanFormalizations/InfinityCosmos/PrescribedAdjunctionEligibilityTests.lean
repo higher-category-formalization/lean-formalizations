@@ -1,6 +1,6 @@
 module
 
-import LeanFormalizations.InfinityCosmos.JointAdjunctionRepresentatives
+import LeanFormalizations.InfinityCosmos.PrescribedAdjunctionFillers
 import LeanFormalizations.CompleteSegalSpaces.ModelCosmologicalBiequivalence
 import Mathlib.CategoryTheory.SingleObj
 
@@ -107,6 +107,21 @@ open Quasicategories
 
 private abbrev nerveArrow {A B : SSet.QCat.{0}} (u : of A ⟶ of B) :
     of (E.obj A) ⟶ of (E.obj B) := N.map u
+
+open MonoidalCategory in
+/-- The coherent nerve detects simultaneous fillability for the two actual
+image representatives, including the changes of endpoints. -/
+theorem nerveTriangleFillers
+    (z : ((eligibleUnitRepresentatives f g : SSet) ⊗
+      (eligibleCounitRepresentatives f g : SSet)) _⦋0⦌) :
+    HasAdjunctionTriangles f g z ↔
+      HasAdjunctionTriangles (nerveArrow f) (nerveArrow g)
+        (((eligibleUnitRepresentativesMap E f g (localEquivalence X X) (localEquivalence X Y)
+          (localEquivalence Y X) (localEquivalence Y Y)) ⊗ₘ
+          (eligibleCounitRepresentativesMap E f g (localEquivalence X X) (localEquivalence X Y)
+          (localEquivalence Y X) (localEquivalence Y Y))).app _ z) :=
+  hasAdjunctionTriangles_map_iff f g E (localEquivalence X X) (localEquivalence X Y)
+    (localEquivalence Y X) (localEquivalence Y Y) z
 
 private abbrev jointMap :
     (jointAdjunctionRepresentatives f g : SSet) ⟶
