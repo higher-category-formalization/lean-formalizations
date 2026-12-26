@@ -888,3 +888,4 @@ import LeanFormalizations.Topology.DiskAttachmentConnectivity
 import LeanFormalizations.Quasicategories.SectionSpaceFunctorOver
 import LeanFormalizations.InfinityCosmos.AdjunctionHornFamilies
 import LeanFormalizations.InfinityCosmos.CounitTriangleChoices
+import LeanFormalizations.InfinityCosmos.StrictImageTetrahedra
