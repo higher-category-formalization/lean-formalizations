@@ -437,7 +437,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.2.4,Proposition,5.2,214,198,planned,,
 5.2.5,Definition,5.2,214,198,planned,,
 5.2.6,Corollary,5.2,214,198,planned,,
-5.2.7,Proposition,5.2,215,199,planned,,
+5.2.7,Proposition,5.2,215,199,planned,LeanFormalizations.Quasicategories.rightFibrations_iff_forall_simplexPullback | LeanFormalizations.Quasicategories.leftFibrations_iff_forall_simplexPullback,"Candidate for both full original handed criteria: arbitrary simplicial p, all actual standard-simplex pullbacks with literal projection. Focused native producer and direct-test checks succeeded; current package/root/ledger gates, exact-head independent review and integration remain pending (Hub #4315). No coverage credit yet."
 5.2.8,Corollary,5.2,215,199,planned,,
 5.2.9,Lemma,5.2,215,199,planned,,
 5.2.10,Theorem,5.2,216,200,planned,,
