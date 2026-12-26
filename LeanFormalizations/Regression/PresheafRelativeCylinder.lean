@@ -74,7 +74,8 @@ example : (𝟙 coherentIso.{0}) ≠ constant ∧
     have hv := congrArg (fun f : coherentIso.{0} ⟶ coherentIso.{0} ↦
       f.app (Opposite.op ⦋0⦌) coherentIso.x₁) he
     have hv' : coherentIso.x₁.{0} = coherentIso.x₀ := by simpa [SSet.const] using hv
-    exact Bool.false_ne_true (congrArg (fun z ↦ WalkingIso.equivBool (z.obj 0)) hv'.symm)
+    exact Bool.false_ne_true (congrArg (fun z : coherentIso.{0} _⦋0⦌ ↦
+      WalkingIso.equivBool (z.obj 0)) hv'.symm)
   · let J := Under.mk j
     let f : J ⟶ J := 𝟙 J
     let g : J ⟶ J := Under.homMk constant (by
