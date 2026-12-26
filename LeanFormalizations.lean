@@ -802,3 +802,6 @@ import LeanFormalizations.Topology.RelativeCubeHomologyClass
 import LeanFormalizations.Topology.PointedRelativeExactness
 import LeanFormalizations.Topology.RelativeCubeFaceRelation
 import LeanFormalizations.Topology.RelativeHurewiczDetection
+import LeanFormalizations.Topology.CubeBoundaryExtension
+import LeanFormalizations.Topology.BasedRelativeCubeGroup
+import LeanFormalizations.Topology.RelativeCubeCompression
