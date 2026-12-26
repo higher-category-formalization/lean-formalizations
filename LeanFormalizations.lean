@@ -857,3 +857,5 @@ import LeanFormalizations.Topology.RelativeCubeClassOrientation
 import LeanFormalizations.Topology.RelativeCubeClassSubdivision
 import LeanFormalizations.Topology.RelativeCubeChainClass
 import LeanFormalizations.Topology.RelativeHurewiczDetectionProof
+import LeanFormalizations.Topology.PathCoverCompression
+import LeanFormalizations.Topology.DiskAttachmentConnectivity
