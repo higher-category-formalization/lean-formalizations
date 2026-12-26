@@ -11,8 +11,8 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.1.10,Theorem,1.1,21,5,planned,,
 1.1.11,Remark,1.1,22,6,planned,,
 1.1.12,Corollary,1.1,22,6,planned,,Partial. Pointwise Kan extension and size hypotheses need comparison.
-1.1.13,Notation,1.1,23,7,planned,,
-1.1.14,Remark,1.1,23,7,planned,,
+1.1.13,Notation,1.1,23,7,reused,CategoryTheory.Functor.cartesianMonoidalCategory | CategoryTheory.FunctorToTypes.monoidalClosed | CategoryTheory.ihom.adjunction | CategoryTheory.CartesianMonoidalCategory.tensorLeftIsoProd | CategoryTheory.Limits.prod.functor | CategoryTheory.Limits.prod.braiding | CategoryTheory.Limits.braid_natural | CategoryTheory.Adjunction.ofNatIsoLeft | CategoryTheory.Adjunction.homEquiv_naturality_left_symm | CategoryTheory.Adjunction.homEquiv_naturality_right_symm | CategoryTheory.yonedaEquiv | CategoryTheory.yonedaEquiv_symm_naturality_left | CategoryTheory.yonedaEquiv_symm_naturality_right | CategoryTheory.MonoidalClosed.internalHomAdjunction₂ | CategoryTheory.BraidedCategory.curriedBraidingNatIso,"Cartesian closed presheaves on an arbitrary small category; transport of the stock adjunction along the natural categorical-product comparison and product symmetry gives the original right-product currying bijection. The actual Yoneda equivalence gives the value at each representable and its naturality."
+1.1.14,Remark,1.1,23,7,reused,CategoryTheory.Functor.Elements.costructuredArrowYonedaEquivalence | CategoryTheory.Functor.Elements.costructuredArrowYonedaEquivalenceFunctorProj | CategoryTheory.overEquivPresheafCostructuredArrow | CategoryTheory.CostructuredArrow.toOverCompOverEquivPresheafCostructuredArrow | CategoryTheory.Iso.isoCompInverse | CategoryTheory.Presheaf.isLeftKanExtension_of_preservesColimits | CategoryTheory.Presheaf.uniqueExtensionAlongULiftYoneda | CategoryTheory.Limits.IsTerminal.isTerminalObj | CategoryTheory.Over.mkIdTerminal | CategoryTheory.Over.w,"Actual ordinary presheaf/slice equivalence for the category of elements, with its Yoneda projection. Inverse equivalence followed by slice forgetful is the extension by colimits of the original input diagram. The image of an arbitrary terminal presheaf is canonically X, and the actual induced arrow into X is the original slice structure arrow."
 1.2.1,Definition,1.2,23,7,reused,SSet,Simplicial sets defined as presheaves on simplex category.
 1.2.2,Notation,1.2,23,7,planned,,"Partial. Representability checked, not all conventions reviewed."
 1.2.3,Proposition,1.2,24,8,reused,SimplexCategory.δ_comp_δ | SimplexCategory.σ_comp_σ | SimplexCategory.δ_comp_σ_of_le | SimplexCategory.δ_comp_σ_self | SimplexCategory.δ_comp_σ_succ | SimplexCategory.δ_comp_σ_of_gt,"Face, degeneracy and mixed identities with both identity cases."
@@ -437,7 +437,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.2.4,Proposition,5.2,214,198,planned,,
 5.2.5,Definition,5.2,214,198,planned,,
 5.2.6,Corollary,5.2,214,198,planned,,
-5.2.7,Proposition,5.2,215,199,planned,,
+5.2.7,Proposition,5.2,215,199,proved,LeanFormalizations.Quasicategories.rightFibrations_iff_forall_simplexPullback | LeanFormalizations.Quasicategories.leftFibrations_iff_forall_simplexPullback,"For an arbitrary map of simplicial sets, the right (respectively left) fibration condition is equivalent to that condition on every actual standard-simplex pullback projection, with the original lifting-square equations."
 5.2.8,Corollary,5.2,215,199,planned,,
 5.2.9,Lemma,5.2,215,199,planned,,
 5.2.10,Theorem,5.2,216,200,planned,,
