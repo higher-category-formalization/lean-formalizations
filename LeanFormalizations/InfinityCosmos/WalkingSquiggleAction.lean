@@ -232,7 +232,7 @@ theorem comp_act (a : Arrow n r s) (b : Arrow n s t) (f : ⦋m⦌ ⟶ ⦋n⦌) :
 end Arrow
 
 /-- The action of a simplex operator is a functor, fixing both signs. -/
-noncomputable def reindex (f : ⦋m⦌ ⟶ ⦋n⦌) : Stage n ⥤ Stage m where
+@[expose] noncomputable def reindex (f : ⦋m⦌ ⟶ ⦋n⦌) : Stage n ⥤ Stage m where
   obj x := ⟨x.sign⟩
   map a := Arrow.act a f
   map_id x := Arrow.identity_act f x.sign

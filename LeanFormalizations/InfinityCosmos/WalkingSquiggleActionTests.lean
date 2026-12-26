@@ -45,6 +45,11 @@ theorem glue : ((loop.comp loop).act (δ 0)).word = [0] := by
   rw [Arrow.comp_act, singleton]
   rfl
 
+theorem bundled {m n : ℕ} (f : ⦋m⦌ ⟶ ⦋n⦌) {X Y : Stage n} (a : X ⟶ Y) :
+    ((reindex f).obj X).sign = X.sign ∧
+      Arrow.word ((reindex f).map a) = PairReduction.reduce ((Arrow.word a).map (Interval.cut f)) :=
+  ⟨rfl, Arrow.word_act a f⟩
+
 theorem functorial {m n : ℕ} (f : ⦋m⦌ ⟶ ⦋n⦌) {X Y Z : Stage n}
     (a : X ⟶ Y) (b : Y ⟶ Z) :
     Arrow.word ((reindex f).map (a ≫ b)) =
