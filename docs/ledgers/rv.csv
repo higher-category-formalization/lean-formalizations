@@ -863,7 +863,7 @@ C.1.12,Proposition,C.1,459,445,planned,LeanFormalizations.Quasicategories.KanGen
 C.1.13,Proposition,C.1,460,446,planned,LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_pullbackMap_of_kanCospans | LeanFormalizations.Quasicategories.KanCellSuccessor.map_inverse,Partial. Kan cospans with a fibrational leg and their two successive applications to prescribed cell attachments; not arbitrary categories of fibrant objects.
 C.1.14,Corollary,C.1,460,446,planned,,
 C.1.15,Proposition,C.1,461,447,planned,,
-C.1.16,Definition,C.1,462,448,planned,,
+C.1.16,Definition,C.1,462,448,planned,LeanFormalizations.CategoryTheory.InverseDegree.IdentityArrow | LeanFormalizations.CategoryTheory.InverseDegree.ReflectsIdentities | LeanFormalizations.CategoryTheory.InverseDegree.IsInverseCategory | LeanFormalizations.CategoryTheory.InverseDegree.degreeIdentity_iff | LeanFormalizations.CategoryTheory.InverseDegree.reflectsIdentities_iff_strictDrop | LeanFormalizations.CategoryTheory.InverseDegree.isInverseCategory_iff_strictDrop | LeanFormalizations.CategoryTheory.InverseDegree.endomorphism_eq_id,"Scoped native producer, separate normal client and direct public audits pass for the literal inverse-category definition and strict decrease criterion, including identity reflection and an endomorphism obstruction. Whole current root, package and native-ledger gates remain pending."
 C.1.18,Observation,C.1,462,448,planned,,
 C.1.19,Definition,C.1,463,449,planned,,
 C.1.21,Proposition,C.1,463,449,planned,,
