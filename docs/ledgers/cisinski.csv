@@ -18,7 +18,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.2.3,Proposition,1.2,24,8,reused,SimplexCategory.δ_comp_δ | SimplexCategory.σ_comp_σ | SimplexCategory.δ_comp_σ_of_le | SimplexCategory.δ_comp_σ_self | SimplexCategory.δ_comp_σ_succ | SimplexCategory.δ_comp_σ_of_gt,"Face, degeneracy and mixed identities with both identity cases."
 1.2.4,Remark,1.2,24,8,planned,,
 1.2.5,Notation,1.2,24,8,planned,,
-1.2.6,Proposition,1.2,25,9,planned,,
+1.2.6,Proposition,1.2,25,9,reused,CategoryTheory.Limits.image.fac | CategoryTheory.isSplitEpi_of_epi | SimplexCategory.image_eq | SimplexCategory.image_ι_eq | SimplexCategory.factorThruImage_eq | SimplexCategory.mono_iff_injective | Monotone.strictMono_iff_injective,"Actual image factorization in the simplex category, every epi splits, literal intermediate object and both arrows unique after aligning the object; mono iff strictly monotone."
 1.2.7,Example,1.2,25,9,planned,,
 1.3.1,Definition,1.3,26,10,planned,,
 1.3.2,Example,1.3,26,10,planned,,
