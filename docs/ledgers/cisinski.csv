@@ -40,7 +40,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.4.6,Paragraph,1.4,32,16,planned,,
 1.4.7,Definition,1.4,32,16,planned,,
 1.4.8,Remark,1.4,33,17,planned,,
-1.4.9,Proposition,1.4,33,17,planned,,
+1.4.9,Proposition,1.4,33,17,planned,,Actual inclusive Sk2 inclusion induces strict Cat isomorphism on homotopy categories; exact producer and five-example regression and five standard-only axiom audits passed scoped Lean (Hub #4367). Current package and sole-root and ledger gates plus independent exact-head review pending.
 1.4.10,Paragraph,1.4,33,17,planned,,
 1.4.11,Proposition,1.4,33,17,planned,,Partial. Essential image characterization additionally required.
 1.4.12,Remark,1.4,34,18,planned,,
