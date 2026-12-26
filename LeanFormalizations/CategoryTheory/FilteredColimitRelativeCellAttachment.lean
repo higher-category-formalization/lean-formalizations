@@ -21,14 +21,15 @@ public section
 
 open CategoryTheory Limits Opposite SmallObject
 
-universe u v
+universe u v w
 
 namespace LeanFormalizations.CategoryTheory
 
 noncomputable section
 
-variable {C : Type v} [Category.{u} C] [HasColimitsOfSize.{u,u} C]
-  {I : Type u} {A B : I → C} (f : ∀ i, A i ⟶ B i)
+variable {C : Type v} [Category.{u} C] [HasColimitsOfSize.{u, u} C]
+  {I : Type w} {A B : I → C} (f : ∀ i, A i ⟶ B i)
+  [∀ {X Y : C} (p : X ⟶ Y), HasColimitsOfShape (Discrete (FunctorObjIndex f p)) C]
 
 private abbrev cellIndex {p : Arrow C} {i : I} (w : Arrow.mk (f i) ⟶ p) :
     FunctorObjIndex f p.hom := ⟨i, w.left, w.right, w.w⟩
