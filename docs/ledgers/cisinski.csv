@@ -266,7 +266,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.5.9,Theorem,3.5,125,109,planned,,
 3.5.10,Corollary,3.5,126,110,planned,,
 3.5.11,Theorem,3.5,126,110,planned,,
-3.5.12,Corollary,3.5,128,112,planned,,
+3.5.12,Corollary,3.5,128,112,planned,LeanFormalizations.Quasicategories.equivalenceCore_ihom_eq_iInf_evaluation_preimage,"Partial. For every indexing simplicial set and quasicategory the actual internal-Hom core is the intersection of the core preimages under all vertex evaluations. This verifies the first equality, including the empty indexing shape. The relative pullback equality remains open."
 3.5.13,Corollary,3.5,128,112,planned,,
 3.6.1,Theorem,3.6,128,112,reused,SSet.quasicategory_iff_categoricalFibrations_terminal_from | SSet.categoricalFibrations_iff_innerFibration_and_liftsEquivalenceEdges,"Both object and morphism criteria in Joyal RLP presentation, with isofibration expressed by invertible edge lifts."
 3.6.2,Proposition,3.6,129,113,planned,,
