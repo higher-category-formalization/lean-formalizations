@@ -118,7 +118,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.2.3,Lemma,2.2,62,48,planned,,
 2.2.4,Remark,2.2,62,48,planned,,
 2.2.5,Lemma,2.2,62,48,planned,,
-2.2.7,Lemma,2.2,63,49,planned,,
+2.2.7,Lemma,2.2,63,49,planned,,"Scoped implementation draft Hub #4473: warning-fatal original producer, corrected moving ordinary-import regression and six typed/standard axiom audits passed across exact retained-producer receipts for actual initial-image adjunctions and comparisons in both directions of equivalence. Current full Shared package, sole-root consumer, Lean ledger gate and final current-head independent review pending; no coverage credit."
 2.2.i,Exercise,2.2,63,49,planned,,
 2.2.ii,Exercise,2.2,63,49,planned,,
 2.3.1,Definition,2.3,64,50,proved,LeanFormalizations.InfinityCosmos.DiagramLimits.diagrams | LeanFormalizations.InfinityCosmos.InternalDiagramRestriction.diagrams | LeanFormalizations.InfinityCosmos.DiagramLimits.constant | LeanFormalizations.InfinityCosmos.InternalDiagramRestriction.constant,Diagram categories and diagonal for external shapes and internal exponents.
