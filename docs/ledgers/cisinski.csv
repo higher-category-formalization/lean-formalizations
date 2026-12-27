@@ -75,7 +75,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.1.9,Proposition,2.1,47,31,planned,,Partial. SmallObjectSubfamily.retract_literal gives an actual cell complex and same-domain retract under Mathlib's small-object cardinal condition. The full printed cardinal criterion and least saturated class in the sense of 2.1.2 are not established here.
 2.1.10,Corollary,2.1,47,31,planned,,
 2.1.11,Example,2.1,48,32,planned,,
-2.1.12,Proposition,2.1,48,32,planned,,
+2.1.12,Proposition,2.1,48,32,planned,LeanFormalizations.Quasicategories.weakFactorizationSystem_leftMap_iff_rightMap,"For the two actual weak factorization systems and a specified adjunction, left-class preservation by the left adjoint is equivalent to right-class preservation by the right adjoint, with the original morphisms and inverse-image classes. Scoped normal producer and ordinary-import tests passed; current full Shared build, ledger verification, CI and independent final judgments pending."
 2.2.1,Definition,2.2,49,33,planned,,
 2.2.2,Remark,2.2,49,33,planned,,
 2.2.3,Remark,2.2,49,33,planned,,
