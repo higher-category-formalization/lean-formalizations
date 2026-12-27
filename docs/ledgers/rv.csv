@@ -882,7 +882,7 @@ C.2.6,Lemma,C.2,468,454,planned,,
 C.2.8,Definition,C.2,469,455,planned,,"Partial. Specialized simplicial result, no complete arbitrary bifunctor correspondence."
 C.2.9,Proposition,C.2,469,455,planned,,Partial. Specialized lifting adjunction does not check all the stated preservation properties.
 C.2.10,Definition,C.2,471,457,planned,,
-C.2.11,Lemma,C.2,472,458,planned,,
+C.2.11,Lemma,C.2,472,458,planned,LeanFormalizations.CategoryTheory.twoVariableAdjunction_separatePreservation | LeanFormalizations.CategoryTheory.leibnizTwoVariableAdjunction_iff,"Full original six separate (co)continuity clauses derived from the supplied two-variable adjunction and three actual Leibniz class equivalences for weak factorization systems. Exact warning-fatal scoped producer, ordinary regression, and nine direct checks and standard-only audits passed. Full current Shared build, sole-root and native ledger verification, CI, independent final review and integration pending."
 C.2.12,Remark,C.2,472,458,planned,,
 C.2.13,Lemma,C.2,472,458,planned,,
 C.2.15,Remark,C.2,473,459,planned,,
