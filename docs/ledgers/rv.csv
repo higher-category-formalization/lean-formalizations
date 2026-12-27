@@ -829,7 +829,7 @@ B.3.9,Lemma,B.3,443,429,planned,,
 B.3.i,Exercise,B.3,444,430,planned,,
 B.3.ii,Exercise,B.3,444,430,planned,,
 B.3.iii,Exercise,B.3,444,430,planned,,
-B.3.iv,Exercise,B.3,444,430,planned,,
+B.3.iv,Exercise,B.3,444,430,planned,,"Scoped implementation draft Hub #4449: exact warning-fatal producer, ordinary-import moving regression and five typed/standard axiom audits passed for raw and coherent equivalences, supplied unit/counit and actual mate preservation. Current full Shared package, sole-root consumer, Lean ledger gate and final current-head independent review pending; no coverage credit."
 B.4.1,Definition,B.4,444,430,proved,LeanFormalizations.InfinityCosmos.HomotopyTwoCategory.HasRightAdjointRightInverse,"General bicategory, counit required invertible."
 B.4.2,Lemma,B.4,445,431,planned,,
 B.4.3,Lemma,B.4,446,432,planned,,
