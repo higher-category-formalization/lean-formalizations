@@ -14,7 +14,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.1.15,Corollary,1.1,22,8,reused,LeanFormalizations.Quasicategories.kanComplex_iff_quasicategory_and_isGroupoid,Both implications for arbitrary simplicial sets with quasicategory criterion.
 1.1.16,Corollary,1.1,23,9,proved,SSet.edge_invStruct_iff_isIso₂ | LeanFormalizations.Quasicategories.nonempty_invStruct_iff_exists_coherentIso_extension,Combines the inverse triangles with the coherent walking isomorphism extension.
 1.1.17,Definition,1.1,23,9,proved,SSet.quasicategoryIsofibrations_iff,"Inner horns and source inclusion, with the other vertex obtained by symmetry of the walking isomorphism."
-1.1.18,Proposition,1.1,23,9,planned,,"Partial. Higher horns both ways, explicit dimension-one clauses not certified together."
+1.1.18,Proposition,1.1,23,9,planned,,"Scoped Draft: both actual relative special outer horns in all positive dimensions, including prescribed invertible base edge and inverse structure for dimension one, passed exact pinned local Lean and axiom checks. Current two-library build, native ledger and formal review pending."
 1.1.19,Observation,1.1,23,9,planned,,Partial. Terminal projection holds. Full general closure assertions not checked.
 1.1.20,Proposition,1.1,24,10,proved,LeanFormalizations.Quasicategories.quasicategoryIsofibrations_leibnizCotensor,General monomorphism with quasicategory target.
 1.1.22,Corollary,1.1,24,10,proved,LeanFormalizations.quasicategoryInfinityCosmos | LeanFormalizations.Quasicategories.PointwiseIsomorphisms.isIso_homMk_iff,Quasicategory cotensors and pointwise detection for arbitrary weights.
