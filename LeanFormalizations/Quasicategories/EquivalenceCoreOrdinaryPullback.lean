@@ -4,6 +4,9 @@ public import LeanFormalizations.Quasicategories.EquivalenceCoreUniversalPropert
 public import Mathlib.AlgebraicTopology.SimplicialSet.NerveAdjunction
 public import Mathlib.CategoryTheory.Core
 
+import LeanFormalizations.Quasicategories.EquivalenceCoreHomotopyFaithful
+import LeanFormalizations.Quasicategories.EquivalenceCoreHomotopyImage
+import Mathlib.CategoryTheory.IsoCat
 import LeanFormalizations.Quasicategories.HomotopyGroupoidCriterion
 import Mathlib.AlgebraicTopology.Quasicategory.Nerve
 import Mathlib.CategoryTheory.Adjunction.Limits
@@ -146,5 +149,43 @@ theorem isPullback_equivalenceCore_ordinaryCoreNerve (X : SSet.{u}) [X.Quasicate
   refine IsPullback.of_isLimit' ⟨hcomm⟩ (PullbackCone.IsLimit.mk hcomm desc fst_desc snd_desc ?_)
   intro s l hl _
   exact (cancel_mono j).1 (hl.trans (fst_desc s).symm)
+
+private theorem coreInclusionFunctorToOrdinaryCore_isIso (X : SSet.{u}) [X.Quasicategory] :
+    (coreInclusionFunctorToOrdinaryCore X).toFunctor.IsIso := by
+  let F := mapHomotopyCategory (equivalenceCore X).ι
+  let I := Core.inclusion X.HomotopyCategory
+  have faithfulF : F.Faithful := faithful_mapHomotopyCategory_equivalenceCore_ι X
+  have bijectiveF : Function.Bijective F.obj := bijective_obj_mapHomotopyCategory_equivalenceCore_ι X
+  refine { faithful := ⟨?_⟩, full := ⟨?_⟩, bijective_obj := ⟨?_, ?_⟩ }
+  · intro x y f g h
+    exact faithfulF.map_injective (congrArg I.map h)
+  · intro x y g
+    have hg : IsIso (I.map g) := inferInstanceAs (IsIso g.iso.hom)
+    obtain ⟨f, hf⟩ := (isIso_iff_exists_mapHomotopyCategory_equivalenceCore_ι X (I.map g)).mp hg
+    exact ⟨f, Core.hom_ext hf⟩
+  · intro x y h
+    exact bijectiveF.injective (congrArg Core.of h)
+  · rintro ⟨x⟩
+    obtain ⟨y, hy⟩ := bijectiveF.surjective x
+    exact ⟨y, congrArg Core.mk hy⟩
+
+/-- The projection from the equivalence core to the ordinary-core nerve induces
+a strict isomorphism after applying the fundamental-category functor. -/
+theorem isIso_hoFunctor_map_equivalenceCoreToOrdinaryCoreNerve (X : SSet.{u}) [X.Quasicategory] :
+    IsIso (hoFunctor.map (equivalenceCoreToOrdinaryCoreNerve X)) := by
+  let F := coreInclusionFunctorToOrdinaryCore X
+  let : F.toFunctor.IsIso := coreInclusionFunctorToOrdinaryCore_isIso X
+  let E := F.toFunctor.asIsomorphism
+  have hF : IsIso F := ⟨⟨E.inverse.toCatHom, congrArg Functor.toCatHom E.unit_eq.symm,
+    congrArg Functor.toCatHom E.counit_eq⟩⟩
+  let K := (equivalenceCore X : SSet.{u})
+  let D := ordinaryCore X
+  let p : K ⟶ nerve D := equivalenceCoreToOrdinaryCoreNerve X
+  have h : hoFunctor.map p ≫ nerveAdjunction.counit.app D = F := by
+    exact (nerveAdjunction.homEquiv_counit K D p).symm.trans
+      ((nerveAdjunction.homEquiv K D).symm_apply_apply F)
+  have hCounit : IsIso (nerveAdjunction.counit.app D) := (nerveFunctorCompHoFunctorIso.app D).isIso_hom
+  exact @IsIso.of_isIso_fac_right Cat _ _ _ _ (nerveAdjunction.counit.app D)
+    (hoFunctor.map p) F hCounit hF h
 
 end SSet
