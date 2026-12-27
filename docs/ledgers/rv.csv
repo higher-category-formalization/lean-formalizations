@@ -115,7 +115,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.1.iv,Exercise,2.1,61,47,planned,,
 2.2.1,Definition,2.2,61,47,planned,,
 2.2.2,Lemma,2.2,61,47,planned,,
-2.2.3,Lemma,2.2,62,48,planned,,
+2.2.3,Lemma,2.2,62,48,planned,,"Scoped implementation draft Hub #4465: warning-fatal producer, moving ordinary-import regression and five typed/standard axiom audits passed for uniqueness and repleteness of initial elements as actual left adjoints to the same chosen right arrow. Current full Shared package, sole-root consumer, Lean ledger gate and final current-head independent review pending; no coverage credit."
 2.2.4,Remark,2.2,62,48,planned,,
 2.2.5,Lemma,2.2,62,48,planned,,
 2.2.7,Lemma,2.2,63,49,planned,,
