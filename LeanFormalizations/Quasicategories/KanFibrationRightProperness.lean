@@ -1,7 +1,7 @@
 module
 
 public import LeanFormalizations.Quasicategories.KanFibrationAnodyneBaseChange
-public import LeanFormalizations.Quasicategories.KanQuillenCriterion
+public import LeanFormalizations.Quasicategories.KanQuillenSliceModel
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Pasting
 
 public section
@@ -106,6 +106,20 @@ theorem baseChange_trivial_kanFibration
   have hR' : (monomorphisms SSet.{u}).rlp p' :=
     (monomorphisms SSet.{u}).rlp.of_isPullback sq.flip hR
   exact (rlp_monomorphisms_iff_isIso_toKanHomotopyCategory_map_of_fibration p').1 hR'
+
+/-- Cisinski Corollary 3.1.28 in the named Kan–Quillen model, for the four
+maps of one supplied Cartesian square with Kan right vertical map. -/
+theorem kanQuillen_rightProperness
+    {X' X Y' Y : SSet.{u}} {p' : X' ⟶ Y'} {f : X' ⟶ X}
+    {g : Y' ⟶ Y} {p : X ⟶ Y} (sq : IsPullback p' f g p) :
+    letI : ModelCategory SSet.{u} := KanQuillen.model
+    Fibration p →
+      (weakEquivalences SSet.{u} g → weakEquivalences SSet.{u} f) ∧
+        (weakEquivalences SSet.{u} p → weakEquivalences SSet.{u} p') := by
+  let _ : ModelCategory SSet.{u} := KanQuillen.model
+  intro hp
+  let _ : Fibration p := hp
+  exact ⟨baseChange_weq_of_kanFibration sq, baseChange_trivial_kanFibration sq⟩
 
 end
 

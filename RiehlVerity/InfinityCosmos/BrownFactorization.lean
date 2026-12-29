@@ -2,6 +2,7 @@ module
 
 public import RiehlVerity.InfinityCosmos.CoherentEndpointPair
 public import RiehlVerity.InfinityCosmos.TrivialFibrationPullback
+public import RiehlVerity.InfinityCosmos.RepresentableEquivalenceClosure
 
 /-!
 # Brown factorization in an ∞-cosmos
@@ -12,8 +13,9 @@ For any `f : A ⟶ B`, pull back source evaluation on the walking coherent isomo
 cotensor along `f`. The constant coherent family defines a strict section of the resulting
 trivial fibration to `A`. The map to `B` obtained by evaluating at the target is an
 isofibration, as follows from the pullback square of the ordered endpoint pair along
-`f × 𝟙 B`. On each representable, two out of three proves that the section is an
-equivalence and that the map to `B` is an equivalence exactly when `f` is.
+`f × 𝟙 B`. [Lemma 1.2.17](https://raw.githubusercontent.com/emilyriehl/emilyriehl.github.io/6465dc10f67e79a6025fd2508d0a6a3b32c830a2/files/elements.pdf#page=35)
+shows that the section is an equivalence. It also shows that the map to `B` is an
+equivalence exactly when `f` is.
 
 The proof uses Mathlib's
 [conical pullbacks](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/CategoryTheory/Enriched/Limits/HasConicalPullbacks.lean#L25-L32)
@@ -33,14 +35,9 @@ are by Kim Morrison, Joël Riou and Calle Sönne (copyright (c) 2022 Kim Morriso
 [binary product maps](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/CategoryTheory/Limits/Shapes/BinaryProducts/BinaryProducts.lean#L126-L156)
 and the [chosen terminal object](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/CategoryTheory/Limits/Shapes/Terminal.lean#L96-L105)
 are by Kim Morrison and Bhavik Mehta (copyright (c) 2019 Kim Morrison).
-The [enriched representable](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/CategoryTheory/Enriched/Ordinary/Basic.lean#L212-L213)
-is by Joël Riou (copyright (c) 2024 Joël Riou).
-[Functoriality](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/CategoryTheory/Functor/Basic.lean#L39-L49)
-is by Tim Baumann, Stephen Morgan and Kim Morrison (copyright (c) 2017 Kim Morrison).
-[Identities](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/CategoryTheory/MorphismProperty/Composition.lean#L47-L48),
-[composition](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/CategoryTheory/MorphismProperty/Composition.lean#L119-L121)
-and [two out of three](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/CategoryTheory/MorphismProperty/Composition.lean#L387-L393)
-for morphism properties are by Andrew Yang, Joël Riou and Aras Ergus
+The morphism property operations of [composition](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/CategoryTheory/MorphismProperty/Composition.lean#L119-L121)
+and [two out of three](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/CategoryTheory/MorphismProperty/Composition.lean#L387-L401)
+are by Andrew Yang, Joël Riou and Aras Ergus
 (copyright (c) 2022 Andrew Yang).
 
 All rights reserved. Mathlib is licensed under Apache-2.0
@@ -173,30 +170,19 @@ theorem brownSection_endpointPair :
 
 /-- The strict section `s` is a representable equivalence. -/
 theorem representableEquivalence_brownSection : IsRepresentableEquivalence (brownSection K f) := by
-  intro X
-  let F := eCoyoneda SSet.{v} X
-  apply SSet.categoricalEquivalences.of_postcomp (F.map (brownSection K f))
-    (F.map (brownRetraction K f)) ((trivialFibration_brownRetraction K f).2 X)
-  rw [← F.map_comp, brownSection_retraction, F.map_id]
-  exact SSet.categoricalEquivalences.id_mem _
+  apply (representableEquivalences C).of_postcomp (W' := representableEquivalences C)
+    _ (brownRetraction K f) (trivialFibration_brownRetraction K f).2
+  rw [brownSection_retraction]
+  exact IsRepresentableEquivalence.of_isIso _
 
 /-- The input is a representable equivalence exactly when `p` is a trivial fibration. -/
 theorem representableEquivalence_iff_trivialFibration_brownProjection :
     IsRepresentableEquivalence f ↔
       K.isofibrations (brownProjection K f) ∧ IsRepresentableEquivalence (brownProjection K f) := by
-  constructor
-  · intro hf
-    refine ⟨isofibration_brownProjection K f, fun X ↦ ?_⟩
-    let F := eCoyoneda SSet.{v} X
-    apply SSet.categoricalEquivalences.of_precomp (F.map (brownSection K f))
-      (F.map (brownProjection K f)) (representableEquivalence_brownSection K f X)
-    rw [← F.map_comp, brownSection_projection]
-    exact hf X
-  · intro hp X
-    let F := eCoyoneda SSet.{v} X
-    rw [← brownSection_projection K f, F.map_comp]
-    exact SSet.categoricalEquivalences.comp_mem _ _ (representableEquivalence_brownSection K f X)
-      (hp.2 X)
+  rw [and_iff_right (isofibration_brownProjection K f)]
+  conv_lhs => rw [← brownSection_projection K f]
+  exact (representableEquivalences C).precomp_iff (W' := representableEquivalences C)
+    _ (brownProjection K f) (representableEquivalence_brownSection K f)
 
 end
 
