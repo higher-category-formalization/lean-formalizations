@@ -2,7 +2,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.1.1,Notation,1.1,18,4,proved,LeanFormalizations.SimplexOperatorFactorizations.facesClosure_eq_monomorphisms | LeanFormalizations.SimplexOperatorFactorizations.degeneraciesClosure_eq_epimorphisms | LeanFormalizations.SimplexOperatorFactorizations.finiteImageFactorization | LeanFormalizations.SimplexOperatorFactorizations.strictImageFactorization | SimplexCategory.homEquivOrderHom | SimplexCategory.δ | SimplexCategory.σ | SimplexCategory.mono_iff_injective | SimplexCategory.epi_iff_surjective | Fin.range_succAboveOrderEmb | Fin.predAbove_castSucc_self | Fin.predAbove_succAbove | Fin.succAbove_predAbove | SSet | SSet.stdSimplex | SSet.stdSimplex.objEquiv | SSet.yonedaEquiv | SSet.stdSimplex.δ_comp_yonedaEquiv_symm | SSet.stdSimplex.σ_comp_yonedaEquiv_symm | SSet.boundary_eq_iSup | SSet.horn_eq_iSup | SSet.stdSimplex.range_δ | SSet.face_singleton_compl_le_boundary,"Actual finite ordinal operators and exact omitted/doubled indices; canonical finite epi–mono decomposition and strict uniqueness with both transported maps; simplicial presheaves, represented simplices, Yoneda right action, and the actual boundary/horn face unions. Combined generic and concrete checks."
 1.1.2,Definition,1.1,18,4,reused,SSet.Quasicategory | SSet.Quasicategory.hornFilling,Inner horn filling in every dimension.
 1.1.4,Definition,1.1,18,4,reused,CategoryTheory.nerve | CategoryTheory.nerveFunctor.fullyfaithful,Ordinary nerve and fully faithful embedding.
-1.1.5,Remark,1.1,19,5,planned,,Partial. Coskeletality is available. The dimension-two sphere criterion remains unchecked.
+1.1.5,Remark,1.1,19,5,proved,LeanFormalizations.Quasicategories.OrdinaryNerveSpheres.at_most_one | LeanFormalizations.Quasicategories.OrdinaryNerveSpheres.triangle | LeanFormalizations.Quasicategories.OrdinaryNerveSpheres.sphere | LeanFormalizations.Quasicategories.OrdinaryNerveSpheres.SpineComposite | LeanFormalizations.Quasicategories.OrdinaryNerveSpheres.spine | LeanFormalizations.Quasicategories.OrdinaryNerveSpheres.ordinal | LeanFormalizations.Quasicategories.OrdinaryNerveSpheres.nerveIso | LeanFormalizations.Quasicategories.OrdinaryNerveSpheres.unique_of_nerve,"Every boundary of dimension at least three fills uniquely. In dimension two the diagonal must be the composite in the category. Every parenthesization along a spine segment gives the actual edge."
 1.1.6,Proposition,1.1,19,5,reused,CategoryTheory.Nerve.quasicategory,"Every ordinary nerve is a quasicategory, as in HTT 1.1.2.6."
 1.1.7,Definition,1.1,20,6,planned,,"Partial. Both generating relations for arbitrary 2-truncations, no explicit generated equivalence for arbitrary simplicial sets."
 1.1.9,Lemma,1.1,20,6,reused,SSet.Truncated.HomotopicL.symm | SSet.Truncated.HomotopicR.symm | SSet.Truncated.HomotopicL.trans | SSet.Truncated.HomotopicR.trans | SSet.Truncated.homotopicL_iff_homotopicR,Both relations are equivalence relations and coincide for the 2-truncation of a quasicategory.
@@ -10,7 +10,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.1.11,Proposition,1.1,21,7,reused,CategoryTheory.nerveAdjunction,The homotopy category is left adjoint to the ordinary nerve.
 1.1.12,Lemma,1.1,21,7,reused,SSet.Truncated.instSetoidEdge | SSet.Truncated.HomotopyCategory₂.Hom | SSet.Truncated.HomotopyCategory₂.homMk_id | SSet.Truncated.Edge.CompStruct.nonempty_iff,"Quotient construction on vertices, identity edges and triangle composition iff are present in the 2-truncated model."
 1.1.13,Definition,1.1,21,7,reused,SSet.edge_invStruct_iff_isIso₂,Inverse triangles characterize isomorphisms of homotopy classes.
-1.1.14,Proposition,1.1,22,8,planned,,Partial. Relative horn fillers with inverse triangles cover higher dimensions. The dimension-one convention has not been verified.
+1.1.14,Proposition,1.1,22,8,proved,LeanFormalizations.Quasicategories.MarkedOuterHorns.fill_one | LeanFormalizations.Quasicategories.MarkedOuterHorns.fill_first | LeanFormalizations.Quasicategories.MarkedOuterHorns.fill_last,"Constant edge for both one-horns. Above dimension one only the specified edge is assumed invertible in the homotopy category."
 1.1.15,Corollary,1.1,22,8,reused,LeanFormalizations.Quasicategories.kanComplex_iff_quasicategory_and_isGroupoid,Both implications for arbitrary simplicial sets with quasicategory criterion.
 1.1.16,Corollary,1.1,23,9,proved,SSet.edge_invStruct_iff_isIso₂ | LeanFormalizations.Quasicategories.nonempty_invStruct_iff_exists_coherentIso_extension,Combines the inverse triangles with the coherent walking isomorphism extension.
 1.1.17,Definition,1.1,23,9,proved,SSet.quasicategoryIsofibrations_iff,"Inner horns and source inclusion, with the other vertex obtained by symmetry of the walking isomorphism."
@@ -22,14 +22,14 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.1.24,Remark,1.1,25,11,proved,SSet.homotopyCategoryEquivalenceOfCoherentInverse | SSet.isEquivalence_hoFunctor_map_of_categoricalEquivalences,Induced equivalence and coherent inverse construction.
 1.1.25,Definition,1.1,25,11,reused,SSet.modelCategoryQuillen.I | SSet.modelCategoryQuillen.boundary_ι_mem_I | SSet.rlp_monomorphisms,Boundary right-lifting class I.rlp equals lifting against all monomorphisms.
 1.1.27,Remark,1.1,25,11,reused,SSet.rlp_monomorphisms | SSet.exists_coherentSection_of_rlp_monomorphisms | SSet.categoricalFibrations_iff_quasicategoryIsofibrations | SSet.categoricalFibrations_inf_categoricalEquivalences,The RLP proof uses the cellular decomposition. A section and the characterization between quasicategories are available.
-1.1.28,Proposition,1.1,25,11,planned,,Partial. No full three-way comparison verified including the converse from the specified split homotopy.
-1.1.29,Proposition,1.1,25,11,planned,,Partial. Trivial fibration branch only checked.
-1.1.30,Lemma,1.1,26,12,planned,,
+1.1.28,Proposition,1.1,25,11,proved,SSet.trivialFibration_iff_splitCylinder | SSet.exists_splitCylinder_of_section | SSet.coherentInverse_of_splitCylinder,Boundary lifting in every degree iff isofibration and coherent equivalence iff isofibration with a strict section and the relative cylinder from the identity to the composite.
+1.1.29,Proposition,1.1,25,11,proved,SSet.rlp_monomorphisms_leibnizCotensor_of_trivial_or_cells,Either triviality of the isofibration or a cellular weight gives lifting against all monomorphisms.
+1.1.30,Lemma,1.1,26,12,proved,LeanFormalizations.InfinityCosmos.kanComplex_iff_coherentRestriction,Kan iff restriction to the forward edge of the walking isomorphism lifts against all simplicial monomorphisms.
 1.1.31,Digression,1.1,26,12,planned,,"Partial. Lifting classes and their intersection, not all the stated model category properties."
 1.1.i,Exercise,1.1,26,12,planned,,
 1.1.ii,Exercise,1.1,27,13,planned,,
 1.1.iii,Exercise,1.1,27,13,planned,,
-1.1.iv,Exercise,1.1,28,14,planned,,Partial. Related result in the separate HTT library. No shared Lean bridge checked.
+1.1.iv,Exercise,1.1,28,14,proved,LeanFormalizations.Quasicategories.OrdinaryNerveSpheres.comparison | LeanFormalizations.Quasicategories.OrdinaryNerveSpheres.isIso_comparison | LeanFormalizations.Quasicategories.OrdinaryNerveSpheres.nerveIso | LeanFormalizations.Quasicategories.OrdinaryNerveSpheres.nerveIso_hom | LeanFormalizations.Quasicategories.OrdinaryNerveSpheres.vertex | LeanFormalizations.Quasicategories.OrdinaryNerveSpheres.edge,"The actual nerve adjunction unit is invertible. For a quasicategory it suffices to test uniqueness at the first inner index in each dimension."
 1.1.v,Exercise,1.1,28,14,planned,,
 1.1.vi,Exercise,1.1,28,14,planned,,Partial. Absolute coherent extension without the prescribed relative base map.
 1.1.vii,Exercise,1.1,28,14,reused,LeanFormalizations.Quasicategories.quasicategoryIsofibrations_pre_of_mono | LeanFormalizations.InfinityCosmos.SimplicialCotensor.quasicategory_postcompose | LeanFormalizations.quasicategorySimplicialCotensor_map_isIsofibration | LeanFormalizations.quasicategoryInfinityCosmos,Quasicategory exponentials with restriction and postcomposition isofibrations.
@@ -38,42 +38,42 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.2.1,Definition,1.2,29,15,proved,LeanFormalizations.InfinityCosmos,Enriched limits and all isofibration stability fields including countable towers.
 1.2.2,Definition,1.2,29,15,proved,LeanFormalizations.InfinityCosmos.IsRepresentableEquivalence | LeanFormalizations.InfinityCosmos.representable_rlp_monomorphisms_of_trivialFibration,"Equivalence tested by all representables, trivial fibration represented as paired hypotheses."
 1.2.3,Convention,1.2,29,15,planned,,
-1.2.4,Digression,1.2,30,16,planned,,Partial. Related result in the separate HTT library. No shared Lean bridge checked.
+1.2.4,Digression,1.2,30,16,proved,LeanFormalizations.SimplicialPresentations.Diagram | LeanFormalizations.SimplicialPresentations.diagram | LeanFormalizations.SimplicialPresentations.realize | LeanFormalizations.SimplicialPresentations.degrees | LeanFormalizations.SimplicialPresentations.arrows | LeanFormalizations.SimplicialPresentations.identity | LeanFormalizations.SimplicialPresentations.zeroIso | LeanFormalizations.SimplicialPresentations.equivalence,"Strict common object type in all degrees. The identity is a degeneracy and the given underlying category is isomorphic to degree zero."
 1.2.6,Digression,1.2,30,16,planned,,"Partial. Cotensor model only, full digression is broader."
 1.2.9,Preview,1.2,31,17,planned,,
 1.2.10,Proposition,1.2,31,17,proved,LeanFormalizations.quasicategoryInfinityCosmos | SSet.QCat.hasCoherentHomotopyInverse_iff_representable | SSet.categoricalFibrations_iff_quasicategoryIsofibrations | SSet.categoricalFibrations_inf_categoricalEquivalences,Native cosmos with equivalence and trivial fibration comparisons.
-1.2.11,Proposition,1.2,32,18,planned,,
+1.2.11,Proposition,1.2,32,18,planned,LeanFormalizations.CatDiagramObjectLifting.trivial_iff,Partial: equivalences satisfying the original strict isomorphism lifting condition are precisely fully faithful functors surjective on objects. No construction of the infinity-cosmos.
 1.2.12,Proposition,1.2,33,19,planned,,
 1.2.13,Digression,1.2,33,19,planned,,
 1.2.14,Lemma,1.2,34,20,planned,,"Partial. Pullbacks only, remaining product and tower closure not established by this module."
-1.2.15,Lemma,1.2,34,20,planned,,
-1.2.17,Lemma,1.2,35,21,planned,,Partial. Retracts and two-of-three for the test class. Did not locate closure on arbitrary cosmos maps.
-1.2.18,Lemma,1.2,36,22,planned,,
+1.2.15,Lemma,1.2,34,20,proved,LeanFormalizations.InfinityCosmos.isRepresentableEquivalence_iff_coherentInverse | LeanFormalizations.InfinityCosmos.CoherentInverse,The chosen coherent cotensors witness both homotopies with all four endpoint equations.
+1.2.17,Lemma,1.2,35,21,proved,LeanFormalizations.InfinityCosmos.representableEquivalences_retracts | LeanFormalizations.InfinityCosmos.representableEquivalences_twoOutOfThree,"Arrow retracts, composition and cancellation on either side for the original representable equivalences on ambient maps."
+1.2.18,Lemma,1.2,36,22,proved,LeanFormalizations.InfinityCosmos.SplitFiberHomotopy | LeanFormalizations.InfinityCosmos.exists_section_of_trivialFibration | LeanFormalizations.InfinityCosmos.splitFiberHomotopy_of_section | LeanFormalizations.InfinityCosmos.SplitFiberHomotopy.inverseIso | LeanFormalizations.InfinityCosmos.trivialFibration_iff_splitFiberHomotopy,"A trivial fibration admits a strict section and each such section extends to a coherent homotopy from the identity over the base. Conversely a split fiber homotopy equivalence that is an isofibration is trivial."
 1.2.19,Lemma,1.2,37,23,proved,LeanFormalizations.InfinityCosmos.brownSection_projection | LeanFormalizations.InfinityCosmos.brownSection_retraction | LeanFormalizations.InfinityCosmos.trivialFibration_brownRetraction | LeanFormalizations.InfinityCosmos.isofibration_brownProjection | LeanFormalizations.InfinityCosmos.representableEquivalence_brownSection | LeanFormalizations.InfinityCosmos.representableEquivalence_iff_trivialFibration_brownProjection,Includes final equivalence criterion.
 1.2.21,Remark,1.2,37,23,planned,,
-1.2.22,Proposition,1.2,38,24,planned,,Partial. Slice mapping objects do not alone construct the slice cosmos.
+1.2.22,Proposition,1.2,38,24,proved,LeanFormalizations.InfinityCosmos.Slice.sliced | LeanFormalizations.InfinityCosmos.Slice.mk | LeanFormalizations.InfinityCosmos.Slice.isPullback | LeanFormalizations.InfinityCosmos.Slice.isofibration_iff | LeanFormalizations.InfinityCosmos.Slice.terminalIdentity | LeanFormalizations.InfinityCosmos.Slice.productPullback | LeanFormalizations.InfinityCosmos.Slice.createsPullback | LeanFormalizations.InfinityCosmos.Slice.createsTower | LeanFormalizations.InfinityCosmos.Slice.powerSquare | LeanFormalizations.InfinityCosmos.Slice.evaluation_forget | LeanFormalizations.InfinityCosmos.Slice.leibnizFibration | LeanFormalizations.InfinityCosmos.Slice.equivalence_iff,"All seven clauses for arbitrary cosmos and base. Reuses the enriched slice of isofibrations. Includes conical limits and relative cotensors with evaluation and Leibniz stability. Underlying arrows detect equivalences."
 1.2.23,Definition,1.2,39,25,proved,LeanFormalizations.InfinityCosmos.CartesianClosed | LeanFormalizations.InfinityCosmos.CartesianClosed.fixedExponent | LeanFormalizations.InfinityCosmos.CartesianClosed.transpose | LeanFormalizations.InfinityCosmos.CartesianClosed.transposeLeft,Enriched exponential transpositions.
 1.2.24,Example,1.2,39,25,planned,,Partial. Cartesian closure of QCat and CSS cosmos structure are relevant. No full collection of examples.
 1.2.25,Definition,1.2,40,26,planned,,
 1.2.26,Definition,1.2,40,26,proved,LeanFormalizations.InfinityCosmos.IsDiscrete,All representable functor spaces tested for Kan.
-1.2.27,Lemma,1.2,40,26,planned,,
-1.2.i,Exercise,1.2,41,27,planned,,Partial. Related result in the separate HTT library. No shared Lean bridge checked.
-1.2.ii,Exercise,1.2,41,27,planned,,Partial. Conical products available. All explicit explanatory comparisons of the exercise were not found.
+1.2.27,Lemma,1.2,40,26,proved,LeanFormalizations.InfinityCosmos.isofibration_coherentRestriction | LeanFormalizations.InfinityCosmos.isDiscrete_iff_trivialFibration_coherentRestriction,Representably Kan iff the actual coherent interval restriction is both an isofibration and a representable equivalence.
+1.2.i,Exercise,1.2,41,27,proved,LeanFormalizations.SimplicialPresentations.Diagram | LeanFormalizations.SimplicialPresentations.Map | LeanFormalizations.SimplicialPresentations.pack | LeanFormalizations.SimplicialPresentations.unpack | LeanFormalizations.SimplicialPresentations.equivalence | LeanFormalizations.SimplicialPresentations.realize,"Equivalence on arbitrary object functions and all degrees. The hom universe need not equal the object universe."
+1.2.ii,Exercise,1.2,41,27,proved,LeanFormalizations.InfinityCosmos.FamilyProducts.compare_bijective | LeanFormalizations.InfinityCosmos.FamilyProducts.powerProduct_isIso | LeanFormalizations.InfinityCosmos.FamilyProducts.pairing | LeanFormalizations.InfinityCosmos.FamilyProducts.homProductIso | LeanFormalizations.InfinityCosmos.FamilyProducts.conical | LeanFormalizations.InfinityCosmos.FamilyProducts.exponentialIso | LeanFormalizations.InfinityCosmos.FamilyProducts.vertices | LeanFormalizations.InfinityCosmos.FamilyProducts.vertices_inv,"Chosen quasicategory products. Yoneda comparison of powers, enriched projections (1.2.8), ordinary pairing and both computations on vertices."
 1.2.iii,Exercise,1.2,41,27,planned,,Partial. Both endpoint equalities and the fibration. No standalone proof of representable equivalence of the diagonal verified.
 1.2.iv,Exercise,1.2,41,27,planned,,
 1.2.v,Exercise,1.2,41,27,planned,,
 1.3.1,Definition,1.3,42,28,proved,LeanFormalizations.CosmologicalFunctor,Preservation of cosmological limits and distinguished maps.
 1.3.2,Lemma,1.3,42,28,planned,,"Unresolved. This is reflection under local equivalence, not the requested preservation."
 1.3.3,Remark,1.3,42,28,planned,,
-1.3.4,Proposition,1.3,42,28,planned,,
+1.3.4,Proposition,1.3,42,28,planned,LeanFormalizations.InfinityCosmos.CartesianClosed.productAdjunction | LeanFormalizations.InfinityCosmos.CartesianClosed.fixedExponent_cotensor | LeanFormalizations.InfinityCosmos.CartesianClosed.fixedExponentCosmological | LeanFormalizations.InfinityCosmos.representableCosmological | LeanFormalizations.InfinityCosmos.cotensorCosmological,"Partial. Clauses (i)–(iv) for representables including terminal probes, cotensors and internal exponents. Sliced functors (v) and (vi) remain open."
 1.3.5,Example,1.3,43,29,planned,,
 1.3.6,Non-Example,1.3,43,29,planned,,
 1.3.7,Non-Example,1.3,43,29,planned,,"Partial. Universal property of the core, missing full non-example about cosmological limits."
 1.3.8,Definition,1.3,43,29,proved,LeanFormalizations.CosmologicalFunctor.IsBiequivalence,Local equivalences and essential surjectivity up to representable equivalence.
 1.3.9,Example,1.3,44,30,planned,,Partial. CSS and QCat comparison but not all models in the example.
-1.3.10,Definition,1.3,44,30,planned,,
-1.3.11,Remark,1.3,44,30,planned,,
-1.3.12,Lemma,1.3,44,30,planned,,Partial. Reflection on individual maps under local equivalence only.
+1.3.10,Definition,1.3,44,30,proved,LeanFormalizations.InfinityCosmos.representableCosmological | LeanFormalizations.InfinityCosmos.IsCosmosOfInfinityOneCategories | LeanFormalizations.InfinityCosmos.representableCosmological_iff_of_iso | LeanFormalizations.InfinityCosmos.isCosmosOfInfinityOneCategories_iff,"Terminal representable is a cosmological biequivalence. Independent of terminal choice."
+1.3.11,Remark,1.3,44,30,proved,LeanFormalizations.InfinityCosmos.CartesianClosed.underlyingHomIso | LeanFormalizations.InfinityCosmos.CartesianClosed.underlyingHomIso_snd | LeanFormalizations.InfinityCosmos.CartesianClosed.underlyingHomIso_naturality,"Simplicial isomorphism at any terminal input. Natural on simplices in both variables."
+1.3.12,Lemma,1.3,44,30,proved,LeanFormalizations.CosmologicalFunctor.IsBiequivalence.adjointEquivalenceEquiv | LeanFormalizations.CosmologicalFunctor.IsBiequivalence.exists_adjointEquivalence_lift | LeanFormalizations.CosmologicalFunctor.IsBiequivalence.representableEquivalence_iff | LeanFormalizations.CosmologicalFunctor.IsBiequivalence.createRepresentableEquivalence | LeanFormalizations.CosmologicalFunctor.IsBiequivalence.equivalentObjects_iff,"Fixed arrow and object pair. Creates adjoint equivalences up to invertible comparisons on both arrows with both cells recovered."
 1.3.i,Exercise,1.3,46,32,planned,,
 1.3.ii,Exercise,1.3,46,32,planned,,
 1.3.iii,Exercise,1.3,46,32,planned,,
@@ -83,17 +83,17 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.4.4,Lemma,1.4,48,34,proved,LeanFormalizations.InfinityCosmos.HomotopyTwoCategory.mapEnriched,Strict 2-functor constructed for an arbitrary simplicially enriched functor.
 1.4.5,Proposition,1.4,48,34,proved,LeanFormalizations.InfinityCosmos.HomotopyTwoCategory.productProjectionFunctor_obj_bijective | LeanFormalizations.InfinityCosmos.HomotopyTwoCategory.productProjectionFunctor_map_bijective | LeanFormalizations.InfinityCosmos.HomotopyTwoCategory.transposeIso | LeanFormalizations.InfinityCosmos.HomotopyTwoCategory.transposeLeftIso,Both strict product and exponential comparisons.
 1.4.6,Definition,1.4,49,35,planned,,Partial. The RHS specializes to homotopy 2-categories. Mathlib Equivalence imposes a triangle. No independent arbitrary weak equivalence definition verified.
-1.4.7,Theorem,1.4,49,35,planned,,Partial. Two criteria verified but the coherent cotensor clause remains unchecked.
+1.4.7,Theorem,1.4,49,35,proved,LeanFormalizations.InfinityCosmos.equivalence_criteria | LeanFormalizations.InfinityCosmos.coherentInverse_of_isos | LeanFormalizations.InfinityCosmos.coherentInverse_at_probe | LeanFormalizations.InfinityCosmos.coherentEvaluation_map,All three criteria in an arbitrary cosmos. The chosen inverse in the homotopy 2-category yields both cotensor witnesses and acts by postcomposition on every probe.
 1.4.8,Corollary,1.4,50,36,planned,,
 1.4.9,Proposition,1.4,50,36,proved,LeanFormalizations.InfinityCosmos.HomotopyTwoCategory.exists_liftIso_of_isofibration,"Lifts a specified invertible cell, including transport of the target."
 1.4.10,Convention,1.4,51,37,planned,,
-1.4.11,Definition,1.4,51,37,planned,,
+1.4.11,Definition,1.4,51,37,proved,LeanFormalizations.InfinityCosmos.HomotopyTwoCategory.underlyingHomotopyCategory,Homotopy category of the actual simplicial hom out of the conical terminal object of the cosmos.
 1.4.i,Exercise,1.4,51,37,planned,,
 1.4.ii,Exercise,1.4,51,37,planned,,
-1.4.iii,Exercise,1.4,52,38,planned,,
+1.4.iii,Exercise,1.4,52,38,proved,LeanFormalizations.InfinityCosmos.ChangeAdjointArrows.byInverse | LeanFormalizations.InfinityCosmos.ChangeAdjointArrows.byInterval,"Both proofs for arbitrary naturally isomorphic arrows. Transport an inverse in the homotopy 2-category, or apply the represented coherent interval to each probe and cancel both endpoints."
 1.4.iv,Exercise,1.4,52,38,planned,,
 1.4.v,Exercise,1.4,52,38,reused,LeanFormalizations.CosmologicalFunctor.IsBiequivalence.toHomotopyTwoCategory,Essential surjectivity up to equivalence and local categorical equivalences for arbitrary cosmological biequivalences.
-1.4.vi,Exercise,1.4,52,38,planned,,
+1.4.vi,Exercise,1.4,52,38,proved,LeanFormalizations.CosmologicalFunctor.IsBiequivalence.createRepresentableEquivalence | LeanFormalizations.CosmologicalFunctor.IsBiequivalence.equivalentObjects_iff,"The reverse implication lifts equivalence data through the local homotopy categories."
 1.4.vii,Exercise,1.4,52,38,reused,LeanFormalizations.InfinityCosmos.Slice.comparisonTwoFunctor | LeanFormalizations.InfinityCosmos.Slice.comparisonTwoFunctor_isSmothering,Identity on objects and 1-cells with locally smothering comparison on 2-cells.
 2.1.1,Definition,2.1,54,40,reused,CategoryTheory.Bicategory.Adjunction,Bicategorical unit and counit with both triangle identities.
 2.1.2,Digression,2.1,54,40,planned,,
@@ -101,67 +101,67 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 2.1.4,Example,2.1,55,41,planned,,
 2.1.5,Example,2.1,55,41,planned,,
 2.1.6,Example,2.1,55,41,planned,,
-2.1.7,Proposition,2.1,55,41,planned,,"Partial. Cotensor action only, both representable actions not checked."
-2.1.8,Remark,2.1,56,42,planned,,
+2.1.7,Proposition,2.1,55,41,proved,LeanFormalizations.InfinityCosmos.HomotopyTwoCategory.representableAdjunction | LeanFormalizations.InfinityCosmos.HomotopyTwoCategory.homotopyCategoryAdjunction | LeanFormalizations.InfinityCosmos.SimplicialCotensor.adjunction | LeanFormalizations.InfinityCosmos.InternalDiagramRestriction.powerAdjunction,"Postcomposition on Fun and hFun for every probe, simplicial cotensors for every weight and internal powers in a cartesian closed cosmos."
+2.1.8,Remark,2.1,56,42,proved,LeanFormalizations.InfinityCosmos.PrecompositionAdjunction.action | LeanFormalizations.InfinityCosmos.PrecompositionAdjunction.action_map | LeanFormalizations.InfinityCosmos.PrecompositionAdjunction.preCell | LeanFormalizations.InfinityCosmos.PrecompositionAdjunction.onFun | LeanFormalizations.InfinityCosmos.PrecompositionAdjunction.onFun_unit | LeanFormalizations.InfinityCosmos.PrecompositionAdjunction.onFun_counit | LeanFormalizations.InfinityCosmos.PrecompositionAdjunction.onHFun | LeanFormalizations.InfinityCosmos.PrecompositionAdjunction.onHFun_unit | LeanFormalizations.InfinityCosmos.PrecompositionAdjunction.onHFun_counit | LeanFormalizations.InfinityCosmos.DiagramLimits.restrictionAdjunction | LeanFormalizations.InfinityCosmos.InternalAdjunctionInitialFinal.restrictionAdjunction,"Contravariant Fun and hFun send f ⊣ g to g* ⊣ f* with unit and counit. Reuses weight and internal restriction adjunctions."
 2.1.9,Proposition,2.1,56,42,reused,CategoryTheory.Bicategory.Adjunction.compUnit | CategoryTheory.Bicategory.Adjunction.compCounit | CategoryTheory.Bicategory.Adjunction.comp,Composite adjunction with both triangles.
 2.1.10,Proposition,2.1,57,43,reused,CategoryTheory.Bicategory.conjugateIsoEquiv | LeanFormalizations.InfinityCosmos.HomotopyTwoCategory.transportLeftAdjoint,Conjugation carries the identity of the common right adjoint to the desired isomorphism. Transport across the isomorphism supplies the converse.
 2.1.11,Lemma,2.1,57,43,proved,LeanFormalizations.InfinityCosmos.MinimalAdjunction.exists_adjunction_with_unit_iff | LeanFormalizations.InfinityCosmos.MinimalAdjunction.nonempty_adjunction_iff,Bicategorical zigzag correction retaining prescribed unit.
 2.1.12,Proposition,2.1,59,45,reused,CategoryTheory.Bicategory.adjointifyCounit | CategoryTheory.Bicategory.Equivalence.mkOfAdjointifyCounit | CategoryTheory.Bicategory.RightAdjoint.adj | CategoryTheory.Bicategory.LeftAdjoint.adj | CategoryTheory.Bicategory.Equivalence.adj,Modifies only the counit to obtain an adjoint equivalence and its adjunction.
 2.1.13,Proposition,2.1,59,45,planned,,
 2.1.14,Lemma,2.1,59,45,planned,,
-2.1.i,Exercise,2.1,60,46,planned,,
+2.1.i,Exercise,2.1,60,46,proved,LeanFormalizations.InfinityCosmos.NerveRestriction.qCatAction | LeanFormalizations.InfinityCosmos.NerveRestriction.qCatAction_map | LeanFormalizations.InfinityCosmos.NerveRestriction.ordinaryNerve | LeanFormalizations.InfinityCosmos.NerveRestriction.catAction | LeanFormalizations.InfinityCosmos.NerveRestriction.catAction_map | LeanFormalizations.InfinityCosmos.NerveRestriction.catAction_map₂ | LeanFormalizations.InfinityCosmos.NerveRestriction.inducedAdjunction,"Cotensor weight action on the 1-cell opposite of hQCat, its restriction along the ordinary nerve including 2-cells, and the reversed adjunction of actual restrictions from any small ordinary adjunction."
 2.1.ii,Exercise,2.1,61,47,reused,LeanFormalizations.InfinityCosmos.HomotopyTwoCategory.transportLeftAdjoint,Direct transport along an invertible 2-cell on the left adjoint.
-2.1.iii,Exercise,2.1,61,47,planned,,Partial. Prescribed unit correction available. The requested prescribed counit dual was not checked.
-2.1.iv,Exercise,2.1,61,47,planned,,
-2.2.1,Definition,2.2,61,47,planned,,
-2.2.2,Lemma,2.2,61,47,planned,,
+2.1.iii,Exercise,2.1,61,47,proved,LeanFormalizations.InfinityCosmos.MinimalAdjunction.exists_adjunction_with_counit_iff | LeanFormalizations.InfinityCosmos.MinimalAdjunction.adjointEquivalenceWithCounit | LeanFormalizations.InfinityCosmos.MinimalAdjunction.adjointEquivalenceWithCounit_counit,Dual zigzag correction changes only the unit and promotes any pair of inverse equivalences with their prescribed counit.
+2.1.iv,Exercise,2.1,61,47,proved,LeanFormalizations.InfinityCosmos.HomotopyTwoCategory.descendAdjointEquivalence | LeanFormalizations.InfinityCosmos.HomotopyTwoCategory.descendAdjointEquivalence_toAdjunction | LeanFormalizations.InfinityCosmos.HomotopyTwoCategory.homotopyCategoryAdjunction_unit | LeanFormalizations.InfinityCosmos.HomotopyTwoCategory.homotopyCategoryAdjunction_counit,Adjoint equivalences descend with the two induced functors and both transported cells at the terminal probe.
+2.2.1,Definition,2.2,61,47,proved,LeanFormalizations.InfinityCosmos.HomotopyTwoCategory.IsInitialElement | LeanFormalizations.InfinityCosmos.HomotopyTwoCategory.IsTerminalElement,Left and right adjoints respectively to the unique map into any chosen terminal object.
+2.2.2,Lemma,2.2,61,47,proved,LeanFormalizations.InfinityCosmos.HomotopyTwoCategory.initialAdjunctionOfComponent | LeanFormalizations.InfinityCosmos.HomotopyTwoCategory.isIso_initialComponent_iff | LeanFormalizations.InfinityCosmos.HomotopyTwoCategory.initialComponent_eq_id,Invertibility only at i gives the adjunction with the given counit and forces that component to be the identity.
 2.2.3,Lemma,2.2,62,48,planned,,
-2.2.4,Remark,2.2,62,48,planned,,
-2.2.5,Lemma,2.2,62,48,planned,,
+2.2.4,Remark,2.2,62,48,proved,LeanFormalizations.InfinityCosmos.RepresentableInitial.terminal | LeanFormalizations.InfinityCosmos.RepresentableInitial.forward | LeanFormalizations.InfinityCosmos.RepresentableInitial.constant,"The represented domain is terminal. Postcomposition selects the actual constant point. Initiality is preserved for every probe."
+2.2.5,Lemma,2.2,62,48,proved,LeanFormalizations.InfinityCosmos.HomotopyTwoCategory.isInitialElement_iff,Initiality iff there is exactly one 2-cell from the constant at i to every generalized element at every probe.
 2.2.7,Lemma,2.2,63,49,planned,,
-2.2.i,Exercise,2.2,63,49,planned,,
+2.2.i,Exercise,2.2,63,49,proved,LeanFormalizations.InfinityCosmos.RepresentableInitial.unique | LeanFormalizations.InfinityCosmos.RepresentableInitial.iff_representably,"At each probe the represented adjunction at the simplicial unit yields the unique cell from the constant diagram. Apply 2.2.5 without assuming coherence between probes."
 2.2.ii,Exercise,2.2,63,49,planned,,
 2.3.1,Definition,2.3,64,50,proved,LeanFormalizations.InfinityCosmos.DiagramLimits.diagrams | LeanFormalizations.InfinityCosmos.InternalDiagramRestriction.diagrams | LeanFormalizations.InfinityCosmos.DiagramLimits.constant | LeanFormalizations.InfinityCosmos.InternalDiagramRestriction.constant,Diagram categories and diagonal for external shapes and internal exponents.
 2.3.2,Definition,2.3,64,50,proved,LeanFormalizations.InfinityCosmos.DiagramLimits.HasLimitsOfShape | LeanFormalizations.InfinityCosmos.DiagramLimits.HasColimitsOfShape,Left and right adjoints to the diagonal for simplicial shapes.
-2.3.3,Lemma,2.3,65,51,planned,,
+2.3.3,Lemma,2.3,65,51,proved,LeanFormalizations.InfinityCosmos.DiscreteDiagramProducts.isLimit | LeanFormalizations.InfinityCosmos.DiscreteDiagramProducts.productLimit | LeanFormalizations.InfinityCosmos.DiscreteDiagramProducts.coproductColimit | LeanFormalizations.InfinityCosmos.DiscreteDiagramProducts.mapProduct | LeanFormalizations.InfinityCosmos.DiscreteDiagramProducts.mapCoproduct | LeanFormalizations.InfinityCosmos.DiscreteDiagramProducts.descent,"Any small set including empty. The discrete cotensor is the product. Specified adjunctions of the diagonal induce limiting and colimiting fans in every representable homotopy category and hence at the terminal probe."
 2.3.4,Warning,2.3,65,51,planned,,
 2.3.5,Definition,2.3,65,51,reused,LeanFormalizations.InfinityCosmos.AbsoluteLifting.isAbsKan_iff_bijective_leftFactor | LeanFormalizations.InfinityCosmos.AbsoluteLifting.isAbsKan_iff_bijective_rightFactor,Mathlib absolute Kan lifting notions matched by bijective factorization for all parameters.
 2.3.6,Lemma,2.3,66,52,proved,LeanFormalizations.InfinityCosmos.AbsoluteLifting.restrictLeft | LeanFormalizations.InfinityCosmos.AbsoluteLifting.restrictRight,Restriction stable in both directions.
 2.3.7,Lemma,2.3,66,52,proved,LeanFormalizations.InfinityCosmos.AbsoluteLiftingAdjunction.unit_iff_isAbsoluteLeftLift | LeanFormalizations.InfinityCosmos.AbsoluteLiftingAdjunction.counit_iff_isAbsoluteRightLift,Specified unit and counit with converses.
 2.3.8,Definition,2.3,67,53,proved,LeanFormalizations.InfinityCosmos.DiagramLimits.IsLimit | LeanFormalizations.InfinityCosmos.InternalConeRestriction.IsLimit | LeanFormalizations.InfinityCosmos.DiagramLimits.IsColimit | LeanFormalizations.InfinityCosmos.InternalConeRestriction.IsColimit,Family limits and colimits via absolute lifts.
 2.3.9,Remark,2.3,67,53,proved,LeanFormalizations.InfinityCosmos.DiagramLimits.isLimit_of_adjunction | LeanFormalizations.InfinityCosmos.DiagramLimits.isColimit_of_adjunction | LeanFormalizations.InfinityCosmos.DiagramLimits.hasLimitsOfShape_iff | LeanFormalizations.InfinityCosmos.DiagramLimits.hasColimitsOfShape_iff,All simplicial families and identity-family test.
-2.3.10,Example,2.3,67,53,planned,,
-2.3.11,Example,2.3,68,54,planned,,
+2.3.10,Example,2.3,67,53,proved,LeanFormalizations.InfinityCosmos.InitialUniversalDiagrams.emptyTerminal | LeanFormalizations.InfinityCosmos.InitialUniversalDiagrams.emptyCocone | LeanFormalizations.InfinityCosmos.InitialUniversalDiagrams.initial_is_empty_colimit,"For any empty shape the cotensor is terminal. A given initial adjunction yields the absolute left lift with identity cocone after the unique terminal identification."
+2.3.11,Example,2.3,68,54,proved,LeanFormalizations.InfinityCosmos.InitialUniversalDiagrams.evaluate_identity | LeanFormalizations.InfinityCosmos.InitialUniversalDiagrams.eval_apex | LeanFormalizations.InfinityCosmos.InitialUniversalDiagrams.initial_is_identity_limit | LeanFormalizations.InfinityCosmos.InitialUniversalDiagrams.cone_counit,"In a cartesian closed cosmos the diagonal has evaluation at the initial element as right adjoint. At the identity diagram the absolute lift has that same apex and the cone is precomposition by the given counit up to endpoint equalities."
 2.3.13,Definition,2.3,68,54,planned,,
 2.3.15,Proposition,2.3,69,55,planned,,
-2.3.i,Exercise,2.3,71,57,planned,,
+2.3.i,Exercise,2.3,71,57,proved,LeanFormalizations.InfinityCosmos.NonemptyProducts.pair | LeanFormalizations.InfinityCosmos.NonemptyProducts.pair_proj | LeanFormalizations.InfinityCosmos.NonemptyProducts.mul | LeanFormalizations.InfinityCosmos.NonemptyProducts.finite | LeanFormalizations.InfinityCosmos.NonemptyProducts.left | LeanFormalizations.InfinityCosmos.NonemptyProducts.right | LeanFormalizations.InfinityCosmos.NonemptyProducts.comparison,"From a binary right adjoint to products of every nonempty finite arity. Both ternary composites are right adjoints and naturally isomorphic."
 2.3.ii,Exercise,2.3,71,57,reused,LeanFormalizations.InfinityCosmos.AbsoluteLifting.restrictLeft | LeanFormalizations.InfinityCosmos.AbsoluteLifting.restrictRight,"Same proof as 2.3.6, separately numbered exercise."
 2.3.iii,Exercise,2.3,71,57,planned,,"Partial. Result obtained by transposition, exact specified pasting method unchecked."
-2.3.iv,Exercise,2.3,71,57,planned,,
+2.3.iv,Exercise,2.3,71,57,proved,LeanFormalizations.InfinityCosmos.IdentityPullbacks.hasLimit,"For either surjection of the walking cospan and more generally a wide cospan retaining one arm, the whole restriction family lifts absolutely through the actual diagonal in every infinity-cosmos."
 2.3.v,Exercise,2.3,71,57,proved,LeanFormalizations.InfinityCosmos.FullyFaithfulLifting.isAbsKan_identityRightLift_iff_fullyFaithful | LeanFormalizations.InfinityCosmos.FullyFaithfulLifting.isAbsKan_identityLeftLift_iff_fullyFaithful,Both identities equivalent to full faithfulness.
 2.3.vi,Exercise,2.3,71,57,proved,LeanFormalizations.InfinityCosmos.AbsoluteLifting.isAbsKan_transportRight_iff,Transport of all three sides by isomorphism.
 2.4.1,Lemma,2.4,72,58,proved,LeanFormalizations.InfinityCosmos.AbsoluteLifting.isAbsKan_iff_pasteRight,Pasting equivalence under first absolute lifting.
-2.4.2,Theorem,2.4,72,58,planned,,"Partial. External simplicial shapes, internally indexed variant not certified."
+2.4.2,Theorem,2.4,72,58,proved,LeanFormalizations.InfinityCosmos.DiagramLimits.IsLimit.mapRightAdjointDirect | LeanFormalizations.InfinityCosmos.DiagramLimits.IsColimit.mapLeftAdjointDirect | LeanFormalizations.InfinityCosmos.InternalDiagramRestriction.isLimit_mapRightAdjoint | LeanFormalizations.InfinityCosmos.InternalDiagramRestriction.isColimit_mapLeftAdjoint,Both simplicial and internal shapes. The specified image cone or cocone is universal at every parameter.
 2.4.4,Proposition,2.4,73,59,planned,,Partial. External simplicial shapes only.
 2.4.5,Definition,2.4,74,60,proved,LeanFormalizations.InfinityCosmos.DiagramLimits.IsInitial | LeanFormalizations.InfinityCosmos.InternalConeRestriction.IsInitial | LeanFormalizations.InfinityCosmos.DiagramLimits.IsFinal | LeanFormalizations.InfinityCosmos.InternalConeRestriction.IsFinal,Both tests on specified restricted cones and cocones.
 2.4.6,Proposition,2.4,74,60,proved,LeanFormalizations.InfinityCosmos.DiagramLimits.isInitial_of_leftAdjoint | LeanFormalizations.InfinityCosmos.InternalAdjunctionInitialFinal.isInitial_of_leftAdjoint | LeanFormalizations.InfinityCosmos.DiagramLimits.isFinal_of_rightAdjoint | LeanFormalizations.InfinityCosmos.InternalAdjunctionInitialFinal.isFinal_of_rightAdjoint,External and internal indexing.
-2.4.7,Proposition,2.4,75,61,planned,,"Partial. Internal indexing established, external comparison not verified."
-2.4.i,Exercise,2.4,76,62,planned,,Partial. Individual cocones preserved. Natural comparison of the colimit functors not checked.
+2.4.7,Proposition,2.4,75,61,proved,LeanFormalizations.InfinityCosmos.fullyFaithful_cotensor | LeanFormalizations.InfinityCosmos.DiagramLimits.isLimit_of_mapCone | LeanFormalizations.InfinityCosmos.DiagramLimits.isColimit_of_mapCocone | LeanFormalizations.InfinityCosmos.InternalFullyFaithfulReflection.isLimit_of_mapCone | LeanFormalizations.InfinityCosmos.InternalFullyFaithfulReflection.isColimit_of_mapCocone,"Arbitrary families with prescribed cones and cocones. External simplicial shapes by cosmological powers and internal shapes in a cartesian closed cosmos."
+2.4.i,Exercise,2.4,76,62,proved,LeanFormalizations.InfinityCosmos.DiagramLimits.colimitComparison | LeanFormalizations.InfinityCosmos.DiagramLimits.colimitComparison_conjugate | LeanFormalizations.InfinityCosmos.InternalDiagramRestriction.colimitComparison | LeanFormalizations.InfinityCosmos.InternalDiagramRestriction.colimitComparison_conjugate,A natural isomorphism of the two colimit composites for both indexing conventions obtained by conjugating the right adjoint diagonal square.
 2.4.ii,Exercise,2.4,76,62,reused,LeanFormalizations.InfinityCosmos.AbsoluteLifting.isAbsKan_iff_pasteRight,Same result as Lemma 2.4.1 in separately numbered exercise.
-2.4.iii,Exercise,2.4,76,62,planned,,Partial. Existing proof uses the pasting lemma excluded by the exercise.
+2.4.iii,Exercise,2.4,76,62,proved,LeanFormalizations.InfinityCosmos.AbsoluteLifting.rightFactor_transpose | LeanFormalizations.InfinityCosmos.AbsoluteLifting.leftFactor_transpose | LeanFormalizations.InfinityCosmos.AbsoluteLifting.mapRightDirect | LeanFormalizations.InfinityCosmos.AbsoluteLifting.mapLeftDirect | LeanFormalizations.InfinityCosmos.DiagramLimits.IsLimit.mapRightAdjointDirect | LeanFormalizations.InfinityCosmos.DiagramLimits.IsColimit.mapLeftAdjointDirect | LeanFormalizations.InfinityCosmos.InternalDiagramRestriction.isLimit_mapRightAdjoint | LeanFormalizations.InfinityCosmos.InternalDiagramRestriction.isColimit_mapLeftAdjoint,Direct transposition of both test factorizations for both indexing conventions without Lemma 2.4.1.
 2.4.iv,Exercise,2.4,76,62,planned,,"Partial. Composite adjunction available, but does not establish the requested proof via pasting."
 2.4.v,Exercise,2.4,76,62,proved,LeanFormalizations.InfinityCosmos.DiagramLimits.IsFinal.of_comp | LeanFormalizations.InfinityCosmos.InternalConeRestriction.IsFinal.of_comp,Cancellation for both forms of indexing.
-3.1.1,Lemma,3.1,79,65,planned,,Partial. All three positive clauses. Non-injectivity and nonfaithfulness examples not located.
+3.1.1,Lemma,3.1,79,65,proved,LeanFormalizations.Quasicategories.ArrowHomotopyComparison.comparison_isSmothering | LeanFormalizations.Quasicategories.ArrowComparisonCounterexample.counterexample,"The canonical arrow comparison is smothering for every quasicategory. One two-color quasicategory witnesses both failures."
 3.1.2,Definition,3.1,79,65,proved,LeanFormalizations.Quasicategories.IsSmothering,"Object surjectivity, fullness and conservativity."
 3.1.3,Lemma,3.1,79,65,proved,LeanFormalizations.Quasicategories.IsSmothering.fiber_nonempty | LeanFormalizations.Quasicategories.IsSmothering.fiber_isGroupoid | LeanFormalizations.Quasicategories.IsSmothering.fiber_isConnected,All three properties of strict fibers.
 3.1.4,Lemma,3.1,80,66,planned,,
 3.1.5,Lemma,3.1,80,66,proved,LeanFormalizations.Quasicategories.pullbackComparison_hoFunctor_isSmothering,Pullback comparison under isofibration hypothesis.
-3.1.6,Lemma,3.1,81,67,planned,,Partial. Existence of the limit only. Smothering comparison for towers not found.
-3.1.7,Lemma,3.1,81,67,planned,,
-3.1.i,Exercise,3.1,82,68,planned,,
-3.1.ii,Exercise,3.1,82,68,planned,,
+3.1.6,Lemma,3.1,81,67,proved,LeanFormalizations.Quasicategories.TowerHomotopyComparison.comparison_isSmothering | LeanFormalizations.Quasicategories.TowerHomotopyComparison.limit_post_isSmothering,Canonical comparison for arbitrary limiting cones of towers of isofibrations.
+3.1.7,Lemma,3.1,81,67,proved,LeanFormalizations.Quasicategories.CommaHomotopyComparison.comparison | LeanFormalizations.Quasicategories.CommaHomotopyComparison.comparison_hom | LeanFormalizations.Quasicategories.CommaHomotopyComparison.comma_quasicategory | LeanFormalizations.Quasicategories.CommaHomotopyComparison.comparison_isSmothering,Canonical comparison from the simultaneous endpoint pullback to the ordinary comma category. Both products use source then target.
+3.1.i,Exercise,3.1,82,68,proved,LeanFormalizations.Quasicategories.ArrowComparisonCounterexample.not_injective | LeanFormalizations.Quasicategories.ArrowComparisonCounterexample.not_faithful,"A tagged loop contracts while a square with identity vertical edges has nonzero flux detected by the tetrahedral cocycle. Direct construction independent of the hint (Hub #4524)."
+3.1.ii,Exercise,3.1,82,68,proved,LeanFormalizations.Quasicategories.IsSmothering.of_retract | LeanFormalizations.Quasicategories.IsSmothering.of_isPullback | LeanFormalizations.Quasicategories.IsSmothering.pi | LeanFormalizations.Quasicategories.IsSmothering.transfinite | LeanFormalizations.Quasicategories.IsSmothering.tower | LeanFormalizations.Quasicategories.IsSmothering.comp | LeanFormalizations.Quasicategories.IsSmothering.of_surjective_equivalence | LeanFormalizations.Quasicategories.IsSmothering.lift_walkingIso | LeanFormalizations.Quasicategories.IsSmothering.surjective_mapArrow | LeanFormalizations.Quasicategories.IsSmothering.cancel_of_surjective | LeanFormalizations.Quasicategories.IsSmothering.cancel | LeanFormalizations.Quasicategories.IsSmothering.hasLiftingProperty_source,All four parts including footnote 2. Tower projection for countable towers and continuous transfinite inverse composites.
 3.1.iii,Exercise,3.1,82,68,planned,,
-3.1.iv,Exercise,3.1,82,68,planned,,
+3.1.iv,Exercise,3.1,82,68,proved,LeanFormalizations.Quasicategories.TowerHomotopyComparison.comparison_bijective | LeanFormalizations.Quasicategories.TowerHomotopyComparison.comparison_full | LeanFormalizations.Quasicategories.TowerHomotopyComparison.isIso_iff,Compatible edge representatives and coherent interval extensions.
 3.2.1,Definition,3.2,82,68,proved,LeanFormalizations.InfinityCosmos.isofibration_intervalEndpointPair_of_cosmos,Endpoint evaluation through boundary cotensor.
 3.2.2,Lemma,3.2,82,68,proved,LeanFormalizations.InfinityCosmos.SimplicialCotensor.genericArrow | LeanFormalizations.InfinityCosmos.genericArrow | LeanFormalizations.InfinityCosmos.SimplicialCotensor.twoCellEquiv_genericArrow,Canonical evaluation class.
 3.2.5,Proposition,3.2,83,69,proved,LeanFormalizations.InfinityCosmos.genericArrowPasting_isSmothering,Pasting gives both inductions and conservativity.
@@ -177,9 +177,9 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.3.2,Digression,3.3,88,74,planned,,
 3.3.3,Proposition,3.3,88,74,proved,LeanFormalizations.InfinityCosmos.isRepresentableEquivalence_of_isPullback,Equivalence base change along isofibration.
 3.3.4,Proposition,3.3,89,75,proved,LeanFormalizations.InfinityCosmos.isRepresentableEquivalence_of_pullbackMap,Pullback invariance in arbitrary cosmos.
-3.3.i,Exercise,3.3,90,76,planned,,
-3.3.ii,Exercise,3.3,90,76,planned,,"Partial. Tower limits for quasicategories, missing general homotopy 2-categorical universal property."
-3.3.iii,Exercise,3.3,90,76,planned,,
+3.3.i,Exercise,3.3,90,76,proved,LeanFormalizations.InfinityCosmos.exists_fiberedEquivalence_of_isomorphicBaseChange,Equivalence over A in the homotopy 2-category of the enriched slice retaining a comparison that realizes the prescribed invertible cell.
+3.3.ii,Exercise,3.3,90,76,proved,LeanFormalizations.InfinityCosmos.TowerWeakUniversalProperty.oneCellInduction | LeanFormalizations.InfinityCosmos.TowerWeakUniversalProperty.twoCellInduction | LeanFormalizations.InfinityCosmos.TowerWeakUniversalProperty.twoCellConservativity,"In any infinity-cosmos the projections of a tower limit of isofibrations give unique 1-cell induction and 2-cell induction with prescribed endpoints and jointly detect invertibility."
+3.3.iii,Exercise,3.3,90,76,proved,LeanFormalizations.InfinityCosmos.TowerInvariance.isRepresentableEquivalence_map,"A natural transformation of towers of isofibrations in any infinity-cosmos that is pointwise a representable equivalence induces a representable equivalence on arbitrary limiting cones."
 3.4.1,Definition,3.4,90,76,proved,LeanFormalizations.InfinityCosmos.comma | LeanFormalizations.InfinityCosmos.comma_isPullback | LeanFormalizations.InfinityCosmos.isofibration_commaProjection,Endpoint pullback with isofibration projection.
 3.4.4,Example,3.4,91,77,proved,LeanFormalizations.InfinityCosmos.commaIdentityIso | LeanFormalizations.InfinityCosmos.commaIdentityIso_cell,Identity span including generic cell.
 3.4.5,Proposition,3.4,91,77,proved,LeanFormalizations.InfinityCosmos.commaMap | LeanFormalizations.InfinityCosmos.isRepresentableEquivalence_commaMap | LeanFormalizations.InfinityCosmos.isofibration_commaMap | LeanFormalizations.InfinityCosmos.trivialFibration_commaMap,Strict map with equivalence and fibration clauses.
@@ -198,77 +198,77 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.5.3,Theorem,3.5,97,83,proved,LeanFormalizations.InfinityCosmos.rightLifting_isAbsKan_iff_commaSliceEquivalence,Specified comparison in enriched slice.
 3.5.6,Corollary,3.5,99,85,proved,LeanFormalizations.InfinityCosmos.fullyFaithfulCommaCriterion,All four tests.
 3.5.7,Corollary,3.5,100,86,proved,LeanFormalizations.CosmologicalFunctor.mapRightLifting_isAbsKan | LeanFormalizations.CosmologicalFunctor.mapLeftLifting_isAbsKan,Both left and right cases for arbitrary target test objects.
-3.5.8,Theorem,3.5,101,87,planned,,
-3.5.9,Lemma,3.5,101,87,planned,,
-3.5.10,Corollary,3.5,102,88,planned,,
-3.5.11,Corollary,3.5,104,90,planned,,
-3.5.12,Theorem,3.5,104,90,planned,,
-3.5.i,Exercise,3.5,106,92,planned,,
+3.5.8,Theorem,3.5,101,87,proved,LeanFormalizations.InfinityCosmos.rightCommaClassification | LeanFormalizations.InfinityCosmos.rightCommaClassification_apply | LeanFormalizations.InfinityCosmos.rightCommaClassification_symm_mk | LeanFormalizations.InfinityCosmos.rightCommaClassification_eq_mk_iff | LeanFormalizations.InfinityCosmos.isAbsKan_iff_rightCommaEquivalence | LeanFormalizations.InfinityCosmos.commaRightRepresentedBy_iff_exists_isAbsKan,Pasting bijection with inverse by identity restriction and criterion for every representative.
+3.5.9,Lemma,3.5,101,87,proved,LeanFormalizations.InfinityCosmos.isofibration_rightRepresentationP1 | LeanFormalizations.InfinityCosmos.exists_rightRepresentationIdentity | LeanFormalizations.InfinityCosmos.rightRepresentationAdjunction | LeanFormalizations.InfinityCosmos.exists_rightRepresentationFiberedAdjunction,The identity section with identity counit and all three unit equations lifts to the enriched slice with the same section.
+3.5.10,Corollary,3.5,102,88,proved,LeanFormalizations.InfinityCosmos.exists_terminalIdentityOfRightRepresentation,The point classified by the identity is right adjoint to the unique projection to a terminal object.
+3.5.11,Corollary,3.5,104,90,proved,LeanFormalizations.InfinityCosmos.RepresentationMaps.right | LeanFormalizations.InfinityCosmos.RepresentationMaps.left | LeanFormalizations.InfinityCosmos.RepresentationMaps.right_pasting | LeanFormalizations.InfinityCosmos.RepresentationMaps.left_pasting,"Bijections from transformations to fibered isomorphism classes of maps of right and left representations. The pastings are covariant on the right and contravariant on the left."
+3.5.12,Theorem,3.5,104,90,proved,LeanFormalizations.InfinityCosmos.CommaRightSection.representable_iff | LeanFormalizations.InfinityCosmos.CommaRightSection.of_representation | LeanFormalizations.InfinityCosmos.CommaRightSection.represents | LeanFormalizations.InfinityCosmos.CommaRightSection.absolute | LeanFormalizations.InfinityCosmos.CommaRightSection.strict_absolute,"For every cospan the actual codomain projection admits a right adjoint with invertible counit iff the comma object is right representable. Recover the specified representing functor and the absolute lifting encoded by the section."
+3.5.i,Exercise,3.5,106,92,proved,LeanFormalizations.InfinityCosmos.adjunction_iff_commaEquivalence,An adjunction of the given pair is detected by a fibered equivalence of their comma objects.
 3.5.ii,Exercise,3.5,106,92,planned,,Partial. Transport by isomorphisms of sides is weaker than transport along arbitrary equivalences of cospans.
-3.5.iii,Exercise,3.5,106,92,planned,,
+3.5.iii,Exercise,3.5,106,92,proved,LeanFormalizations.InfinityCosmos.CommaReflection.limit | LeanFormalizations.InfinityCosmos.CommaReflection.colimit | LeanFormalizations.InfinityCosmos.CommaReflection.internalLimit | LeanFormalizations.InfinityCosmos.CommaReflection.internalColimit | LeanFormalizations.InfinityCosmos.CommaReflection.failure,"Reflect specified cones and cocones via 3.5.6(iv) and 3.5.3 for simplicial and internal families. The inclusion of one point into two discrete points in qCat fails both preservation tests for the empty diagram."
 3.6.1,Definition,3.6,106,92,proved,LeanFormalizations.InfinityCosmos.IsSmotheringTwoFunctor,Surjective and locally smothering.
 3.6.2,Proposition,3.6,107,93,proved,LeanFormalizations.InfinityCosmos.Slice.comparisonTwoFunctor | LeanFormalizations.InfinityCosmos.Slice.comparisonTwoFunctor_isSmothering,Strict slice target.
 3.6.3,Lemma,3.6,108,94,proved,LeanFormalizations.InfinityCosmos.IsSmotheringTwoFunctor.reflectsEquivalence | LeanFormalizations.InfinityCosmos.IsSmotheringTwoFunctor.createsEquivalence,Reflection and creation.
 3.6.4,Proposition,3.6,108,94,proved,LeanFormalizations.InfinityCosmos.Slice.createsFiberedEquivalence | LeanFormalizations.InfinityCosmos.IsSmotheringTwoFunctor.reflectsEquivalence | LeanFormalizations.InfinityCosmos.Slice.reflectsEquivalence,Strict slice lifting and ambient reflection.
 3.6.5,Definition,3.6,108,94,reused,LeanFormalizations.InfinityCosmos.Slice.exists_fiberedAdjunction,Reuse bicategorical adjunction in homotopy 2-category of enriched slice.
-3.6.6,Lemma,3.6,108,94,planned,,
+3.6.6,Lemma,3.6,108,94,proved,LeanFormalizations.InfinityCosmos.Slice.reindex_isPullback | LeanFormalizations.InfinityCosmos.Slice.reindex_left | LeanFormalizations.InfinityCosmos.Slice.reindexAdjunction | LeanFormalizations.InfinityCosmos.Slice.project_projection | LeanFormalizations.InfinityCosmos.Slice.project_left | LeanFormalizations.InfinityCosmos.Slice.projectAdjunction,Pullback along any map and projection along an isofibration in the homotopy 2-category of the enriched slice.
 3.6.7,Lemma,3.6,109,95,proved,LeanFormalizations.InfinityCosmos.IsSmotheringTwoFunctor.createsAdjunction | LeanFormalizations.InfinityCosmos.Slice.exists_fiberedAdjunction,General and fibered variants.
-3.6.8,Definition,3.6,109,95,planned,,Partial. Only terminal direction implemented.
+3.6.8,Definition,3.6,109,95,proved,LeanFormalizations.InfinityCosmos.Slice.HasFiberedInitial | LeanFormalizations.InfinityCosmos.Slice.HasFiberedTerminal | LeanFormalizations.InfinityCosmos.Slice.hasFiberedInitial_iff | LeanFormalizations.InfinityCosmos.Slice.hasFiberedTerminal_iff,Left and right adjoints to the unique map into the identity in the enriched slice with both ambient criteria.
 3.6.9,Lemma,3.6,109,95,proved,LeanFormalizations.InfinityCosmos.Slice.exists_fiberedTerminal | LeanFormalizations.InfinityCosmos.Slice.hasFiberedTerminal_iff,Strictification with fibered adjunction.
-3.6.10,Corollary,3.6,110,96,planned,,"Partial. Fibered terminal criterion only, additional right representability comparison not checked."
+3.6.10,Corollary,3.6,110,96,proved,LeanFormalizations.InfinityCosmos.CommaRightSection.representable_iff_fiberedTerminal | LeanFormalizations.InfinityCosmos.CommaRightSection.ofFibered | LeanFormalizations.InfinityCosmos.CommaRightSection.strict_absolute,"Right representability iff a terminal element exists over the parameter. Its given adjunction yields a strict section and the restricted comma cell defines an absolute right lifting."
 3.6.11,Remark,3.6,110,96,planned,,
-3.6.12,Example,3.6,110,96,planned,,
+3.6.12,Example,3.6,110,96,proved,LeanFormalizations.InfinityCosmos.RightRepresentationFiber.isPullback | LeanFormalizations.InfinityCosmos.RightRepresentationFiber.fiberIso | LeanFormalizations.InfinityCosmos.RightRepresentationFiber.point_comparison | LeanFormalizations.InfinityCosmos.RightRepresentationFiber.point_projection | LeanFormalizations.InfinityCosmos.RightRepresentationFiber.adjunction | LeanFormalizations.InfinityCosmos.RightRepresentationFiber.point_cell | LeanFormalizations.InfinityCosmos.RightRepresentationFiber.restrict_identity | LeanFormalizations.InfinityCosmos.RightRepresentationFiber.terminal_point,"The comma square is a pullback. Conjugating the reindexed fibered adjunction by its comparison isomorphisms retains the chosen section and its identity cell. At any point this is terminal in the right representation of the composite."
 3.6.13,Example,3.6,111,97,planned,,
-3.6.14,Proposition,3.6,111,97,planned,,Partial. The comparison criterion alone does not verify transport between the two cospans and invertibility of the new cell.
-3.6.15,Example,3.6,113,99,planned,,
-3.6.i,Exercise,3.6,114,100,planned,,"Partial. Final reflection specialized to cosmos, general strict 2-category lift unconfirmed."
-3.6.ii,Exercise,3.6,114,100,planned,,
+3.6.14,Proposition,3.6,111,97,proved,LeanFormalizations.InfinityCosmos.CommaCodomainLifting.exists_iff | LeanFormalizations.InfinityCosmos.CommaCodomainLifting.named | LeanFormalizations.InfinityCosmos.CommaCodomainLifting.isIso | LeanFormalizations.InfinityCosmos.CommaCodomainLifting.project,"Compare absolute right liftings through f and the actual codomain projection of f comma A. Name every given lifting with identity comparison, prove every comparison invertible, and recover a lift by projection and pasting."
+3.6.15,Example,3.6,113,99,proved,LeanFormalizations.InfinityCosmos.RestrictionCylinder.ends | LeanFormalizations.InfinityCosmos.RestrictionCylinder.square | LeanFormalizations.InfinityCosmos.RestrictionCylinder.comparison | LeanFormalizations.InfinityCosmos.RestrictionCylinder.comparison_base | LeanFormalizations.InfinityCosmos.RestrictionCylinder.comparison_tip | LeanFormalizations.InfinityCosmos.RestrictionCylinder.comparison_prism | LeanFormalizations.InfinityCosmos.RestrictionCylinder.read_prism | LeanFormalizations.InfinityCosmos.RestrictionCylinder.named | LeanFormalizations.InfinityCosmos.RestrictionCylinder.project,"For arbitrary f the cotensor with its mapping cylinder represents the restriction comma object. The same parameterized diagram encodes a given absolute lift and its cell, and every absolute cylinder lift projects with its own cell."
+3.6.i,Exercise,3.6,114,100,proved,LeanFormalizations.InfinityCosmos.StrictSlice.rectifyInverse | LeanFormalizations.InfinityCosmos.StrictSlice.reflectsEquivalence | LeanFormalizations.InfinityCosmos.StrictSlice.equivalence_iff,"Any strict 2-category and class of projections. Only the instance of the source isofibration lifting condition at the target domain and projection is needed. Retains the forward triangle and corrects the ambient inverse."
+3.6.ii,Exercise,3.6,114,100,proved,LeanFormalizations.InfinityCosmos.RepresentationMaps.right_iff | LeanFormalizations.InfinityCosmos.RepresentationMaps.left_iff | LeanFormalizations.InfinityCosmos.RepresentationMaps.isIso_iff_right | LeanFormalizations.InfinityCosmos.RepresentationMaps.isIso_iff_left,"Invertibility of a transformation is equivalent to each specified comparison being the forward map of an equivalence in the appropriate enriched slice. Applies to every representative."
 3.6.iii,Exercise,3.6,114,100,proved,LeanFormalizations.InfinityCosmos.IsSmotheringTwoFunctor.liftAdjunctionWithUnit | LeanFormalizations.InfinityCosmos.IsSmotheringTwoFunctor.liftAdjunctionWithCounit | LeanFormalizations.InfinityCosmos.IsSmotheringTwoFunctor.createsAdjunction,Prescribed unit and counit variants.
-3.6.iv,Exercise,3.6,114,100,planned,,
-4.1.1,Proposition,4.1,116,102,planned,,
-4.1.2,Observation,4.1,116,102,planned,,
-4.1.3,Corollary,4.1,117,103,planned,,
-4.1.4,Remark,4.1,117,103,planned,,
-4.1.5,Proposition,4.1,117,103,planned,,
-4.1.6,Proposition,4.1,118,104,planned,,
-4.1.i,Exercise,4.1,118,104,planned,,
-4.1.ii,Exercise,4.1,118,104,planned,,
-4.2.1,Definition,4.2,119,105,planned,,Reference. Join comparison uses the cone construction but does not supply both comma definitions.
-4.2.2,Definition,4.2,119,105,planned,,Partial. Point parameter only.
-4.2.3,Lemma,4.2,120,106,planned,,
-4.2.4,Definition,4.2,120,106,planned,LeanFormalizations.Quasicategories.simplicialJoinDegreeEquiv | LeanFormalizations.Quasicategories.isPullback_simplicialJoinInl_color | LeanFormalizations.Quasicategories.isPullback_simplicialJoinInr_color | LeanFormalizations.Quasicategories.JoinEndpoint.adjunction,"Partial. Degreewise cuts and both individual endpoint pullbacks are available. The endpoint-pair functor is left adjoint to the interval-valued join. The displayed single coproduct pullback is not checked here; this is a different adjunction from join to slice."
+3.6.iv,Exercise,3.6,114,100,proved,LeanFormalizations.InfinityCosmos.CommaCodomainLifting.preserves_project_iff | LeanFormalizations.InfinityCosmos.CommaCodomainLifting.preserves_named_iff,"Preservation by a commuting square iff preservation by its strict comma map for a named lifting and for any lifting through the codomain projection."
+4.1.1,Proposition,4.1,116,102,proved,LeanFormalizations.InfinityCosmos.adjunction_iff_commaEquivalence | LeanFormalizations.InfinityCosmos.exists_transposingEquivalence,Equivalence over the ordered product with the actual counit comparison as forward map in the reverse direction.
+4.1.2,Observation,4.1,116,102,proved,LeanFormalizations.InfinityCosmos.transposingEquivalence_pastedCell,The composite on every test map computes the transpose of its cell.
+4.1.3,Corollary,4.1,117,103,proved,LeanFormalizations.InfinityCosmos.GeneralizedAdjunction.adjunction_iff | LeanFormalizations.InfinityCosmos.GeneralizedAdjunction.transposing,"For all pairs of generalized elements the comma objects are equivalent over the ordered product iff the two functors are adjoint. The given counit comparison pulls back with its specified square."
+4.1.4,Remark,4.1,117,103,planned,LeanFormalizations.InfinityCosmos.GeneralizedAdjunction.mapping,"Partial. The equivalence on internal mapping spaces with the specified comparison is proved. Pointwise detection under the additional hypotheses of 12.2.15 remains open."
+4.1.5,Proposition,4.1,117,103,proved,LeanFormalizations.InfinityCosmos.AdjunctionComponentUniversality.terminal_of_right_lift | LeanFormalizations.InfinityCosmos.AdjunctionComponentUniversality.terminal_counit | LeanFormalizations.InfinityCosmos.AdjunctionComponentUniversality.initial_of_left_lift | LeanFormalizations.InfinityCosmos.AdjunctionComponentUniversality.initial_unit,"For each specified adjunction and each point the restricted counit represents a terminal point in the first comma object and the restricted unit an initial point in the second. Both legs and the actual pasted components are retained."
+4.1.6,Proposition,4.1,118,104,proved,LeanFormalizations.InfinityCosmos.FiberedAdjointCriterion.right_iff | LeanFormalizations.InfinityCosmos.FiberedAdjointCriterion.left_iff | LeanFormalizations.InfinityCosmos.FiberedAdjointCriterion.fromTerminal | LeanFormalizations.InfinityCosmos.FiberedAdjointCriterion.fromInitial,"A functor has a right or left adjoint exactly when the corresponding comma object over its target has a terminal or initial element respectively. The chosen sections recover the adjoints with the restricted comma cells as counit and unit."
+4.1.i,Exercise,4.1,118,104,proved,LeanFormalizations.InfinityCosmos.CommaPointCriterion.terminal_iff | LeanFormalizations.InfinityCosmos.CommaPointCriterion.initial_iff,"Apply 4.1.1 to the point and terminal projection in both orders, identifying the representation in the terminal object by its invertible projection."
+4.1.ii,Exercise,4.1,118,104,proved,LeanFormalizations.InfinityCosmos.TransposeMateSquare.transpose | LeanFormalizations.InfinityCosmos.TransposeMateSquare.naturality | LeanFormalizations.InfinityCosmos.TransposeMateSquare.transposing | LeanFormalizations.InfinityCosmos.TransposeMateSquare.square | LeanFormalizations.InfinityCosmos.TransposeMateSquare.exists_square,"The unit transpositions for the two specified adjunctions intertwine precomposition and postcomposition by mates. Any representatives yield an isomorphism in the enriched slice over A × B."
+4.2.1,Definition,4.2,119,105,proved,LeanFormalizations.InfinityCosmos.FamilyCones.familyConeCells | LeanFormalizations.InfinityCosmos.FamilyCones.familyCoconeCells | LeanFormalizations.InfinityCosmos.DiagramLimits.cones | LeanFormalizations.InfinityCosmos.DiagramLimits.cocones | LeanFormalizations.InfinityCosmos.InternalDiagramRestriction.cones | LeanFormalizations.InfinityCosmos.InternalDiagramRestriction.cocones | LeanFormalizations.InfinityCosmos.FamilyCones.cones_isPullback | LeanFormalizations.InfinityCosmos.FamilyCones.cocones_isPullback | LeanFormalizations.InfinityCosmos.FamilyCones.from_universal,"Both comma categories using the external and internal constant diagram functors. Any family including a single diagram is a strict pullback from the universal family. At fixed projections the cone and cocone cells are classified modulo fibered isomorphism."
+4.2.2,Definition,4.2,119,105,proved,LeanFormalizations.Quasicategories.fatJoin | LeanFormalizations.Quasicategories.fatJoin.desc | LeanFormalizations.Quasicategories.fatJoinProjection | LeanFormalizations.Quasicategories.isPullback_fatJoinInl_projection | LeanFormalizations.Quasicategories.isPullback_fatJoinInr_projection | LeanFormalizations.Quasicategories.isPushout_fatJoin | LeanFormalizations.Quasicategories.fatJoinDegreeEquiv | LeanFormalizations.Quasicategories.fatJoinDegreeEquiv_cylinder | LeanFormalizations.Quasicategories.fatJoinDegreeEquiv_map | LeanFormalizations.Quasicategories.isPullback_fatJoin_endpoints,"The single coproduct pushout has the interval factor last. Each degree splits into the two ends and pairs indexed by monotone surjections onto the interval, naturally in both factors. The two fibers form the displayed coproduct pullback."
+4.2.3,Lemma,4.2,120,106,proved,LeanFormalizations.InfinityCosmos.FatJoinCones.coneIso | LeanFormalizations.InfinityCosmos.FatJoinCones.coconeIso | LeanFormalizations.InfinityCosmos.FatJoinCones.coneIso_left | LeanFormalizations.InfinityCosmos.FatJoinCones.coneIso_right | LeanFormalizations.InfinityCosmos.FatJoinCones.coneIso_cylinder | LeanFormalizations.InfinityCosmos.FatJoinCones.coneIso_naturality | LeanFormalizations.InfinityCosmos.FatJoinCones.coconeIso_left | LeanFormalizations.InfinityCosmos.FatJoinCones.coconeIso_right | LeanFormalizations.InfinityCosmos.FatJoinCones.coconeIso_cylinder | LeanFormalizations.InfinityCosmos.FatJoinCones.coconeIso_naturality,"For arbitrary simplicial weights in any infinity-cosmos the comma objects of the diagonal and identity in both orders are naturally isomorphic to the corresponding fat join cotensors. Both projections and the transposed interval families agree. Naturality is simultaneous in shape and target."
+4.2.4,Definition,4.2,120,106,proved,LeanFormalizations.Quasicategories.simplicialJoinDegreeEquiv | LeanFormalizations.Quasicategories.isPullback_simplicialJoinInl_color | LeanFormalizations.Quasicategories.isPullback_simplicialJoinInr_color | LeanFormalizations.Quasicategories.JoinEndpoint.adjunction | LeanFormalizations.Quasicategories.isPullback_simplicialJoin_endpoints,"Degreewise cuts give the two extremes and the mixed summands with cut c = n - k. The color map realizes the displayed coproduct pullback. The join-to-slice adjunction is recorded in 4.2.5."
 4.2.5,Proposition,4.2,120,106,reused,LeanFormalizations.Quasicategories.simplicialJoinUnderLeftAdjunction | LeanFormalizations.Quasicategories.simplicialJoinUnderRightAdjunction | LeanFormalizations.Quasicategories.joinExtensionsSimplexEquiv | LeanFormalizations.Quasicategories.leftJoinExtensionsSimplexEquiv,Both join-to-under adjunctions with simplex bijections.
-4.2.6,Notation,4.2,120,106,planned,,
-4.2.7,Proposition,4.2,121,107,planned,,Partial. Point case alone does not cover general pairs.
-4.2.8,Corollary,4.2,121,107,planned,,
+4.2.6,Notation,4.2,120,106,proved,LeanFormalizations.Quasicategories.FatConeComparison.coneVertex | LeanFormalizations.Quasicategories.FatConeComparison.coconeVertex | LeanFormalizations.Quasicategories.FatConeComparison.coneEndpoints | LeanFormalizations.Quasicategories.FatConeComparison.coconeEndpoints | LeanFormalizations.InfinityCosmos.ConeAdjunction.coneEndpoints | LeanFormalizations.InfinityCosmos.ConeAdjunction.coconeEndpoints,Both ordinary joins with the point and their inclusions of diagram and vertex. A single comparison in each variance preserves both ends and the corresponding cotensor projections.
+4.2.7,Proposition,4.2,121,107,planned,LeanFormalizations.Quasicategories.fatJoinComparison | LeanFormalizations.Quasicategories.fatJoinComparison_naturality | LeanFormalizations.Quasicategories.fatJoinComparison_color,"Partial. The proof's canonical map from the fat join to the ordinary join is available for arbitrary factors with its endpoint and interval-projection equations and naturality. The equivalence of the two cotensors over restriction is not yet established by these declarations."
+4.2.8,Corollary,4.2,121,107,proved,LeanFormalizations.InfinityCosmos.ConeComma.Presents | LeanFormalizations.InfinityCosmos.ConeComma.cone | LeanFormalizations.InfinityCosmos.ConeComma.cocone,Both ordinary joins with a point give comma squares. The joint projections are isofibrations and one comparison in each variance induces fibered equivalences over every family product.
 4.2.10,Warning,4.2,122,108,planned,,
-4.2.i,Exercise,4.2,122,108,planned,,
-4.2.ii,Exercise,4.2,122,108,planned,,
-4.2.iii,Exercise,4.2,122,108,planned,,
-4.3.1,Proposition,4.3,123,109,planned,,
-4.3.2,Proposition,4.3,123,109,planned,,
-4.3.3,Remark,4.3,123,109,planned,,
-4.3.4,Proposition,4.3,123,109,planned,,
-4.3.5,Corollary,4.3,124,110,planned,,
-4.3.6,Definition,4.3,124,110,planned,,
-4.3.7,Definition,4.3,125,111,planned,,
-4.3.8,Definition,4.3,125,111,planned,,
-4.3.9,Lemma,4.3,126,112,planned,,
+4.2.i,Exercise,4.2,122,108,proved,LeanFormalizations.Quasicategories.simplicialJoinStdIso | LeanFormalizations.Quasicategories.StandardJoinSection.degree | LeanFormalizations.Quasicategories.StandardJoinSection.degree_restrict | LeanFormalizations.Quasicategories.StandardJoinSection.split | LeanFormalizations.Quasicategories.StandardJoinSection.color | LeanFormalizations.Quasicategories.StandardJoinSection.left | LeanFormalizations.Quasicategories.StandardJoinSection.right | LeanFormalizations.Quasicategories.StandardJoinSection.split_comp,"Ordered sum and degreewise ordinal maps with the simplicial restriction formula. A color-preserving section of the actual comparison restricts to both canonical inclusions."
+4.2.ii,Exercise,4.2,122,108,proved,LeanFormalizations.Quasicategories.StrictConeFiber.fiber | LeanFormalizations.Quasicategories.StrictConeFiber.restriction | LeanFormalizations.Quasicategories.StrictConeFiber.quasicategory | LeanFormalizations.Quasicategories.StrictConeFiber.family | LeanFormalizations.Quasicategories.StrictConeFiber.family_pre | LeanFormalizations.Quasicategories.StrictConeFiber.counterexample,"Strict fiber of the actual qCat restriction computed by product extensions for every parameter. For the Boolean edge-label quasicategory at a point the fiber has 64 edges and the Joyal slice has 32, hence they need not be isomorphic."
+4.2.iii,Exercise,4.2,122,108,proved,LeanFormalizations.Quasicategories.JoinEndpoint.endpoints | LeanFormalizations.Quasicategories.JoinEndpoint.endpointSum | LeanFormalizations.Quasicategories.JoinEndpoint.fibersSumIso | LeanFormalizations.Quasicategories.JoinEndpoint.fibersSumIso_fst | LeanFormalizations.Quasicategories.JoinEndpoint.joinDependentProductIso | LeanFormalizations.Quasicategories.JoinEndpoint.joinChosenDependentProductIso | LeanFormalizations.Quasicategories.JoinEndpoint.joinDependentProductIso_transpose,"Natural isomorphism over the interval from the ordered join to the dependent product of the pair over the two vertices. Uses actual slice pullback and computes the transpose on both endpoints."
+4.3.1,Proposition,4.3,123,109,proved,LeanFormalizations.InfinityCosmos.leftCommaClassification | LeanFormalizations.InfinityCosmos.leftCommaClassification_apply | LeanFormalizations.InfinityCosmos.leftCommaClassification_symm_mk | LeanFormalizations.InfinityCosmos.leftCommaClassification_eq_mk_iff | LeanFormalizations.InfinityCosmos.isAbsKan_iff_leftCommaEquivalence | LeanFormalizations.InfinityCosmos.commaLeftRepresentedBy_iff_exists_isAbsKan | LeanFormalizations.InfinityCosmos.DiagramLimits.colimit_iff_leftRepresentedBy | LeanFormalizations.InfinityCosmos.DiagramLimits.hasColimit_iff_leftRepresentable | LeanFormalizations.InfinityCosmos.InternalConeRestriction.colimit_iff_leftRepresentedBy | LeanFormalizations.InfinityCosmos.InternalConeRestriction.hasColimit_iff_leftRepresentable | LeanFormalizations.InfinityCosmos.DiagramLimits.limit_iff_rightRepresentedBy | LeanFormalizations.InfinityCosmos.DiagramLimits.hasLimit_iff_rightRepresentable | LeanFormalizations.InfinityCosmos.InternalConeRestriction.limit_iff_rightRepresentedBy | LeanFormalizations.InfinityCosmos.InternalConeRestriction.hasLimit_iff_rightRepresentable | LeanFormalizations.InfinityCosmos.CommaRightRepresentedBy.restrict | LeanFormalizations.InfinityCosmos.CommaLeftRepresentedBy.restrict,"Both fixed representing functors and existence for arbitrary families. External simplicial shapes and internal diagrams in a cartesian closed cosmos. The equivalences for cones and cocones are over the two ordered products."
+4.3.2,Proposition,4.3,123,109,proved,LeanFormalizations.InfinityCosmos.DiagramLimits.hasLimit_iff_terminalCone | LeanFormalizations.InfinityCosmos.DiagramLimits.isLimit_of_terminalCone | LeanFormalizations.InfinityCosmos.DiagramLimits.hasColimit_iff_initialCocone | LeanFormalizations.InfinityCosmos.DiagramLimits.isColimit_of_initialCocone | LeanFormalizations.InfinityCosmos.InternalConeRestriction.hasLimit_iff_terminalCone | LeanFormalizations.InfinityCosmos.InternalConeRestriction.isLimit_of_terminalCone | LeanFormalizations.InfinityCosmos.InternalConeRestriction.hasColimit_iff_initialCocone | LeanFormalizations.InfinityCosmos.InternalConeRestriction.isColimit_of_initialCocone,"For simplicial and internal shapes the specified terminal cone or initial cocone gives the actual limit or colimit cell. Both existence equivalences hold at any terminal parameter."
+4.3.3,Remark,4.3,123,109,proved,LeanFormalizations.InfinityCosmos.DiagramLimits.hasLimit_iff_fiberedTerminal | LeanFormalizations.InfinityCosmos.DiagramLimits.hasColimit_iff_fiberedInitial | LeanFormalizations.InfinityCosmos.InternalConeRestriction.hasLimit_iff_fiberedTerminal | LeanFormalizations.InfinityCosmos.InternalConeRestriction.hasColimit_iff_fiberedInitial,"Arbitrary families with simplicial or internal shape. Limits and colimits correspond respectively to terminal cones and initial cocones in the enriched slice over the parameter."
+4.3.4,Proposition,4.3,123,109,proved,LeanFormalizations.InfinityCosmos.ConeProjectionLifting.hasLimit_iff | LeanFormalizations.InfinityCosmos.ConeProjectionLifting.isIso | LeanFormalizations.InfinityCosmos.ConeProjectionLifting.strictify,An arbitrary family has a limit iff it lifts absolutely on the right through ordinary cone restriction. Each comparison is invertible and admits an isomorphic strict replacement over the same family.
+4.3.5,Corollary,4.3,124,110,proved,LeanFormalizations.InfinityCosmos.ConeAdjunction.cone | LeanFormalizations.InfinityCosmos.ConeAdjunction.cocone | LeanFormalizations.InfinityCosmos.ConeAdjunction.conesOver | LeanFormalizations.InfinityCosmos.ConeAdjunction.coconesOver | LeanFormalizations.InfinityCosmos.ConeAdjunction.coneSlice | LeanFormalizations.InfinityCosmos.ConeAdjunction.coconeSlice | LeanFormalizations.InfinityCosmos.ConeAdjunction.limits_iff | LeanFormalizations.InfinityCosmos.ConeAdjunction.colimits_iff,"For arbitrary J the ordinary cone restriction has a fibered right adjoint over the full diagram object iff all J-shaped limits exist. Dually cocone restriction has a fibered left adjoint iff all J-shaped colimits exist. Both comparisons occur in the enriched slice."
+4.3.6,Definition,4.3,124,110,proved,LeanFormalizations.InfinityCosmos.TensorCotensorAdjunction.comparisons | LeanFormalizations.InfinityCosmos.TensorCotensorAdjunction.adjunction | LeanFormalizations.InfinityCosmos.TensorCotensorAdjunction.tensor | LeanFormalizations.InfinityCosmos.TensorCotensorAdjunction.cotensor | LeanFormalizations.InfinityCosmos.TensorCotensorAdjunction.power | LeanFormalizations.InfinityCosmos.TensorCotensorAdjunction.tensorMapping | LeanFormalizations.InfinityCosmos.TensorCotensorAdjunction.cotensorMapping,"Tensor and cotensor as colimit and limit of the constant family. Compose the specified comparisons in the slice to obtain the adjunction. Pull each back independently and identify the mapping object between constants with the actual power by a strict isomorphism."
+4.3.7,Definition,4.3,125,111,proved,LeanFormalizations.InfinityCosmos.SpanGluing.pullback | LeanFormalizations.InfinityCosmos.SpanGluing.span | LeanFormalizations.InfinityCosmos.SpanGluing.cospan,"Actual restrictions from the two outer horn cotensors form pullbacks at domain and codomain respectively."
+4.3.8,Definition,4.3,125,111,proved,LeanFormalizations.InfinityCosmos.PushoutCounit.coneIso | LeanFormalizations.InfinityCosmos.PushoutCounit.coconeIso | LeanFormalizations.InfinityCosmos.PushoutCounit.cone_restriction | LeanFormalizations.InfinityCosmos.PushoutCounit.cocone_restriction | LeanFormalizations.InfinityCosmos.PushoutCounit.span_first | LeanFormalizations.InfinityCosmos.PushoutCounit.span_second | LeanFormalizations.InfinityCosmos.PushoutCounit.cone_apex | LeanFormalizations.InfinityCosmos.PushoutCounit.cocone_apex | LeanFormalizations.InfinityCosmos.PushoutCounit.IsPushoutCocone | LeanFormalizations.InfinityCosmos.PushoutCounit.IsPullbackCone | LeanFormalizations.InfinityCosmos.PushoutCounit.HasPushout | LeanFormalizations.InfinityCosmos.PushoutCounit.HasPullback | LeanFormalizations.InfinityCosmos.PushoutCounit.IsPushoutFamily | LeanFormalizations.InfinityCosmos.PushoutCounit.iff_isIso | LeanFormalizations.InfinityCosmos.PushoutCounit.pushouts | LeanFormalizations.InfinityCosmos.PushoutCounit.pullbacks | LeanFormalizations.InfinityCosmos.PushoutCounit.counit_test | LeanFormalizations.InfinityCosmos.PushoutCounit.unit_test | LeanFormalizations.InfinityCosmos.TransposePullback.IsPullbackFamily,"Both joins identify with the product square over the actual horns. From diagonal adjoints derive strict pushout and pullback squares for arbitrary families with the counit and unit tests."
+4.3.9,Lemma,4.3,126,112,proved,LeanFormalizations.InfinityCosmos.PostcompositionSpan.sections | LeanFormalizations.InfinityCosmos.PostcompositionSpan.span | LeanFormalizations.InfinityCosmos.PostcompositionSpan.family | LeanFormalizations.InfinityCosmos.PostcompositionSpan.fibered,"Span over X × A via sliced Brown factorization for b ⇒ a as in the diagram. Sections realize exactly the postcomposition class. The second projection is trivial iff the given cell is invertible. No identification of this apex with the printed triangle model."
 4.3.10,Lemma,4.3,127,113,planned,,
 4.3.11,Proposition,4.3,129,115,planned,,
 4.3.12,Remark,4.3,130,116,planned,,
-4.3.13,Proposition,4.3,130,116,planned,,
-4.3.14,Digression,4.3,131,117,planned,,
-4.3.i,Exercise,4.3,131,117,planned,,
-4.3.ii,Exercise,4.3,131,117,planned,,
-4.3.iii,Exercise,4.3,131,117,planned,,
-4.3.iv,Exercise,4.3,131,117,planned,,
-4.3.v,Exercise,4.3,131,117,planned,,
-4.3.vi,Exercise,4.3,132,118,planned,,
-4.3.vii,Exercise,4.3,132,118,planned,,
-4.4.1,Definition,4.4,132,118,planned,,
-4.4.2,Lemma,4.4,132,118,planned,,
-4.4.3,Definition,4.4,133,119,planned,,
+4.3.13,Proposition,4.3,130,116,proved,LeanFormalizations.InfinityCosmos.CommaPointCriterion.terminal_iff | LeanFormalizations.InfinityCosmos.CommaPointCriterion.initial_iff,"The point is terminal exactly when the actual domain projection of A ↓ a is a trivial fibration, and initial exactly when the codomain projection of a ↓ A is one."
+4.3.14,Digression,4.3,131,117,proved,LeanFormalizations.InfinityCosmos.TerminalSlice.comparison | LeanFormalizations.InfinityCosmos.TerminalSlice.terminal_iff | LeanFormalizations.InfinityCosmos.TerminalSlice.terminal_iff_final,The native comma comparison over A identifies terminality as right adjoint to the unique functor with triviality of the join slice projection and the last-vertex boundary criterion.
+4.3.i,Exercise,4.3,131,117,proved,LeanFormalizations.InfinityCosmos.PointwiseDiagramLimits.cotensor | LeanFormalizations.InfinityCosmos.PointwiseDiagramLimits.exponential | LeanFormalizations.InfinityCosmos.PointwiseDiagramLimits.internalCotensor | LeanFormalizations.InfinityCosmos.PointwiseDiagramLimits.internalExponential,"Pointwise limits for arbitrary families with simplicial or internal shape and simplicial or internal power. Includes the interchanges and comparison to other limiting cones."
+4.3.ii,Exercise,4.3,131,117,proved,LeanFormalizations.InfinityCosmos.InternalConeRestriction.hasLimit_iff_projection | LeanFormalizations.InfinityCosmos.InternalConeRestriction.projection_isIso | LeanFormalizations.InfinityCosmos.InternalConeRestriction.projection_strict | LeanFormalizations.InfinityCosmos.InternalConeRestriction.limits_iff_fiberedTerminal | LeanFormalizations.InfinityCosmos.InternalConeRestriction.allLimits_iff_adjoint | LeanFormalizations.InfinityCosmos.InternalConeRestriction.colimits_iff_fiberedInitial | LeanFormalizations.InfinityCosmos.InternalConeRestriction.allColimits_iff_adjoint,"For internal J use the comma projection of the internal constant diagram functor. Family limits are absolute right lifts with invertible comparison and strict replacement. All limits and colimits correspond to fibered right and left adjoints over the internal power."
+4.3.iii,Exercise,4.3,131,117,proved,LeanFormalizations.InfinityCosmos.AssociativePowers.flatten | LeanFormalizations.InfinityCosmos.AssociativePowers.tensorProduct | LeanFormalizations.InfinityCosmos.AssociativePowers.cotensorProduct | LeanFormalizations.InfinityCosmos.AssociativePowers.tensors | LeanFormalizations.InfinityCosmos.AssociativePowers.cotensors,"Either order of iteration has the constant-diagram universal property at the same product weight, for arbitrary parameter. Compare both vertices with any chosen product-weight tensor or cotensor by uniqueness."
+4.3.iv,Exercise,4.3,131,117,proved,LeanFormalizations.InfinityCosmos.TerminalMappingSpace.family | LeanFormalizations.InfinityCosmos.TerminalMappingSpace.contractible | LeanFormalizations.InfinityCosmos.TerminalMappingSpace.contraction | LeanFormalizations.InfinityCosmos.TerminalMappingSpace.transport,"The projection of the mapping space into a terminal element is a trivial fibration. Coherent contraction at any chosen center and transport of both center and path under cosmological functors."
+4.3.v,Exercise,4.3,131,117,proved,LeanFormalizations.InfinityCosmos.TransposePullback.identityLift_iff | LeanFormalizations.InfinityCosmos.PullbackUnit.absolute_iff | LeanFormalizations.InfinityCosmos.PullbackUnit.iff_isIso | LeanFormalizations.InfinityCosmos.PullbackUnit.all_iff | LeanFormalizations.InfinityCosmos.PullbackUnit.exists_adjunction,"For every adjunction on actual cospan restriction the identity-cell absolute right lift is equivalent to invertibility of the whiskered unit. Pullbacks of all cospan families in the square formulation yield such an adjunction."
+4.3.vi,Exercise,4.3,132,118,proved,LeanFormalizations.InfinityCosmos.TransposePullback.cospan | LeanFormalizations.InfinityCosmos.TransposePullback.row | LeanFormalizations.InfinityCosmos.TransposePullback.column | LeanFormalizations.InfinityCosmos.TransposePullback.mono | LeanFormalizations.InfinityCosmos.TransposePullback.IsPullbackFamily | LeanFormalizations.InfinityCosmos.TransposePullback.twice | LeanFormalizations.InfinityCosmos.TransposePullback.transpose,"Transpose of the actual product square interchanges the bottom and right edges. Absolute right lifting with identity cell along the cospan restriction is preserved and reflected for every parameter."
+4.3.vii,Exercise,4.3,132,118,proved,LeanFormalizations.InfinityCosmos.TerminalApex.section_exists | LeanFormalizations.InfinityCosmos.TerminalApex.adjunction | LeanFormalizations.InfinityCosmos.TerminalApex.diagonal | LeanFormalizations.InfinityCosmos.TerminalApex.productAdjunction | LeanFormalizations.InfinityCosmos.TerminalApex.binaryProducts,"In any infinity-cosmos the two-source restriction has a right adjoint inserting the terminal apex. Compose with the cospan limit adjunction to get the right adjoint of the actual binary diagonal."
+4.4.1,Definition,4.4,132,118,proved,LeanFormalizations.InfinityCosmos.BasedElements.IsZeroElement | LeanFormalizations.InfinityCosmos.BasedElements.IsPointed | LeanFormalizations.InfinityCosmos.BasedElements.zero_iff | LeanFormalizations.InfinityCosmos.BasedElements.families,"Both adjunctions at the same point. Invertible component criterion and representatives of the specified point and copoint families."
+4.4.2,Lemma,4.4,132,118,proved,LeanFormalizations.InfinityCosmos.BasedElements.identity | LeanFormalizations.InfinityCosmos.BasedElements.zero | LeanFormalizations.InfinityCosmos.BasedElements.based | LeanFormalizations.InfinityCosmos.BasedElements.pointed | LeanFormalizations.InfinityCosmos.BasedElements.presentation,"The based identity is zero at a terminal element. At a zero element the actual codomain projection is a trivial fibration carrying this zero to the original one."
+4.4.3,Definition,4.4,133,119,proved,LeanFormalizations.InfinityCosmos.LoopsSuspension.pointed_iff | LeanFormalizations.InfinityCosmos.LoopsSuspension.loopDiagram | LeanFormalizations.InfinityCosmos.LoopsSuspension.suspensionDiagram | LeanFormalizations.InfinityCosmos.LoopsSuspension.IsLoops | LeanFormalizations.InfinityCosmos.LoopsSuspension.IsSuspension | LeanFormalizations.InfinityCosmos.LoopsSuspension.AdmitsLoops | LeanFormalizations.InfinityCosmos.LoopsSuspension.AdmitsSuspensions | LeanFormalizations.InfinityCosmos.LoopsSuspension.loops_iff | LeanFormalizations.InfinityCosmos.LoopsSuspension.suspensions_iff | LeanFormalizations.InfinityCosmos.LoopsSuspension.IsLoops.restrict | LeanFormalizations.InfinityCosmos.LoopsSuspension.IsSuspension.restrict,"At a common zero glue the specified point and copoint representatives in the two outer horns. Independent family limit and colimit with their actual cones at all parameters. The adjunction in 4.4.4 is separate."
 4.4.4,Proposition,4.4,133,119,planned,,
 4.4.5,Definition,4.4,136,122,planned,,
 4.4.6,Definition,4.4,136,122,planned,,
@@ -285,7 +285,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 4.4.ii,Exercise,4.4,146,132,planned,,
 4.4.iii,Exercise,4.4,146,132,planned,,
 4.4.iv,Exercise,4.4,146,132,planned,,
-5.1.1,Definition,5.1,149,135,planned,,
+5.1.1,Definition,5.1,149,135,planned,LeanFormalizations.Quasicategories.CartesianTriangle.vertexEquiv,Point-shaped triangle fillers for the quasicategory slice comparison only; no identification with the general cosmos Leibniz cotensor.
 5.1.2,Lemma,5.1,149,135,planned,,
 5.1.4,Lemma,5.1,150,136,planned,,
 5.1.5,Lemma,5.1,151,137,planned,,
@@ -294,7 +294,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 5.1.10,Definition,5.1,157,143,planned,,
 5.1.11,Lemma,5.1,157,143,planned,,
 5.1.12,Lemma,5.1,157,143,planned,,
-5.1.13,Proposition,5.1,158,144,planned,,
+5.1.13,Proposition,5.1,158,144,planned,LeanFormalizations.Quasicategories.CartesianTriangle.exists_triangle,Partial induction step on a point-shaped arrow with a supplied base 2-simplex. No general homotopy 2-category induction or conservativity.
 5.1.i,Exercise,5.1,159,145,planned,,
 5.1.ii,Exercise,5.1,159,145,planned,,
 5.2.1,Definition,5.2,159,145,planned,,
@@ -786,7 +786,7 @@ A.6.17,Definition,A.6,426,412,planned,,
 A.6.18,Remark,A.6,426,412,planned,,
 A.6.19,Lemma,A.6,426,412,planned,,
 A.6.20,Proposition,A.6,427,413,planned,,
-A.6.i,Exercise,A.6,427,413,planned,,
+A.6.i,Exercise,A.6,427,413,planned,LeanFormalizations.Quasicategories.SimplexCoordinate.spine_succ_eq | LeanFormalizations.Quasicategories.SimplexCoordinate.restrictionEquiv,Partial: maps from the spine into a standard simplex are determined by an ordinal map. No general weighted-limit computation for arbitrary simplicial sets or boundaries.
 A.6.ii,Exercise,A.6,427,413,planned,,
 A.6.iii,Exercise,A.6,427,413,planned,,
 A.6.iv,Exercise,A.6,427,413,planned,,
@@ -823,30 +823,30 @@ B.2.iii,Exercise,B.2,440,426,planned,,
 B.3.3,Definition,B.3,441,427,reused,CategoryTheory.Bicategory.mateEquiv,Adjunction mates correspondence for arbitrary bicategories.
 B.3.5,Example,B.3,442,428,planned,,
 B.3.6,Theorem,B.3,442,428,planned,,"Partial. Both pastings checked, packaged double-category isomorphism not located."
-B.3.7,Warning,B.3,442,428,planned,,
-B.3.8,Proposition,B.3,443,429,planned,,
+B.3.7,Warning,B.3,442,428,planned,,"Partial. InvertibleMates proves identity_counterexample, vertical and horizontal criteria, counit_of_identity and identity_of_counit. Pending the two unit identities of B.3.i (Shared #987)."
+B.3.8,Proposition,B.3,443,429,proved,LeanFormalizations.InfinityCosmos.InvertibleMates.invariant,"For the given invertible comparison and horizontal equivalences both verticals have right adjoints simultaneously and the mate is invertible for every choice of right adjoints."
 B.3.9,Lemma,B.3,443,429,planned,,
 B.3.i,Exercise,B.3,444,430,planned,,
 B.3.ii,Exercise,B.3,444,430,planned,,
-B.3.iii,Exercise,B.3,444,430,planned,,
+B.3.iii,Exercise,B.3,444,430,proved,LeanFormalizations.InfinityCosmos.TwoMates.conjugate | LeanFormalizations.InfinityCosmos.TwoMates.isIso_iff | LeanFormalizations.InfinityCosmos.TwoMates.conjugate_iso | LeanFormalizations.InfinityCosmos.TwoMates.comma_iff,"Both mates are invertible simultaneously. Their isomorphisms are conjugate under the composite adjunctions. Comma projections detect the condition when the horizontal mate lands in a comma object."
 B.3.iv,Exercise,B.3,444,430,planned,,
 B.4.1,Definition,B.4,444,430,proved,LeanFormalizations.InfinityCosmos.HomotopyTwoCategory.HasRightAdjointRightInverse,"General bicategory, counit required invertible."
-B.4.2,Lemma,B.4,445,431,planned,,
+B.4.2,Lemma,B.4,445,431,proved,LeanFormalizations.InfinityCosmos.InvertibleCounit.prescribed | LeanFormalizations.InfinityCosmos.InvertibleCounit.section_counit | LeanFormalizations.InfinityCosmos.InvertibleCounit.strict,"Invertibility of both whiskerings of a candidate unit suffices for the prescribed invertible counit. A section gives the identity counit with both arrows fixed."
 B.4.3,Lemma,B.4,446,432,planned,,
 B.4.4,Definition,B.4,446,432,planned,,"Partial. Lifts in a homotopy 2-category, not an arbitrary 2-category."
 B.4.5,Lemma,B.4,446,432,planned,,Partial. Strictification in the homotopy 2-category of a cosmos only.
 B.4.i,Exercise,B.4,447,433,planned,,
-B.5.1,Lemma,B.5,447,433,planned,,
+B.5.1,Lemma,B.5,447,433,proved,LeanFormalizations.InfinityCosmos.AdjunctionUnderLifting.right | LeanFormalizations.InfinityCosmos.AdjunctionUnderLifting.map_right | LeanFormalizations.InfinityCosmos.AdjunctionUnderLifting.left | LeanFormalizations.InfinityCosmos.AdjunctionUnderLifting.map_left,"In every strict 2-category the whiskered counit gives an absolute right lifting preserved by every 2-functor. The restricted counit identity suffices. Dual statements use the restricted unit."
 B.5.2,Example,B.5,448,434,planned,,
 B.5.3,Example,B.5,449,435,planned,,
-B.5.i,Exercise,B.5,449,435,planned,,
+B.5.i,Exercise,B.5,449,435,proved,LeanFormalizations.InfinityCosmos.CospanCollapses.collapseAdjunction | LeanFormalizations.InfinityCosmos.CospanCollapses.pointAdjunction | LeanFormalizations.InfinityCosmos.CospanCollapses.triangles | LeanFormalizations.InfinityCosmos.CospanCollapses.unit_under | LeanFormalizations.InfinityCosmos.CospanCollapses.counit_under | LeanFormalizations.InfinityCosmos.CospanCollapses.section_collapse | LeanFormalizations.InfinityCosmos.CospanCollapses.keeps | LeanFormalizations.InfinityCosmos.CospanCollapses.collapses,"For either retained arm of a cospan, and more generally for a wide cospan, the two adjunctions in the 1-opposite of Cat satisfy all hypotheses of B.5.1."
 B.6.1,Proposition,B.6,449,435,planned,,
-B.6.2,Proposition,B.6,450,436,planned,,
-B.6.3,Definition,B.6,451,437,planned,,
-B.6.5,Lemma,B.6,452,438,planned,,
+B.6.2,Proposition,B.6,450,436,proved,LeanFormalizations.InfinityCosmos.RepresentableAdjointCriterion.identity_square | LeanFormalizations.InfinityCosmos.RepresentableAdjointCriterion.recover | LeanFormalizations.InfinityCosmos.RepresentableAdjointCriterion.counit_formula | LeanFormalizations.InfinityCosmos.RepresentableAdjointCriterion.exists_leftAdjoint_iff | LeanFormalizations.InfinityCosmos.RepresentableAdjointCriterion.strict_iff,"All changes of probe with invertible mates of identity squares characterize left adjoints. Reconstruction uses only components at the identity of the codomain and identifies both cells. Also bicategorical with associators."
+B.6.3,Definition,B.6,451,437,proved,LeanFormalizations.InfinityCosmos.RightExactLifts.image | LeanFormalizations.InfinityCosmos.RightExactLifts.comparison | LeanFormalizations.InfinityCosmos.RightExactLifts.IsRightExact | LeanFormalizations.InfinityCosmos.RightExactLifts.comparison_eq_iff | LeanFormalizations.InfinityCosmos.RightExactLifts.exact_iff_preserves,"Invertibility of the induced comparison is equivalent to preservation of the absolute right lifting for the pasted cell of B.6.4."
+B.6.5,Lemma,B.6,452,438,proved,LeanFormalizations.InfinityCosmos.RightExactLifts.mate_iff_exact | LeanFormalizations.InfinityCosmos.RightExactLifts.commuting_square,"For commuting squares of left adjoints the mate is invertible iff the transformation between the two counit lifts is right exact."
 B.6.6,Proposition,B.6,452,438,planned,,
 B.6.7,Remark,B.6,454,440,planned,,
-B.6.i,Exercise,B.6,454,440,planned,,
+B.6.i,Exercise,B.6,454,440,proved,LeanFormalizations.InfinityCosmos.RightExactLifts.comparison_counit,"The comparison induced by the universal property of the target counit lift equals the actual mate."
 B.6.ii,Exercise,B.6,454,440,planned,,
 C.1.1,Definition,C.1,455,441,planned,,
 C.1.2,Remark,C.1,456,442,planned,,
@@ -858,7 +858,7 @@ C.1.7,Corollary,C.1,457,443,planned,,
 C.1.8,Proposition,C.1,457,443,planned,,
 C.1.9,Corollary,C.1,458,444,planned,,
 C.1.10,Lemma,C.1,459,445,planned,,
-C.1.11,Lemma,C.1,459,445,planned,,
+C.1.11,Lemma,C.1,459,445,planned,LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_pullbackMap_of_kanFibrations | LeanFormalizations.Quasicategories.KanSquare.exists_testComparison,Partial: pullback invariance for Kan cospans and its use to compare replaced gaps. Not an arbitrary category of fibrant objects.
 C.1.12,Proposition,C.1,459,445,planned,LeanFormalizations.Quasicategories.KanGeneratorSquare.vertical_fibration,Partial. For the two specific cotensor matching cospans in simplicial sets the left coordinate and the relative right-coordinate map lift horns. This gives the fibration of the pullback comparison. Not arbitrary cospans in a category of fibrant objects or the trivial-fibration clause.
 C.1.13,Proposition,C.1,460,446,planned,LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_pullbackMap_of_kanCospans | LeanFormalizations.Quasicategories.KanCellSuccessor.map_inverse,Partial. Kan cospans with a fibrational leg and their two successive applications to prescribed cell attachments; not arbitrary categories of fibrant objects.
 C.1.14,Corollary,C.1,460,446,planned,,
@@ -929,8 +929,8 @@ C.4.18,Example,C.4,485,471,planned,,
 C.4.i,Exercise,C.4,485,471,planned,,
 C.4.ii,Exercise,C.4,485,471,planned,,
 C.5.1,Lemma,C.5,486,472,planned,,
-C.5.2,Definition,C.5,486,472,planned,,
-C.5.3,Lemma,C.5,486,472,planned,,
+C.5.2,Definition,C.5,486,472,proved,LeanFormalizations.SkeletonCoskeleton.Skeletal | LeanFormalizations.SkeletonCoskeleton.simplicialTriple | LeanFormalizations.SkeletonCoskeleton.adjunction | LeanFormalizations.SkeletonCoskeleton.comonad | LeanFormalizations.SkeletonCoskeleton.monad | LeanFormalizations.SkeletonCoskeleton.skeletal_iff | LeanFormalizations.SkeletonCoskeleton.coskeletal_iff | LeanFormalizations.SkeletonCoskeleton.via_original,"For every truncation degree the actual adjunctions give the idempotent comonad and monad and the adjunction between them. The two Kan conditions are equivalent to invertibility of the canonical maps."
+C.5.3,Lemma,C.5,486,472,proved,LeanFormalizations.SkeletonCoskeleton.extensions | LeanFormalizations.SkeletonCoskeleton.left | LeanFormalizations.SkeletonCoskeleton.right | LeanFormalizations.SkeletonCoskeleton.invertible | LeanFormalizations.SkeletonCoskeleton.comparison | LeanFormalizations.SkeletonCoskeleton.square | LeanFormalizations.SkeletonCoskeleton.restricted,"Any fully faithful inclusion with target admitting limits and colimits of the required sizes. Both Kan extensions are fully faithful. Both composites agree on every diagram by the Mathlib triple comparison."
 C.5.4,Proposition,C.5,487,473,planned,,
 C.5.5,Definition,C.5,488,474,planned,,
 C.5.6,Lemma,C.5,488,474,planned,,
@@ -948,13 +948,13 @@ C.5.19,Lemma,C.5,493,479,planned,,
 C.5.20,Example,C.5,494,480,planned,,
 C.5.i,Exercise,C.5,494,480,planned,,
 C.5.ii,Exercise,C.5,494,480,planned,,
-D.1.1,Definition,D.1,498,484,planned,,
+D.1.1,Definition,D.1,498,484,proved,LeanFormalizations.Quasicategories.MarkedOuterHorns.Marking | LeanFormalizations.Quasicategories.MarkedOuterHorns.Preserves,"Positive-dimensional markings containing all degeneracies and the condition on simplicial maps."
 D.1.2,Definition,D.1,498,484,planned,,
 D.1.3,Definition,D.1,498,484,planned,,
 D.1.4,Notation,D.1,498,484,planned,,
 D.1.5,Proposition,D.1,499,485,planned,,
 D.1.6,Lemma,D.1,499,485,planned,,
-D.1.7,Definition,D.1,499,485,planned,,
+D.1.7,Definition,D.1,499,485,proved,LeanFormalizations.Quasicategories.MarkedOuterHorns.admissible | LeanFormalizations.Quasicategories.MarkedOuterHorns.admissible_iff,"All positive dimensions and all indices with the truncated three-vertex test."
 D.1.8,Example,D.1,500,486,planned,,
 D.1.9,Definition,D.1,501,487,planned,,
 D.1.12,Example,D.1,501,487,planned,,
@@ -1012,8 +1012,8 @@ D.4.1,Definition,D.4,522,508,planned,,
 D.4.2,Lemma,D.4,522,508,planned,,
 D.4.3,Lemma,D.4,522,508,planned,,
 D.4.4,Definition,D.4,523,509,planned,,
-D.4.5,Definition,D.4,523,509,planned,,
-D.4.6,Proposition,D.4,523,509,planned,,Partial. Unmarked outer horn lifts do not by themselves give the full marked comparison.
+D.4.5,Definition,D.4,523,509,proved,LeanFormalizations.Quasicategories.MarkedOuterHorns.natural | LeanFormalizations.Quasicategories.MarkedOuterHorns.natural_edge | LeanFormalizations.Quasicategories.MarkedOuterHorns.natural_higher,"Exactly the invertible edges and every simplex of dimension at least two."
+D.4.6,Proposition,D.4,523,509,proved,LeanFormalizations.Quasicategories.MarkedOuterHorns.induced | LeanFormalizations.Quasicategories.MarkedOuterHorns.preserves_extension | LeanFormalizations.Quasicategories.MarkedOuterHorns.fill,"Both outer complicial horns in every positive dimension with marked fillers."
 D.4.7,Notation,D.4,523,509,planned,,
 D.4.8,Proposition,D.4,524,510,planned,,
 D.4.10,Corollary,D.4,526,512,planned,,
@@ -1030,19 +1030,19 @@ D.4.i,Exercise,D.4,532,518,planned,,
 D.4.ii,Exercise,D.4,532,518,planned,,
 D.4.iii,Exercise,D.4,532,518,planned,,
 D.5.1,Theorem,D.5,532,518,planned,,Partial. Core Kan lifting alone does not verify both directions for complicial fibrations.
-D.5.2,Proposition,D.5,534,520,planned,,"Partial. Partial Leibniz lifting results, all clauses not established."
+D.5.2,Proposition,D.5,534,520,proved,SSet.hasLiftingProperty_pushoutProduct_coherentSource | LeanFormalizations.Quasicategories.quasicategoryIsofibrations_leibnizCotensor | SSet.rlp_monomorphisms_leibnizCotensor | SSet.rlp_monomorphisms_leibnizCotensor_of_cells,All four clauses for isofibrations between quasicategories. The cellular branch starts from transfinite composites of pushouts of coproducts of the two generating families.
 D.5.3,Lemma,D.5,535,521,planned,,Reference. Endpoint pushout product does not establish the Reedy assertion.
 D.5.4,Proposition,D.5,536,522,planned,,
 D.5.5,Example,D.5,536,522,planned,,
-D.5.6,Proposition,D.5,536,522,planned,,
+D.5.6,Proposition,D.5,536,522,reused,SSet.trivialFibration_iff_splitCylinder,Specialize the three-way equivalence of 1.1.28 to an isofibration of quasicategories.
 D.5.7,Lemma,D.5,538,524,planned,,
 D.5.i,Exercise,D.5,540,526,planned,,
 D.5.ii,Exercise,D.5,540,526,planned,,
 D.6.1,Lemma,D.6,541,527,planned,,
 D.6.3,Proposition,D.6,542,528,planned,,
 D.6.4,Proposition,D.6,542,528,planned,,
-D.6.6,Corollary,D.6,544,530,planned,,
-D.6.i,Exercise,D.6,544,530,planned,,
+D.6.6,Corollary,D.6,544,530,proved,LeanFormalizations.Quasicategories.PointSlice.under | LeanFormalizations.Quasicategories.PointSlice.under_projection | LeanFormalizations.Quasicategories.PointSlice.under_equivalence | LeanFormalizations.Quasicategories.PointSlice.over | LeanFormalizations.Quasicategories.PointSlice.over_projection | LeanFormalizations.Quasicategories.PointSlice.over_equivalence,The two point slices map by categorical equivalences over the base to the endpoint comma pullbacks. Duality reverses the interval and transports the point.
+D.6.i,Exercise,D.6,544,530,proved,LeanFormalizations.Quasicategories.PointMapping.presentation | LeanFormalizations.Quasicategories.PointMapping.comparison,Both slice fibers are Kan complexes with simplicial homotopy equivalences to the same comma of points preserving the underlying arrows.
 E.1.1,Proposition,E.1,545,531,planned,,
 E.1.2,Corollary,E.1,546,532,planned,,"Reference. Concrete coherent nerve result, not every enriched Quillen adjoint."
 E.1.3,Proposition,E.1,547,533,planned,,
@@ -1072,14 +1072,14 @@ E.3.9,Proposition,E.3,562,548,planned,,
 E.3.i,Exercise,E.3,563,549,planned,,
 E.3.ii,Exercise,E.3,563,549,planned,,
 E.3.iii,Exercise,E.3,563,549,planned,,
-F.1.1,Proposition,F.1,565,551,planned,,
-F.1.2,Lemma,F.1,567,553,planned,,
+F.1.1,Proposition,F.1,565,551,proved,LeanFormalizations.InfinityCosmos.TerminalCriteria.fiber | LeanFormalizations.InfinityCosmos.TerminalCriteria.withUnit | LeanFormalizations.InfinityCosmos.TerminalCriteria.tfae,Six criteria for one fixed vertex in a quasicategory. The unit test retains the given unit and the internal mapping spaces are compared to the simultaneous endpoint fibers.
+F.1.2,Lemma,F.1,567,553,reused,LeanFormalizations.Quasicategories.relative_terminal_lift | LeanFormalizations.InfinityCosmos.RelativeTerminal.lift,The existing relative lift prescribes both triangles in all positive dimensions. Terminality of the last vertex and preservation supply both terminal points. The native application uses right adjoints.
 F.1.i,Exercise,F.1,567,553,planned,,
-F.1.ii,Exercise,F.1,567,553,planned,,
+F.1.ii,Exercise,F.1,567,553,proved,LeanFormalizations.InfinityCosmos.InitialCriteria.comparison | LeanFormalizations.InfinityCosmos.InitialCriteria.initial_iff | LeanFormalizations.InfinityCosmos.InitialCriteria.tfae,Six dual criteria for an initial element. Compare the native comma over its free target to the join undercategory and use outgoing mapping spaces and first-vertex boundaries.
 F.2.1,Proposition,F.2,568,554,planned,,
 F.2.i,Exercise,F.2,569,555,planned,,
 F.3.1,Lemma,F.3,569,555,planned,,
-F.3.i,Exercise,F.3,570,556,planned,,
+F.3.i,Exercise,F.3,570,556,proved,LeanFormalizations.Quasicategories.VerticalUnit.inverse | LeanFormalizations.Quasicategories.VerticalUnit.whisker,Dimension two of F.3.2 gives both inverse triangles in B for each component of the vertical cylinder restricted along the section. Its image in A is degenerate. D.4.19 gives invertibility in the functor quasicategory.
 F.3.ii,Exercise,F.3,570,556,planned,,
 F.4.1,Proposition,F.4,571,557,planned,,
 F.4.5,Proposition,F.4,573,559,planned,,
