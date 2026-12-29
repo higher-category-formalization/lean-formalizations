@@ -122,7 +122,7 @@ private theorem preservesColimitsOfShape_replace
     comp_preservesColimitsOfShape (structureArrows S) rightHornFactorization.Z
   exact preservesColimitsOfShape_of_reflects_of_preserves _ (Over.forget S)
 
-private def ambientArrows : Arrow (Over S) ⥤ Arrow SSet.{u} := (Over.forget S).mapArrow
+private abbrev ambientArrows : Arrow (Over S) ⥤ Arrow SSet.{u} := (Over.forget S).mapArrow
 
 private def sliceMiddle : Arrow (Over S) ⥤ Over S :=
   Over.lift (ambientArrows S ⋙ rightHornFactorization.Z)
@@ -143,9 +143,10 @@ private def sliceRightFactor : sliceMiddle S ⟶ Arrow.rightFunc where
   naturality _ _ g :=
     Over.OverMorphism.ext (rightHornFactorization.p.naturality ((ambientArrows S).map g))
 
-private theorem preservesColimitsOfShape_ambientArrows
+/-- Forgetting the base maps on arrows in the slice preserves small filtered colimits. -/
+theorem preservesColimitsOfShape_forgetMapArrow
     {J : Type u} [SmallCategory J] [IsFiltered J] :
-    PreservesColimitsOfShape J (ambientArrows S) := by
+    PreservesColimitsOfShape J (Over.forget S).mapArrow := by
   change PreservesColimitsOfShape J (arrowOfNatTrans
     (Functor.whiskerRight Arrow.leftToRight (Over.forget S)))
   apply preservesColimitsOfShape_arrowOfNatTrans
@@ -153,7 +154,7 @@ private theorem preservesColimitsOfShape_ambientArrows
 private theorem preservesColimitsOfShape_sliceMiddle
     {J : Type u} [SmallCategory J] [IsFiltered J] :
     PreservesColimitsOfShape J (sliceMiddle S) := by
-  have := preservesColimitsOfShape_ambientArrows (J := J) S
+  have := preservesColimitsOfShape_forgetMapArrow (J := J) S
   have := preservesColimitsOfShape_rightHornFactorization.{u} (J := J)
   have : PreservesColimitsOfShape J (sliceMiddle S ⋙ Over.forget S) :=
     comp_preservesColimitsOfShape (ambientArrows S) rightHornFactorization.Z
@@ -247,7 +248,7 @@ theorem equivalences_stableUnderColimitsOfShape
   have hc : IsColimit c := Comma.fstSndJointlyReflectColimit hX hY
   let D := boundaryDetector S ⋙ ambientArrows S
   have := preservesColimitsOfShape_boundaryDetector (J := J) S
-  have := preservesColimitsOfShape_ambientArrows (J := J) S
+  have := preservesColimitsOfShape_forgetMapArrow (J := J) S
   let p := Functor.whiskerLeft (F ⋙ D) Arrow.leftToRight
   let d := D.mapCocone c
   have hd : IsColimit d := isColimitOfPreserves D hc

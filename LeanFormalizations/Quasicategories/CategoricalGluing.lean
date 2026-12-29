@@ -74,7 +74,9 @@ theorem bijective_hoIsoClasses_of_kanHomotopyInverse {X Y : SSet.{u}} [X.KanComp
   · rw [← F.map_comp, hoIsoClasses_congr_of_kanHomotopy hr₀, F.map_id]
   · rw [← F.map_comp, hoIsoClasses_congr_of_kanHomotopy hr₁, F.map_id]
 
-private theorem bijective_hoIsoClasses_of_bijective_equivalenceCoreMap {X Y : SSet.{u}}
+/-- A bijection on isomorphism classes of the cores gives a bijection on
+isomorphism classes of the original quasicategories. -/
+theorem bijective_hoIsoClasses_of_bijective_equivalenceCoreMap {X Y : SSet.{u}}
     [X.Quasicategory] [Y.Quasicategory] (f : X ⟶ Y)
     (h : Function.Bijective ((hoFunctor ⋙ isomorphismClasses).map (equivalenceCoreMap f))) :
     Function.Bijective ((hoFunctor ⋙ isomorphismClasses).map f) := by

@@ -1,6 +1,7 @@
 module
 
 public import LeanFormalizations.Quasicategories.RightAnodyneSaturation
+public import Mathlib.CategoryTheory.Presentable.LocallyPresentable
 import LeanFormalizations.Quasicategories.KanAndOneSidedFibrations
 import Mathlib.CategoryTheory.Presentable.Comma
 import Mathlib.CategoryTheory.Presentable.IsDiscrete
@@ -274,8 +275,9 @@ section Small
 open SSet
 attribute [local instance] Cardinal.fact_isRegular_aleph0
 
--- The simplicial indexing category is in Type 0, whereas the sets can be in Type u.
-private theorem accessible (S : SSet.{u}) : IsAccessibleCategory.{u} (Over S) := by
+/-- The simplicial slice is accessible at the universe of its homs. The
+simplicial indexing category itself is small in universe zero. -/
+theorem isAccessible_over (S : SSet.{u}) : IsAccessibleCategory.{u} (Over S) := by
   have : IsCardinalLocallyPresentable SSet.{u} Cardinal.aleph0.{u} := by
     rw [IsCardinalLocallyPresentable.iff_exists_isStrongGenerator]
     refine ⟨ObjectProperty.ofObj stdSimplex.obj, inferInstance, ?_, ?_⟩
@@ -302,7 +304,7 @@ private theorem accessible (S : SSet.{u}) : IsAccessibleCategory.{u} (Over S) :=
 
 private theorem smallArgument (J : MorphismProperty (Over S)) [IsSmall.{u} J] :
     HasSmallObjectArgument.{u} J := by
-  have := accessible S
+  have := isAccessible_over S
   let dom := fun a : J.toSet ↦ a.val.left
   obtain ⟨κ, hκ, hdom⟩ := ObjectProperty.le_isCardinalPresentable.{u} (ObjectProperty.ofObj dom)
   have : Nonempty κ.ord.ToType := by simpa using hκ.out.ne_zero
