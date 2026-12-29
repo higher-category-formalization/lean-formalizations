@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.AlgebraicTopology.Quasicategory.TwoTruncatedQuasicategory
+public import Mathlib.AlgebraicTopology.SimplicialSet.Skeleton
 
 /-!
 # Literal composition triangles and Joyal's coherence lemma
@@ -8,7 +9,8 @@ public import Mathlib.AlgebraicTopology.Quasicategory.TwoTruncatedQuasicategory
 Cisinski 1.6.2 and 1.6.4, 30 July 2026, printed pp. 22–23.
 The stock 2-truncated quasicategory fills the two inner 3-horn boundaries
 on the six prescribed edges. The comparison with an actual triangular
-boundary uses the original three face maps, not a homotopy class.
+boundary uses the original three face maps. The one-skeleton formulation
+restricts the same simplicial map along each of the four cofaces.
 -/
 
 public section
@@ -129,3 +131,100 @@ theorem prescribedIdentityHomotopy_all_equivalence (Q : SSet.{u}) [Q.Quasicatego
   exact ⟨h, h₂ ▸ h, h₃ ▸ h, h₄ ▸ h⟩
 
 end LeanFormalizations.Quasicategories
+
+namespace LeanFormalizations.Quasicategories.TetrahedralOneSkeleton
+
+/-- Mathlib's skeleton index is exclusive, so index `2` gives the original
+one-skeleton of the standard tetrahedron. -/
+abbrev oneSkeleton : (Δ[3] : SSet.{u}).Subcomplex :=
+  (Δ[3] : SSet.{u}).skeleton 2
+
+/-- The vertex with index `i` in the one-skeleton of the standard tetrahedron. -/
+@[expose] def vertex (i : Fin 4) : (oneSkeleton : SSet.{u}) _⦋0⦌ :=
+  ⟨stdSimplex.obj₀Equiv.symm i, (Δ[3] : SSet.{u}).mem_skeleton _ (n := 2) (by decide)⟩
+
+@[simp]
+theorem vertex_val (i : Fin 4) :
+    (vertex.{u} i).val = stdSimplex.obj₀Equiv.symm i :=
+  rfl
+
+/-- The standard edge with its prescribed endpoints, regarded as an edge of the one-skeleton. -/
+@[expose] def edge (a b : Fin 4) (hab : a ≤ b) : (oneSkeleton : SSet.{u}).Edge (vertex a) (vertex b) :=
+  Edge.mk ⟨stdSimplex.edge 3 a b hab, (Δ[3] : SSet.{u}).mem_skeleton _ (n := 2) (by decide)⟩
+    (by
+      apply Subtype.ext
+      apply stdSimplex.obj₀Equiv.injective
+      change (Δ[3] : SSet.{u}).δ 1 (stdSimplex.edge 3 a b hab) 0 = a
+      rfl)
+    (by
+      apply Subtype.ext
+      apply stdSimplex.obj₀Equiv.injective
+      change (Δ[3] : SSet.{u}).δ 0 (stdSimplex.edge 3 a b hab) 0 = b
+      rfl)
+
+@[simp]
+theorem edge_val (a b : Fin 4) (hab : a ≤ b) :
+    (edge.{u} a b hab).edge.val = stdSimplex.edge 3 a b hab :=
+  rfl
+
+/-- The boundary of the face opposite vertex `i`, mapped into the one-skeleton
+along the actual standard coface. -/
+def faceBoundary (i : Fin 4) : (∂Δ[2] : SSet.{u}) ⟶ (oneSkeleton : SSet.{u}) :=
+  Subcomplex.lift (∂Δ[2].ι ≫ stdSimplex.δ i) (by
+    rw [← Subcomplex.image_eq_range, boundary_eq_iSup, Subcomplex.image_iSup, iSup_le_iff]
+    intro j
+    rw [stdSimplex.face_singleton_compl, Subcomplex.image_ofSimplex]
+    exact (Δ[3] : SSet.{u}).ofSimplex_le_skeleton _ (n := 2) (by decide))
+
+@[reassoc]
+theorem faceBoundary_ι (i : Fin 4) :
+    faceBoundary i ≫ oneSkeleton.ι = ∂Δ[2].ι ≫ stdSimplex.δ i :=
+  Subcomplex.lift_ι _ _
+
+/-- The edge between two ordered vertices of the face opposite `i`. -/
+abbrev faceEdge (i : Fin 4) (a b : Fin 3) (hab : a ≤ b) :
+    (oneSkeleton : SSet.{u}).Edge (vertex (i.succAbove a)) (vertex (i.succAbove b)) :=
+  edge (i.succAbove a) (i.succAbove b) ((Fin.strictMono_succAbove i).monotone hab)
+
+/-- Each edge restriction of a face boundary is the common one-skeleton edge
+with the two endpoints selected by the two cofaces. -/
+theorem faceBoundary_edge (i : Fin 4) (j : Fin 3) :
+    yonedaEquiv (boundary.ι j ≫ faceBoundary i) =
+      (faceEdge i (j.succAbove 0) (j.succAbove 1)
+        ((Fin.strictMono_succAbove j).monotone (by decide))).edge := by
+  apply Subtype.ext
+  change oneSkeleton.ι.app _ (yonedaEquiv (boundary.ι j ≫ faceBoundary i)) =
+    (faceEdge i (j.succAbove 0) (j.succAbove 1)
+      ((Fin.strictMono_succAbove j).monotone (by decide))).edge.val
+  rw [← yonedaEquiv_comp, Category.assoc, faceBoundary_ι, boundary.ι_ι_assoc]
+  apply stdSimplex.ext
+  intro k
+  fin_cases k <;> rfl
+
+/-- The actual boundary of face `i` of the diagram admits a triangular filler. -/
+def FaceFills {Q : SSet.{u}} (x : (oneSkeleton : SSet.{u}) ⟶ Q) (i : Fin 4) : Prop :=
+  ∃ t : (Δ[2] : SSet.{u}) ⟶ Q, ∂Δ[2].ι ≫ t = faceBoundary i ≫ x
+
+/-- The comparison between a face filler and a composition triangle uses
+the three edges of the given one-skeleton map. -/
+theorem faceFill_iff {Q : SSet.{u}} (x : (oneSkeleton : SSet.{u}) ⟶ Q) (i : Fin 4) :
+    Nonempty (Edge.CompStruct
+      ((faceEdge i 0 1 (by decide)).map x)
+      ((faceEdge i 1 2 (by decide)).map x)
+      ((faceEdge i 0 2 (by decide)).map x)) ↔ FaceFills x i := by
+  apply literalTriangle_extension_iff (faceBoundary i ≫ x)
+  all_goals
+    rw [← Category.assoc, yonedaEquiv_comp, faceBoundary_edge]
+    rfl
+
+/-- Cisinski 1.6.2 on an actual map from the standard tetrahedron's one-skeleton.
+Fillers of the original outer face boundaries imply that the two original inner
+face boundaries admit fillers simultaneously. -/
+theorem commute_iff {Q : SSet.{u}} [Q.Quasicategory]
+    (x : (oneSkeleton : SSet.{u}) ⟶ Q) (h₀ : FaceFills x 0) (h₃ : FaceFills x 3) :
+    FaceFills x 1 ↔ FaceFills x 2 := by
+  obtain ⟨t₀⟩ := (faceFill_iff x 0).mpr h₀
+  obtain ⟨t₃⟩ := (faceFill_iff x 3).mpr h₃
+  exact (faceFill_iff x 1).symm.trans ((tetrahedral_commute_iff t₃ t₀).trans (faceFill_iff x 2))
+
+end LeanFormalizations.Quasicategories.TetrahedralOneSkeleton
