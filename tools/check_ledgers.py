@@ -79,7 +79,7 @@ def git(*args):
 def check_changes(base, ledgers, body):
     # Scan only new citations. A citation can be a prerequisite or an analogy.
     added = "\n".join(line[1:] for line in git("diff", "-U0", base, "HEAD", "--",
-                      "LeanFormalizations/*.lean").splitlines() if line.startswith("+") and not line.startswith("+++"))
+                      "LeanFormalizations/*.lean", "RiehlVerity/*.lean").splitlines() if line.startswith("+") and not line.startswith("+++"))
     if not added:
         return
     for book, pattern in (("rv", r"Riehl.{1,12}Verity|elements\.pdf|\bRV[- ]\d"),

@@ -44,10 +44,12 @@ namespace SSet
 
 open LeanFormalizations.Quasicategories
 
-private abbrev isofibrationTests : MorphismProperty SSet.{u} :=
+/-- The inner horn inclusions together with the source of the coherent isomorphism. -/
+abbrev isofibrationTests : MorphismProperty SSet.{u} :=
   innerHornInclusions ⊔ ofHoms (fun _ : Unit ↦ coherentIso.sourceInclusion.{u})
 
-private theorem rlp_isofibrationTests :
+/-- The two families of generators test exactly the quasicategory isofibrations. -/
+theorem rlp_isofibrationTests :
     isofibrationTests.{u}.rlp = quasicategoryIsofibrations.{u} := by
   ext A B p
   rw [quasicategoryIsofibrations_iff, innerFibration_iff]
