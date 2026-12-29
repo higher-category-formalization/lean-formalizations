@@ -11,6 +11,7 @@ import RiehlVerity.InfinityCosmos.CoherentEndpointPair
 import RiehlVerity.InfinityCosmos.CoherentEquivalence
 import RiehlVerity.InfinityCosmos.RepresentableEquivalenceClosure
 import RiehlVerity.InfinityCosmos.BrownFactorization
+import RiehlVerity.CategoryTheory.InverseDegree
 import RiehlVerity.InfinityCosmos.CommaConstruction
 import RiehlVerity.InfinityCosmos.RightKanCounitComparison
 import RiehlVerity.InfinityCosmos.CommaMap
