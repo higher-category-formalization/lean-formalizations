@@ -27,8 +27,19 @@ We track [Riehl and Verity](docs/ledgers/rv.csv) and [Cisinski](docs/ledgers/cis
 
 ## Build
 
+The default target builds the shared library and its tests. For the former
+combined import, use `import RiehlVerity`. For a moved leaf, replace only
+the leading `LeanFormalizations` in its import path with `RiehlVerity`.
+Declaration namespaces are unchanged. Keep prerequisites used by HTT or
+other shared modules in the default library.
+
 ```sh
+# Shared only
 lake build
+
+# Full verification, including RV tests and both source ledgers
+lake --wfail --fail-fast build LeanFormalizations RiehlVerity
+python3 tools/check_ledgers.py --lean
 ```
 
 ## License

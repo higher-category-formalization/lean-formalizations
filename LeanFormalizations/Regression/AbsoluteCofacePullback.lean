@@ -1,6 +1,7 @@
 module
 
 import LeanFormalizations.CategoryTheory.AbsoluteCofacePullback
+import Mathlib.CategoryTheory.Limits.Types.Pullbacks
 
 open CategoryTheory Limits SimplexCategory LeanFormalizations.Cisinski312
 open scoped Simplicial
@@ -109,5 +110,39 @@ example :
   decide
 
 end Tests
+
+private abbrev edgeCoface {n : ℕ} (i : Fin (n + 2)) :
+    ((Δ[n] : SSet.{0}) _⦋1⦌ : Type) ⟶ ((Δ[n + 1] : SSet.{0}) _⦋1⦌ : Type) :=
+  (SSet.evaluation.{0}.obj (Opposite.op ⦋1⦌)).map (SSet.stdSimplex.{0}.δ i)
+
+private def intervalEdge : (Δ[1] : SSet.{0}) _⦋1⦌ :=
+  SSet.stdSimplex.objEquiv.symm (𝟙 ⦋1⦌)
+
+-- Omitting vertices 0 and 2 of Δ[3] leaves the edge joining 1 to 3.
+-- Its two descriptions in the faces must have a unique common preimage.
+example :
+    SSet.stdSimplex.asOrderHom (edgeCoface (2 : Fin 4) (edgeCoface (0 : Fin 3) intervalEdge))
+        (0 : Fin 2) = 1 ∧
+      SSet.stdSimplex.asOrderHom (edgeCoface (2 : Fin 4) (edgeCoface (0 : Fin 3) intervalEdge))
+        (1 : Fin 2) = 3 ∧
+      ∃! e : (Δ[1] : SSet.{0}) _⦋1⦌,
+        edgeCoface (0 : Fin 3) e = edgeCoface (0 : Fin 3) intervalEdge ∧
+          edgeCoface (1 : Fin 3) e = edgeCoface (1 : Fin 3) intervalEdge := by
+  have sq : IsPullback (edgeCoface (0 : Fin 3)) (edgeCoface (1 : Fin 3))
+      (edgeCoface (2 : Fin 4)) (edgeCoface (0 : Fin 4)) :=
+    stdSimplex_coface_square_absolute (SSet.evaluation.{0}.obj (Opposite.op ⦋1⦌))
+      (0 : Fin 4) 2 (by decide)
+  refine ⟨rfl, rfl, ?_⟩
+  let evaluate (f : ((Δ[1] : SSet.{0}) _⦋1⦌ : Type) ⟶ ((Δ[3] : SSet.{0}) _⦋1⦌ : Type)) :=
+    f intervalEdge
+  have compatible := congrArg evaluate sq.w
+  obtain ⟨e, heTop, heLeft⟩ := Types.exists_of_isPullback sq
+    (edgeCoface (0 : Fin 3) intervalEdge) (edgeCoface (1 : Fin 3) intervalEdge) compatible
+  exact ⟨e, ⟨heTop, heLeft⟩, fun _ h ↦
+    Types.ext_of_isPullback sq (h.1.trans heTop.symm) (h.2.trans heLeft.symm)⟩
+
+#print axioms coface_square_absolute_normalized
+#print axioms coface_square_absolute
+#print axioms stdSimplex_coface_square_absolute
 
 end LeanFormalizations.Regression.AbsoluteCofacePullback
