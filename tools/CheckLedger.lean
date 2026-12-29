@@ -1,4 +1,4 @@
-import LeanFormalizations
+import RiehlVerity
 import Lean
 
 open Lean

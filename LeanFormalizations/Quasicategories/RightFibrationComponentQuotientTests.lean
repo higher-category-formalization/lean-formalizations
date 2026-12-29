@@ -1,5 +1,6 @@
 module
 
+import LeanFormalizations.Quasicategories.RightFibrationComponentLocalization
 import LeanFormalizations.Quasicategories.RightFibrationComponentQuotient
 import LeanFormalizations.Quasicategories.Isofibrations
 import LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
@@ -60,6 +61,29 @@ example : a ≠ b ∧ (projection (RightFibrationCategory I)).map a = (projectio
   rw [pullback.lift_fst, pullback.lift_fst] at e
   exact Bool.false_ne_true (congrArg (fun m : I ⟶ J ↦ WalkingIso.equivBool
     ((m.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)).obj 0)) e)
+
+-- These distinct sections also agree after any functor inverting strict fiber
+-- equivalences, including Mathlib's formal localization.
+example {C : Type*} [Category* C] (F : RightFibrationCategory I ⥤ C)
+    (hF : (pointwiseEquivalences I).IsInvertedBy F) : F.map a = F.map b :=
+  map_eq_of_homotopicOver F hF walk_over
+
+example : (pointwiseEquivalences I).Q.map a = (pointwiseEquivalences I).Q.map b :=
+  map_eq_of_homotopicOver _ (pointwiseEquivalences I).Q_inverts walk_over
+
+-- Recover the formal localization functor by descent through the actual projection.
+example : ∃ G : ComponentCategory (RightFibrationCategory I) ⥤
+    (pointwiseEquivalences I).Localization,
+    Nonempty (projection _ ⋙ G ≅ (pointwiseEquivalences I).Q) := by
+  let W := pointwiseEquivalences I
+  let P := projection (RightFibrationCategory I)
+  let : P.IsLocalization W := projection_isLocalization I
+  exact ⟨Localization.lift W.Q W.Q_inverts P, ⟨Localization.fac W.Q W.Q_inverts P⟩⟩
+
+example : (componentFunctor (RightFibrationCategory.pullbackFunctor (stdSimplex.δ (1 : Fin 2)))).map
+    ((projection _).map a) =
+    (projection _).map ((pullbackOrdinary (stdSimplex.δ (1 : Fin 2))).map b) := by
+  rw [(projection_map_eq_iff a b).2 walk_over, pullbackComponents_map_projection]
 
 -- The collapse of the walking isomorphism gives an invertible component without a
 -- strict inverse. Its two homotopies automatically lie over the terminal base here.
