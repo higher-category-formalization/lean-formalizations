@@ -52,6 +52,12 @@ private theorem moving_section :
   rw [Over.w]
   exact fun h ↦ (by decide : (0 : Fin 2) ≠ 1) (congrArg stdSimplex.obj₀Equiv h)
 
+private theorem moving_evaluation_formula (h : Over.mk (𝟙 Walking) ⟶ family) :
+    h.left ≫ (evaluation forwardAdj coeff).left =
+      identities (𝟙 Walking) ≫
+        (((sectionAdjunction forwardAdj).homEquiv (Over.mk (𝟙 Walking)) coeff).symm h).left :=
+  evaluation_transpose_left forwardAdj coeff _ h
+
 private theorem family_rightFibration : rightFibrations family.hom :=
   rightFibrations_family forwardAdj coeff rightCoeff
 

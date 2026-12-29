@@ -384,6 +384,13 @@ def identityArrows (B : SSet.{u}) : 𝟭 (Over B) ⟶ diagram B where
     · rw [Category.assoc, identities_snd, Category.assoc, pullback.lift_snd, identities_snd,
         ← Category.assoc, Over.w]
 
+/-- Its underlying simplicial map is the canonical insertion of identities. -/
+@[simp]
+theorem identityArrows_app_left (B : SSet.{u}) (T : Over B) :
+    ((identityArrows B).app T).left = identities T.hom := by
+  change (Over.homMk (U := T) (V := (diagram B).obj T) (identities T.hom) (by simp)).left = _
+  exact Over.homMk_left _ _
+
 variable {R : Over (paths B) ⥤ Over B}
 
 /-- The dependent product of the source pullback, right adjoint to the arrow family. -/
@@ -404,6 +411,15 @@ theorem evaluation_transpose (adj : Over.pullback (arrowEndpoint B 1) ⊣ R) (p 
   have hn := (identityArrows B).naturality h
   simp only [Functor.id_map] at hn
   rw [evaluation, ← Category.assoc, hn, Category.assoc, Adjunction.homEquiv_counit]
+
+/-- On underlying simplicial sets the evaluated map is the literal restriction to
+the parameter's constant arrows. This equation uses only public declarations. -/
+theorem evaluation_transpose_left (adj : Over.pullback (arrowEndpoint B 1) ⊣ R)
+    (p T : Over B) (h : T ⟶ (Over.pullback s ⋙ R).obj p) :
+    h.left ≫ (evaluation adj p).left =
+      identities T.hom ≫ (((sectionAdjunction adj).homEquiv T p).symm h).left := by
+  simpa only [Over.comp_left, identityArrows_app_left] using
+    congrArg Over.Hom.left (evaluation_transpose adj p T h)
 
 /-- Identity evaluation commutes strictly with a map of coefficients over B. -/
 theorem evaluation_natural (adj : Over.pullback (arrowEndpoint B 1) ⊣ R) {p q : Over B} (f : p ⟶ q) :
