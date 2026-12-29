@@ -4,8 +4,7 @@ public import LeanFormalizations.Quasicategories.FilteredBoundaryCones
 public import LeanFormalizations.Quasicategories.InitialObjects
 public import LeanFormalizations.Quasicategories.LeftRightFibrations
 
-import LeanFormalizations.Quasicategories.PrefixPointJoinHornIntersection
-import LeanFormalizations.Quasicategories.SubcomplexRangePushout
+public import LeanFormalizations.Quasicategories.HornBoundaryPushout
 import Mathlib.AlgebraicTopology.SimplicialSet.CategoryWithFibrations
 
 /-!
@@ -27,60 +26,21 @@ universe u v
 
 namespace LeanFormalizations.Quasicategories
 
-private theorem lastHorn_eq_iSup (n : ℕ) :
-    horn.{u} (n + 1) (Fin.last (n + 1)) =
-      ⨆ j : Fin (n + 1), stdSimplex.face {j.castSucc}ᶜ := by
-  refine le_antisymm ?_ (iSup_le fun j ↦ face_le_horn j.castSucc _ (Fin.castSucc_ne_last j))
-  rw [horn_eq_iSup]
-  apply iSup_le
-  rintro ⟨j, hj⟩
-  exact Fin.lastCases (motive := fun k ↦ k ≠ Fin.last (n + 1) →
-    stdSimplex.face.{u} {k}ᶜ ≤ ⨆ i : Fin (n + 1), stdSimplex.face {i.castSucc}ᶜ)
-    (fun h ↦ (h rfl).elim)
-    (fun i _ ↦ le_iSup (fun k : Fin (n + 1) ↦ stdSimplex.face.{u} {k.castSucc}ᶜ) i) j hj
-
-private theorem lastHorn_sup_missingFace (n : ℕ) :
-    horn.{u} (n + 1) (Fin.last (n + 1)) ⊔
-      stdSimplex.face {Fin.last (n + 1)}ᶜ = boundary (n + 1) := by
-  rw [lastHorn_eq_iSup, boundary_eq_iSup]
-  let face (j : Fin (n + 2)) := stdSimplex.face.{u} {j}ᶜ
-  change (⨆ j : Fin (n + 1), face j.castSucc) ⊔ face (Fin.last (n + 1)) = ⨆ j, face j
-  apply le_antisymm
-  · exact sup_le (iSup_le fun j ↦ le_iSup face j.castSucc) (le_iSup face (Fin.last (n + 1)))
-  · apply iSup_le
-    intro j
-    exact Fin.lastCases (motive := fun k ↦ face k ≤ _) le_sup_right
-      (fun k ↦ le_sup_of_le_left (le_iSup (fun i : Fin (n + 1) ↦ face i.castSucc) k)) j
-
 /-- The inclusion of the last outer horn into the next standard boundary. -/
 def lastHornToBoundary (n : ℕ) :
     (Λ[n + 1, Fin.last (n + 1)] : SSet.{u}) ⟶ ∂Δ[n + 1] :=
-  Subcomplex.homOfLE (lastHorn_sup_missingFace n ▸ le_sup_left)
+  hornBoundaryInclusion (Fin.last (n + 1))
 
 /-- The last horn and its missing face give the whole boundary by pushout
 along the boundary of the missing face, including in dimension one. -/
 theorem lastHornBoundary_isPushout (n : ℕ) :
     IsPushout (boundaryToLastHorn.{u} n) (boundary n).ι
       (lastHornToBoundary n) (boundary.ι (Fin.last (n + 1))) := by
-  let i := (horn.{u} (n + 1) (Fin.last (n + 1))).ι
-  let f := stdSimplex.{u}.δ (Fin.last (n + 1))
-  have w : CommSq (boundaryToLastHorn n) (boundary n).ι i f :=
-    ⟨boundaryToLastHorn_comp_ι n⟩
-  have : Mono (boundaryToLastHorn n ≫ i) := by
-    rw [w.w]
-    infer_instance
-  have hi : Subcomplex.range i = horn (n + 1) (Fin.last (n + 1)) := Subfunctor.range_ι _
-  have hsup : Subcomplex.range i ⊔ Subcomplex.range f = boundary (n + 1) := by
-    rw [hi, show Subcomplex.range f = _ from stdSimplex.range_δ _]
-    exact lastHorn_sup_missingFace n
-  have hpre : (horn.{u} (n + 1) (Fin.last (n + 1))).preimage f = boundary n := by
-    dsimp only [f]
-    rw [lastHorn_eq_iSup, Subcomplex.preimage_iSup, boundary_eq_iSup]
-    apply iSup_congr
-    intro j
-    simpa only [Fin.succAbove_last] using preimage_face_delta.{u} (Fin.last (n + 1)) j
-  apply Subcomplex.isPushout_of_range_sup_inf w hsup
-  rw [w.w, hi, ← image_preimage_eq_inf_range, hpre, Subcomplex.image_eq_range]
+  have e : boundaryToLastHorn.{u} n = missingFaceBoundary (Fin.last (n + 1)) := by
+    apply (cancel_mono (horn (n + 1) (Fin.last (n + 1))).ι).mp
+    rw [boundaryToLastHorn_comp_ι, missingFaceBoundary_comp]
+  rw [e]
+  exact hornBoundary_isPushout _
 
 private theorem lastFace_firstVertex (n : ℕ) :
     (boundary.ι.{u} (Fin.last (n + 1))).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) =
