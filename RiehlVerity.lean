@@ -1,4 +1,5 @@
 import LeanFormalizations
+import RiehlVerity.InfinityCosmos.CartesianClosedCurrying
 import RiehlVerity.InfinityCosmos.CotensorRestrictionIsofibration
 import RiehlVerity.InfinityCosmos.CotensorRestrictionEquivalence
 import RiehlVerity.InfinityCosmos.PrescribedExtensionTowers
