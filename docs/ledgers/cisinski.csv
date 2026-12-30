@@ -248,7 +248,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.4.13,Proposition,3.4,118,102,planned,,
 3.4.14,Paragraph,3.4,118,102,planned,,
 3.4.15,Remark,3.4,119,103,planned,,
-3.4.16,Proposition,3.4,119,103,planned,,
+3.4.16,Proposition,3.4,119,103,planned,,"The specified square of joins of arbitrary simplicial monomorphisms is Cartesian, all four sides are monic, and the canonical pushout comparison into the ambient join is monic. The ordinary regression exhibits a mixed edge outside the image of that comparison. Full current package and native ledger verification are pending."
 3.4.17,Proposition,3.4,119,103,planned,,
 3.4.18,Theorem,3.4,119,103,planned,,
 3.4.19,Theorem,3.4,120,104,planned,,
