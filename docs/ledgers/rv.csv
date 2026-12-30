@@ -747,7 +747,7 @@ A.3.11,Theorem,A.3,414,400,planned,,
 A.3.12,Corollary,A.3,415,401,planned,,
 A.3.13,Corollary,A.3,415,401,planned,,
 A.3.14,Proposition,A.3,416,402,planned,,
-A.3.15,Definition,A.3,416,402,planned,,
+A.3.15,Definition,A.3,416,402,planned,LeanFormalizations.Quasicategories.EnrichedEquivalence.FullyFaithful | LeanFormalizations.Quasicategories.EnrichedEquivalence.IsEquivalence | LeanFormalizations.Quasicategories.EnrichedEquivalence.isEquivalence_iff,"Reuse existing whole-hom enriched equivalence criterion (#970). Exact V-valued hom isomorphisms and essential surjectivity, ordinary moving regression and direct donor audit scoped warning-fatal PASS at pinned lock. Full current package, sole-root regression, Lean ledger check and final review pending."
 A.3.16,Definition,A.3,416,402,planned,,
 A.3.17,Remark,A.3,417,403,planned,,
 A.3.i,Exercise,A.3,417,403,planned,,
