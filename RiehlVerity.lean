@@ -217,6 +217,7 @@ import RiehlVerity.InfinityCosmos.MarkedOuterHorns
 import RiehlVerity.InfinityCosmos.JointProjectionFibers
 import RiehlVerity.InfinityCosmos.CospanCollapses
 import RiehlVerity.InfinityCosmos.InvertibleMates
+import RiehlVerity.CategoryTheory.TripleAdjoints
 import RiehlVerity.InfinityCosmos.RightExactLifts
 import RiehlVerity.InfinityCosmos.RepresentableAdjointCriterion
 import RiehlVerity.InfinityCosmos.TwoMates

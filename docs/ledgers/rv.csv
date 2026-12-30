@@ -825,7 +825,7 @@ B.3.5,Example,B.3,442,428,planned,,
 B.3.6,Theorem,B.3,442,428,planned,,"Partial. Both pastings checked, packaged double-category isomorphism not located."
 B.3.7,Warning,B.3,442,428,planned,,"Partial. InvertibleMates proves identity_counterexample, vertical and horizontal criteria, counit_of_identity and identity_of_counit. Pending the two unit identities of B.3.i (Shared #987)."
 B.3.8,Proposition,B.3,443,429,proved,LeanFormalizations.InfinityCosmos.InvertibleMates.invariant,"For the given invertible comparison and horizontal equivalences both verticals have right adjoints simultaneously and the mate is invertible for every choice of right adjoints."
-B.3.9,Lemma,B.3,443,429,planned,,
+B.3.9,Lemma,B.3,443,429,planned,LeanFormalizations.RVTripleAdjoints.counit_conjugate_unit | LeanFormalizations.RVTripleAdjoints.counit_isIso_iff_unit | LeanFormalizations.RVTripleAdjoints.inverse_counit_conjugate_inverse_unit,"Scoped separate producer and ordinary moving regression and direct-leaf warning-fatal PASS at pinned lock; exact supplied conjugacy and inverse cells, simultaneous invertibility. Local inverse-counit direction typo #4397. Full current package, sole-root, Lean ledger and final review gates pending."
 B.3.i,Exercise,B.3,444,430,planned,,
 B.3.ii,Exercise,B.3,444,430,planned,,
 B.3.iii,Exercise,B.3,444,430,proved,LeanFormalizations.InfinityCosmos.TwoMates.conjugate | LeanFormalizations.InfinityCosmos.TwoMates.isIso_iff | LeanFormalizations.InfinityCosmos.TwoMates.conjugate_iso | LeanFormalizations.InfinityCosmos.TwoMates.comma_iff,"Both mates are invertible simultaneously. Their isomorphisms are conjugate under the composite adjunctions. Comma projections detect the condition when the horizontal mate lands in a comma object."
