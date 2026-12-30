@@ -27,7 +27,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.1.30,Lemma,1.1,26,12,proved,LeanFormalizations.InfinityCosmos.kanComplex_iff_coherentRestriction,Kan iff restriction to the forward edge of the walking isomorphism lifts against all simplicial monomorphisms.
 1.1.31,Digression,1.1,26,12,planned,,"Partial. Lifting classes and their intersection, not all the stated model category properties."
 1.1.i,Exercise,1.1,26,12,planned,,
-1.1.ii,Exercise,1.1,27,13,planned,,
+1.1.ii,Exercise,1.1,27,13,reused,SSet.Truncated.HomotopicL.refl | SSet.Truncated.HomotopicL.symm | SSet.Truncated.HomotopicL.trans | SSet.Truncated.HomotopicR.refl | SSet.Truncated.HomotopicR.symm | SSet.Truncated.HomotopicR.trans | SSet.Truncated.homotopicL_iff_homotopicR,"Both specified degenerate-triangle relations on parallel edges are equivalence relations and coincide for a quasicategory; the 2-truncation preserves the original vertices, edges and triangles."
 1.1.iii,Exercise,1.1,27,13,planned,,
 1.1.iv,Exercise,1.1,28,14,proved,LeanFormalizations.Quasicategories.OrdinaryNerveSpheres.comparison | LeanFormalizations.Quasicategories.OrdinaryNerveSpheres.isIso_comparison | LeanFormalizations.Quasicategories.OrdinaryNerveSpheres.nerveIso | LeanFormalizations.Quasicategories.OrdinaryNerveSpheres.nerveIso_hom | LeanFormalizations.Quasicategories.OrdinaryNerveSpheres.vertex | LeanFormalizations.Quasicategories.OrdinaryNerveSpheres.edge,"The actual nerve adjunction unit is invertible. For a quasicategory it suffices to test uniqueness at the first inner index in each dimension."
 1.1.v,Exercise,1.1,28,14,planned,,
