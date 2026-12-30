@@ -270,6 +270,7 @@ import RiehlVerity.InfinityCosmos.FiberedConeAdjunction
 import RiehlVerity.InfinityCosmos.ConeProjectionLifting
 import RiehlVerity.InfinityCosmos.ConeComma
 import RiehlVerity.Quasicategories.PointSliceComma
+import RiehlVerity.Quasicategories.FixedTargetYoneda
 import RiehlVerity.Quasicategories.PointMappingComma
 import RiehlVerity.InfinityCosmos.TerminalSlice
 import RiehlVerity.InfinityCosmos.TerminalCriteria
