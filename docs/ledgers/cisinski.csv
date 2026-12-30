@@ -247,7 +247,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.4.12,Paragraph,3.4,117,101,planned,,
 3.4.13,Proposition,3.4,118,102,planned,,
 3.4.14,Paragraph,3.4,118,102,planned,,
-3.4.15,Remark,3.4,119,103,planned,,
+3.4.15,Remark,3.4,119,103,planned,,The arbitrary iterated undercategory and its actual projections have scoped Lean evidence. The overcategory clause is tracked separately. Full native verification remains pending.
 3.4.16,Proposition,3.4,119,103,planned,,
 3.4.17,Proposition,3.4,119,103,planned,,
 3.4.18,Theorem,3.4,119,103,planned,,
