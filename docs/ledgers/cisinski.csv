@@ -18,7 +18,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 1.2.3,Proposition,1.2,24,8,reused,SimplexCategory.δ_comp_δ | SimplexCategory.σ_comp_σ | SimplexCategory.δ_comp_σ_of_le | SimplexCategory.δ_comp_σ_self | SimplexCategory.δ_comp_σ_succ | SimplexCategory.δ_comp_σ_of_gt,"Face, degeneracy and mixed identities with both identity cases."
 1.2.4,Remark,1.2,24,8,planned,,
 1.2.5,Notation,1.2,24,8,planned,,
-1.2.6,Proposition,1.2,25,9,planned,,
+1.2.6,Proposition,1.2,25,9,planned,,Existing simplex-category image factorization is an actual split epimorphism followed by a monomorphism with original composite; the intermediate ordinal and both arrows after alignment are literally unique; mono iff strictly order-preserving. Scoped current-pinned direct audit passed three typed full-statement controls and all seven exact declaration checks and individual axiom audits with only standard subsets (four standard triples; choice-only image.fac; propext-only strictMono_iff_injective; axiom-free isSplitEpi_of_epi); historical audit covered two. Full current both-library/root/native ledger and independent formal integration remain pending.
 1.2.7,Example,1.2,25,9,planned,,
 1.3.1,Definition,1.3,26,10,proved,LeanFormalizations.EilenbergZilber,The two wide subcategories and degree carry EZ0–EZ3 with strict factorization and the actual sets of sections.
 1.3.2,Example,1.3,26,10,planned,,
