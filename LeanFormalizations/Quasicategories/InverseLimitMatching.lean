@@ -353,7 +353,8 @@ theorem trivialFibration_relativeComparisons_of_pointwise_on_lowerSet {F G : J�
   refine (wellFounded_lt (α := J)).induction
     (C := fun j ↦ j ∈ S → trivialFibrations C (relativeComparison η j)) j ?_
   intro j ih hj
-  have hlim := trivialFibration_limitMap_of_relativeComparisons η (isLowerSet_Iio j)
+  have hIio : IsLowerSet (Set.Iio j) := fun _ _ hle hlt ↦ lt_of_le_of_lt hle hlt
+  have hlim := trivialFibration_limitMap_of_relativeComparisons η hIio
     (fun k hk ↦ ih k hk (hS (le_of_lt hk) hj))
   have hp : trivialFibrations C (pullback.snd (limMap (restrictMap η (Set.Iio j))) (matchingMap G j)) :=
     (trivialFibrations C).pullback_snd _ _ hlim
