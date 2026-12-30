@@ -977,7 +977,7 @@ D.2.3,Definition,D.2,506,492,planned,,
 D.2.4,Observation,D.2,506,492,planned,,
 D.2.5,Lemma,D.2,506,492,planned,,
 D.2.6,Definition,D.2,506,492,planned,LeanFormalizations.Quasicategories.terminalAugmentation | LeanFormalizations.Quasicategories.simplicialJoinBifunctor | LeanFormalizations.Quasicategories.simplicialJoinDegreeEquiv,"Partial. The ordinary join uses singleton augmentations and restriction of the augmented join, with degreewise cuts. No additional comparison here of the two embeddings with the augmented-unit maps from the empty ordinal."
-D.2.7,Lemma,D.2,507,493,planned,,
+D.2.7,Lemma,D.2,507,493,reused,LeanFormalizations.Quasicategories.simplicialJoinLeft_preservesConnectedColimits | LeanFormalizations.Quasicategories.simplicialJoinRight_preservesConnectedColimits | LeanFormalizations.Quasicategories.simplicialJoinUnderLeft_preservesColimitsOfShape | LeanFormalizations.Quasicategories.simplicialJoinUnderRight_preservesColimitsOfShape,"Both ordinary join variables preserve small connected colimits; joins under each fixed endpoint preserve all small colimits, including empty diagrams."
 D.2.8,Definition,D.2,507,493,reused,LeanFormalizations.Quasicategories.joinExtensions | LeanFormalizations.Quasicategories.leftJoinExtensions | LeanFormalizations.Quasicategories.simplicialJoinUnderLeftAdjunction | LeanFormalizations.Quasicategories.simplicialJoinUnderRightAdjunction,Both Joyal slices defined as right adjoints.
 D.2.9,Lemma,D.2,507,493,planned,,
 D.2.10,Definition,D.2,508,494,planned,,
