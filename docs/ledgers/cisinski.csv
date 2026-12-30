@@ -245,7 +245,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.4.10,Paragraph,3.4,117,101,planned,,
 3.4.11,Proposition,3.4,117,101,planned,,
 3.4.12,Paragraph,3.4,117,101,planned,,
-3.4.13,Proposition,3.4,118,102,planned,,
+3.4.13,Proposition,3.4,118,102,planned,,Existing simplicialJoinUnderLeft_preservesColimitsOfShape and simplicialJoinUnderRight_preservesColimitsOfShape cover both literal join-under functors for every small diagram. Exact scoped current-pinned ordinary regression passed all ten typed examples including empty and disconnected colimits and the actual fixed-factor maps. Separate direct audit passed both fully qualified checks and two standard-only axiom audits. No new producer. Full current both-library build/root/native ledger and independent formal integration remain pending.
 3.4.14,Paragraph,3.4,118,102,planned,,
 3.4.15,Remark,3.4,119,103,planned,,
 3.4.16,Proposition,3.4,119,103,planned,,
