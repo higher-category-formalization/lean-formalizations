@@ -807,7 +807,7 @@ B.1.2,Definition,B.1,435,421,reused,CategoryTheory.Bicategory.whiskerLeft | Cate
 B.1.3,Lemma,B.1,435,421,reused,CategoryTheory.Bicategory.whisker_exchange,Interchange of whiskered cells.
 B.1.5,Digression,B.1,435,421,planned,,
 B.1.6,Definition,B.1,436,422,planned,,
-B.1.7,Digression,B.1,437,423,planned,,
+B.1.7,Digression,B.1,437,423,planned,CategoryTheory.Bicategory.Equivalence | CategoryTheory.Bicategory.Equivalence.mkOfAdjointifyCounit | CategoryTheory.Iso | CategoryTheory.IsIso | Eq,"Whole original stock scope checked: raw inverse 1-cells with invertible comparison 2-cells characterize existence of an object equivalence; 1-cell isomorphism is an invertible 2-cell; parallel 2-cells use equality. Actual Codiscrete and SingleObj controls distinguish all three levels. Exact modern BicategoricalSamenessTests independently passed scoped warning-fatal native checks. Full current package, sole-root, native ledger and final integration gates remain pending."
 B.1.8,Definition,B.1,437,423,planned,,
 B.1.9,Definition,B.1,438,424,planned,,
 B.1.10,Digression,B.1,438,424,planned,,
