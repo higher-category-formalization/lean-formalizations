@@ -981,7 +981,7 @@ D.2.7,Lemma,D.2,507,493,planned,,
 D.2.8,Definition,D.2,507,493,reused,LeanFormalizations.Quasicategories.joinExtensions | LeanFormalizations.Quasicategories.leftJoinExtensions | LeanFormalizations.Quasicategories.simplicialJoinUnderLeftAdjunction | LeanFormalizations.Quasicategories.simplicialJoinUnderRightAdjunction,Both Joyal slices defined as right adjoints.
 D.2.9,Lemma,D.2,507,493,planned,,
 D.2.10,Definition,D.2,508,494,planned,,
-D.2.11,Lemma,D.2,508,494,planned,,
+D.2.11,Lemma,D.2,508,494,planned,LeanFormalizations.Quasicategories.RVLeibnizJoin.leibnizJoin | LeanFormalizations.Quasicategories.RVLeibnizJoin.inl_leibnizJoin | LeanFormalizations.Quasicategories.RVLeibnizJoin.inr_leibnizJoin | LeanFormalizations.Quasicategories.RVLeibnizJoin.rightIndex | LeanFormalizations.Quasicategories.RVLeibnizJoin.leftIndex | LeanFormalizations.Quasicategories.RVLeibnizJoin.boundaryHornArrowIso | LeanFormalizations.Quasicategories.RVLeibnizJoin.hornBoundaryArrowIso,"Both actual ordinary Leibniz join maps of a horn and boundary are arrow-isomorphic to the stated horn inclusion, including boundary dimension zero and all horn indices. Scoped warning-fatal producer, separate ordinary regression and direct-leaf audits passed at the pinned lock; current full root, package, ledger and independent final gates pending."
 D.2.12,Corollary,D.2,509,495,reused,LeanFormalizations.Quasicategories.quasicategory_leftJoinExtensions | LeanFormalizations.Quasicategories.quasicategory_joinExtensions,Both orientations for arbitrary simplicial diagrams.
 D.2.13,Definition,D.2,509,495,planned,,
 D.2.14,Lemma,D.2,510,496,planned,,
