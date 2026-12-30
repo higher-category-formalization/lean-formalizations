@@ -185,7 +185,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.1.10,Corollary,3.1,93,77,reused,LeanFormalizations.Quasicategories.toKanHomotopyCategory_preservesFiniteProducts,"Finite products preserved by Kan localization, so products of maps inverted by this functor are inverted."
 3.1.11,Lemma,3.1,93,77,proved,LeanFormalizations.AbsoluteSplitPullback.split_square_isPullback | LeanFormalizations.AbsoluteSplitPullback.split_square_absolute,"The original supplied square is a pullback with lift given by the second leg followed by the given retraction. Every functor sends this same square to a pullback using the images of the three retractions and their compatibility."
 3.1.12,Lemma,3.1,93,77,planned,,
-3.1.13,Proposition,3.1,94,78,planned,,
+3.1.13,Proposition,3.1,94,78,planned,,The actual standard-simplex left Kan extension into presheaves on a small category preserves monomorphisms exactly when the two actual cofaces give a monomorphism from the coproduct of the endpoints. Full package and native ledger verification are pending.
 3.1.14,Proposition,3.1,94,78,planned,,
 3.1.15,Paragraph,3.1,95,79,planned,,
 3.1.16,Theorem,3.1,95,79,planned,,
