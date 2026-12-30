@@ -246,7 +246,7 @@ ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes
 3.4.11,Proposition,3.4,117,101,planned,,
 3.4.12,Paragraph,3.4,117,101,planned,,
 3.4.13,Proposition,3.4,118,102,planned,,
-3.4.14,Paragraph,3.4,118,102,planned,,
+3.4.14,Paragraph,3.4,118,102,planned,,Both ordinary join adjunctions and the actual point overcategory isomorphism to the ordinary slice nerve have scoped Lean evidence. Full native gates and final review pending.
 3.4.15,Remark,3.4,119,103,planned,,
 3.4.16,Proposition,3.4,119,103,planned,,
 3.4.17,Proposition,3.4,119,103,planned,,
