@@ -879,7 +879,7 @@ C.2.3,Lemma,C.2,467,453,planned,,"Partial. Closure for particular lifting classe
 C.2.4,Definition,C.2,467,453,planned,,
 C.2.5,Definition,C.2,467,453,reused,CategoryTheory.MorphismProperty.IsWeakFactorizationSystem,Factorizations and both equalities of lifting classes.
 C.2.6,Lemma,C.2,468,454,planned,,
-C.2.8,Definition,C.2,469,455,planned,,"Partial. Specialized simplicial result, no complete arbitrary bifunctor correspondence."
+C.2.8,Definition,C.2,469,455,reused,CategoryTheory.Functor.PushoutObjObj | CategoryTheory.Functor.PushoutObjObj.ofHasPushout | CategoryTheory.Functor.leibnizPushout | CategoryTheory.Functor.PullbackObjObj | CategoryTheory.Functor.PullbackObjObj.ofHasPullback | CategoryTheory.Functor.leibnizPullback,"Arbitrary covariant and contravariant bifunctors, literal pushout and pullback squares with comparison maps and actual arrow-category functors; hom is the exchanged-parameter instance."
 C.2.9,Proposition,C.2,469,455,planned,,Partial. Specialized lifting adjunction does not check all the stated preservation properties.
 C.2.10,Definition,C.2,471,457,planned,,
 C.2.11,Lemma,C.2,472,458,planned,,
