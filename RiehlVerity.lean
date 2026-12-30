@@ -127,6 +127,7 @@ import RiehlVerity.InfinityCosmos.MinimalAdjunction
 import RiehlVerity.InfinityCosmos.FixedCounitEquivalence
 import RiehlVerity.InfinityCosmos.HomotopyCategoryAdjunction
 import RiehlVerity.InfinityCosmos.InitialElementCriterion
+import RiehlVerity.InfinityCosmos.AdjointPreservesElements
 import RiehlVerity.InfinityCosmos.SmotheringAdjunctions
 import RiehlVerity.InfinityCosmos.FiberedTerminal
 import RiehlVerity.InfinityCosmos.FiberedInitial
