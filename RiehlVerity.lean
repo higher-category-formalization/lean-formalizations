@@ -141,6 +141,7 @@ import RiehlVerity.InfinityCosmos.CosmologicalDiagramLimits
 import RiehlVerity.InfinityCosmos.AdjunctionPreservesLimits
 import RiehlVerity.InfinityCosmos.DirectLimitTransposition
 import RiehlVerity.InfinityCosmos.AbsoluteLiftingIso
+import RiehlVerity.InfinityCosmos.AbsoluteLiftingCospanEquivalence
 import RiehlVerity.InfinityCosmos.FullyFaithfulLifting
 import RiehlVerity.InfinityCosmos.FullyFaithfulComma
 import RiehlVerity.InfinityCosmos.InternalPowerFullyFaithful
