@@ -881,7 +881,7 @@ C.2.5,Definition,C.2,467,453,reused,CategoryTheory.MorphismProperty.IsWeakFactor
 C.2.6,Lemma,C.2,468,454,planned,,
 C.2.8,Definition,C.2,469,455,planned,,"Partial. Specialized simplicial result, no complete arbitrary bifunctor correspondence."
 C.2.9,Proposition,C.2,469,455,planned,,Partial. Specialized lifting adjunction does not check all the stated preservation properties.
-C.2.10,Definition,C.2,471,457,planned,,
+C.2.10,Definition,C.2,471,457,planned,LeanFormalizations.CategoryTheory.IsLeftLeibnizBifunctor | LeanFormalizations.CategoryTheory.IsRightLeibnizBifunctor | LeanFormalizations.CategoryTheory.IsMixedRightLeibnizBifunctor | LeanFormalizations.CategoryTheory.covariantLeibnizPullback | LeanFormalizations.CategoryTheory.covariantLeibnizPullback_fst | LeanFormalizations.CategoryTheory.covariantLeibnizPullback_snd,"Exact scoped evidence: original left, covariant right, and mixed-variance right conditions with the actual pullback comparison and its projections. Warning-fatal producer and corrected separate ordinary regression (11 examples) and direct audit (6 declarations, all standard axiom triples) PASS with retained producer outputs unchanged. Current whole-package/root build, native ledger and final integration remain unrun."
 C.2.11,Lemma,C.2,472,458,planned,,
 C.2.12,Remark,C.2,472,458,planned,,
 C.2.13,Lemma,C.2,472,458,planned,,
